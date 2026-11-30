@@ -1483,8 +1483,18 @@ export default async ({ req, res, error }) => {
       if(!data.content)return res.json({error:'Annotation text is required'},400);
     }
     if (operation === 'delete') {
+      if (collection === 'texts') {
+        // Remove every assignment before the text so class lists cannot retain broken links.
+        // Keep student contributions for records; the missing text revokes reading access.
+        while (true) {
+          const page = await db.listDocuments(databaseId, 'text_assignments', [Query.equal('textId', id), Query.limit(100)]);
+          if (!page.documents.length) break;
+          for (const assignment of page.documents) await db.deleteDocument(databaseId, 'text_assignments', assignment.$id);
+        }
+      }
       if(collection==='text_annotations'){const replies=await db.listDocuments(databaseId,collection,[Query.equal('parentId',id),Query.limit(500)]);for(const reply of replies.documents)await db.deleteDocument(databaseId,collection,reply.$id);}
-      await db.deleteDocument(databaseId, collection, id); return res.json({ ok: true });
+      if (existing || collection !== 'texts') await db.deleteDocument(databaseId, collection, id);
+      return res.json({ ok: true });
     }
     try { await db.createDocument(databaseId, collection, id, data); } catch { await db.updateDocument(databaseId, collection, id, data); }
     return res.json({ ok: true });

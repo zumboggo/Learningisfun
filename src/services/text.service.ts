@@ -231,3 +231,15 @@ export async function syncTextFromServer(textId: string, classId: string): Promi
     return true;
   } catch { return false; }
 }
+
+/** Delete only after the server confirms removal; failed requests leave the library intact. */
+export async function deleteText(textId: string, teacherId: string): Promise<void> {
+  const text = await db.texts.get(textId);
+  if (!text || text.teacherId !== teacherId) throw new Error('Only the text creator can delete it');
+  await executeLearningContent({ action: 'mutate', collection: 'texts', operation: 'delete', id: textId, data: {} });
+  await db.transaction('rw', db.texts, db.text_assignments, db.sync_queue, async () => {
+    await db.sync_queue.filter(row => row.entityType === 'text' && row.entityId === textId || (row.payload as {textId?: string})?.textId === textId).delete();
+    await db.text_assignments.where('textId').equals(textId).delete();
+    await db.texts.delete(textId);
+  });
+}
