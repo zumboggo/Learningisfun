@@ -22,6 +22,38 @@ export function DangerousWriting() {
   const session = useRef({ phase: 'ready' as Phase, end: 0, lastInput: 0 });
   const editor = useRef<HTMLTextAreaElement>(null);
 
+  function insertWritingBreak(paragraph: boolean) {
+    const field = editor.current;
+    if (!field || advance(Date.now()) === 'lost') return;
+    const insertion = paragraph ? '\n\n' : '\n';
+    // Native insertion preserves the browser's undo history where supported.
+    try {
+      if (document.execCommand('insertText', false, insertion)) {
+        changeText(field.value);
+        return;
+      }
+    } catch { /* Fall back to the textarea selection API. */ }
+    field.setRangeText(insertion, field.selectionStart, field.selectionEnd, 'end');
+    const caret = field.selectionStart;
+    changeText(field.value);
+    field.setSelectionRange(caret, caret);
+  }
+
+  // Mobile keyboards can send beforeinput without a physical keydown.
+  useEffect(() => {
+    const field = editor.current;
+    if (!field) return;
+    const beforeInput = (event: InputEvent) => {
+      if (event.isComposing || !event.cancelable) return;
+      if (event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak') {
+        event.preventDefault();
+        insertWritingBreak(true);
+      }
+    };
+    field.addEventListener('beforeinput', beforeInput);
+    return () => field.removeEventListener('beforeinput', beforeInput);
+  });
+
   useEffect(() => {
     try { localStorage.setItem('writing-text-size', String(textSize)); } catch { /* Writing works without storage. */ }
   }, [textSize]);
@@ -194,6 +226,11 @@ export function DangerousWriting() {
       <button type="button" onClick={() => void copyText()} className="text-[10px] text-gray-300 hover:text-gray-500 focus-visible:text-gray-600 focus-visible:outline-2 focus-visible:outline-blue-500">Copy text so far</button>
     </div> : <div className="writing-paper p-5">
       <textarea ref={editor} aria-label="Dangerous writing text" value={text} onChange={event => changeText(event.target.value)} rows={14} spellCheck={false}
+        onKeyDown={event => {
+          if (event.key !== 'Enter' || event.nativeEvent.isComposing || event.keyCode === 229) return;
+          event.preventDefault();
+          insertWritingBreak(!event.shiftKey);
+        }}
         placeholder="Stuck on what to say next? Start writing and don't stop — you might be surprised by what you come up with."
         className={`dangerous-writing-editor w-full resize-y rounded-xl border border-gray-200 p-4 text-lg leading-relaxed placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-100 ${danger > 0.55 ? 'dangerous-writing-shake' : ''}`}
         style={{ fontSize: `${textSize}px`, color: danger > 0 ? `rgb(${Math.round(31 + 189 * danger)}, ${Math.round(41 - 3 * danger)}, ${Math.round(55 - 17 * danger)})` : undefined, opacity: 1 - danger * 0.8, animationDuration: `${0.35 - danger * 0.23}s` }} />

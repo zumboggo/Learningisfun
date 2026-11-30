@@ -151,4 +151,39 @@ describe('Dangerous Writing', () => {
     expect(timer).toHaveClass('writing-clock-quiet');
   });
 
+  it('uses Enter for paragraphs and Shift+Enter for lines, preserving both when copied', async () => {
+    render(<DangerousWriting />);
+    write('First paragraph');
+    fireEvent.keyDown(input(), { key: 'Enter' });
+    expect(input()).toHaveValue('First paragraph\n\n');
+    write('First paragraph\n\nSecond paragraph');
+    fireEvent.keyDown(input(), { key: 'Enter', shiftKey: true });
+    expect(input()).toHaveValue('First paragraph\n\nSecond paragraph\n');
+    advance(5000);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy text so far' })));
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('First paragraph\n\nSecond paragraph\n');
+  });
+
+  it('inserts a paragraph at the selection and ignores Enter used to confirm IME text', () => {
+    render(<DangerousWriting />);
+    write('Before selected after');
+    const field = input() as HTMLTextAreaElement;
+    field.setSelectionRange(6, 15);
+    fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
+    expect(field).toHaveValue('Before selected after');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(field).toHaveValue('Before\n\n after');
+    expect(field.selectionStart).toBe(8);
+  });
+
+  it('supports mobile paragraph input and refuses edits after the deadline', () => {
+    render(<DangerousWriting />);
+    write('Mobile');
+    fireEvent(input(), new InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType: 'insertLineBreak' }));
+    expect(input()).toHaveValue('Mobile\n\n');
+    vi.setSystemTime(Date.now() + 6000);
+    fireEvent.keyDown(input(), { key: 'Enter' });
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
 });
