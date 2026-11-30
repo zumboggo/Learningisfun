@@ -3424,7 +3424,7 @@
           ]
         ],
         "model": "Source · Part Two, original paraphrase: The caravan must go around boulders, take longer routes through rocky areas, and seek firmer sand when the animals cannot travel safely.\n\nDetail → meaning: The route changes when the ground becomes difficult → desire alone cannot control the journey; progress requires responding to conditions.\n\nComplete model: The desert can symbolize limits on personal control. Coelho repeatedly interrupts the caravan’s route with physical obstacles, so the landscape turns the wish to reach a destination into a need to adapt. A meaningful goal may require changing the method, not abandoning the goal.\n\nThe memorable mistake: “The desert is difficult because it symbolizes difficulty.” The sentence has walked in a circle. Repair it by naming a detail and explaining why it supports your meaning.",
-        "sourceUrl": "https://lifeplus.instructure.com/courses/21695/assignments/784841",
+        "sourceUrl": "https://www.harperreach.com/products/collins-readers-the-alchemist-paulo-coelho-9780007155668/",
         "questions": [
           {
             "prompt": "Which explanation connects a concrete detail to symbolic meaning?",
@@ -3474,7 +3474,8 @@
               ]
             }
           }
-        ]
+        ],
+        "teachFirst": true
       },
       {
         "title": "Let the same evidence face two ways",
@@ -3499,7 +3500,7 @@
           ]
         ],
         "model": "Reading A · obstacle: Boulders interrupt the route → the desert exposes how little control travelers have.\n\nReading B · teacher: The caravan responds by changing routes and finding firmer ground → the desert requires observation and flexible action.\n\nOne move missing: Claim: the desert can teach practical humility. Evidence: on unsafe salty ground, drivers carry the loads themselves before reloading the camels. Your move: explain how that action supports the claim.\n\nCompare, do not list: A explains the danger; B explains the response. Together they suggest that growth involves recognizing limits and learning how to act within them. This is a supported interpretation, not a rule that all suffering is helpful.",
-        "sourceUrl": "https://lifeplus.instructure.com/courses/21695/assignments/784841",
+        "sourceUrl": "https://www.harperreach.com/products/collins-readers-the-alchemist-paulo-coelho-9780007155668/",
         "questions": [
           {
             "prompt": "After your rehearsal, what makes the “teacher” reading defensible?",
@@ -3562,7 +3563,8 @@
           "path": "lessons/alchemist-two-readings-v1.webp",
           "alt": "One desert scene is examined from two perspectives: rocks block a caravan, while an attentive traveler finds a route around the same rocks. The detail supports both obstacle and learning interpretations.",
           "caption": "Follow the same rocks into both close-ups. What obstructs the travelers also demands observation and adaptation. This is a teaching illustration, not a literal claim that the desert intends to teach."
-        }
+        },
+        "teachFirst": true
       },
       {
         "title": "Track a shift, then qualify your claim",
@@ -3591,7 +3593,7 @@
           ]
         ],
         "model": "Early moment · brief quotation: At the caravan’s departure, the leader calls the desert a “capricious lady.” Capricious means unpredictable. The human description presents the landscape as a powerful presence whose behavior travelers cannot command.\n\nLater moment · original paraphrase: After trying the Englishman’s books, Santiago returns to observing the desert and caravan. He recognizes that different people learn in different ways.\n\nInterpretive shift: The early warning emphasizes exposure to an unpredictable power; the later observation emphasizes attention as a way of learning. The desert remains demanding, but Santiago’s relationship with it becomes more active.\n\nQualified claim: Coelho develops the desert from a threatening unknown into a demanding place of learning, suggesting that pursuing a purpose requires attentive adaptation as well as desire.\n\nEssay bridge: This lesson practices R.1, R.2, R.4 and W.1 in a small paragraph. Your full essay still needs evidence across several moments, quotations and MLA citations from your edition, and one credible outside source. These lesson models are not that outside source.",
-        "sourceUrl": "https://lifeplus.instructure.com/courses/21695/assignments/784841",
+        "sourceUrl": "https://www.harperreach.com/products/collins-readers-the-alchemist-paulo-coelho-9780007155668/",
         "questions": [
           {
             "prompt": "What does analyzing “capricious” add beyond saying “the desert is dangerous”?",
@@ -3645,7 +3647,8 @@
               "sample": "By shifting attention from the leader’s warning to Santiago’s observation, Coelho suggests that uncertainty can become a source of learning when a traveler responds attentively."
             }
           }
-        ]
+        ],
+        "teachFirst": true
       }
     ],
     "final": {
