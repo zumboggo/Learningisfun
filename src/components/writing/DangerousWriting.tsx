@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/common/Button';
 import './dangerous-writing.css';
+import { centerWritingCaret } from './typewriter-scroll';
 
 const DURATIONS = [1, 3, 5, 8, 10, 15, 20];
 const IDLE_LIMIT = 5000;
 type Phase = 'ready' | 'writing' | 'lost' | 'complete';
 
 export function DangerousWriting() {
+  const [textSize, setTextSize] = useState(() => {
+    try { const saved = Number(localStorage.getItem('writing-text-size')); return saved >= 16 && saved <= 28 ? saved : 19; } catch { return 19; }
+  });
   const [focused, setFocused] = useState(false);
   const page = useRef<HTMLElement>(null);
   const [minutes, setMinutes] = useState(5);
@@ -17,6 +21,27 @@ export function DangerousWriting() {
   const [copyMessage, setCopyMessage] = useState('');
   const session = useRef({ phase: 'ready' as Phase, end: 0, lastInput: 0 });
   const editor = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    try { localStorage.setItem('writing-text-size', String(textSize)); } catch { /* Writing works without storage. */ }
+  }, [textSize]);
+
+  useEffect(() => {
+    const field = editor.current;
+    if (!field) return;
+    let frame = 0;
+    const center = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        field.style.paddingBottom = `${field.clientHeight / 2}px`;
+        centerWritingCaret(field);
+      });
+    };
+    center();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(center) : null;
+    observer?.observe(field);
+    return () => { cancelAnimationFrame(frame); observer?.disconnect(); };
+  }, [text, textSize, focused, phase]);
 
   useEffect(() => {
     if (!focused) return;
@@ -146,6 +171,11 @@ export function DangerousWriting() {
     <button type="button" className="writing-fullscreen-button" aria-label={focused ? 'Exit full screen' : 'Enter full screen'} title={focused ? 'Exit full screen (Esc)' : 'Full screen'} onClick={() => void toggleFullscreen()}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={focused ? 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5' : 'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5'} /></svg>
     </button>
+    <div className="writing-size-controls" role="group" aria-label="Writing text size">
+      <button type="button" aria-label="Decrease text size" disabled={textSize <= 16} onClick={() => setTextSize(size => Math.max(16, size - 1))}>A−</button>
+      <span aria-live="polite">{textSize}px</span>
+      <button type="button" aria-label="Increase text size" disabled={textSize >= 28} onClick={() => setTextSize(size => Math.min(28, size + 1))}>A+</button>
+    </div>
     <div className="writing-toolbar flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 p-5 pr-16">
       <div><h2 className="text-lg font-bold">Dangerous Writing</h2><p className="mt-1 text-sm text-gray-500">Keep writing. A five-second pause ends your attempt.</p></div>
       {phase === 'complete' ? <div className="flex gap-2"><Button onClick={() => void copyText()}>Copy Text</Button><Button variant="secondary" onClick={downloadText}>Download text</Button></div> :
@@ -155,7 +185,7 @@ export function DangerousWriting() {
     </div>
     <div className="writing-clock-row flex items-center justify-between px-5 pt-4 text-sm text-gray-500">
       <span role="status" className="writing-status">{phase === 'ready' ? 'Your first keystroke starts the timer.' : phase === 'complete' ? 'You made it! Your writing is safe to edit and copy.' : phase === 'lost' ? 'Session ended' : idle >= 3000 ? 'Keep typing!' : 'Keep going — one thought at a time.'}</span>
-      <span role="timer" aria-label="Time remaining" className="writing-clock ml-3 shrink-0 font-sans text-3xl font-light leading-none tracking-[-0.07em] tabular-nums">{String(Math.floor(seconds / 60)).padStart(2, '0')}<span className="mx-[0.02em] text-gray-300">:</span>{String(seconds % 60).padStart(2, '0')}</span>
+      <span role="timer" aria-label="Time remaining" className={`writing-clock ${phase === 'writing' && idle < 1200 ? 'writing-clock-quiet' : ''} ml-3 shrink-0 font-sans text-3xl font-light leading-none tracking-[-0.07em] tabular-nums`}>{String(Math.floor(seconds / 60)).padStart(2, '0')}<span className="mx-[0.02em]">:</span>{String(seconds % 60).padStart(2, '0')}</span>
     </div>
     <div className="writing-warning mx-5 mt-3 h-1 overflow-hidden rounded-full bg-gray-100" aria-hidden="true"><div className="h-full bg-red-500 transition-[width] duration-75" style={{ width: `${danger * 100}%` }} /></div>
     {phase === 'lost' ? <div className="flex min-h-80 flex-col items-center justify-center gap-5 px-5 py-12 text-center">
@@ -166,7 +196,7 @@ export function DangerousWriting() {
       <textarea ref={editor} aria-label="Dangerous writing text" value={text} onChange={event => changeText(event.target.value)} rows={14} spellCheck={false}
         placeholder="Stuck on what to say next? Start writing and don't stop — you might be surprised by what you come up with."
         className={`dangerous-writing-editor w-full resize-y rounded-xl border border-gray-200 p-4 text-lg leading-relaxed placeholder:text-gray-400 focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-100 ${danger > 0.55 ? 'dangerous-writing-shake' : ''}`}
-        style={{ color: danger > 0 ? `rgb(${Math.round(31 + 189 * danger)}, ${Math.round(41 - 3 * danger)}, ${Math.round(55 - 17 * danger)})` : undefined, opacity: 1 - danger * 0.8, animationDuration: `${0.35 - danger * 0.23}s` }} />
+        style={{ fontSize: `${textSize}px`, color: danger > 0 ? `rgb(${Math.round(31 + 189 * danger)}, ${Math.round(41 - 3 * danger)}, ${Math.round(55 - 17 * danger)})` : undefined, opacity: 1 - danger * 0.8, animationDuration: `${0.35 - danger * 0.23}s` }} />
       <div className="writing-footer mt-3 flex items-center justify-between gap-3"><span className="text-xs text-gray-400">{wordCount} {wordCount === 1 ? 'word' : 'words'}</span>{phase === 'complete' && <Button variant="secondary" onClick={restart}>Start another session</Button>}</div>
     </div>}
     {copyMessage && <p role="status" className="px-5 pb-4 text-sm text-gray-500">{copyMessage}</p>}

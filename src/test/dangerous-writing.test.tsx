@@ -8,6 +8,7 @@ const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
 describe('Dangerous Writing', () => {
   beforeEach(() => {
+    localStorage.clear();
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-09-23T00:00:00Z'));
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockResolvedValue(undefined) } });
@@ -118,6 +119,36 @@ describe('Dangerous Writing', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.getByRole('region', { name: 'Dangerous Writing' })).not.toHaveClass('dangerous-writing-focus');
     expect(input()).toHaveValue('Keep my words');
+  });
+
+  it('changes and remembers text size across fullscreen and remounts without changing the draft', async () => {
+    const view = render(<DangerousWriting />);
+    write('Keep my draft');
+    fireEvent.click(screen.getByRole('button', { name: 'Increase text size' }));
+    expect(input()).toHaveStyle({ fontSize: '20px' });
+    expect(input()).toHaveValue('Keep my draft');
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Enter full screen' })));
+    expect(input()).toHaveStyle({ fontSize: '20px' });
+    view.unmount();
+    render(<DangerousWriting />);
+    expect(input()).toHaveStyle({ fontSize: '20px' });
+    for (let i = 0; i < 20; i++) fireEvent.click(screen.getByRole('button', { name: 'Decrease text size' }));
+    expect(input()).toHaveStyle({ fontSize: '16px' });
+    expect(screen.getByRole('button', { name: 'Decrease text size' })).toBeDisabled();
+  });
+
+  it('softens the visible timer during typing and restores it after a brief pause', () => {
+    render(<DangerousWriting />);
+    const timer = screen.getByRole('timer');
+    expect(timer).not.toHaveClass('writing-clock-quiet');
+    write('First thought');
+    expect(timer).toHaveClass('writing-clock-quiet');
+    expect(timer).toHaveTextContent('05:00');
+    advance(1250);
+    expect(timer).not.toHaveClass('writing-clock-quiet');
+    expect(timer).toHaveTextContent('04:59');
+    write('First thought continues');
+    expect(timer).toHaveClass('writing-clock-quiet');
   });
 
 });
