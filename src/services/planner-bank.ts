@@ -22,6 +22,10 @@ export function prepareWeeklyBank(data: WeeklyPlanData): WeeklyPlanData {
   next.weeklyResources ||= [];
   // Keep legacy IDs and lesson completion while updating the reusable label.
   for (const slot of [...next.weeklyResources, ...next.lessons.flatMap(lesson => [...(lesson.slots || []), ...(lesson.overflow || [])])]) {
+    if (slot.kind === 'activity' && /^show call$/i.test(slot.title.trim())) {
+      slot.title = 'Peer Review';
+      slot.isRoutine = true;
+    }
     if (slot.kind === 'activity' && /^game episode$/i.test(slot.title.trim())) {
       slot.title = 'Episode';
       slot.isRoutine = true;

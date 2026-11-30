@@ -13,17 +13,17 @@ it('keeps Text Discussion, Student Presentations and Episode visible and other r
  expect(game).toBeVisible();
  expect(game.closest('details')).toBeNull();
  expect(game.closest('[draggable]')).toHaveAttribute('draggable','true');
- const other=screen.getByText('Text Rendering',{exact:true});
+ const other=screen.getByText('Peer Review',{exact:true});
  const details=other.closest('details')!;
  expect(details).not.toHaveAttribute('open');
  expect(other.closest('[draggable]')).toHaveAttribute('draggable','true');
  fireEvent.click(details.querySelector('summary')!);
  details.open=true;
- fireEvent.click(screen.getByRole('button',{name:'Add Text Rendering to a lesson'}));
- expect(place).toHaveBeenCalledWith(expect.objectContaining({title:'Text Rendering'}));
+ fireEvent.click(screen.getByRole('button',{name:'Add Peer Review to a lesson'}));
+ expect(place).toHaveBeenCalledWith(expect.objectContaining({title:'Peer Review'}));
 });
 it('reveals matching optional routines when searching',()=>{
  render(<PlannerResourceTray resources={[]} week="2026-09-21" lessons={[]} onSelect={()=>{}} onAdd={()=>{}} items={routineNames.map(name=>({...routineSlot(name),course:'WL'}))}/>);
- fireEvent.change(screen.getByLabelText('Search weekly resources'),{target:{value:'Microlabs'}});
- expect(screen.getByText('Microlabs',{exact:true}).closest('details')).toHaveAttribute('open');
+ fireEvent.change(screen.getByLabelText('Search weekly resources'),{target:{value:'Experiments'}});
+ expect(screen.getByText('Experiments',{exact:true}).closest('details')).toHaveAttribute('open');
 });
