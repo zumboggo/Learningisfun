@@ -8,6 +8,7 @@ const words = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,
 export function plannerBankChoices(items: WeeklyResource[], resources: UnitResource[]) {
   const texts = [...items, ...resources.map(resourceSlot)].filter(item => resourceCategory(item) === 'text');
   const visible = (item: LessonSlot, course?: string) => {
+    if (item.kind === 'activity' && /^copywork analysis$/i.test(item.title.trim()) && !item.url && !item.existingTextId) return false;
     if (item.kind === 'presentation' && item.optional) return false;
     if (resourceCategory(item) !== 'activity' || isQuiz(item)) return true;
     const description = `${item.title} ${item.content}`;
