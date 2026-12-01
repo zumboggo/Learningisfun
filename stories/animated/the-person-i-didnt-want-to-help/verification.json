@@ -1,0 +1,15 @@
+{
+  "routes": 48,
+  "allOptions": 11,
+  "choicesPerRoute": 5,
+  "words": {
+    "min": 758,
+    "max": 789
+  },
+  "replayAndCallbacks": true,
+  "sourceConnectionsAllRoutes": true,
+  "quizMaximum": 100,
+  "threeCorrectPass": true,
+  "firstPerson": true,
+  "noOpeningVideo": true
+}

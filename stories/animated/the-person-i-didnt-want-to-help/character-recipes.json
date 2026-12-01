@@ -1,0 +1,100 @@
+[
+  {
+    "id": "Ezra",
+    "name": "Ezra · innkeeper",
+    "palette": {
+      "skin": "#b77e57",
+      "hair": "#4c3931",
+      "shirt": "#7c6952"
+    },
+    "appearance": {
+      "age": "elder",
+      "hair": "cropped",
+      "facialHair": "full",
+      "outfit": "tunic",
+      "face": "broad",
+      "eyes": "gentle"
+    },
+    "version": 1,
+    "finish": "polished",
+    "provenance": "Original supporting figure in a dramatization of Luke 10; generic stylized period clothing, no historical likeness."
+  },
+  {
+    "id": "Samaritan",
+    "name": "The Samaritan",
+    "palette": {
+      "skin": "#b88661",
+      "hair": "#322c29",
+      "shirt": "#67734e"
+    },
+    "appearance": {
+      "age": "adult",
+      "hair": "swept",
+      "facialHair": "full",
+      "outfit": "robe",
+      "face": "lean",
+      "eyes": "gentle"
+    },
+    "version": 1,
+    "finish": "polished",
+    "provenance": "Original supporting figure in a dramatization of Luke 10; generic stylized period clothing, no historical likeness."
+  },
+  {
+    "id": "Traveller",
+    "name": "The injured traveller",
+    "palette": {
+      "skin": "#ba8c69",
+      "hair": "#3d3029",
+      "shirt": "#c7b694"
+    },
+    "appearance": {
+      "age": "adult",
+      "hair": "tousled",
+      "outfit": "tunic",
+      "face": "oval",
+      "eyes": "narrow"
+    },
+    "version": 1,
+    "finish": "polished",
+    "provenance": "Original supporting figure in a dramatization of Luke 10; generic stylized period clothing, no historical likeness."
+  },
+  {
+    "id": "Mara",
+    "name": "Mara · guest",
+    "palette": {
+      "skin": "#ba8b65",
+      "hair": "#382e2b",
+      "shirt": "#765568"
+    },
+    "appearance": {
+      "age": "adult",
+      "hair": "bun",
+      "outfit": "robe",
+      "face": "angular",
+      "eyes": "keen"
+    },
+    "version": 1,
+    "finish": "polished",
+    "provenance": "Original supporting figure in a dramatization of Luke 10; generic stylized period clothing, no historical likeness."
+  },
+  {
+    "id": "Aquinas",
+    "name": "Thomas Aquinas",
+    "palette": {
+      "skin": "#dfb58c",
+      "hair": "#49372b",
+      "shirt": "#eee8db",
+      "trim": "#272622"
+    },
+    "appearance": {
+      "age": "adult",
+      "hair": "cropped",
+      "outfit": "robe",
+      "face": "broad",
+      "eyes": "gentle"
+    },
+    "version": 1,
+    "finish": "polished",
+    "provenance": "Original stylized Dominican teacher; generic ivory robe, not a historical portrait or exact reconstruction of habit."
+  }
+]

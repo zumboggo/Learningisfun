@@ -1,0 +1,13 @@
+{
+  "method": "Built-in ImageGen",
+  "images": [
+    {
+      "file": "inn-v1.webp",
+      "prompt": "Use case historical-scene. Empty 16:9 landscape stage background for an animated high-school ethical story. A modest roadside inn courtyard on the Jerusalem to Jericho road, first century CE: rough local limestone walls with plaster patches, flat timber and reed roof on side room, simple open doorway, clay water jars and folded blankets at far edges, low dry hills beyond. Broad clear earthen foreground for animated actors, eye-level camera. Watercolour medium with crisp readable webcomic outlines and subtle Art Nouveau flowing contour rhythm in natural shapes only, NOT Art Nouveau objects or architecture. Warm sandstone, olive green, dusky plum, cream palette, late afternoon gentle light. No people, animals, writing, icons, halos, modern objects, later medieval arches or grand architecture. Historically informed imagined scene."
+    },
+    {
+      "file": "study-v1.webp",
+      "prompt": "Create a second EMPTY landscape stage background in exactly the watercolor, crisp webcomic contour, warm sandstone/olive/dusky plum/cream art direction of the reference image. Change setting entirely: a modest Dominican study courtyard in Italy circa 1270, stone colonnade at far left with simple rounded arches, plain white plaster wall, a wooden writing desk at far right edge holding a closed bound book and quill, small olive tree beyond a low wall. Broad open uncluttered foreground for animated actors, eye-level 16:9 composition. Gentle morning light, tactile watercolor paper and subtle flowing contours. NO people, text, halos, modern objects, renaissance ornament or grand cathedral. Not a reconstruction of an identified building. Reference image is style only."
+    }
+  ]
+}

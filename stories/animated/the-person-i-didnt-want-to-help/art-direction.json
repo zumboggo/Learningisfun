@@ -1,0 +1,11 @@
+{
+  "seed": 2026120102,
+  "medium": "watercolour",
+  "treatment": "webcomics",
+  "influence": "Art Nouveau contour rhythms",
+  "palette": "sandstone, olive green, dusky plum, cream",
+  "history": "Five local art records inspected, spanning succession, plague and camel episodes; previous acrylic excluded and recent American comics/manhua/Bauhaus omitted from draw. Cross-series history unavailable.",
+  "draw": "Python Random(2026120102); medium choice among watercolour/ink/woodcut/oil/ballpoint pen; treatment weights clear-line comics 2, webcomics 2, storybook 2; influence choice Art Nouveau/Japanese woodblock/Mexican relief.",
+  "constraints": "No period-inappropriate Art Nouveau objects; broad empty foreground; actors use current shared polished vector builder. Generic historic costumes and views, not exact portraits.",
+  "reference": "Second background uses first as style reference."
+}

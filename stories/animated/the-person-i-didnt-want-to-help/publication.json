@@ -1,0 +1,25 @@
+{
+  "id": "the-person-i-didnt-want-to-help",
+  "title": "The Person I Didn’t Want to Help",
+  "status": "published-assigned",
+  "version": 1,
+  "versionId": "a0ea95ed72e53b2d8103c703e283f8e1",
+  "bytes": 829942,
+  "publishedBytesVerified": true,
+  "privatePreviewVerified": true,
+  "previewUrl": "https://zumboggo.github.io/Learningisfun/#/game/story-preview/the-person-i-didnt-want-to-help",
+  "teacherReadVerified": true,
+  "studentLibraryAndPackageVerified": true,
+  "noStudentAttemptsCreated": true,
+  "existingAssignmentsPreserved": true,
+  "assignments": [
+    {
+      "classId": "e24ec8d9-21d7-4c32-a30e-08655c2f4e65",
+      "courseName": "Ethics and Leadership",
+      "date": "2026-12-04",
+      "releaseAt": "2026-11-27T00:00:00.000Z",
+      "assignmentId": "1f5cd3a04b3a946795f163d7f0b89fa4",
+      "playUrl": "https://zumboggo.github.io/Learningisfun/#/game/play/1f5cd3a04b3a946795f163d7f0b89fa4"
+    }
+  ]
+}

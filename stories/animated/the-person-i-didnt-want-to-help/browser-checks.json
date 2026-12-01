@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-01",
+  "privatePreview": true,
+  "desktopViewport": [
+    1280,
+    850
+  ],
+  "phoneViewport": [
+    390,
+    844
+  ],
+  "noticeAndContext": true,
+  "choiceReadability": true,
+  "pausedEmbarrassedReaction": true,
+  "careHandover": true,
+  "aquinasScene": true,
+  "liveQuiz": "4/4; 100/100; Complete",
+  "taxiFallbacks": true,
+  "videoPlaybackVerified": false,
+  "viewportReset": true,
+  "zipRoundTrip": true,
+  "automatedRoutes": 48,
+  "focusedTests": 27,
+  "typescript": true,
+  "productionBuild": true
+}
