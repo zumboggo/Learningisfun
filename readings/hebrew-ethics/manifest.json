@@ -1,0 +1,44 @@
+{
+  "series": "Hebrew Contributions to Ethics and Morality",
+  "classId": "e24ec8d9-21d7-4c32-a30e-08655c2f4e65",
+  "teacherId": "6a7bc5ea003e7aecc810",
+  "timezone": "Asia/Shanghai",
+  "weekOf": "2026-11-30",
+  "readingEstimate": "About 20 minutes per reading",
+  "parts": [
+    {
+      "part": 1,
+      "id": "hebrew-ethics-2026-part-1",
+      "title": "A Holy People: Why the Law Reached into Everything",
+      "voice": "A",
+      "date": "2026-12-04",
+      "assignedAt": "2026-12-01T00:00:00+08:00",
+      "wordCount": 1510,
+      "file": "part-1.md",
+      "sha256": "2c07b26f5900adb83de9db1a1c2378b1573074d142d1944f590c4b1903bdc8a8",
+      "images": [
+        "images/01.png",
+        "images/02.png",
+        "images/03.png",
+        "images/04.png"
+      ]
+    },
+    {
+      "part": 2,
+      "id": "hebrew-ethics-2026-part-2",
+      "title": "When the Land Comes Back: Debt, Freedom, and Jubilee",
+      "voice": "A",
+      "date": "2026-12-04",
+      "assignedAt": "2026-12-01T00:00:00+08:00",
+      "wordCount": 1551,
+      "file": "part-2.md",
+      "sha256": "4480ddf4031b3aa22ab0ff1d0a7a26f1abf1e87821298ee3e5bebce8225acff5",
+      "images": [
+        "images/05.png",
+        "images/06-v2.png",
+        "images/07.png",
+        "images/08.png"
+      ]
+    }
+  ]
+}

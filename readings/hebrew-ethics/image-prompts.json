@@ -1,0 +1,46 @@
+{
+  "method": "Built-in ImageGen",
+  "images": [
+    {
+      "id": 1,
+      "prompt": "Ruth gleaning barley at the field edge near Bethlehem; early Iron Age southern Levant. Painterly ink and watercolor, warm ochre and dusty teal; no text, halos or modern objects.",
+      "file": "images/01.png"
+    },
+    {
+      "id": 2,
+      "prompt": "Use case: historical-scene. One landscape illustration for a high-school historical reading. Painterly ink and watercolor, warm ochre, dusty teal and natural linen palette, serious graphic novel realism, rich atmospheric composition. Close view of an ancient Judean market stall: an olive-brown skinned merchant carefully weighs grain with a simple beam balance and stone weights while a plainly dressed woman watches, open hands, earthenware jars, stone village background. Honest measures as ordinary holiness. Historically grounded imaginative reconstruction, not fake archaeological evidence. No text, lettering, watermark, halos, or anachronisms.",
+      "file": "images/02.png"
+    },
+    {
+      "id": 3,
+      "prompt": "Use case: historical-scene. One landscape illustration for a high-school historical reading. Painterly ink and watercolor, warm ochre, dusty teal and natural linen palette, serious graphic novel realism, rich atmospheric composition. A lone healthy goat led gently by a plainly dressed attendant away from a distant ancient Israelite encampment into the dry Judean wilderness, immense pale rocky landscape and winding path, sense of burdens carried away. Leviticus 16 imagined scapegoat ritual. No demon, no blood, no cliff, no violence. Historically grounded imaginative reconstruction, not fake archaeological evidence. No text, lettering, watermark, halos, or anachronisms.",
+      "file": "images/03.png"
+    },
+    {
+      "id": 4,
+      "prompt": "Use case: historical-scene. One landscape illustration for a high-school historical reading. Painterly ink and watercolor, warm ochre, dusty teal and natural linen palette, serious graphic novel realism, rich atmospheric composition. An ancient Judean household rests together in a shaded stone courtyard on the Sabbath: adult men and women, an older woman, a child and a visiting laborer share quiet rest, a donkey rests nearby, unused farm tools against wall. Human dignity and cessation of work, not luxury. No candles or later ritual accessories. Historically grounded imaginative reconstruction, not fake archaeological evidence. No text, lettering, watermark, halos, or anachronisms.",
+      "file": "images/04.png"
+    },
+    {
+      "id": 5,
+      "prompt": "Use case: historical-scene. One landscape illustration for a high-school historical reading. Painterly ink and watercolor, warm ochre, dusty teal and natural linen palette, serious graphic novel realism, rich atmospheric composition. An imagined Iron Age Judean farming couple and adolescent daughter stand beside their almost empty grain storage jars, a small handful of barley in the father's open palm, dry terraced fields visible through doorway. Compassionate intimate view of failed harvest, no exaggerated misery, no modern objects. Historically grounded imaginative reconstruction, not fake archaeological evidence. No text, lettering, watermark, halos, or anachronisms.",
+      "file": "images/05.png"
+    },
+    {
+      "id": 6,
+      "prompt": "Use case historical-scene. One landscape painterly ink and watercolor illustration, warm ochre and dusty teal. Old Babylonian period circa 1650 BCE: small local official in plain fringed wool robe stands to announce a release of specified debts to six ordinary farmers, seated scribe with small clay tablet in foreground. Intimate plain undecorated mud-brick courtyard, only blank mud plaster wall and one date palm behind people. NO monumental gate, NO blue glazed bricks, NO Ishtar Gate, NO later Neo-Babylonian buildings, NO written text, no letters, no modern items. Emotion of relief and attention. Imagined historical reconstruction for high-school reading.",
+      "file": "images/06-v2.png",
+      "revisionReason": "Removed anachronistic Neo-Babylonian glazed gate from earlier candidate."
+    },
+    {
+      "id": 7,
+      "prompt": "Use case: historical-scene. One landscape illustration for a high-school historical reading. Painterly ink and watercolor, warm ochre, dusty teal and natural linen palette, serious graphic novel realism, rich atmospheric composition. Imagined ancient Judean Jubilee proclamation: foreground adult with olive-brown skin in plain woven robe blows a curved ram's horn on a hillside above terraced fields; a modest farming family walks home toward an ancestral stone house in middle distance. Dawn ochre light, expansive hopeful landscape, no modern flags or religious symbols. Historically grounded imaginative reconstruction, not fake archaeological evidence. No text, lettering, watermark, halos, or anachronisms.",
+      "file": "images/07.png"
+    },
+    {
+      "id": 8,
+      "prompt": "Use case: historical-scene. One landscape illustration for a high-school historical reading. Painterly ink and watercolor, warm ochre, dusty teal and natural linen palette, serious graphic novel realism, rich atmospheric composition. Jerusalem early sixth century BCE, imagined scene illustrating Jeremiah 34: a formerly enslaved adult man and woman with small bundles pause at a stone gateway as a wealthy householder and guards block their departure. Their freedom is being revoked. Somber restrained faces, no chains or violence, period plain tunics, no Roman armor. Composition conveys power and broken promise. Historically grounded imaginative reconstruction, not fake archaeological evidence. No text, lettering, watermark, halos, or anachronisms.",
+      "file": "images/08.png"
+    }
+  ]
+}

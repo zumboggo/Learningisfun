@@ -1,0 +1,39 @@
+{
+  "className": "Ethics and Leadership",
+  "section": "Section 1",
+  "verifiedAt": "2026-12-01T03:40:36.015Z",
+  "readings": [
+    {
+      "part": 1,
+      "title": "A Holy People: Why the Law Reached into Everything",
+      "textId": "hebrew-ethics-2026-part-1",
+      "date": "2026-12-04",
+      "voice": "A",
+      "wordCount": 1510,
+      "images": 4,
+      "paragraphs": 39,
+      "url": "https://zumboggo.github.io/Learningisfun/#/discussions/texts/hebrew-ethics-2026-part-1/e24ec8d9-21d7-4c32-a30e-08655c2f4e65"
+    },
+    {
+      "part": 2,
+      "title": "When the Land Comes Back: Debt, Freedom, and Jubilee",
+      "textId": "hebrew-ethics-2026-part-2",
+      "date": "2026-12-04",
+      "voice": "A",
+      "wordCount": 1551,
+      "images": 4,
+      "paragraphs": 44,
+      "url": "https://zumboggo.github.io/Learningisfun/#/discussions/texts/hebrew-ethics-2026-part-2/e24ec8d9-21d7-4c32-a30e-08655c2f4e65"
+    }
+  ],
+  "weekOf": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "studentReleaseAt": "2026-11-27T08:00:00+08:00",
+  "qualityChecks": [
+    "Source hashes and ordered paragraphs match",
+    "Published status and class assignments read back",
+    "All eight private images fetched through authenticated reading-image action",
+    "Four distinct illustrations per reading",
+    "1510 and 1551 words of student prose; no appended tasks"
+  ]
+}
