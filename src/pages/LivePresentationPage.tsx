@@ -35,7 +35,7 @@ export function LivePresentationPage() {
   const submit = async () => {
     if (!sessionId || !answer.trim()) return;
     setBusy(true); setError(''); editing.current = false;
-    try { await submitLiveAnswer(sessionId, answer); setRevising(false); await refresh(); }
+    try { await submitLiveAnswer(sessionId, answer); setRevising(false); if(state?.isTeacher)setAnswer(''); await refresh(); }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not submit your response.'); }
     finally { setBusy(false); }
   };
@@ -85,6 +85,12 @@ export function LivePresentationPage() {
         {state.exampleResponse&&<details className="writing-example"><summary>Example response</summary><Markdown preserveLineBreaks content={state.exampleResponse}/></details>}
       </header>
       {error&&<p role="alert" className="text-red-700">{error}</p>}
+      {question&&canSubmit&&<section className="my-5 rounded-xl border bg-white p-4 text-slate-900">
+        <h2 className="mb-2 text-lg font-semibold">Add a teacher response</h2>
+        <p className="mb-3 text-sm text-slate-600">Each response adds a separate contribution. Students can see it when submissions are shared.</p>
+        <MarkdownPasteEditor label="Teacher response" rows={6} placeholder="Contribute a response to the discussion…" value={answer} onChange={setAnswer}/>
+        <Button className="mt-3" loading={busy} disabled={!answer.trim()} onClick={()=>void submit()}>Add response</Button>
+      </section>}
       {state.discussion&&<WritingDiscussionPanel classId={state.session.classId} sessionId={sessionId!} data={state.discussion} refresh={refresh}/>}
     </div>{editingPrompt&&<WritingPromptEditor prompt={promptDraft} setPrompt={setPromptDraft} example={exampleDraft} setExample={setExampleDraft} size={sizeDraft} setSize={setSizeDraft} busy={busy} error={error} onClose={closePromptEditor} onSave={()=>void savePrompt()}/>}</main>;
   }

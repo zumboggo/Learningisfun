@@ -683,13 +683,13 @@ export default async ({ req, res, error }) => {
       }
       const active = questions.find(q => q.$id === session.assignmentId) || (session.status==='published'?questions[0]:null);
       if (body.action === 'submitLiveAnswer') {
-        if (profile.role !== 'student' || !active || session.status !== 'active') return res.json({ error: 'No question is accepting answers' }, 403);
+        if ((!owns && profile.role !== 'student') || !active || session.status !== 'active') return res.json({ error: 'No question is accepting answers' }, 403);
         let config = {}; try { config = JSON.parse(active.selectedPassage || '{}'); } catch { /* invalid configuration */ }
         const answer = String(body.answer ?? '').trim();
         if (!answer || answer.length > 10000) return res.json({ error: 'Enter a valid answer' }, 400);
         if (config.type === 'mc' && (!/^\d+$/.test(answer) || Number(answer) < 0 || Number(answer) >= config.options.length)) return res.json({ error: 'Choose a valid answer' }, 400);
         const promptState = (() => { try { return JSON.parse(session.notesMarkdown || '{}'); } catch { return {}; } })();
-        const prior = await db.listDocuments(databaseId, 'discussion_answers', [Query.equal('questionId', active.$id), Query.equal('authorId', userId), Query.limit(1)]), now = new Date().toISOString();
+        const prior = owns ? { total: 0, documents: [] } : await db.listDocuments(databaseId, 'discussion_answers', [Query.equal('questionId', active.$id), Query.equal('authorId', userId), Query.limit(1)]), now = new Date().toISOString();
         if (prior.total && config.type !== 'paragraph' && !promptState.allowResubmission) return res.json({ error: 'This prompt accepts one response per student' }, 409);
         const data = { questionId: active.$id, authorId: userId, authorName: '', answerText: answer, createdAt: prior.documents[0]?.createdAt || now, updatedAt: now };
         if (prior.total) await db.updateDocument(databaseId, 'discussion_answers', prior.documents[0].$id, data); else await db.createDocument(databaseId, 'discussion_answers', ID.unique(), data);
@@ -706,7 +706,7 @@ export default async ({ req, res, error }) => {
       const allowResubmission = config.type === 'paragraph' || Boolean(promptState.allowResubmission);
       const promptSize = ['standard', 'large', 'extra-large'].includes(promptState.promptSize) ? promptState.promptSize : 'large';
       const discussion=await readingDiscussionAction({body:{action:'readReadingDiscussion',writingSessionId:session.$id},profile,userId,memberClassIds,db,databaseId});
-      return res.json({ discussion, session: clean({...session,publishedNotesMarkdown:session.status==='published'?writingArchive(session):''}), questions: owns ? questions.map(projectQuestion) : [], activeQuestion: active ? projectQuestion(active) : null, ownAnswer: myAnswer, answeredCount: answerResult.documents.length, enrolledCount: roster.total, mcCounts: owns || myAnswer ? mcCounts : [], reveal, responses: discussion.posts.filter(p=>!p.parentId).map(p=>({id:p.id,answer:p.content,label:p.label})), isTeacher: owns, allowResubmission, promptSize, exampleResponse: String(promptState.exampleResponse || '') });
+      return res.json({ discussion, session: clean({...session,publishedNotesMarkdown:session.status==='published'?writingArchive(session):''}), questions: owns ? questions.map(projectQuestion) : [], activeQuestion: active ? projectQuestion(active) : null, ownAnswer: myAnswer, answeredCount: answerResult.documents.filter(row=>row.authorId!==targetClass.teacherId).length, enrolledCount: roster.total, mcCounts: owns || myAnswer ? mcCounts : [], reveal, responses: discussion.posts.filter(p=>!p.parentId).map(p=>({id:p.id,answer:p.content,label:p.label})), isTeacher: owns, allowResubmission, promptSize, exampleResponse: String(promptState.exampleResponse || '') });
       });
     }
 

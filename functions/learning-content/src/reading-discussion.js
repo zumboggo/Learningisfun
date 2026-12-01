@@ -212,7 +212,7 @@ async function discussionAction({ body, profile, userId, memberClassIds, db, dat
   const queries = [Query.equal('workspaceId', workspaceId)];
   const rows = await list('reading_posts', queries);
   const unpack = r => ({ ...JSON.parse(r.dataJson), id: r.$id, authorId: r.authorId });
-  const roots=writing?await writingRoots(db,databaseId,writing):[];
+  const roots=writing?await writingRoots(db,databaseId,writing,cls.teacherId):[];
   const posts = [...roots.map(p=>({...p,...savedSettings.submissions?.[p.id]})),...rows.map(unpack)];
   const savePost=async(post,patch)=>{
     const {id,authorId,...data}=post;
@@ -384,7 +384,7 @@ async function discussionAction({ body, profile, userId, memberClassIds, db, dat
       :profile.role==='student'&&studentBallot?votingBallot(votingSession,userId,votingQuestions):undefined;
     if(body.action==='exportWritingResponses')return {prompt:writing.promptMarkdown,className:`${cls.courseName||''} · ${cls.name}`,date:writing.sessionDate,posts:posts.filter(p=>body.includeReplies||!p.parentId).map(p=>({id:p.id,parentId:p.parentId,label:p.label,content:p.content,createdAt:p.createdAt,...(body.includeNames?{name:p.teacher?'Teacher':people.find(person=>person.$id===p.authorId)?.name||'Unknown student'}:{})}))};
     return {
-      ...(writing?{discussionMode:config.discussionMode,studentsCanView:config.studentsCanView,canSubmit:eligible&&Boolean(writing.assignmentId)&&profile.role==='student',canReply:eligible&&config.discussionMode&&(teacher||config.studentsCanView)}:{}),
+      ...(writing?{discussionMode:config.discussionMode,studentsCanView:config.studentsCanView,canSubmit:eligible&&Boolean(writing.assignmentId)&&(teacher||profile.role==='student'),canReply:eligible&&config.discussionMode&&(teacher||config.studentsCanView)}:{}),
       ...(voting?{voting}:{}),
       curatedReady:true, ...(profile.role==='student'?{notebook:drafts.filter(d=>!d.publishedId).map(({id,content,draftId,updatedAt})=>({id,content,draftId,updatedAt})),publishedCount,assignments:(writing&&!config.studentsCanView?[]:rounds).flatMap(r=>r.assignments.filter(a=>a.studentId===userId).map(a=>({...a,roundId:r.id,createdAt:r.createdAt})))}:{}),
       ...(teacher?{rounds:rounds.map(round=>({...round,assignments:round.assignments.map(a=>a.status==='pending'&&!studentIds.includes(a.studentId)?{...a,status:'cancelled',cancelledReason:'Student left class'}:a)})),awaitingReplies:posts.filter(p=>!p.parentId&&p.category==='question'&&!p.withdrawn&&!p.hidden&&!posts.some(r=>r.parentId===p.id)).map(p=>p.id)}:{}),

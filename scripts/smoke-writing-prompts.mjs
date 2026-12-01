@@ -64,11 +64,17 @@ try {
  await student.invoke({action:'exportWritingResponses',writingSessionId:sessionId},403);
  const anonymous=await teacher.invoke({action:'exportWritingResponses',writingSessionId:sessionId,includeReplies:true});assert.equal(anonymous.posts.length,3);assert.ok(anonymous.posts.every(p=>!('name' in p)));
  const named=await teacher.invoke({action:'exportWritingResponses',writingSessionId:sessionId,includeNames:true});assert.equal(named.posts.length,2);assert.ok(named.posts.every(p=>p.name));
+ for(const answer of ['Teacher perspective one','Teacher perspective two'])await teacher.invoke({action:'submitLiveAnswer',sessionId,answer});
+ const teacherState=await teacher.invoke({action:'readLivePresentation',sessionId});
+ assert.equal(teacherState.answeredCount,2);
+ assert.equal(teacherState.discussion.canSubmit,true);
+ assert.equal((await read()).discussion.posts.filter(p=>p.teacher).length,2);
  await teacher.invoke({action:'setWritingDiscussionSettings',writingSessionId:sessionId,studentsCanView:false});
  assert.equal((await read()).discussion.posts.length,0);
  await peer.invoke({action:'postReadingDiscussion',writingSessionId:sessionId,parentId:root,content:'Hidden',requestId:'hidden'},403);
  await teacher.invoke({action:'controlLivePresentation',sessionId,command:'end'});
  await student.invoke({action:'submitLiveAnswer',sessionId,answer:'After closure'},403);
+ await teacher.invoke({action:'submitLiveAnswer',sessionId,answer:'After closure'},403);
  const finished=await db.getDocument(databaseId,'class_sessions',sessionId);
  assert.ok(finished.publishedNotesMarkdown.includes(`/presentations/${sessionId}/live`));
  assert.ok(!finished.publishedNotesMarkdown.includes('Final revised response'));

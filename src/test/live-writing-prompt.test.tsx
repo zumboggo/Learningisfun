@@ -128,4 +128,18 @@ describe('Live writing prompt', () => {
     expect(submit).toHaveBeenCalledWith('session-1','**My claim**\n\n*My evidence*');
   });
 
+  it('lets teachers add several separate responses and clears the editor after saving',async()=>{
+    read.mockResolvedValue({...state,isTeacher:true,discussion:undefined});
+    const {LivePresentationPage}=await import('@/pages/LivePresentationPage');
+    render(<MemoryRouter initialEntries={['/presentations/session-1/live']}><Routes><Route path="/presentations/:sessionId/live" element={<LivePresentationPage/>}/></Routes></MemoryRouter>);
+    await act(async()=>{await vi.advanceTimersByTimeAsync(1)});
+    for(const response of ['First perspective','Second perspective']){
+      fireEvent.change(screen.getByRole('textbox',{name:'Teacher response'}),{target:{value:response}});
+      fireEvent.click(screen.getByRole('button',{name:'Add response'}));
+      await act(async()=>{await Promise.resolve()});
+      expect(submit).toHaveBeenLastCalledWith('session-1',response);
+      expect(screen.getByRole('textbox',{name:'Teacher response'})).toHaveValue('');
+    }
+  });
+
 });

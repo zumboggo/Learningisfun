@@ -44,3 +44,17 @@ test('secure class-session sync preserves teacher notes and rejects student edit
  expect((await invoke('student',{action:'mutate',collection:'class_sessions',operation:'update',id:'notes',data:{publishedNotesMarkdown:'Forged'}})).code).toBe(403);
  expect(h.storage.class_sessions[0].publishedNotesMarkdown).toBe('Published notes');
 });
+
+test('teachers add distinct responses without inflating student participation',async()=>{
+ const sessionId=await create(true);
+ await invoke('student',{action:'submitLiveAnswer',sessionId,answer:'Student response'});
+ for(const answer of ['Teacher perspective one','Teacher perspective two'])expect((await invoke('teacher',{action:'submitLiveAnswer',sessionId,answer})).code).toBe(200);
+ expect(h.storage.discussion_answers).toHaveLength(3);
+ const state=(await invoke('teacher',{action:'readLivePresentation',sessionId})).body;
+ expect(state.answeredCount).toBe(1);expect(state.discussion.canSubmit).toBe(true);
+ const shared=(await invoke('student',{action:'readLivePresentation',sessionId})).body.discussion.posts;
+ expect(shared.filter(p=>p.teacher)).toHaveLength(2);
+ expect(shared.filter(p=>p.teacher).every(p=>p.label.startsWith('Teacher response'))).toBe(true);
+ await invoke('teacher',{action:'controlLivePresentation',sessionId,command:'end'});
+ expect((await invoke('teacher',{action:'submitLiveAnswer',sessionId,answer:'Too late'})).code).toBe(403);
+});
