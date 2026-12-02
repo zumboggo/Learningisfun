@@ -27,6 +27,7 @@ const allDefinitions = [
   {
     id: 'learning-content',
     name: 'Learning Content',
+    schedule: '*/5 * * * *',
     directory: 'functions/learning-content',
     timeout: 120,
     variables: {

@@ -1,3 +1,4 @@
+import {englishCornerAction,ENGLISH_CORNER_ACTIONS,runEnglishCornerSchedule} from './english-corner.js';
 import {gymAction,GYM_ACTIONS} from './knowledge-gym.js';
 import {textTranslationAction} from './text-translation.js';
 import {qftAction,QFT_ACTIONS} from './qft.js';
@@ -152,6 +153,10 @@ async function adaptTextParagraphs(paragraphs, level, aiArgs, ownerId) {
 
 export default async ({ req, res, error }) => {
   try {
+    if(req.headers['x-appwrite-trigger']==='schedule'){
+      const scheduledClient=new Client().setEndpoint(process.env.APPWRITE_ENDPOINT).setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID).setKey(process.env.APPWRITE_API_KEY);
+      return res.json(await runEnglishCornerSchedule({db:new Databases(scheduledClient),databaseId:process.env.APPWRITE_DATABASE_ID||'main',storage:new Storage(scheduledClient)}));
+    }
     const userId = req.headers['x-appwrite-user-id'];
     if (!userId) return res.json({ error: 'Authentication required' }, 401);
     const body = JSON.parse(req.bodyText || '{}');
@@ -200,6 +205,7 @@ export default async ({ req, res, error }) => {
       try{return res.json(await rhetoricalSituationAction({body,profile,userId,memberClassIds:validMembers,db,databaseId}));}
       catch(e){return res.json({error:e.message},e.code||500);}
     }
+    if(ENGLISH_CORNER_ACTIONS.includes(body.action)){try{return res.json(await englishCornerAction({body,profile,userId,db,databaseId,storage:new Storage(client)}));}catch(e){return res.json({error:e.message},[400,403,404,409].includes(e.code)?e.code:500);}}
     if(body.action==='readPrivateAnimatedPreview'){try{return res.json(await privateAnimatedPreviewAction({body,userId,db,databaseId,storage:new Storage(client),tokens:new Tokens(client),endpoint:process.env.APPWRITE_ENDPOINT,projectId:process.env.APPWRITE_FUNCTION_PROJECT_ID}));}catch(e){return res.json({error:e.message},e.code||500);}}
     if(body.action==='readPrivateEpisode'){try{return res.json(await privateEpisodeAction({body,profile,userId,memberClassIds:new Set(memberships.documents.filter(r=>r.role==='student').map(r=>r.classId)),db,databaseId,storage:new Storage(client)}));}catch(e){return res.json({error:e.message},e.code||500);}}
     if(['animatedExampleMedia','animatedLibrary','animatedSaveDraft','animatedReadDraft','animatedPublish','animatedAssign','animatedArchiveAssignment','animatedSetNotebookAssignment','animatedRead','animatedSaveAttempt'].includes(body.action)){const validMembers=new Set(memberships.documents.filter(r=>r.role==='student'&&(!r.expiresAt||Date.parse(r.expiresAt)>nowTime)).map(r=>r.classId));try{return res.json(await animatedEpisodeAction({body,profile,userId,memberClassIds:validMembers,db,databaseId,storage:new Storage(client),tokens:new Tokens(client),endpoint:process.env.APPWRITE_ENDPOINT,projectId:process.env.APPWRITE_FUNCTION_PROJECT_ID}));}catch(cause){if([400,403,404,409].includes(cause.code))return res.json({error:cause.message},cause.code);throw cause;}}

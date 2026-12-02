@@ -7,6 +7,7 @@ export const AI_MODEL='openai/gpt-6-luna';
 // Provider routing is capped to these prices in USD per million tokens.
 const OUTPUT_TOKENS=8192;
 const COMPLETION_PROFILES={
+ 'english-corner':{model:AI_MODEL,input:.15,output:.6,providers:['openai'],outputTokens:400},
  gym:{model:AI_MODEL,input:.15,output:.6,providers:['openai'],outputTokens:1200},
  general:{model:AI_MODEL,input:.15,output:.6,providers:['openai']},
  translation:{model:'google/gemini-3.1-flash-lite',input:.25,output:1.5,providers:['google-ai-studio','google-vertex/global']},
