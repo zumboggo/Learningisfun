@@ -30,11 +30,10 @@ export function EpisodeCards({classId,userId,preview=false,week,groupByTopic=fal
   ].sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title));
   return <WeeklyMaterialRow title="Episodes" count={cards.length} color="orange" columns={3}>{cards.map(card=><article className="weekly-episode" key={card.key}>
    <EpisodeThumbnail id={card.id}/>
-   <div className="weekly-episode-copy"><p className="weekly-episode-date">{card.date?new Date(card.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'Game episode'}</p><h4 className="weekly-episode-title">{card.title}</h4><GameLaunchLink aria-label={`${preview ? 'Preview' : 'Play / replay'} ${card.title}`} className="weekly-episode-launch" to={card.to}><span aria-hidden="true">▶</span>{preview?'Preview':'Play / replay'}<span className="sr-only"> {card.title}</span></GameLaunchLink>{!preview&&<p className="weekly-episode-status">{card.status}</p>}</div>
+   <div className="weekly-episode-copy"><p className="weekly-episode-date">{card.date?new Date(card.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'Game episode'}</p><h4 className="weekly-episode-title">{card.title}</h4><GameLaunchLink aria-label={`${preview ? 'Preview' : 'Play / replay'} ${card.title}`} className="weekly-episode-launch" to={card.to}><span aria-hidden="true">▶</span>{preview?'Preview':'Play / replay'}<span className="sr-only"> {card.title}</span></GameLaunchLink>{!preview&&<p className="weekly-episode-status">{card.status}</p>}{preview&&card.animated&&classId===ENGLISH_CORNER_CLASS_ID&&<EnglishCornerTracking assignmentId={card.key} title={card.title}/>}</div>
    {card.animated&&classId===STONE_CLASS_ID&&(preview
      ? <NotebookAssignmentButton assignmentId={card.key} assigned={card.notebookAssigned} userId={userId}/>
      : card.notebookAssigned&&<GameLaunchLink aria-label={`Open notebook questions for ${card.title}`} title="Notebook Questions" className="self-start rounded-md border border-orange-300 px-2 py-1 font-semibold text-orange-950" to={card.to+'?notebook=1'}>Q</GameLaunchLink>)}
-   {preview&&card.animated&&classId===ENGLISH_CORNER_CLASS_ID&&<EnglishCornerTracking assignmentId={card.key} title={card.title}/>}
    {preview&&card.versionId&&<details className="weekly-episode-menu"><summary aria-label={`Sharing options for ${card.title}`}>⋮</summary><div><EpisodePublicSharing versionId={card.versionId}/></div></details>}
   </article>)}</WeeklyMaterialRow>;
  }

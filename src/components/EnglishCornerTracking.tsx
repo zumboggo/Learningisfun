@@ -7,7 +7,7 @@ interface Session {dueDate:string;revision:number;students:Student[]}
 interface TrackingData {roster:{userId:string;name:string}[];sessions:Session[];delivery:{status:string;ready?:boolean}}
 export function EnglishCornerTracking({assignmentId,title}:{assignmentId:string;title:string}) {
  const [open,setOpen]=useState(false);
- return <><button type="button" className="rounded-lg border border-orange-400 bg-white px-3 py-2 text-sm font-semibold text-orange-950" onClick={()=>setOpen(true)}>Track English Corner<span className="sr-only"> — {title}</span></button>{open&&createPortal(<TrackingDialog assignmentId={assignmentId} title={title} close={()=>setOpen(false)}/>,document.body)}</>;
+ return <><button type="button" className="mt-2 rounded-lg border border-orange-400 bg-white px-3 py-2 text-sm font-semibold text-orange-950" onClick={()=>setOpen(true)}>Track English Corner<span className="sr-only"> — {title}</span></button>{open&&createPortal(<TrackingDialog assignmentId={assignmentId} title={title} close={()=>setOpen(false)}/>,document.body)}</>;
 }
 function TrackingDialog({assignmentId,title,close}:{assignmentId:string;title:string;close:()=>void}) {
  const dialog=useRef<HTMLDialogElement>(null);
