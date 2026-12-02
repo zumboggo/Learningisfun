@@ -1,3 +1,4 @@
+import {useLayoutEffect,useRef,useState} from 'react';
 /** Shared finite performances. Timings are milliseconds; no character-specific timers. */
 export const ACTING_PROFILES:Record<string,{prepare:number;rise:number;hold:number;recover:number;anticipation:number;weight:number;headLead:number}>={
  explain:{prepare:160,rise:420,hold:360,recover:650,anticipation:.06,weight:1.8,headLead:60},
@@ -34,4 +35,35 @@ export function performancePose(cue:string,elapsed:number,from:Record<string,num
  if(cue==='shake-head')pose.head=(from.head||0)*(1-entry)+(rest.head||0)*entry+Math.sin(t/180)*6*strength;
  if(cue==='laugh'){pose.torso-=Math.abs(Math.sin(t/145))*2.4*strength;pose.head-=Math.abs(Math.sin(t/145))*2*strength;}
  return pose;
+}
+
+
+export function blendPose(from:Record<string,number>,to:Record<string,number>,progress:number){
+ const t=smooth(progress);
+ return Object.fromEntries([...new Set([...Object.keys(from),...Object.keys(to)])].map(key=>[key,(from[key]||0)*(1-t)+(to[key]||0)*t]));
+}
+/** Blend the rendered pose, including activity overrides, rather than a hidden rest pose.
+ * A replacement transition starts at the last displayed frame; navigation never waits.
+ */
+export function useContinuousPose(target:Record<string,number>,key:string,reduced:boolean,paused:boolean){
+ const [pose,setPose]=useState(target);
+ const state=useRef({pose:target,from:target,key,elapsed:420});
+ useLayoutEffect(()=>{
+  const s=state.current;
+  const publish=(next:Record<string,number>)=>{
+   if(Object.keys(next).some(k=>next[k]!==s.pose[k])||Object.keys(s.pose).some(k=>!(k in next))){s.pose=next;setPose(next);}
+  };
+  if(reduced){s.key=key;s.elapsed=420;publish(target);return;}
+  if(paused)return;
+  if(s.key!==key){s.from={...s.pose};s.key=key;s.elapsed=0;}
+  if(s.elapsed>=420){publish(target);return;}
+  let frame=0,last=performance.now();
+  const tick=(now:number)=>{
+   if(!document.hidden)s.elapsed=Math.min(420,s.elapsed+Math.min(64,now-last));
+   last=now;publish(blendPose(s.from,target,s.elapsed/420));
+   if(s.elapsed<420)frame=requestAnimationFrame(tick);
+  };
+  frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);
+ },[target,key,reduced,paused]);
+ return reduced?target:pose;
 }

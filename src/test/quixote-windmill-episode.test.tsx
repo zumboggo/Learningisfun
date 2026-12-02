@@ -63,5 +63,5 @@ it('bounds a mounted charge to available stage space and honours leftward facing
  const response=vi.fn();await performAction(root,{actor:'Quixote',action:'mounted-charge'},false,response,()=>true);
  expect(frames[3].transform).toBe('translateX(-15px)');expect(frames.at(-1)?.transform).toBe('translateX(0)');
  expect(response).toHaveBeenLastCalledWith({});response.mockClear();await performAction(root,{actor:'Quixote',action:'mounted-charge'},true,response,()=>true);expect(response).not.toHaveBeenCalled();
- expect(actionFrames('steady',1,100).actor[2].transform).toBe('translateX(60px)');
+ expect(actionFrames('steady',1,100).actor[2].transform).toBe('translateX(100px)');
 });

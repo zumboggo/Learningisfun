@@ -6,13 +6,22 @@ import {performAction} from './action-motion';
 export function useWalkClock(active:boolean){
  const elapsed=useRef(0),[time,setTime]=useState(0);
  useEffect(()=>{if(!active)return;let frame=0,last:number|undefined,published=0;
-  const tick=(now:number)=>{if(last!==undefined)elapsed.current+=Math.min(80,now-last);last=now;if(now-published>=32){setTime(elapsed.current);published=now;}frame=requestAnimationFrame(tick);};
+  const tick=(now:number)=>{if(last!==undefined&&!document.hidden)elapsed.current+=Math.min(80,now-last);last=now;if(now-published>=32){setTime(elapsed.current);published=now;}frame=requestAnimationFrame(tick);};
   frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);
  },[active]);return time;
 }
+export const WALK_PERIOD:Record<string,number>={slow:1800,steady:1400,brisk:1050};
+/** Swing occupies half a stride; stance moves backwards at constant ground speed. */
 export function walkingPose(ms:number,pace:string){
- const period=pace==='slow'?1800:pace==='brisk'?1050:1400,phase=ms/period*Math.PI*2,s=Math.sin(phase),lift=7;
- return {bodyDrop:3+Math.cos(phase*2),leftFootX:24*s,rightFootX:-24*s,leftFootLift:Math.max(0,s)*lift,rightFootLift:Math.max(0,-s)*lift,leftUpperArm:-11*s,rightUpperArm:11*s,leftForearm:-8,rightForearm:-8,torso:1.5*s,head:-s};
+ const period=WALK_PERIOD[pace]||WALK_PERIOD.steady,phase=((ms/period)%1+1)%1;
+ const foot=(p:number)=>{
+  if(p>=.5)return {x:24-96*(p-.5),lift:0};
+  const t=p*2;
+  // Hermite return matches stance velocity at toe-off and heel strike.
+  return {x:-24+48*(-4*t*t*t+6*t*t-t),lift:16*Math.sin(Math.PI*t)**2};
+ };
+ const left=foot(phase),right=foot((phase+.5)%1),s=Math.sin(phase*Math.PI*2);
+ return {bodyDrop:5+3*Math.cos(phase*Math.PI*4),leftFootX:left.x,rightFootX:right.x,leftFootLift:left.lift,rightFootLift:right.lift,leftBend:1,rightBend:1,leftUpperArm:-11*s,rightUpperArm:11*s,leftForearm:-8,rightForearm:-8,torso:1.5*s,head:-s};
 }
 /** Pausable recovery; cancellation cannot leave a pending timer or sound. */
 export function activityWait(ms:number,signal:AbortSignal){return new Promise<void>(resolve=>{

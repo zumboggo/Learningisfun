@@ -61,3 +61,11 @@ The episode player handles Left Arrow to return one displayed story beat and Rig
 ## Reusable angles and polished performances
 
 See [character angles](character-angles.md) for `orient Actor auto|front|three-quarter|profile`, illustrated view assets, safe contact fallbacks and the twelve gesture-specific performance profiles. New vector recipes inherit angle geometry; hybrid packs require matching views. Released packages retain their embedded cast. The public comparison is `#/game/acting-angles`.
+
+## Grounded movement and interruption recovery
+
+The shared cartoon renderer now separates each walking stride into a planted stance and a lifted return, using fixed-length leg geometry and hip clearance. Mirrored travel scenery derives its speed from the stride period and displayed actor height. No episode commands or package revisions are required.
+
+Activity changes and reactions blend from the last displayed pose over 420 ms, including interruptions during an earlier transition. Continue remains immediate. The spoon and bowl follow the rendered wrists during the blend. Reduced motion resolves directly to a static pose; scene pause freezes the blend. Paired hand contact uses the posed wrist reach rather than a fixed fraction of actor width, and cancelled action translations recover over 280 ms without holding navigation.
+
+Validation: grounded-motion unit checks cover planted feet, limb lengths, interrupted transitions, pause and reduced motion. Existing activity, continuity, angle and action tests cover playback/resume. Phone (390 × 844) and desktop (1280 × 900) browser rehearsals cover walking, stop, reaction, eating and held sword. These remain stylized 2D performances: give is a mimed handoff, not persistent object ownership transfer; arbitrary props and terrain collision are not implemented.

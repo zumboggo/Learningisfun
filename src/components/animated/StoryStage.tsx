@@ -1,3 +1,4 @@
+import {WALK_PERIOD} from './activity-motion';
 import {ACTING_PROFILES} from './acting-motion';
 import ActivityRunner from './ActivityRunner';
 import {actorBounds,fitCamera,unionBoxes} from './camera-framing';
@@ -32,6 +33,19 @@ export default function StoryStage({pack,state,current,speaking,reduced,response
  const focus=camera?.actor||speaker||actors[0]?.[0];
  const positions:Record<string,number>={'far-left':10,left:30,center:50,right:70,'far-right':90};
  const stageRef=useRef<HTMLDivElement>(null),worldRef=useRef<HTMLDivElement>(null);
+ const [travelSeconds,setTravelSeconds]=useState(34);
+ useLayoutEffect(()=>{
+  const world=worldRef.current;
+  const actor=world?.querySelector<HTMLElement>(`[data-actor="${state.stage.scroll}"]`);
+  if(!world||!actor||!scrolling)return;
+  const update=()=>{
+   // 48 SVG units per planted half-stride; match the ground to the actual rig scale.
+   const pixelsPerSecond=96/(WALK_PERIOD[walker?.activity?.pace||'steady']/1000)*(actor.offsetHeight/600);
+   if(pixelsPerSecond>0)setTravelSeconds(2*world.clientWidth/pixelsPerSecond);
+  };
+  update();if(typeof ResizeObserver==='undefined')return;
+  const observer=new ResizeObserver(update);observer.observe(world);observer.observe(actor);return()=>observer.disconnect();
+ },[scrolling,state.stage.scroll,walker?.activity?.pace]);
  const [frame,setFrame]=useState({scale:1,x:0,y:0});
  const targetKey=actors.map(([id,a])=>`${id}:${a.position}:${a.rest}`).join('|');
  useLayoutEffect(()=>{
@@ -52,7 +66,7 @@ export default function StoryStage({pack,state,current,speaking,reduced,response
  return <><div ref={stageRef} className={`story-stage ${modern?'story-stage-living':''}`} data-ensemble={actors.some(([,a])=>a.position==='far-left'||a.position==='far-right')||undefined} data-idle-paused={paused||hidden||reduced||state.ended||undefined} data-shot={resolved} data-camera-scale={frame.scale.toFixed(3)} data-actions={/^(act|perform|activity) /m.test(pack.script)||undefined} data-paired={actors.length===2&&/^(act|perform) /m.test(pack.script)||undefined}>
   <div className="story-camera" style={{transform:`translate(${frame.x}px, ${frame.y}px) scale(${frame.scale})`,transformOrigin:'0 0',transitionDuration:`${duration}s`} as CSSProperties}>
    <div ref={worldRef} className="story-world" style={{backgroundImage:!scrolling&&state.stage.background?`url("${pack.assets.backgrounds[state.stage.background]?.src}")`:undefined}}>
-    {scrolling&&<div className="story-travel-backdrop" data-scroll={scrollRunning?'running':'paused'} aria-hidden="true" style={{animationPlayState:scrollRunning?'running':'paused',animationDirection:walker.activity!.direction==='left'?'reverse':'normal',animationDuration:walker.activity!.pace==='slow'?'48s':walker.activity!.pace==='brisk'?'24s':'34s'}}>{[0,1,2,3].map(i=><div key={i} style={{left:`${i*100}%`,transform:i%2?'scaleX(-1)':undefined,backgroundImage:`url("${pack.assets.backgrounds[state.stage.background!].src}")`}}/>)}</div>}
+    {scrolling&&<div className="story-travel-backdrop" data-scroll={scrollRunning?'running':'paused'} aria-hidden="true" style={{animationPlayState:scrollRunning?'running':'paused',animationDirection:walker.activity!.direction==='left'?'reverse':'normal',animationDuration:`${travelSeconds}s`}}>{[0,1,2,3].map(i=><div key={i} style={{left:`${i*100}%`,transform:i%2?'scaleX(-1)':undefined,backgroundImage:`url("${pack.assets.backgrounds[state.stage.background!].src}")`}}/>)}</div>}
     {activeEntries.map(([id,a])=><ActivityRunner key={id} root={stageRef} actor={id} activity={a.activity!} enabled={enabled(id)} onResponse={onActivityResponse}/>)}
     {!reduced&&['dust','rain'].includes(state.stage.environment||'')&&<div className={`story-environment environment-${state.stage.environment}`} aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{left:`${(i*37+11)%100}%`,top:`${(i*23)%100}%`,animationDelay:`-${i*.71}s`,animationDuration:`${state.stage.environment==='rain'?1.4+(i%3)*.3:12+(i%5)*2}s`}}/>)}</div>}
 

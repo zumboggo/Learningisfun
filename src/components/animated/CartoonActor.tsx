@@ -3,7 +3,7 @@ import {useWalkClock,walkingPose,eatingPose} from './activity-motion';
 import type {StoryActivity} from '../../../functions/learning-content/src/story-engine.js';
 import {characterAngle,shoulderOffset,type CharacterOrientation} from './character-angles';
 import AngleFace,{type VectorAngleDesign} from './AngleFace';
-import {ACTING_PROFILES,performanceDuration,performancePose} from './acting-motion';
+import {ACTING_PROFILES,performanceDuration,performancePose,useContinuousPose} from './acting-motion';
 import KevinFace from './KevinFace';
 import RefinedFace from './RefinedFace';
 import {armGeometry,legGeometry,FACE_PATHS,heldPropPose} from './character-geometry';
@@ -79,7 +79,12 @@ export default function CartoonActor({character,angleDesigns,orientation='auto',
  const gait=walking&&!reduced&&!response?walkingPose(walkTime,activity.pace):null;
  const meal=eating?eatingPose(reduced?0:walkTime,activity.pace):null;
  const mouth=meal&&!vocal&&!response?meal.mouth:speechMouth;
- const pose:Record<string,number>=meal?{...heldPose,...meal.pose}:gait?{...heldPose,...gait,...(prop&&prop!=='none'?{rightUpperArm:heldPose.rightUpperArm||0,rightForearm:heldPose.rightForearm||0}:{} )}:heldPose;
+ const targetPose:Record<string,number>=meal?{...heldPose,...meal.pose}:gait?{...heldPose,...gait,...(prop&&prop!=='none'?{rightUpperArm:heldPose.rightUpperArm||0,rightForearm:heldPose.rightForearm||0}:{} )}:heldPose;
+ const transitionKey=[activity?.kind,activity?.pace,response,rest,prop,acting,emotion,orientation,turn].join('|');
+ const pose=useContinuousPose(targetPose,transitionKey,reduced,idlePaused);
+ // Utensils follow the blended wrist, including activity entry and interruptions.
+ const mealWrist=armGeometry('right',pose.rightUpperArm||0,pose.rightForearm||0);
+ const mealLeft=armGeometry('left',pose.leftUpperArm||0,pose.leftForearm||0);
  const manga=character.rig.style==='manga';
  const appearance=character.rig.appearance||{},elder=appearance.age==='elder',adult=['adult','elder'].includes(appearance.age),hairstyle=appearance.hair||'layered',teacher=appearance.outfit==='teacher',glasses=appearance.glasses==='round',bearded=appearance.facialHair==='full';
  const eyeStyle=appearance.eyes||'default',keen=eyeStyle==='keen',gentle=eyeStyle==='gentle',narrow=eyeStyle==='narrow',tailored=['workshirt','cardigan','suit'].includes(appearance.outfit),suit=appearance.outfit==='suit',cardigan=appearance.outfit==='cardigan',longSleeves=suit||cardigan;
@@ -125,7 +130,7 @@ export default function CartoonActor({character,angleDesigns,orientation='auto',
  <g data-rest-body={rest} transform={recumbent?`translate(0 ${rest==='lying'?112:90}) rotate(${rest==='lying'?90:72} 120 348)`:undefined}>
  {!rider&&!recumbent&&<ellipse cx="120" cy="582" rx="48" ry={finish?8:5} fill={finish?`url(#${gradientId}-ground)`:'#233b42'} opacity={finish?1:.13}/>}
  {!rider&&<g data-angle-legs={view.angle} transform={`translate(120 0) scale(${1-view.amount*bodyCompression} 1) translate(-120 0)`}>{(low||view.amount>.8)?<g data-lowered-body={acting||rest} stroke={ink} strokeWidth="2.5" strokeLinejoin="round">
- {(['left','right'] as const).map(side=>{const g=legGeometry(side,drop,pose[side+'FootX']||0,gait?1:action[side+'Bend']??(side==='left'?-1:1),pose[side+'FootLift']||0);return <g key={side} data-leg={side} transform={`translate(${(side==='left'?1:-1)*view.amount*15} 0)`}>
+ {(['left','right'] as const).map(side=>{const g=legGeometry(side,drop,pose[side+'FootX']||0,pose[side+'Bend']??action[side+'Bend']??(side==='left'?-1:1),pose[side+'FootLift']||0);return <g key={side} data-leg={side} transform={`translate(${(side==='left'?1:-1)*view.amount*15} 0)`}>
  <path d={g.path} fill="none" stroke={ink} strokeWidth="31" strokeLinecap="round"/>
  <path d={g.path} fill="none" stroke={trousers} strokeWidth="26" strokeLinecap="round"/>{finish&&!historical&&<path d={g.path} fill="none" stroke={shade(trouserBase,.25)} opacity=".3" strokeWidth="1.2" strokeLinecap="round"/>}
  <path d={`M ${g.fx-13} ${g.fy-8} L ${g.fx+13} ${g.fy-8} L ${g.fx+20} ${g.fy+4} Q ${g.fx+24} ${g.fy+13} ${g.fx+14} ${g.fy+13} L ${g.fx-18} ${g.fy+13} L ${g.fx-18} ${g.fy+3} Z`} fill={shoes}/>
@@ -177,7 +182,7 @@ export default function CartoonActor({character,angleDesigns,orientation='auto',
  <path style={featureStyle} d="M 119 125 L 117 135 L 121 135" stroke="#bb8d72" strokeWidth="1.5"/>
  <g style={featureStyle} data-mouth={mouth}>{laughing?<path d="M 109 144 Q 120 150 131 144 Q 129 162 120 162 Q 111 162 109 144 Z" fill="#815250"/>:!mouth&&startled?<ellipse cx="120" cy="148" rx="7" ry="9" fill="#815250" strokeWidth="1"/>:mouth===1?<path d="M 112 147 Q 120 145 128 147 Q 120 153 112 147 Z" fill="#815250" strokeWidth="1"/>:mouth===2?<path d="M 114 146 Q 120 144 126 146 L 124 151 Q 120 153 116 151 Z" fill="#815250" strokeWidth="1"/>:<path d={smile?'M 111 146 Q 120 154 129 146':emotion==='embarrassed'?'M 113 149 Q 120 151 127 148':emotion==='disappointed'?'M 111 151 Q 120 147 129 152':worried?'M 113 150 Q 120 146 127 150':emotion==='confused'?'M 114 148 L 126 146':keen&&!firm?'M 110 147 Q 120 151 131 144':gentle&&!firm?'M 111 147 Q 120 151 129 146':narrow&&firm?'M 110 149 Q 120 146 130 149':narrow?'M 110 148 Q 120 146 130 148':'M 113 147 Q 120 149 127 147'} strokeWidth="1.7"/>}</g>
  </g></>}</>}</g></g>{view.amount>0?arm(nearSide):<>{arm('left')}{arm('right')}</>}{meal&&<g data-meal="rice" stroke={ink} strokeWidth="2" strokeLinejoin="round">
- <g data-bowl="true"><path d="M 75 260 Q 78 285 106 286 Q 134 285 137 260 Z" fill="#b8794e"/><ellipse cx="106" cy="260" rx="31" ry="9" fill="#f4ead2"/>{[85,96,108,120].map((x,i)=><path key={x} d={`M ${x} ${257+i%2*4} l 6 1`} stroke="#d8ccaa" strokeWidth="2"/>)}<path d="M 84 276 Q 106 285 129 276" fill="none" stroke="#e4b17a"/></g>
- <g data-spoon="true"><path d={`M ${meal.wx} ${meal.wy} L ${meal.tipX+5} ${meal.tipY+3}`} stroke="#aa8661" strokeWidth="5" strokeLinecap="round"/><ellipse cx={meal.tipX} cy={meal.tipY} rx="9" ry="4" fill="#d9b889"/>{meal.rice&&<ellipse cx={meal.tipX} cy={meal.tipY-2} rx="6" ry="3" fill="#fff4d6" stroke="none"/>}</g>
+ <g data-bowl="true" transform={`translate(${mealLeft.wx-103} ${mealLeft.wy-281})`}><path d="M 75 260 Q 78 285 106 286 Q 134 285 137 260 Z" fill="#b8794e"/><ellipse cx="106" cy="260" rx="31" ry="9" fill="#f4ead2"/>{[85,96,108,120].map((x,i)=><path key={x} d={`M ${x} ${257+i%2*4} l 6 1`} stroke="#d8ccaa" strokeWidth="2"/>)}<path d="M 84 276 Q 106 285 129 276" fill="none" stroke="#e4b17a"/></g>
+ <g data-spoon="true" transform={`translate(${mealWrist.wx-meal.wx} ${mealWrist.wy-meal.wy})`}><path d={`M ${meal.wx} ${meal.wy} L ${meal.tipX+5} ${meal.tipY+3}`} stroke="#aa8661" strokeWidth="5" strokeLinecap="round"/><ellipse cx={meal.tipX} cy={meal.tipY} rx="9" ry="4" fill="#d9b889"/>{meal.rice&&<ellipse cx={meal.tipX} cy={meal.tipY-2} rx="6" ry="3" fill="#fff4d6" stroke="none"/>}</g>
  </g>}</g></g></g></g></svg>;
 }
