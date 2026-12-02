@@ -112,7 +112,7 @@ export async function checkEnglishCornerSubmission(args,assignmentId,userId) {
 }
 export function emailReport(sessions) {
  const lines=['English Corner — Wednesday '+sessions[0].dueDate,'Deadline: Wednesday midnight (China time).','Every tracked student is listed below. Late completion does not erase a missed deadline.',''];
- for(const s of sessions){lines.push(s.title,'https://zumboggo.github.io/learningisfun/#/game/play/'+encodeURIComponent(s.assignmentId));for(const p of s.students)lines.push(`${p.name} · ${p.minSentences} sentences · ${p.status}${p.needsAnother?' · NEEDS ANOTHER ENGLISH CORNER':''}`,`  ${p.reason}`);lines.push('');}
+ for(const s of sessions){lines.push(s.title,'https://zumboggo.github.io/Learningisfun/#/game/play/'+encodeURIComponent(s.assignmentId));for(const p of s.students)lines.push(`${p.name} · ${p.minSentences} sentences · ${p.status}${p.needsAnother?' · NEEDS ANOTHER ENGLISH CORNER':''}`,`  ${p.reason}`);lines.push('');}
  lines.push('Review uncertain answers and excuses in the episode’s Track English Corner panel before assigning follow-up.');return lines.join('\n');
 }
 export async function englishCornerWeeklyReport(args,dueDate) {
