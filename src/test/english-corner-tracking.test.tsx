@@ -6,13 +6,13 @@ vi.mock('../services/animated-stories',()=>({animatedCall:vi.fn()}));
 const fixture={roster:[{userId:'one',name:'Alice'},{userId:'two',name:'Ben'}],sessions:[],delivery:{ready:false,status:'Email setup needed'}};
 beforeEach(()=>{vi.mocked(animatedCall).mockReset();vi.mocked(animatedCall).mockResolvedValue(fixture);HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};});
 afterEach(cleanup);
-it('selects a subset with individual two/five requirements and confirms the saved deadline',async()=>{
+it('selects a subset with individual two/four requirements and confirms the saved deadline',async()=>{
  render(<EnglishCornerTracking assignmentId="episode" title="Our story"/>);fireEvent.click(screen.getByRole('button',{name:/Track English Corner/}));
  await screen.findByRole('checkbox',{name:'Alice'});expect(screen.getByText(/Email setup needed/)).toBeVisible();
  fireEvent.change(screen.getByLabelText('Wednesday deadline'),{target:{value:'2099-12-02'}});
  fireEvent.click(screen.getByLabelText('Alice'));fireEvent.click(screen.getByLabelText('Ben'));fireEvent.change(screen.getByLabelText('Sentence requirement for Alice'),{target:{value:'2'}});
  fireEvent.click(screen.getByRole('button',{name:'Track selected students'}));
- await waitFor(()=>expect(animatedCall).toHaveBeenCalledWith('englishCornerSave',{assignmentId:'episode',dueDate:'2099-12-02',revision:0,students:[{userId:'one',minSentences:2},{userId:'two',minSentences:5}]}));
+ await waitFor(()=>expect(animatedCall).toHaveBeenCalledWith('englishCornerSave',{assignmentId:'episode',dueDate:'2099-12-02',revision:0,students:[{userId:'one',minSentences:2},{userId:'two',minSentences:4}]}));
  expect(await screen.findByText(/Tracking 2 students/)).toBeVisible();
 });
 it('shows all saved statuses and allows an explicit excuse after the deadline',async()=>{
