@@ -1,0 +1,25 @@
+{
+  "id": "seven-days-to-make-someone-laugh",
+  "title": "Seven Days to Make Someone Laugh",
+  "status": "published-assigned",
+  "version": 1,
+  "versionId": "620dc9f29a4a07f1b20f461802f11ce2",
+  "bytes": 747005,
+  "publishedBytesVerified": true,
+  "privatePreviewVerified": true,
+  "previewUrl": "https://zumboggo.github.io/Learningisfun/#/game/story-preview/seven-days-to-make-someone-laugh",
+  "teacherReadVerified": true,
+  "studentLibraryAndPackageVerified": true,
+  "noStudentAttemptsCreated": true,
+  "existingAssignmentsPreserved": true,
+  "assignments": [
+    {
+      "classId": "7e5810c3-dfac-4595-ba51-0e20e645e727",
+      "courseName": "English Corner",
+      "date": "2026-12-02",
+      "releaseAt": "2026-11-27T00:00:00.000Z",
+      "assignmentId": "af6550bb7bb6a6edba6d88c5a987360e",
+      "playUrl": "https://zumboggo.github.io/Learningisfun/#/game/play/af6550bb7bb6a6edba6d88c5a987360e"
+    }
+  ]
+}
