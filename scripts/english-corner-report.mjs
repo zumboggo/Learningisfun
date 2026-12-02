@@ -5,14 +5,10 @@ import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Client,Databases} from 'node-appwrite';
 import {englishCornerWeeklyReport} from '../functions/learning-content/src/english-corner.js';
-import {ENGLISH_CORNER_CLASS_ID,deadlineFor} from '../functions/learning-content/src/english-corner-model.js';
+import {ENGLISH_CORNER_CLASS_ID,deadlineFor,latestReportDate} from '../functions/learning-content/src/english-corner-model.js';
 import {readRecord,writeRecord,atomic} from '../functions/learning-content/src/teacher-workspace.js';
-export function latestDeadlineDate(now=new Date()) {
- const local=new Date(now.getTime()+8*3600000);
- local.setUTCDate(local.getUTCDate()-(local.getUTCDay()-3+7)%7);
- if(now.getTime()<Date.parse(deadlineFor(local.toISOString().slice(0,10))))local.setUTCDate(local.getUTCDate()-7);
- return local.toISOString().slice(0,10);
-}
+// Preserve the helper name used by existing callers.
+export const latestDeadlineDate=latestReportDate;
 export async function main(argv=process.argv.slice(2)) {
  const allowed=['--date=','--register-automation=','--record-email=','--record-error='];
  if(argv.some(a=>!allowed.some(prefix=>a.startsWith(prefix))))throw Error('Unknown option.');
