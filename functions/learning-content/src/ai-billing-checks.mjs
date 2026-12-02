@@ -31,3 +31,26 @@ test('AI character generation is teacher-only and returns proposals without writ
 
 test('the atomic reservation rechecks a lowered image ceiling before any paid submission',async t=>{const f=fixture(t);await f.connect('replicate');await f.action({action:'saveAIImageSettings',ceiling:.04});const billing=await resolveBilling(f.args,'teacher-a','replicate');await f.action({action:'saveAIImageSettings',ceiling:.01});await assert.rejects(reserveUsage(f.args,{ownerId:'teacher-a',key:'background:stale-ceiling',reservation:.04,billing,category:'images'}),/ceiling changed/);assert.equal((await readRecord(f.args.db,'main','teacher-a','background:stale-ceiling')).revision,0);});
 test('Knowledge Gym cap applies to personal billing and settles both ledgers',async t=>{const f=fixture(t);await f.connect('openrouter');await paidCompletion(f.args,{ownerId:'teacher-a',requestId:'gym-first',purpose:'gym',messages:[]});let gym=await readRecord(f.args.db,'main','teacher-a','gym-budget:'+monthKey());assert.equal(gym.value.used,.002);assert.equal(gym.value.pending,0);await writeRecord(f.args.db,'main','teacher-a','gym-budget:'+monthKey(),{used:5,pending:0},gym.revision);const count=f.requests.length;await assert.rejects(paidCompletion(f.args,{ownerId:'teacher-a',requestId:'gym-second',purpose:'gym',messages:[]}),/\$5/);assert.equal(f.requests.length,count);});
+
+test('Luna uses the validated standard OpenAI route without changing Gemini translation',async t=>{
+ const f=fixture(t);const msgs=[{role:'user',content:'Synthetic test.'}];
+ await paidCompletion(f.args,{ownerId:'teacher-a',requestId:'luna-test',messages:msgs,json:true,research:true,metadata:true});
+ await paidCompletion(f.args,{ownerId:'teacher-a',requestId:'luna-gym',messages:msgs,purpose:'gym'});
+ await paidCompletion(f.args,{ownerId:'teacher-a',requestId:'gemini-control',messages:msgs,purpose:'translation'});
+ const [general,gym,translation]=f.requests.filter(x=>x.url.includes('/chat/completions')).map(x=>JSON.parse(x.body));
+ assert.equal(general.model,'openai/gpt-6-luna');
+ assert.deepEqual(general.provider,{only:['openai'],allow_fallbacks:false,max_price:{prompt:.15,completion:.60},require_parameters:true});
+ assert.deepEqual(general.reasoning,{effort:'none'});
+ assert.equal(Object.hasOwn(general,'temperature'),false);
+ assert.equal(general.max_tokens,8192);
+ assert.deepEqual(general.response_format,{type:'json_object'});
+ assert.equal(general.tools[0].parameters.engine,'exa');
+ assert.equal(general.tools[0].parameters.max_uses,2);
+ assert.equal(gym.model,general.model);
+ assert.equal(gym.max_tokens,1200);
+ assert.equal(Object.hasOwn(gym,'response_format'),false);
+ assert.equal(translation.model,'google/gemini-3.1-flash-lite');
+ assert.deepEqual(translation.provider.only,['google-ai-studio','google-vertex/global']);
+ assert.equal(translation.temperature,.2);
+ assert.deepEqual(translation.reasoning,{effort:'minimal',exclude:true});
+});

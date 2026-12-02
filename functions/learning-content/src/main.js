@@ -19,7 +19,7 @@ import {generalPlannerAction} from './general-planner.js';
 import {episodeAuthoringAction} from './episode-authoring.js';
 import {BILLING_ACTIONS,aiBillingAction} from './ai-billing.js';
 import {imageCatalog} from './image-models.js';
-import {teacherAIAction,paidCompletion} from './teacher-ai.js';
+import {AI_MODEL,teacherAIAction,paidCompletion} from './teacher-ai.js';
 import {teachingDefaultsAction} from './teaching-defaults.js';
 import {vocabularyAction} from './private-vocabulary.js';
 import {teacherWorkspaceAction, allRows} from './teacher-workspace.js';
@@ -1190,7 +1190,7 @@ export default async ({ req, res, error }) => {
         const rows = version.status === 'ready' ? await db.listDocuments(databaseId, 'text_version_paragraphs', [Query.equal('versionId', versionId), Query.limit(5000)]) : { documents: [] };
         return res.json({ version: clean(version), paragraphs: rows.documents.map(clean) });
       }
-      const model = process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini';
+      const model = AI_MODEL;
       const versionData = { textId: text.$id, level, status: 'generating', requestedBy: userId, model, promptVersion: TEXT_SUPPORT_PROMPT_VERSION, error: '', createdAt: versionMatchesText ? version.createdAt : now, updatedAt: now };
       if (version) version = await db.updateDocument(databaseId, 'text_versions', versionId, versionData);
       else {

@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {Query} from 'node-appwrite';
 import {atomic,readRecord,writeRecord,allRows,fail} from './teacher-workspace.js';
-import {paidCompletion,monthKey} from './teacher-ai.js';
+import {AI_MODEL,paidCompletion,monthKey} from './teacher-ai.js';
 import {isApLanguageCourse} from './rhetorical-fields.js';
 import {activities,standards,targets,heldOut} from './gym-content.js';
 import {evidenceKey,weekOf,availableSessions,summarize,selectActivities,parseAssessment,recommendations} from './gym-model.js';
@@ -21,7 +21,7 @@ async function saveAssessment(args,attempt,result,assessor){
   if(assessor==='ai'&&(latest.assessment||latest.reviewed))return latest;
   if(assessor==='teacher'&&args.body.expectedAssessmentId!==(latest.assessmentId||null))fail('This assessment changed. Refresh before reviewing.',409);
   const assessmentId=randomUUID(),createdAt=new Date().toISOString();
-  await put(db,args.databaseId,'gym_assessments',assessmentId,{...result,classId:attempt.classId,userId:attempt.userId,createdAt,attemptId:attempt.id,assessor,assessorId:assessor==='teacher'?args.userId:null,model:assessor==='ai'?'openai/gpt-4o-mini':null,rubricVersion:latest.activity.version,supersedes:latest.assessmentId||null});
+  await put(db,args.databaseId,'gym_assessments',assessmentId,{...result,classId:attempt.classId,userId:attempt.userId,createdAt,attemptId:attempt.id,assessor,assessorId:assessor==='teacher'?args.userId:null,model:assessor==='ai'?AI_MODEL:null,rubricVersion:latest.activity.version,supersedes:latest.assessmentId||null});
   const next={...latest,assessment:result,assessmentId,reviewed:assessor==='teacher',appeal:null};await put(db,args.databaseId,'gym_attempts',attempt.id,next,true);
   const rows=await history(db,args.databaseId,attempt.classId,attempt.userId),summary=summarize(rows),key=id(attempt.classId,attempt.userId),prior=await get(db,args.databaseId,'gym_progress',key);
   await put(db,args.databaseId,'gym_progress',key,{classId:attempt.classId,userId:attempt.userId,createdAt,summary},!!prior);return next;
