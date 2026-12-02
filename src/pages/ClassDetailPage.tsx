@@ -1,3 +1,4 @@
+import {KnowledgeGymEntry} from '@/components/KnowledgeGymEntry';
 import { MyResponses } from '@/components/classes/MyResponses';
 import { PeerRubricEditor } from '@/components/teachers/PeerRubricEditor';
 import { activityRubric } from '@/services/presentation-peer-review.service';
@@ -1048,7 +1049,7 @@ function WeeklyClassMaterials({ classId, materials, isOwner, onOpenQuizResults }
 
   return <>
     <section>
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">{isOwner&&<PowerPointUpload classId={classId}/>}</div><h2 className="mb-1 text-lg font-semibold">{isOwner ? 'Weekly class materials' : 'This week and earlier'}</h2>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">{isOwner&&<PowerPointUpload classId={classId}/>}</div><KnowledgeGymEntry classId={classId}/><h2 className="mb-1 text-lg font-semibold">{isOwner ? 'Weekly class materials' : 'This week and earlier'}</h2>
       {vocabularyError && <p role="alert" className="mb-2 text-sm text-amber-800">{vocabularyError}</p>}
       {!isOwner && <p className="mb-3 text-sm text-gray-500">Current work stays easy to reach. Previous weeks remain quietly archived below.</p>}
       {!weeks.length ? <Card><p className="text-sm text-gray-500">Notes, writing prompts, quizzes, discussions, texts, and links will appear here by week.</p></Card> : <div className="space-y-3">

@@ -29,6 +29,11 @@ export async function reserveUsage(args,{ownerId,key,reservation,billing,categor
   const connection=await readRecord(db,args.databaseId,ownerId,'ai-connection:'+billing.provider);
   if(billing.source==='personal'&&(connection.value?.credentialId!==billing.credentialId||connection.value?.epoch!==billing.epoch)||billing.source==='shared'&&connection.value?.credentialId)fail('Your billing connection changed. Review the request before submitting again.',409);
   if(category==='images'){const settings=await readRecord(db,args.databaseId,ownerId,'ai-image-settings'),ceiling=billing.source==='personal'?(settings.value?.ceiling??.01):.01;if(reservation>ceiling)fail('Your image ceiling changed. Review the cost before generating.',409);}
+  if(category==='knowledge-gym'){
+   const gym=await readRecord(db,args.databaseId,ownerId,'gym-budget:'+month);
+   if((gym.value?.used||0)+reservation>5)fail('Knowledge Gym has reached its $5 monthly AI limit. Your response is saved for teacher review.',429);
+   await writeRecord(db,args.databaseId,ownerId,'gym-budget:'+month,{used:(gym.value?.used||0)+reservation,pending:(gym.value?.pending||0)+reservation},gym.revision);
+  }
   const ledger=await readRecord(db,args.databaseId,ownerId,ledgerKey(billing,month)),used=ledger.value?.used||0;
   const rateKey='ai-rate:'+(learnerId||ownerId),rate=await readRecord(db,args.databaseId,ownerId,rateKey),recent=(rate.value?.recent||[]).filter(t=>Date.now()-t<60000);
   if(recent.length>=5)fail('Please wait a minute before generating again.',429);
@@ -42,6 +47,10 @@ export async function settleUsage(args,owner,key,actual,patch={}){return atomic(
  const r=await readRecord(db,args.databaseId,owner,key);if(!r.value)return;
  const already=r.value.settled===true||r.value.status==='settled';const valid=Number.isFinite(actual)&&actual>=0;
  if(!already&&valid){const billing=r.value.billing||{source:'shared'},ledger=await readRecord(db,args.databaseId,owner,ledgerKey(billing,r.value.month)),reservation=r.value.reservation??r.value.cost??0;await writeRecord(db,args.databaseId,owner,ledgerKey(billing,r.value.month),{...ledger.value,used:Math.max(0,(ledger.value?.used||0)-reservation+actual),pending:Math.max(0,(ledger.value?.pending||0)-reservation),confirmed:(ledger.value?.confirmed||0)+actual},ledger.revision);}
+ if(!already&&valid&&r.value.category==='knowledge-gym'){
+  const gym=await readRecord(db,args.databaseId,owner,'gym-budget:'+r.value.month),reservation=r.value.reservation||0;
+  await writeRecord(db,args.databaseId,owner,'gym-budget:'+r.value.month,{used:Math.max(0,(gym.value?.used||0)-reservation+actual),pending:Math.max(0,(gym.value?.pending||0)-reservation)},gym.revision);
+ }
  await writeRecord(db,args.databaseId,owner,key,{...r.value,...patch,...(!already&&valid?{settled:true,actual}: {})},r.revision);
  });}
 async function validateToken(provider,token){

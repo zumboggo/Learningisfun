@@ -1,3 +1,4 @@
+import {KnowledgeGymEntry} from '@/components/KnowledgeGymEntry';
 import {StudentVocabularyChooser} from '@/components/StudentVocabularyChooser';
 import {getStudentDecks} from '@/services/flashcard.service';
 import {categoryStudyLink,vocabularyBuckets,deckVocabularyCategory} from '@/services/student-vocabulary';
@@ -437,6 +438,7 @@ function StudentDashboard() {
         />
       </section>
 
+      <KnowledgeGymEntry />
       {encouragement && (
         <div className="student-encouragement" role="status">{encouragement}</div>
       )}

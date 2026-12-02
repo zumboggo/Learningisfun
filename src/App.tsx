@@ -1,3 +1,4 @@
+import {KnowledgeGymPage} from '@/pages/KnowledgeGymPage';
 import CreatePage, {LegacyEpisodeCreate} from './pages/CreatePage';
 import WorkshopPage from './pages/WorkshopPage';
 import PrivateEpisodeGate from './components/teachers/PrivateEpisodeGate';
@@ -163,6 +164,7 @@ export default function App() {
           <Route path="/quizzes" element={<ProtectedRoute><QuizzesPage /></ProtectedRoute>} />
           <Route path="/quizzes/:quizId/take" element={<ProtectedRoute><QuizTakingPage /></ProtectedRoute>} />
 
+          <Route path="/knowledge-gym" element={<ProtectedRoute><KnowledgeGymPage /></ProtectedRoute>} />
           <Route path="/lessons" element={<ProtectedRoute><LessonsPage /></ProtectedRoute>} />
           <Route path="/writing" element={<ProtectedRoute><WritingPage /></ProtectedRoute>} />
           <Route path="/presentations/:sessionId/live" element={<ProtectedRoute><LivePresentationPage /></ProtectedRoute>} />
