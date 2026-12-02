@@ -1,10 +1,8 @@
 export const ENGLISH_CORNER_CLASS_ID='7e5810c3-dfac-4595-ba51-0e20e645e727';
 export const ENGLISH_CORNER_EMAIL='david.hepting@cdischina.com';
-export function sentenceCount(text='') {
- // Segment abbreviations and ellipses without treating punctuation as sentences.
- return [...new Intl.Segmenter('en',{granularity:'sentence'}).segment(text.trim())]
-  .filter(({segment})=>(segment.match(/[A-Za-z]+(?:['’][A-Za-z]+)?/g)||[]).length>=2).length;
-}
+// A transparent punctuation count, not a judgment of sentence or answer quality.
+export function periodCount(text='') {return (text.match(/\./g)||[]).length;}
+export const sentenceCount=periodCount;
 export function nextWednesday(now=new Date()) {
  const local=new Date(now.getTime()+8*3600000);
  local.setUTCDate(local.getUTCDate()+(3-local.getUTCDay()+7)%7);
@@ -42,20 +40,16 @@ export function attemptMatchesAssignment(attempt,assignmentId,assignment) {
   &&(!attempt.fileId||attempt.fileId===assignment.fileId)
   &&(attempt.version===undefined||assignment.version===undefined||attempt.version===assignment.version);
 }
-export function trackingStatus({student,session,evidence,checks,now=Date.now()}) {
+export function trackingStatus({student,session,evidence,now=Date.now()}) {
  const deadline=Date.parse(session.deadline),past=now>=deadline;
- if(student.override==='excused')return {status:'Excused',needsAnother:false,reason:student.note||'Excused by teacher'};
- if(student.override==='complete')return {status:'Accepted by teacher',needsAnother:false,reason:student.note||'Teacher override'};
  const submitted=evidence.filter(e=>e.userId===student.userId&&e.attempt.complete&&e.attempt.writing?.submitted).sort((a,b)=>a.at.localeCompare(b.at));
- const passing=submitted.filter(e=>checks[e.checkKey]?.verdict==='pass');
- const onTime=passing.find(e=>Date.parse(e.at)<deadline);
- if(onTime)return {status:'Completed on time',needsAnother:false,completedAt:onTime.at,reason:checks[onTime.checkKey].reason};
- const late=passing[0];
- const before=submitted.filter(e=>Date.parse(e.at)<deadline);
- const uncertain=before.some(e=>!checks[e.checkKey]||checks[e.checkKey].verdict==='review');
- if(uncertain)return {status:late?'Needs review · completed late':'Needs teacher review',needsAnother:false,completedAt:late?.at,reason:'An on-time answer needs teacher review before deciding on another English Corner.'};
- if(late)return {status:'Completed late',needsAnother:true,completedAt:late.at,reason:'The requirement was met after the assigned deadline.'};
- const last=(past?before:submitted).at(-1);
- const reason=last?checks[last.checkKey]?.reason||'Answer check pending.':'Finish the episode (including its quiz, if present) and submit the final answer.';
- return {status:last?'Answer needs attention':past?'Not completed by deadline':'In progress',needsAnother:past,reason};
+ const latest=submitted.at(-1),count=periodCount(latest?.attempt.writing.text||'');
+ const base={periodCount:count};
+ if(student.override==='excused')return {...base,status:'Excused',needsAnother:false,reason:student.note||'Excused by teacher'};
+ if(student.override==='complete')return {...base,status:'Accepted by teacher',needsAnother:false,reason:student.note||'Teacher approved the answer'};
+ if(student.override==='revise')return {...base,status:'Needs work',needsAnother:past,reason:student.note||'Your teacher asked you to improve this answer.'};
+ const enough=submitted.filter(e=>periodCount(e.attempt.writing.text)>=student.minSentences);
+ const onTime=enough.find(e=>Date.parse(e.at)<deadline),ready=onTime||enough[0];
+ if(ready)return {...base,status:onTime?'Ready for review':'Ready for review · late',needsAnother:!onTime&&past,completedAt:ready.at,reason:`${periodCount(ready.attempt.writing.text)} periods counted${onTime?' before the deadline':' after the deadline'}. Your teacher will check the answer.`};
+ return {...base,status:latest?'Below period target':past?'Not submitted by deadline':'In progress',needsAnother:past,reason:latest?`${count} of ${student.minSentences} periods counted. Your teacher can accept the answer.`:'Finish the episode and submit your final answer.'};
 }

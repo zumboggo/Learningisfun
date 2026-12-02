@@ -48,15 +48,15 @@ it('preserves a final-choice pause across resume',async()=>{
  const submit=screen.getByRole('button',{name:'Check answers'});expect(submit).toBeDisabled();
  await act(async()=>{vi.advanceTimersByTime(2000)});expect(submit).toBeEnabled();
 });
-it('shows the individual requirement and prevents a short tracked answer from being submitted',()=>{
+it('shows the requirement but lets the teacher accept a shorter submitted answer',()=>{
  render(<StoryPlayer pack={tiny} initial={{steps:[null,'a',null],quizzes:[[1,2,0,3]],seed:1,writing:{question:0,text:'I tried. She helped.',submitted:false,revision:1}}} englishCorner={{minSentences:5,dueDate:'2026-12-02',status:'In progress',reason:'Finish your answer.'}}/>);
- expect(screen.getByText('English Corner: at least 5 sentences')).toBeVisible();expect(screen.getByRole('button',{name:'Submit paragraph for teacher review'})).toBeDisabled();
+ expect(screen.getByText('English Corner: at least 5 sentences')).toBeVisible();expect(screen.getByRole('button',{name:'Submit paragraph for teacher review'})).toBeEnabled();
  fireEvent.change(screen.getByLabelText('Your paragraph'),{target:{value:'I tried. She helped. We learned. I changed. We talked.'}});
  expect(screen.getByRole('button',{name:'Submit paragraph for teacher review'})).toBeEnabled();
 });
 
 it('shows the actual rolling deadline in China time and accepts four meaningful-length sentences',()=>{
  render(<StoryPlayer pack={tiny} initial={{steps:[null,'a',null],quizzes:[[1,2,0,3]],seed:1,writing:{question:0,text:'I tried. She helped.',submitted:false,revision:1}}} englishCorner={{minSentences:4,dueDate:'2026-12-04',deadline:'2026-12-04T05:15:00Z',status:'In progress',reason:'Finish your answer.'}}/>);
- expect(screen.getByText(/Due Fri, 4 Dec 2026, 13:15/)).toBeVisible();expect(screen.getByRole('button',{name:'Submit paragraph for teacher review'})).toBeDisabled();
+ expect(screen.getByText(/Due Fri, 4 Dec 2026, 13:15/)).toBeVisible();expect(screen.getByRole('button',{name:'Submit paragraph for teacher review'})).toBeEnabled();
  fireEvent.change(screen.getByLabelText('Your paragraph'),{target:{value:'I tried. She helped. We learned. I changed.'}});expect(screen.getByRole('button',{name:'Submit paragraph for teacher review'})).toBeEnabled();
 });

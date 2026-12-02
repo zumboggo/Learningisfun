@@ -8,7 +8,7 @@ beforeEach(()=>{vi.mocked(animatedCall).mockReset();vi.mocked(animatedCall).mock
 afterEach(cleanup);
 it('selects a subset with individual two/four requirements and confirms the saved deadline',async()=>{
  render(<EnglishCornerTracking assignmentId="episode" title="Our story"/>);fireEvent.click(screen.getByRole('button',{name:/Track English Corner/}));
- await screen.findByRole('checkbox',{name:'Alice'});expect(screen.getByText(/Email setup needed/)).toBeVisible();
+ await screen.findByText('Choose students manually / Wednesday deadline');fireEvent.click(screen.getByText('Choose students manually / Wednesday deadline'));await screen.findByRole('checkbox',{name:'Alice'});
  fireEvent.change(screen.getByLabelText('Wednesday deadline'),{target:{value:'2099-12-02'}});
  fireEvent.click(screen.getByLabelText('Alice'));fireEvent.click(screen.getByLabelText('Ben'));fireEvent.change(screen.getByLabelText('Sentence requirement for Alice'),{target:{value:'2'}});
  fireEvent.click(screen.getByRole('button',{name:'Track selected students'}));
@@ -17,10 +17,8 @@ it('selects a subset with individual two/four requirements and confirms the save
 });
 it('shows all saved statuses and allows an explicit excuse after the deadline',async()=>{
  const data={...fixture,sessions:[{dueDate:'2026-12-02',revision:3,students:[{userId:'one',name:'Alice',minSentences:2,status:'Completed on time',reason:'Done',needsAnother:false},{userId:'two',name:'Ben',minSentences:5,status:'Not completed by deadline',reason:'No answer',needsAnother:true}]}]};
- vi.mocked(animatedCall).mockResolvedValue(data);render(<EnglishCornerTracking assignmentId="episode" title="Our story"/>);fireEvent.click(screen.getByRole('button',{name:/Track English Corner/}));await screen.findByRole('checkbox',{name:'Alice'});
- fireEvent.change(screen.getByLabelText('Saved tracking'),{target:{value:'2026-12-02'}});
- expect(screen.getByText('Needs another English Corner: Ben')).toBeVisible();
- const summary=screen.getByText('Ben',{selector:'strong'}).closest('summary')!;fireEvent.click(summary);const row=summary.parentElement!;
+ vi.mocked(animatedCall).mockResolvedValue(data);render(<EnglishCornerTracking assignmentId="episode" title="Our story"/>);fireEvent.click(screen.getByRole('button',{name:/Track English Corner/}));await screen.findByRole('article',{name:'Tracking for Ben'});
+ const row=screen.getByRole('article',{name:'Tracking for Ben'});expect(row).toHaveTextContent('Follow-up needed');fireEvent.click(within(row).getByText('Add a note'));
  fireEvent.change(within(row).getByLabelText('Review note for Ben'),{target:{value:'Absent'}});fireEvent.click(within(row).getByRole('button',{name:'Excuse'}));
  await waitFor(()=>expect(animatedCall).toHaveBeenCalledWith('englishCornerReview',{assignmentId:'episode',dueDate:'2026-12-02',revision:3,studentId:'two',override:'excused',note:'Absent'}));
 });
