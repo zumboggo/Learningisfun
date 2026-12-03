@@ -11,7 +11,7 @@ vi.mock('@/components/GameLaunchLink',()=>({GameLaunchLink:({children,to}:{child
 const row={reading:{id:'r',textId:'text',classId:'blue',title:'A reading',date:currentReadingWeek()},post:{id:'p',parentId:null,category:'thought',content:'Original\nA longer explanation.',quotation:'',paragraph:null,createdAt:'2026-11-20T00:00:00Z'},canEdit:true,context:[],teacherReplies:[]};
 const missing={...row.reading,id:'missing',textId:'new',title:'Unanswered reading',questions:1,replies:0,assignedReplies:0};
 afterEach(cleanup);
-test('starts compact, shows this week first, previews responses, and filters unfinished readings',async()=>{
+test('starts compact, shows this week first, previews saved responses without missing-assignment prompts',async()=>{
  request.mockReset();request.mockImplementation(async body=>body.action==='listMyReadingResponses'?{responses:[row,{...row,reading:{...row.reading,id:'old',title:'Older reading',date:'2020-01-01'},post:{...row.post,id:'old-post',content:'Older answer'}}]}:{readings:[missing]});
  render(<MemoryRouter><MyResponses classId="blue" userId="student"/></MemoryRouter>);
  expect(request).not.toHaveBeenCalled();expect(screen.getAllByRole('button')).toHaveLength(1);
@@ -19,12 +19,12 @@ test('starts compact, shows this week first, previews responses, and filters unf
  expect(await screen.findByText('Original')).toBeVisible();
  expect(screen.getByText('Older answer')).not.toBeVisible();
  expect(screen.getAllByRole('button',{name:/This week|Week of/})[0]).toHaveTextContent('This week');
- expect(screen.getByRole('link',{name:'Write'})).toHaveAttribute('href','/discussions/texts/new/blue');
+ expect(screen.queryByRole('link',{name:'Write'})).toBeNull();
+ expect(screen.queryByRole('button',{name:'Unfinished'})).toBeNull();
+ expect(request).not.toHaveBeenCalledWith(expect.objectContaining({missingOnly:true}));
  fireEvent.click(screen.getByRole('button',{name:'Read more'}));
  expect(screen.getByText(/A longer explanation/)).toBeVisible();
- fireEvent.click(screen.getByRole('button',{name:'Unfinished'}));
- expect(screen.queryByText('A reading')).not.toBeInTheDocument();expect(screen.getByText('Unanswered reading')).toBeVisible();
- fireEvent.click(screen.getByRole('button',{name:'All'}));fireEvent.click(screen.getByRole('button',{name:'Week of 2019-12-30'}));
+ fireEvent.click(screen.getByRole('button',{name:'Week of 2019-12-30'}));
  expect(screen.getByText('Older answer')).toBeVisible();
 });
 test('keeps edits after failure and refreshes successfully saved responses',async()=>{
@@ -39,10 +39,10 @@ test('keeps edits after failure and refreshes successfully saved responses',asyn
  expect(screen.getByText('Better response')).toBeVisible();
  expect(request).toHaveBeenCalledWith(expect.objectContaining({action:'editReadingDiscussion',classId:'blue',textId:'text',postId:'p',content:'Better response',expectedUpdatedAt:row.post.createdAt}));
 });
-test('shows partial results and retries failed unfinished-work loading',async()=>{
- request.mockImplementation(async body=>{if(body.action==='listMyReadingResponses')return {responses:[row]};throw Error('Offline');});
+test('retries failed response loading',async()=>{
+ request.mockReset();request.mockRejectedValue(Error('Offline'));
  render(<MemoryRouter><MyResponses classId="blue" userId="student"/></MemoryRouter>);
- fireEvent.click(screen.getByRole('button',{name:/My Responses/}));await screen.findByRole('alert');expect(screen.getByText('Original')).toBeVisible();
- request.mockImplementation(async body=>body.action==='listMyReadingResponses'?{responses:[row]}:{readings:[missing]});
- fireEvent.click(screen.getByRole('button',{name:'Retry'}));await screen.findByText('Unanswered reading');expect(screen.queryByRole('alert')).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:/My Responses/}));await screen.findByRole('alert');
+ request.mockResolvedValue({responses:[row]});
+ fireEvent.click(screen.getByRole('button',{name:'Retry'}));await screen.findByText('Original');expect(screen.queryByRole('alert')).toBeNull();
 });
