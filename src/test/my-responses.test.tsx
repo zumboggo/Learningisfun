@@ -11,26 +11,32 @@ vi.mock('@/components/GameLaunchLink',()=>({GameLaunchLink:({children,to}:{child
 const row={reading:{id:'r',textId:'text',classId:'blue',title:'A reading',date:currentReadingWeek()},post:{id:'p',parentId:null,category:'thought',content:'Original\nA longer explanation.',quotation:'',paragraph:null,createdAt:'2026-11-20T00:00:00Z'},canEdit:true,context:[],teacherReplies:[]};
 const missing={...row.reading,id:'missing',textId:'new',title:'Unanswered reading',questions:1,replies:0,assignedReplies:0};
 afterEach(cleanup);
-test('starts compact, shows this week first, previews saved responses without missing-assignment prompts',async()=>{
+test('starts compact, shows this week first, expands reading rows without missing-assignment prompts',async()=>{
  request.mockReset();request.mockImplementation(async body=>body.action==='listMyReadingResponses'?{responses:[row,{...row,reading:{...row.reading,id:'old',title:'Older reading',date:'2020-01-01'},post:{...row.post,id:'old-post',content:'Older answer'}}]}:{readings:[missing]});
  render(<MemoryRouter><MyResponses classId="blue" userId="student"/></MemoryRouter>);
  expect(request).not.toHaveBeenCalled();expect(screen.getAllByRole('button')).toHaveLength(1);
  fireEvent.click(screen.getByRole('button',{name:/My Responses/}));
- expect(await screen.findByText('Original')).toBeVisible();
+ const reading = await screen.findByRole('button',{name:'A reading'});
+ expect(reading).toHaveAttribute('aria-expanded','false');
+ expect(screen.getByText(/A longer explanation/)).not.toBeVisible();
+ expect(screen.queryByRole('button',{name:'Edit response'})).toBeNull();
  expect(screen.getByText('Older answer')).not.toBeVisible();
  expect(screen.getAllByRole('button',{name:/This week|Week of/})[0]).toHaveTextContent('This week');
  expect(screen.queryByRole('link',{name:'Write'})).toBeNull();
  expect(screen.queryByRole('button',{name:'Unfinished'})).toBeNull();
  expect(request).not.toHaveBeenCalledWith(expect.objectContaining({missingOnly:true}));
- fireEvent.click(screen.getByRole('button',{name:'Read more'}));
+ fireEvent.click(reading);
  expect(screen.getByText(/A longer explanation/)).toBeVisible();
+ fireEvent.click(reading);
+ expect(screen.getByText(/A longer explanation/)).not.toBeVisible();
  fireEvent.click(screen.getByRole('button',{name:'Week of 2019-12-30'}));
+ fireEvent.click(screen.getByRole('button',{name:'Older reading'}));
  expect(screen.getByText('Older answer')).toBeVisible();
 });
 test('keeps edits after failure and refreshes successfully saved responses',async()=>{
  request.mockReset();request.mockImplementation(async body=>{if(body.action==='listMyReadingResponses')return {responses:[row]};if(body.action==='listReadingDiscussions')return {readings:[]};throw Error('Save failed');});
  render(<MemoryRouter><MyResponses classId="blue" userId="student"/></MemoryRouter>);
- fireEvent.click(screen.getByRole('button',{name:/My Responses/}));await screen.findByText('Original');
+ fireEvent.click(screen.getByRole('button',{name:/My Responses/}));fireEvent.click(await screen.findByRole('button',{name:'A reading'}));
  fireEvent.click(screen.getByText('Edit response'));fireEvent.change(screen.getByLabelText('Edit contribution'),{target:{value:'Better response'}});
  fireEvent.click(screen.getByText('Save changes'));await screen.findByText('Save failed');expect(screen.getByLabelText('Edit contribution')).toHaveValue('Better response');
  request.mockImplementation(async body=>body.action==='listMyReadingResponses'?{responses:[{...row,post:{...row.post,content:'Better response'}}]}:body.action==='listReadingDiscussions'?{readings:[]}:{ok:true});
@@ -44,5 +50,5 @@ test('retries failed response loading',async()=>{
  render(<MemoryRouter><MyResponses classId="blue" userId="student"/></MemoryRouter>);
  fireEvent.click(screen.getByRole('button',{name:/My Responses/}));await screen.findByRole('alert');
  request.mockResolvedValue({responses:[row]});
- fireEvent.click(screen.getByRole('button',{name:'Retry'}));await screen.findByText('Original');expect(screen.queryByRole('alert')).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:'Retry'}));fireEvent.click(await screen.findByRole('button',{name:'A reading'}));expect(screen.queryByRole('alert')).toBeNull();
 });
