@@ -7,7 +7,7 @@ December 4, 2026. No new Gym scheduler, assessment model, grading, or progress i
 - Lessons teach connected processes. Shopping Cart and The Camera Was Also Feeling Generous belong in AP Lang Lessons with their existing player, wording, sequence, and local drafts preserved. Add instructional images without converting the exercises to the standard lesson format.
 - Gym is a fullscreen, large-text, quiet experience: one small prompt, usually a short answer, brief feedback, next. About ten minutes. No completion quota or leaderboard.
 - Pilot in class first; optional home practice. Track participation without a mark initially.
-- Combine vocabulary, concepts, rhetorical devices, standards-aligned subskills, and eventually ethical principles. Retain the ability to challenge a principle rather than rewarding agreement with it.
+- Within a Knowledge area, offer Flashcards and Gym as parallel modes. Preserve flashcards; do not replace or retire them. Keep Flashcards as the current default, then make Gym the default when the new experience is ready. Combine vocabulary, concepts, rhetorical devices, standards-aligned subskills, and eventually ethical principles. Retain the ability to challenge a principle rather than rewarding agreement with it.
 - Students should see their own growth, secure and shaky knowledge, and standards progress. Include occasional successful retrieval of previously difficult material so improvement is felt during practice, not just displayed afterward.
 
 ## Proposed learning model
@@ -55,7 +55,7 @@ No marks in the pilot. Report observable participation, not a supposed attention
 1. Define one AP Lang standards map with roughly 15–20 useful subskills. Review a small representative set of prompts and scoring anchors before writing a full bank.
 2. Create a teacher-reviewed variant bank (initial hypothesis: 4–6 varied examples per subskill), plus existing vocabulary. Check prerequisite order, ambiguity, reading load, equivalent difficulty, and school appropriateness. Avoid live unreviewed social feeds.
 3. Plan a two-week classroom pilot: compare teacher and automated judgments, count uncertain/contested results, inspect whether repeated successes transfer, and estimate workload/cost. Include a brief student question about whether practice feels useful and progress feels visible.
-4. Only then implement the approved fullscreen loop and growth view. Run alongside flashcards before replacement; preserve IDs, histories, and rollback. Expand to World Literature and Ethics after the evidence and content workflow are trustworthy.
+4. Only then implement the approved fullscreen loop and growth view. Add the Flashcards / Gym toggle inside Knowledge. Preserve both modes, existing IDs, histories, and rollback; make Gym the default only after it is ready. Expand to World Literature and Ethics after the evidence and content workflow are trustworthy.
 
 Research reference: FSRS maintainers' explanation of per-card memory state and desired retention: https://github.com/open-spaced-repetition/awesome-fsrs/wiki/ABC-of-FSRS . The session proportions, skill scheduling extension, mastery milestones, and rollout above are proposed product decisions, not claims validated by FSRS.
 

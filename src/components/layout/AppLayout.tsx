@@ -79,7 +79,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         { to: '/classes', label: 'Classes', icon: 'C' },
         { to: '/brainstorming', label: 'Planning', icon: 'P' },
         { to: '/create', label: 'Create', icon: '+' },
-        { to: '/decks', label: 'Cards', icon: 'V' },
+        { to: '/decks', label: 'Knowledge', icon: 'V' },
         { to: '/texts', label: 'Texts', icon: 'T' },
         { to: '/knowledge-gym', label: 'Knowledge Gym', icon: 'K' },
         { to: '/lessons', label: 'Lessons', icon: 'L' },
@@ -90,12 +90,12 @@ export function AppLayout({ children }: AppLayoutProps) {
     : isParent ? [
         { to: '/dashboard', label: 'Home', icon: 'home' },
         { to: '/classes', label: 'Classes', icon: 'classes' },
-        { to: '/decks', label: 'Cards', icon: 'cards' },
+        { to: '/decks', label: 'Knowledge', icon: 'cards' },
         { to: '/texts', label: 'Texts', icon: 'read' },
       ] : [
         { to: '/dashboard', label: 'Home', icon: 'home' },
         { to: '/classes', label: 'Classes', icon: 'classes' },
-        { to: '/decks', label: 'Cards', icon: 'cards' },
+        { to: '/decks', label: 'Knowledge', icon: 'cards' },
         { to: '/texts', label: 'Texts', icon: 'read' },
         { to: '/knowledge-gym', label: 'Knowledge Gym', icon: 'quiz' },
         { to: '/lessons', label: 'Lessons', icon: 'quiz' },
