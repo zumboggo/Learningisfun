@@ -16,3 +16,26 @@ describe('Knowledge Gym',()=>{
  it('records help before revealing teaching and labels supported work',async()=>{let helped=false;request.mockImplementation(async b=>{if(b.action==='gymLibrary')return {items:[{id:'class',name:'AP Lang',enabled:true}]};if(b.action==='gymHelp'){helped=true;return {ok:true};}const d=learner();if(helped){d.session.items[0].support=true;d.session.items[0].activity={...activity,teach:'Explain why the fact supports your claim.'};}return d;});open();fireEvent.click(await screen.findByText('Show a teaching hint'));await screen.findByText('Explain why the fact supports your claim.');expect(request).toHaveBeenCalledWith({action:'gymHelp',classId:'class',index:0});expect(screen.getByText(/recorded as supported/)).toBeVisible();});
  it('shows teacher approval controls without exposing student submission UI',async()=>{request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang',enabled:false}]}:{teacher:true,revision:0,config:{enabled:false,priorities:['claim'],approved:{}},activities:[{...activity,anchor:'Accept defensible alternatives.'}],targets:[],standards:[],heldOut:[],budget:{limit:5}});open();fireEvent.click(await screen.findByText('Activities & approval'));await screen.findByText('Pilot awaiting your review');expect(screen.getByText('Approve this version')).toBeInTheDocument();expect(screen.queryByText('Submit response')).toBeNull();fireEvent.click(screen.getByText('Approve this version'));await waitFor(()=>expect(request).toHaveBeenCalledWith({action:'gymApprove',classId:'class',activityId:'a',approved:true,revision:0}));});
 });
+
+it('offers the design preview only in the teacher workspace without changing pilot settings',async()=>{
+ request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang',enabled:false}]}:{teacher:true,revision:0,config:{enabled:false,priorities:[],approved:{}},activities:[],targets:[],standards:[],heldOut:[]});
+ open();fireEvent.click(await screen.findByText('Open fullscreen preview'));
+ const dialog=screen.getByRole('dialog',{name:'Knowledge Gym design preview'});
+ expect(dialog).toHaveAttribute('open');
+ expect(screen.getByRole('button',{name:'Compare'})).toBeDisabled();
+ fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'Criticism of filming the kindness prompted the post.'}});
+ fireEvent.click(screen.getByRole('button',{name:'Compare'}));
+ expect(screen.getByText('Example comparison · no assessment or progress recorded')).toBeVisible();
+ fireEvent.click(screen.getByText('Revisit my answer'));
+ expect(screen.getByLabelText('Your answer')).toHaveValue('Criticism of filming the kindness prompted the post.');
+ fireEvent.click(screen.getByText('Close preview'));
+ expect(dialog).not.toHaveAttribute('open');
+ expect(request.mock.calls.every(([b])=>['gymLibrary','gymRead'].includes(b.action))).toBe(true);
+ expect(storage.put).not.toHaveBeenCalled();
+});
+it('keeps the new teacher design preview out of student practice',async()=>{
+ request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang',enabled:true}]}:learner());
+ open();await screen.findByLabelText('Your response');
+ expect(screen.queryByText('Open fullscreen preview')).toBeNull();
+ expect(screen.queryByText('New Gym preview')).toBeNull();
+});
