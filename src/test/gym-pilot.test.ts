@@ -11,3 +11,11 @@ describe('isolated Gym scheduling',()=>{
  it('preserves unreadable data rather than silently replacing it',()=>{expect(()=>readPilot('{oops')).toThrow();expect(()=>readPilot('{"version":2}')).toThrow();});
 });
 it('unlocks distinctions only after their component skills have been demonstrated',()=>{const distinction={...item,id:'distinction',track:'rhetoric-context-versus-exigence'};expect(choosePilot([distinction],emptyPilot())).toBeNull();let s=recordPilot(emptyPilot(),item,attempt());s=recordPilot(s,{...item,track:'rhetoric-context'},attempt('context'));expect(choosePilot([distinction],s)?.item.id).toBe('distinction');});
+
+it('rotates through more than two sources and avoids recently used sources across skills',()=>{
+ const bank=['camera','cart','park','ikea'].map(variant=>({...item,id:variant,variant}));let s=emptyPilot();
+ for(const [n,variant] of ['camera','cart'].entries())s=recordPilot(s,bank.find(i=>i.variant===variant)!,attempt(String(n),'2026-12-0'+(n+1)+'T01:00:00Z'));
+ expect(choosePilot(bank,s,new Date('2027-01-01'))?.item.variant).toBe('park');
+ s=recordPilot(s,{...item,id:'park-audience',track:'rhetoric-audience',variant:'park'},attempt('audience','2026-12-04T01:00:00Z'));
+ expect(choosePilot(bank,s,new Date('2027-01-01'))?.item.variant).toBe('ikea');
+});

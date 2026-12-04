@@ -1,5 +1,5 @@
 import {fsrs,createEmptyCard,Rating, type Card} from 'ts-fsrs';
-export interface PilotItem {id:string;track:string;kind:string;skill:string;standard:string;variant:string;prompt:string;anchor:string;hint:string;criteria:string[];source?:{text:string;context:string;url:string;label:string}}
+export interface PilotItem {id:string;track:string;kind:string;skill:string;standard:string;variant:string;prompt:string;anchor:string;hint:string;criteria:string[];source?:{title?:string;format?:string;reviewedOn?:string;text:string;context:string;url:string;label:string}}
 export interface PilotFeedback {verdict:'demonstrated'|'needs-practice'|'uncertain';feedback:string;criteria:{result:string;evidence:string}[]}
 export interface PilotAttempt {id:string;itemId:string;track:string;variant:string;at:string;answer:string;rating:number;feedback:PilotFeedback;assessor:'ai'|'teacher';supported:boolean}
 export interface PilotState {version:1;cards:Record<string,string>;attempts:PilotAttempt[];draft?:{itemId:string;answer:string;supported:boolean;requestId:string;feedback?:PilotFeedback;assessor?:'ai'|'teacher'}}
@@ -25,7 +25,18 @@ export function choosePilot(bank:PilotItem[],state:PilotState,now=new Date(),rec
  else {track=newTrack;reason='A small new challenge';}
  if(!track)return null;
  const variants=bank.filter(i=>i.track===track),last=state.attempts.findLast(a=>a.track===track);
- return {item:variants.find(i=>i.variant!==last?.variant)||variants[0],reason};
+ const rhetoric=state.attempts.filter(a=>a.track.startsWith('rhetoric-'));
+ const recentSources=rhetoric.slice(-2).map(a=>a.variant);
+ // Rotate across the entire history, not just the last example for this skill.
+ // Avoid immediate source repetition; then prefer under-practiced and unseen sources.
+ const rank=(i:PilotItem)=>[
+  Number(i.variant===last?.variant),Number(recentSources.includes(i.variant)),
+  state.attempts.filter(a=>a.track===track&&a.variant===i.variant).length,
+  rhetoric.filter(a=>a.variant===i.variant).length,
+  rhetoric.findLastIndex(a=>a.variant===i.variant),
+ ];
+ variants.sort((a,b)=>{const ra=rank(a),rb=rank(b);for(let j=0;j<ra.length;j++)if(ra[j]!==rb[j])return ra[j]-rb[j];return 0;});
+ return {item:variants[0],reason};
 }
 export function recordPilot(state:PilotState,item:PilotItem,attempt:Omit<PilotAttempt,'track'|'variant'|'itemId'>):PilotState {
  if(state.attempts.some(a=>a.id===attempt.id))return state;

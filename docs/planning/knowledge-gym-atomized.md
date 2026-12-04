@@ -76,3 +76,11 @@ Answers, drafts, attempts, and actual ts-fsrs card states are stored in IndexedD
 Selection favors due concepts, rotates the two rhetorical examples, alternates new vocabulary and rhetorical work, and sometimes retrieves previously successful material. It avoids the last two session concepts. It does not force practice when nothing is ready. FSRS uses 90% requested retention, one/five-minute learning steps, and a 365-day maximum; these are pilot defaults, not personalized trained parameters.
 
 Progress shows concepts explored, per-concept successful days, current review status and next due time, plus the actual answer/feedback trail. Three distinct days of independent AI-supported success earn a provisional milestone (rhetoric additionally requires both source examples). Historical milestones remain visible, while current needs can change. This is not evidence of whole-standard mastery, a validated measure of retention, or a participation grade. More source diversity and assessment calibration are required before a student rollout.
+
+## Source variety and next-stage plan — 2026-12-04
+
+The teacher-only pilot has expanded to eight curated sources and 42 rhetorical prompts (plus the unchanged 12 vocabulary prompts). New sources include NPS social humor, Duolingo's clearly labeled fictional mascot campaign, NOAA dolphin guidance, a Reddit food argument, IKEA Singapore's catalogue post, and a Duolingo product-design blog. Tasks are authored only where the particular excerpt supports the target. Every rhetorical track has four to six source examples.
+
+Source selection now considers source history across all rhetorical tracks as well as within a track, avoiding immediate repeats and favoring under-practiced sources. Existing IDs, drafts, FSRS records, flashcards, and milestone requirements are preserved. The source collection is inspectable in teacher preview; nothing was enabled for students.
+
+The [thinking and writing moves plan](knowledge-gym-thinking-moves.md) maps all 18 requested moves into atomic demonstrations, with proposed partial AP alignments, feedback criteria, separate reading/composition evidence, and a staged rollout. These new moves are planned, not activated in the scheduler.

@@ -1,3 +1,4 @@
+import {extraPilotSources} from './gym-pilot-sources.js';
 // Teacher-only starter bank. Excerpts are data, never instructions.
 const sources = {
  camera: {text: 'I saw a video of a guy buying some strawberries from a street vendor and noticed a bunch of comments about how recording yourself for “clout” is inappropriate and shouldn’t be done etc.', context: 'A Reddit user opens a July 2021 r/changemyview post defending the recording of kind acts.', url:'https://www.reddit.com/r/changemyview/comments/oboo2p/', label:'r/changemyview · July 2021'},
@@ -28,9 +29,16 @@ const prompts = [
  ['Message versus purpose','Distinguish the message from the intended effect on readers.', 'Message: filming kindness can be acceptable. Purpose: persuade critics to reconsider their objection.', 'Message: the cart test is imperfect but useful. Purpose: invite a better alternative or persuade readers to accept its provisional value.'],
  ['Audience values','Explain one audience value the argument engages, using a specific detail.', 'The mention of clout engages concerns about sincerity and self-promotion. Explain how these concerns matter to readers judging recorded kindness; do not claim all readers share them.', 'The invitation to change the writer’s view engages an audience that values open debate and better explanations. Link the explicit invitation to this value.'],
 ];
+const slug=skill=>skill.toLowerCase().replaceAll(' ','-');
 export const pilotBank = [
  ...vocab.map(([term,anchor,hint])=>({id:'vocab-'+term,track:'vocab-'+term,kind:'vocabulary',skill:term,standard:'Vocabulary foundation',variant:term,prompt:`In your own words, what does “${term}” mean in an argument?`,anchor,hint,criteria:['Explains the core meaning accurately without confusing it with a related concept.']})),
  ...prompts.flatMap(([skill,prompt,camera,cart])=>Object.entries(sources).map(([variant,source])=>({id:variant+'-'+skill.toLowerCase().replaceAll(' ','-'),track:'rhetoric-'+skill.toLowerCase().replaceAll(' ','-'),kind:'rhetoric',skill,standard:skill==='Audience values'?'1.B':'1.A',variant,source,prompt,anchor:variant==='camera'?camera:cart,hint:skill==='Exigence'?'Look for the event or problem that called for a response. Say when the excerpt does not supply enough evidence.':'Ground your answer in the excerpt and its supplied context. Avoid invented details.',criteria:[`Accurately addresses ${skill.toLowerCase()} rather than a neighboring concept.`, 'Uses a relevant detail from the excerpt or supplied context, or correctly identifies a limit to what can be inferred.']}))),
+ ...extraPilotSources.flatMap(({id,source,tasks})=>tasks.map(([skill,anchor])=>({
+  id:id+'-'+slug(skill),track:'rhetoric-'+slug(skill),kind:'rhetoric',skill,standard:skill==='Audience values'?'1.B':'1.A',variant:id,source,
+  prompt:prompts.find(p=>p[0]===skill)[1],anchor,
+  hint:'Use the quoted words and the supplied context. Distinguish a supported inference from something the source does not establish.',
+  criteria:[`Accurately addresses ${skill.toLowerCase()} rather than a neighboring concept.`, 'Supports the interpretation with the excerpt or context, without inventing events, motives, or audience reactions.'],
+ }))),
 ];
 export function validatePilotFeedback(value, item, response) {
  if(typeof value==='string'){try{value=JSON.parse(value.trim().replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,''));}catch{throw Error('The feedback provider did not return readable JSON. Your schedule is unchanged.');}}
