@@ -1,3 +1,5 @@
+import {SocialRhetoricLesson} from './GymSocialPreview';
+import {socialWorkoutId,withSocialLessons} from '@/services/social-rhetoric-lessons';
 import StudioSection from '@/components/common/StudioSection';
 import {useNavigate} from 'react-router-dom';
 import TeacherExamples from '@/components/teachers/TeacherExamples';
@@ -49,7 +51,7 @@ function TeacherLibrary({items,onChoose,onEdit,busy,expandAll=false}:{expandAll?
  return <section aria-label="Lessons by class" className="teacher-lesson-groups">{[...groups.entries()].sort(([a],[b])=>(labels.get(a)||a).localeCompare(labels.get(b)||b)).map(([classId,rows],index)=><StudioSection key={classId} title={labels.get(classId)||rows[0].className} tone={(['sage','peach','lavender','blue'] as const)[index%4]} defaultOpen={expandAll||index===0} meta={`${rows.length} ${rows.length===1?'lesson':'lessons'}`}>
  {rows.sort((a,b)=>a.title.localeCompare(b.title)).map((item,index)=><details open={index===0} key={item.id} className="teacher-lesson-row">
  <summary><span className="teacher-lesson-title">{item.title}</span><span className="lesson-meta">{item.minutes} min{dueLabel(item)}</span></summary>
- <div className="teacher-lesson-body"><p>{item.objective}</p><LessonDates item={item}/><div className="lesson-row-actions"><button onClick={()=>onChoose({item,report:false})}>Preview lesson</button><button onClick={()=>onChoose({item,report:true})}>Student progress</button><button disabled={busy} onClick={()=>onEdit(item)}>Edit with AI</button></div></div>
+ <div className="teacher-lesson-body"><p>{item.objective}</p><LessonDates item={item}/><div className="lesson-row-actions"><button onClick={()=>onChoose({item,report:false})}>Preview lesson</button>{!socialWorkoutId(item.id)&&<><button onClick={()=>onChoose({item,report:true})}>Student progress</button><button disabled={busy} onClick={()=>onEdit(item)}>Edit with AI</button></>}</div></div>
  </details>)}
  </StudioSection>)}</section>;
 }
@@ -66,12 +68,13 @@ function StudentLibrary({items,onChoose}:{items:Item[];onChoose:(selection:{item
 
 function Library({teacher}:{teacher:boolean}){
  const navigate=useNavigate();
+ const {user}=useAuth();
  const [editing,setEditing]=useState(false);
  async function editAssigned(item:Item){if(editing)return;setEditing(true);setError('');try{const result=await call<{draftId:string}>({action:'lessonEditAssigned',classId:item.classId,lessonId:item.id});navigate('/create/lesson?draft='+encodeURIComponent(result.draftId))}catch(e){setError(message(e))}finally{setEditing(false)}}
  const [query,setQuery]=useState(''),[classFilter,setClassFilter]=useState(''),[previousVersions,setPreviousVersions]=useState(false);
  const [items,setItems]=useState<Item[]>(),[error,setError]=useState(''),[load,setLoad]=useState(0);
  const [choice,choose]=useState<{item:Item;report:boolean}|null>(null);
- useEffect(()=>{let live=true;call<{items:Item[]}>({action:'lessonLibrary',previousVersions}).then(r=>{if(live)setItems(r.items)}).catch(e=>{if(live)setError(message(e))});return()=>{live=false}},[load,previousVersions]);
+ useEffect(()=>{let live=true;call<{items:Item[]}>({action:'lessonLibrary',previousVersions}).then(r=>{if(live)setItems(withSocialLessons(r.items,previousVersions))}).catch(e=>{if(live)setError(message(e))});return()=>{live=false}},[load,previousVersions]);
  const item=choice?.item,classLabels=classFilterLabels(items||[],teacher);
  const classes=[...classLabels].sort((a,b)=>a[1].localeCompare(b[1]));
  const filtered=(items||[]).filter(i=>(!classFilter||i.classId===classFilter)&&[i.title,i.objective,i.className,i.courseName,classLabels.get(i.classId)].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
@@ -83,7 +86,7 @@ function Library({teacher}:{teacher:boolean}){
  <div className={teacher&&!choice?"teacher-library-grid":""}><div className="teacher-library-main space-y-4">
  {editing&&<p role="status">Opening a revision draft… Existing student work stays with the original version.</p>}
  {error&&<p role="alert" className="lesson-empty">{error} <button onClick={()=>{setError('');setLoad(load+1)}}>Retry</button></p>}
- {choice&&item?<><button className={secondary} onClick={()=>choose(null)}>← All lessons</button>{teacher&&<button className={secondary} disabled={editing} onClick={()=>void editAssigned(item)}>Edit with AI</button>}{choice.report?<Report item={item}/>:<Practice item={item}/>}</>:
+ {choice&&item?<><button className={secondary} onClick={()=>choose(null)}>← All lessons</button>{teacher&&!socialWorkoutId(item.id)&&<button className={secondary} disabled={editing} onClick={()=>void editAssigned(item)}>Edit with AI</button>}{socialWorkoutId(item.id)?<SocialRhetoricLesson key={user?.$id+':'+item.classId+':'+item.id} workoutId={socialWorkoutId(item.id)!} userId={user?.$id||''} classId={item.classId}/>:choice.report?<Report item={item}/>:<Practice item={item}/>}</>:
  !items?(!error&&<p className="lesson-empty" role="status">Loading lessons…</p>):!filtered.length?<div className="lesson-empty"><h2>{items.length?'No matching lessons':'No assigned lessons yet'}</h2><p>{items.length?'Try another title or class.':teacher?'Create a lesson or open Drafts to continue one.':'Your assigned lessons will appear here.'}</p>{items.length>0&&<button onClick={()=>{setQuery('');setClassFilter('')}}>Clear filters</button>}</div>:<><p className="lesson-result-count">{lessonCount} {lessonCount===1?'lesson':'lessons'}</p>{teacher?<TeacherLibrary key={query+classFilter} expandAll={!!query||!!classFilter} items={filtered} onChoose={choose} busy={editing} onEdit={item=>void editAssigned(item)}/>:<StudentLibrary key={query+classFilter} items={filtered} onChoose={choose}/>}</>}
  </div>{teacher&&!choice&&<aside className="teacher-library-aside"><TeacherExamples section="lessons"/></aside>}</div>
  </div>;

@@ -148,3 +148,25 @@ it('keeps an assigned lesson visible when opening a revision fails',async()=>{
  auth.isTeacher=true;request.mockImplementation(async b=>{if(b.action==='lessonLibrary')return {items:[item]};throw Error('Could not open revision. Please retry.')});
  render(<LessonsPage/>);fireEvent.click(await screen.findByRole('button',{name:'Edit with AI'}));expect(await screen.findByRole('alert')).toHaveTextContent('Could not open revision');expect(screen.getByText(item.title)).toBeVisible();expect(screen.getByRole('button',{name:'Edit with AI'})).toBeEnabled();
 });
+
+it('opens both AP Lang social lessons in their original player without requesting generic lesson assessment',async()=>{
+ auth.isTeacher=false;
+ request.mockResolvedValue({items:[{...item,classId:'88421c66-9cda-4002-8e15-086312b7805e',className:'AP Lang',courseName:'AP English'}]});
+ render(<LessonsPage/>);
+ for(const title of ['Shopping Cart','The Camera Was Also Feeling Generous']){
+  const card=(await screen.findByRole('heading',{name:title})).closest('article')!;
+  fireEvent.click(within(card).getByText('Open lesson'));
+  await screen.findByLabelText('Why might a reasonable person find this persuasive?');
+  expect(screen.getByText('The original post')).toBeVisible();
+  expect(screen.getByText('Continue')).toBeDisabled();
+  expect(request.mock.calls.every(([b])=>b.action==='lessonLibrary')).toBe(true);
+  fireEvent.click(screen.getByText('← All lessons'));
+ }
+});
+it('does not add AP Lang social lessons to another class or the archive',async()=>{
+ const {withSocialLessons}=await import('@/services/social-rhetoric-lessons');
+ expect(withSocialLessons([item])).toEqual([item]);
+ const ap={...item,classId:'88421c66-9cda-4002-8e15-086312b7805e'};
+ expect(withSocialLessons([ap],true)).toEqual([ap]);
+ expect(withSocialLessons(withSocialLessons([ap]))).toHaveLength(3);
+});
