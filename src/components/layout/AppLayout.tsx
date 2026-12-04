@@ -100,6 +100,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         { to: '/knowledge-gym', label: 'Knowledge Gym', icon: 'quiz' },
         { to: '/lessons', label: 'Lessons', icon: 'quiz' },
         { to: '/game', label: 'Episodes', icon: 'game' },
+        { to: '/writing', label: 'Writing', icon: 'write' },
         { to: '/brainstorming', label: 'Planner', icon: 'write' },
       ];
 

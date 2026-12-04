@@ -15,7 +15,7 @@ vi.mock('@/components/WorkshopLink', async () => ({ WorkshopLink: (await import(
 
 afterEach(cleanup);
 
-it('includes completed notebooks in All and keeps only unfinished notebooks in Unfinished', async () => {
+it('groups saved notebooks into expandable rows and refreshes them', async () => {
  mocks.entries = [{ submitted: true, answers: ['one','two','three'], source: { kind: 'episode-notes', format: 'animated', episode: 'done' } }];
  mocks.entries.push({ submitted: true, answers: ['first', ' ', 'third'], source: { kind: 'episode-notes', format: 'animated', episode: 'active' } });
  mocks.readings.mockImplementation(async body => body.action === 'listMyReadingResponses' ? {responses: []} : { readings: [
@@ -32,14 +32,17 @@ it('includes completed notebooks in All and keeps only unfinished notebooks in U
  expect(screen.queryByRole('link')).toBeNull();
  fireEvent.click(toggle);
  const panel = within(screen.getByRole('region', { name: /My responses/ }));
- expect(await panel.findByRole('link', { name: 'Write' })).toHaveAttribute('href', `/discussions/texts/text/${STONE_CLASS_ID}`);
- expect(panel.getByText(/1 reply with a quote left/)).toBeVisible();
- expect(panel.getAllByRole('link', { name: 'Edit notebook' })[0]).toHaveAttribute('href', '/game/play/active-assignment?notebook=1');
- expect(panel.getByText('Unfinished notebook')).toBeVisible();
+ const activeNotebook = await panel.findByRole('button', { name: 'Assigned notebook' });
+ expect(activeNotebook).toHaveAttribute('aria-expanded', 'false');
+ expect(panel.queryByRole('link', { name: 'Edit notebook' })).toBeNull();
+ fireEvent.click(activeNotebook);
+ expect(panel.getByRole('link', { name: 'Edit notebook' })).toHaveAttribute('href', '/game/play/active-assignment?notebook=1');
+ expect(panel.getByText('first')).toBeVisible();
+ expect(panel.getByText('third')).toBeVisible();
  expect(panel.queryByText('Optional episode')).toBeNull();
- expect(panel.getByText('Already submitted')).toBeVisible();
- fireEvent.click(panel.getByRole('button', {name: 'Unfinished'}));
- expect(panel.queryByText('Already submitted')).toBeNull();
+ fireEvent.click(panel.getByRole('button', { name: 'Already submitted' }));
+ expect(panel.getByText('one')).toBeVisible();
+ expect(panel.getAllByRole('link', { name: 'Edit notebook' })).toHaveLength(2);
  fireEvent.click(toggle);
  expect(toggle).toHaveAttribute('aria-expanded', 'false');
  expect(panel.queryByRole('link')).toBeNull();
@@ -48,5 +51,5 @@ it('includes completed notebooks in All and keeps only unfinished notebooks in U
  mocks.readings.mockImplementation(async body => body.action === 'listMyReadingResponses' ? {responses: []} : { readings: [] });
  mocks.library.mockResolvedValue({ assignments: [] });
  fireEvent(window, new CustomEvent('class-materials-refreshed', { detail: STONE_CLASS_ID }));
- expect(await panel.findByText('No unfinished work this week.')).toBeVisible();
+ expect(await panel.findByText('No responses this week yet.')).toBeVisible();
 });
