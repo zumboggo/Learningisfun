@@ -17,25 +17,30 @@ describe('Knowledge Gym',()=>{
  it('shows teacher approval controls without exposing student submission UI',async()=>{request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang',enabled:false}]}:{teacher:true,revision:0,config:{enabled:false,priorities:['claim'],approved:{}},activities:[{...activity,anchor:'Accept defensible alternatives.'}],targets:[],standards:[],heldOut:[],budget:{limit:5}});open();fireEvent.click(await screen.findByText('Activities & approval'));await screen.findByText('Pilot awaiting your review');expect(screen.getByText('Approve this version')).toBeInTheDocument();expect(screen.queryByText('Submit response')).toBeNull();fireEvent.click(screen.getByText('Approve this version'));await waitFor(()=>expect(request).toHaveBeenCalledWith({action:'gymApprove',classId:'class',activityId:'a',approved:true,revision:0}));});
 });
 
-it('offers the design preview only in the teacher workspace without changing pilot settings',async()=>{
- request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang',enabled:false}]}:{teacher:true,revision:0,config:{enabled:false,priorities:[],approved:{}},activities:[],targets:[],standards:[],heldOut:[]});
- open();fireEvent.click(await screen.findByText('Open fullscreen preview'));
- const dialog=screen.getByRole('dialog',{name:'Knowledge Gym design preview'});
- expect(dialog).toHaveAttribute('open');
- expect(screen.getByRole('button',{name:'Compare'})).toBeDisabled();
+it('runs a teacher-only pilot with saved answers, feedback, and isolated scheduling',async()=>{
+ const item={id:'camera-exigence',track:'rhetoric-exigence',kind:'rhetoric',skill:'Exigence',standard:'1.A',variant:'camera',prompt:'What prompted this post?',anchor:'Criticism of filming kindness.',hint:'Identify the trigger.',criteria:['Identifies the trigger.']};
+ request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang',enabled:false}]}:b.action==='gymPreviewBank'?{items:[item]}:b.action==='gymPreviewAssess'?{verdict:'demonstrated',feedback:'You identified the criticism. Keep distinguishing it from purpose.',criteria:[{result:'met',evidence:'Criticism'}]}:{teacher:true,revision:0,config:{enabled:false,priorities:[],approved:{}},activities:[],targets:[],standards:[],heldOut:[]});
+ open();await waitFor(()=>expect(screen.getByText('Open fullscreen preview')).toBeEnabled());fireEvent.click(screen.getByText('Open fullscreen preview'));
+ const dialog=screen.getByRole('dialog',{name:'Knowledge Gym teacher pilot'});expect(dialog).toHaveAttribute('open');
  fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'Criticism of filming the kindness prompted the post.'}});
- fireEvent.click(screen.getByRole('button',{name:'Compare'}));
- expect(screen.getByText('Example comparison · no assessment or progress recorded')).toBeVisible();
- fireEvent.click(screen.getByText('Revisit my answer'));
- expect(screen.getByLabelText('Your answer')).toHaveValue('Criticism of filming the kindness prompted the post.');
- fireEvent.click(screen.getByText('Close preview'));
- expect(dialog).not.toHaveAttribute('open');
- expect(request.mock.calls.every(([b])=>['gymLibrary','gymRead'].includes(b.action))).toBe(true);
- expect(storage.put).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByText('Get feedback'));
+ await screen.findByText('You identified the criticism. Keep distinguishing it from purpose.');
+ fireEvent.click(screen.getByRole('button',{name:'Good'}));
+ await screen.findByText('A good place to pause.');
+ expect(storage.put).toHaveBeenCalledWith({key:'gym-pilot:v1:learner:class',value:expect.stringContaining('rhetoric-exigence')});
+ const saved=storage.put.mock.calls.map(([v])=>JSON.parse(v.value)).find(v=>v.attempts?.length===1);expect(saved.cards['rhetoric-exigence']).toBeTruthy();
+ fireEvent.click(screen.getByText('Close preview'));expect(dialog).not.toHaveAttribute('open');
+ expect(request.mock.calls.every(([b])=>['gymLibrary','gymRead','gymPreviewBank','gymPreviewAssess'].includes(b.action))).toBe(true);
 });
 it('keeps the new teacher design preview out of student practice',async()=>{
  request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang',enabled:true}]}:learner());
  open();await screen.findByLabelText('Your response');
  expect(screen.queryByText('Open fullscreen preview')).toBeNull();
  expect(screen.queryByText('New Gym preview')).toBeNull();
+});
+
+it('preserves the pilot answer when AI feedback fails and does not schedule it',async()=>{
+ const item={id:'word',track:'vocab-ethos',kind:'vocabulary',skill:'ethos',standard:'Vocabulary foundation',variant:'ethos',prompt:'What is ethos?',anchor:'Credibility.',hint:'Think credibility.',criteria:['Meaning']};
+ request.mockImplementation(async b=>{if(b.action==='gymLibrary')return {items:[{id:'class',name:'AP Lang',enabled:false}]};if(b.action==='gymPreviewBank')return {items:[item]};if(b.action==='gymPreviewAssess')throw Error('Provider unavailable');return {teacher:true,revision:0,config:{enabled:false,priorities:[],approved:{}},activities:[],targets:[],standards:[],heldOut:[]};});
+ open();await waitFor(()=>expect(screen.getByText('Open fullscreen preview')).toBeEnabled());fireEvent.click(screen.getByText('Open fullscreen preview'));fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'Credibility of the speaker.'}});fireEvent.click(screen.getByText('Get feedback'));await screen.findByText(/Provider unavailable/);expect(screen.getByLabelText('Your answer')).toHaveValue('Credibility of the speaker.');expect(storage.put.mock.calls.every(([v])=>JSON.parse(v.value).attempts.length===0)).toBe(true);
 });
