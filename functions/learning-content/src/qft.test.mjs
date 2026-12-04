@@ -37,3 +37,22 @@ it('gives the teacher and student independent equal ballots', async () => {
  const result = await h.call('updateQft', {settings:{votingOpen:false}});
  expect(result.questions[0].votes).toBe(2);
 });
+
+it('only lets the class teacher delete a question, removing replies and refunding all ballots',async()=>{
+ const h=await start();const q=(await h.call('addQftQuestion',{content:'Delete me'})).questions[0];
+ const other=(await h.call('addQftQuestion',{content:'Keep me'})).questions.find(item=>item.id!==q.id);
+ await h.call('replyQft',{questionId:q.id,content:'Remove reply'});
+ await h.call('replyQft',{questionId:other.id,content:'Keep reply'});
+ await h.call('updateQft',{settings:{votingOpen:true}});
+ for(const user of ['student','teacher']){
+  await h.call('voteQft',{questionId:q.id,delta:1},user);
+  await h.call('voteQft',{questionId:other.id,delta:1},user);
+ }
+ await expect(h.call('deleteQftQuestion',{questionId:q.id},'student')).rejects.toThrow('Class teacher required');
+ const result=await h.call('deleteQftQuestion',{questionId:q.id});
+ expect(result.questions.map(item=>item.id)).toEqual([other.id]);
+ expect(result.replies.map(item=>item.content)).toEqual(['Keep reply']);
+ expect(result.remaining).toBe(4);
+ expect((await h.call('readQft',{},'student')).remaining).toBe(4);
+ expect((await h.call('deleteQftQuestion',{questionId:q.id})).questions).toHaveLength(1);
+});
