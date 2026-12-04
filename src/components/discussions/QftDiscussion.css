@@ -21,28 +21,29 @@
 .qft-refresh { display: flex; justify-content: flex-end; margin-bottom: 1.1rem; }
 .qft-board h2 { font-size: 1.1rem; }
 .qft-list { margin-top: 1rem; border: 1px solid #687d70; border-radius: .5rem; }
-.qft-entry { position: relative; padding: .85rem .65rem; }
+.qft-entry { position: relative; min-height: 4.75rem; padding: .85rem .65rem .85rem 4.5rem; }
 @container (max-width: 55rem) {
   .qft-panel, .qft-board { grid-column: 1 / -1; }
 }
 .qft-entry + .qft-entry { border-top: 1px solid var(--qft-rule); }
 .qft-line { display: flex; align-items: center; gap: clamp(.5rem, 1.25cqw, 1.35rem); }
 .qft-entry:has(details) .qft-line { padding-right: 5.6rem; }
-.qft-number { min-width: 1.65rem; align-self: baseline; font: 1.1rem var(--qft-serif); }
+.qft-vote-total { position: absolute; top: .85rem; left: .5rem; width: 3.25rem; display: flex; flex-direction: column; align-items: center; padding: .35rem .15rem; border-radius: .4rem; background: #edf2eb; color: #365e50; }
+.qft-vote-total strong { font-size: 1.15rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.qft-vote-total span { font-size: .65rem; line-height: 1.5; }
 .qft-question {
   flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere;
   font: 400 clamp(1.15rem, 2.2cqw, 1.55rem)/1.45 var(--qft-serif);
 }
 .qft-line button { min-width: 2.25rem; min-height: 2.25rem; }
 .qft-line button[aria-pressed=true] { background: #365e50; border-color: #365e50; }
-.qft-line > strong { width: 4.5rem; font-size: .875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .qft-entry summary { position: absolute; top: .7rem; right: 0; min-width: 5rem; padding: .55rem .3rem; border-left: 1px solid var(--qft-rule); text-align: center; cursor: pointer; color: #405a50; }
 .qft-entry details[open] > div { margin-top: .75rem; }
 @container (max-width: 46rem) {
   .qft-line { flex-wrap: wrap; gap: .45rem .65rem; }
   .qft-entry:has(details) .qft-line { padding-right: 0; }
-  .qft-question { flex-basis: calc(100% - 2.5rem); }
-  .qft-line > [role=group] { margin-left: 2.3rem; }
-  .qft-entry details { margin: .3rem 0 0 2.3rem; }
+  .qft-question { flex-basis: 100%; }
+  .qft-line > [role=group] { margin-left: 0; }
+  .qft-entry details { margin: .3rem 0 0; }
   .qft-entry summary { position: static; width: fit-content; border: 0; text-align: left; }
 }
