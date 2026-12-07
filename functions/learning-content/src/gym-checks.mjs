@@ -88,3 +88,23 @@ test('training respects the teacher budget and preserves responses when feedback
 });
 
 test('training report is teacher-only and exposes actual class responses',async t=>{const f=fixture(t);await assert.rejects(f.act('gymTrainReport'),e=>e.code===403);const report=await f.act('gymTrainReport',{},teacher);assert.equal(report.learners.length,1);assert.equal(report.learners[0].name,'Learner');assert.equal(report.learners[0].attempts.length,0);});
+
+test('both World Literature sections receive training while AP-only workouts stay restricted',async t=>{
+ const f=fixture(t);
+ for(const [id,name] of [['lit-blue','Blue Sect. 2'],['lit-red','Red - Sect. 1']]){
+  f.rows.set('classes:'+id,{$id:id,teacherId:'teacher',courseName:'World Literature',name,status:'active'});
+  const member={...student,memberClassIds:new Set([id])};
+  assert.equal((await f.act('gymLibrary',{},member)).items[0].id,id);
+  const read=await f.act('gymRead',{classId:id},member);assert.equal(read.training,true);assert.equal(read.trainingOnly,true);
+  assert.equal((await f.act('gymTrainRead',{classId:id},member)).items.length,174);
+  assert.equal((await f.act('gymPreviewBank',{classId:id},teacher)).items.length,174);
+  await assert.rejects(f.act('gymStart',{classId:id},member),/only available for AP Language/);
+  await assert.rejects(f.act('gymTrainRead',{classId:id},student),e=>e.code===403);
+ }
+ assert.equal((await f.act('gymLibrary',{},teacher)).items.length,3);
+ assert.equal((await f.act('gymTrainRead')).items.length,174);
+ f.rows.set('classes:ethics',{$id:'ethics',teacherId:'teacher',courseName:'Ethics and Leadership',status:'active'});
+ await assert.rejects(f.act('gymTrainRead',{classId:'ethics'},{...student,memberClassIds:new Set(['ethics'])}),e=>e.code===403);
+ f.rows.get('classes:lit-blue').status='archived';
+ assert.equal((await f.act('gymLibrary',{},teacher)).items.length,2);
+});

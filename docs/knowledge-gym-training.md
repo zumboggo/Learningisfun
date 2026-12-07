@@ -33,3 +33,7 @@ Final generation prompt:
 ## Checks
 
 Scheduler tests cover expanding intervals, return when due, independent histories, area rotation, supported failures, uncertainty, and historical milestones. UI tests cover the student training flow, server rating, teacher-only controls, draft recovery, and switching areas. Backend checks cover authorization, bank coverage, budget limits, pre-feedback persistence, retry protection, and teacher reports. Desktop and 390px phone layouts were visually inspected using an isolated local fixture (no real student submissions or paid feedback).
+
+## World Literature access — December 7, 2026
+
+The same seven-area deck is also available to members of active World Literature classes, including David’s Blue Sect. 2 and Red - Sect. 1. AP Lang access is preserved. Membership and teacher ownership remain mandatory, and schedules stay scoped to account plus class. The original AP weekly workouts, standards, and calibration screens remain AP-only. World Literature teachers receive the training preview and class training-evidence report. The monthly Gym budget is still shared per teacher, not multiplied by class.

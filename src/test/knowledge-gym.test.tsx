@@ -78,3 +78,11 @@ it('preserves an unfinished answer when switching to another area and back',asyn
  fireEvent.click(screen.getByRole('button',{name:/Develop and test ideas/}));fireEvent.click(screen.getByText('Train Now'));await screen.findByText('Write a claim.');fireEvent.click(screen.getByText('Close preview'));
  fireEvent.click(screen.getByRole('button',{name:/Write clear, correct sentences/}));fireEvent.click(screen.getByText('Train Now'));expect(screen.getByLabelText('Your answer')).toHaveValue('Keep my unfinished sentence.');
 });
+
+it('shows World Literature training without AP weekly workouts',async()=>{
+ request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'lit',name:'World Literature · Blue Sect. 2'}]}:b.action==='gymTrainRead'?{items:[],state:{version:1,cards:{},attempts:[]}}:{training:true,trainingOnly:true,enabled:false});
+ open();await waitFor(()=>expect(screen.getByRole('button',{name:'Train Now'})).toBeEnabled());
+ expect(screen.getByRole('option',{name:'World Literature · Blue Sect. 2'})).toBeInTheDocument();
+ expect(screen.queryByText('Earlier weekly workouts & evidence')).toBeNull();
+ expect(screen.queryByText(/AP Lang/)).toBeNull();
+});
