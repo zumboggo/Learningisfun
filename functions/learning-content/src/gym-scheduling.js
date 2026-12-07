@@ -17,6 +17,12 @@ export function choosePilot(bank, state, now = new Date(), recent = []) {
     const prerequisites = { 'rhetoric-context-versus-exigence': ['rhetoric-context', 'rhetoric-exigence'], 'rhetoric-message-versus-purpose': ['rhetoric-message', 'rhetoric-purpose'], 'rhetoric-audience-values': ['rhetoric-audience'] };
     const eligible = tracks.filter(t => !recent.slice(-2).includes(t) && (prerequisites[t] || []).every(p => (state.evidence?.[p]?.days?.length || state.attempts.some(a => a.track === p && a.feedback.verdict === 'demonstrated'))));
     const due = eligible.filter(t => state.cards[t] && pilotCard(state.cards[t]).due <= now).sort((a, b) => pilotCard(state.cards[a]).due.getTime() - pilotCard(state.cards[b]).due.getTime());
+    // A first mixed workout begins with a concrete, familiar word-choice task.
+    // Respect filtered banks, existing schedules, and all previous practice.
+    if (!state.attempts.length && !Object.keys(state.cards).length && !Object.keys(state.evidence || {}).length) {
+        const warmup = bank.find(i => i.id === 'writing-21-use-v1-1' && eligible.includes(i.track));
+        if (warmup) return {item: warmup, reason: 'A quick word-choice warm-up'};
+    }
     const fresh = eligible.filter(t => !state.cards[t]);
     // FSRS owns review timing. Fresh work rotates across areas; due work comes first.
     const areaHistory=state.attempts.map(a=>bank.find(i=>i.track===a.track)).filter(Boolean).map(gymArea);

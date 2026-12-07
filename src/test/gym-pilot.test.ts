@@ -34,3 +34,12 @@ it('rotates new work across areas and honors a filtered area without disturbing 
  expect(Object.keys(s.cards)).toEqual(['read']);
 });
 it('retains milestones when older answers are archived',()=>{const s=emptyPilot();s.evidence={[item.track]:{days:['2026-12-01','2026-12-02','2026-12-03'],variants:['camera','cart']}};expect(pilotEvidence(s,item.track).milestone).toBe(true);});
+
+it('starts with accessible word choice while respecting focus and existing due reviews',async()=>{
+ const {writingBank}=await import('../../functions/learning-content/src/gym-writing.js');
+ const bank=[item,...writingBank];
+ expect(choosePilot(bank,emptyPilot())?.item.id).toBe('writing-21-use-v1-1');
+ expect(choosePilot(bank.filter(i=>i.kind==='rhetoric'),emptyPilot())?.item.id).toBe(item.id);
+ const existing=recordPilot(emptyPilot(),item,attempt());
+ expect(choosePilot(bank,existing,new Date('2027-01-01'))?.item.id).toBe(item.id);
+});
