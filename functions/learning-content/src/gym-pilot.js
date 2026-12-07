@@ -40,15 +40,4 @@ export const pilotBank = [
   criteria:[`Accurately addresses ${skill.toLowerCase()} rather than a neighboring concept.`, 'Supports the interpretation with the excerpt or context, without inventing events, motives, or audience reactions.'],
  }))),
 ];
-export function validatePilotFeedback(value, item, response) {
- if(typeof value==='string'){try{value=JSON.parse(value.trim().replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,''));}catch{throw Error('The feedback provider did not return readable JSON. Your schedule is unchanged.');}}
- // Providers sometimes straighten quotation marks. Accept typographic equivalents,
- // but restore the exact substring from the response before displaying evidence.
- const normalize=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"');
- if(Array.isArray(value?.criteria))for(const c of value.criteria){if(typeof c?.evidence==='string'&&c.evidence&&!response.includes(c.evidence)){const at=normalize(response).indexOf(normalize(c.evidence));if(at>=0)c.evidence=response.slice(at,at+c.evidence.length);}}
-
- if(!value||!['demonstrated','needs-practice','uncertain'].includes(value.verdict)||typeof value.feedback!=='string'||!value.feedback.trim()||value.feedback.length>1800||!Array.isArray(value.criteria)||value.criteria.length!==item.criteria.length)throw Error('Feedback could not be validated. Your answer has not been rated.');
- for(const c of value.criteria)if(!c||!['met','not-yet','uncertain'].includes(c.result)||typeof c.evidence!=='string'||(c.evidence&&!response.includes(c.evidence))||(c.result==='met'&&!c.evidence))throw Error('Feedback evidence could not be validated. Your answer has not been rated.');
- const verdict=value.verdict==='uncertain'||value.criteria.some(c=>c.result==='uncertain')?'uncertain':value.criteria.every(c=>c.result==='met')?'demonstrated':'needs-practice';
- return {verdict,feedback:value.feedback,criteria:value.criteria};
-}
+export {validateGymFeedback as validatePilotFeedback} from './gym-feedback.js';

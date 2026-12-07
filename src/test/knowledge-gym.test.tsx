@@ -86,3 +86,25 @@ it('shows World Literature training without AP weekly workouts',async()=>{
  expect(screen.queryByText('Earlier weekly workouts & evidence')).toBeNull();
  expect(screen.queryByText(/AP Lang/)).toBeNull();
 });
+
+it('shows recovered feedback and restores the original draft without assessing or rating it',async()=>{
+ const item={id:'repair',track:'repair',area:'clarity',kind:'writing',skill:'Sentence repair',standard:'Writing practice',variant:'one',prompt:'Repair this sentence.',hint:'Separate clauses.',criteria:['Clear']};
+ const draft={itemId:item.id,answer:'It rained; we stayed home.',requestId:'old-local-id',supported:false};
+ storage.get.mockResolvedValue({value:JSON.stringify({version:1,cards:{},attempts:[],draft})});
+ const pending={...draft,requestId:'recovered-id',responseKey:'gym-train-response:abc',at:'2026-12-07T01:51:57.876Z',recovered:true,assessor:'ai',feedback:{verdict:'demonstrated',feedback:'Both clauses are complete.',criteria:[{result:'met',evidence:';'}]}};
+ request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'World Literature'}]}:b.action==='gymTrainRead'?{items:[item],state:{version:1,cards:{},attempts:[]},pending:[pending]}:{training:true,trainingOnly:true});
+ open();await screen.findByText('Saved answers & feedback · 1');
+ expect(request.mock.calls.some(([b])=>['gymTrainAssess','gymTrainRate'].includes(b.action))).toBe(false);
+ fireEvent.click(screen.getByText('Train Now'));await screen.findByRole('region',{name:'Response feedback'});
+ expect(screen.getByText('Both clauses are complete.')).toBeVisible();
+ expect(screen.queryByText('Get feedback')).toBeNull();
+ expect(request.mock.calls.some(([b])=>['gymTrainAssess','gymTrainRate'].includes(b.action))).toBe(false);
+});
+
+it('retries feedback with the same saved request and keeps API errors separate from local-save errors',async()=>{
+ const item={id:'repair',track:'repair',area:'clarity',kind:'writing',skill:'Sentence repair',standard:'Writing practice',variant:'one',prompt:'Repair this sentence.',hint:'Separate clauses.',criteria:['Clear']};let calls=0;
+ request.mockImplementation(async b=>{if(b.action==='gymLibrary')return {items:[{id:'class',name:'World Literature'}]};if(b.action==='gymTrainRead')return {items:[item],state:{version:1,cards:{},attempts:[]}};if(b.action==='gymTrainAssess'){if(++calls===1)throw Error('Save interrupted');return {verdict:'uncertain',feedback:'Saved for review.',criteria:[{result:'uncertain',evidence:''}]};}return {training:true,trainingOnly:true};});
+ open();await waitFor(()=>expect(screen.getByText('Train Now')).toBeEnabled());fireEvent.click(screen.getByText('Train Now'));fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'My answer.'}});fireEvent.click(screen.getByText('Get feedback'));await screen.findByText('Save interrupted');expect(screen.queryByText('Retry saving')).toBeNull();
+ fireEvent.click(screen.getByText('Get feedback'));await screen.findByText('Saved for review.');
+ const submissions=request.mock.calls.filter(([b])=>b.action==='gymTrainAssess').map(([b])=>b);expect(submissions).toHaveLength(2);expect(submissions[1]).toEqual(submissions[0]);expect(screen.getByText('Save for review')).toBeVisible();expect(screen.queryByRole('button',{name:'Easy'})).toBeNull();
+});

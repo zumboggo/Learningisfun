@@ -54,3 +54,19 @@ test('Luna uses the validated standard OpenAI route without changing Gemini tran
  assert.equal(translation.temperature,.2);
  assert.deepEqual(translation.reasoning,{effort:'minimal',exclude:true});
 });
+
+test('cached Gym completions replay without a second charge and bind to the exact inputs',async t=>{
+ const f=fixture(t),input={ownerId:'teacher-a',learnerId:'student-a',purpose:'gym',json:true,cacheResponse:true,requestId:'cached-gym',messages:[{role:'user',content:'Original answer'}]};
+ const first=await paidCompletion(f.args,input),ledger=(await readRecord(f.args.db,'main','teacher-a','gym-budget:'+monthKey())).value;
+ assert.equal(await paidCompletion(f.args,input),first);assert.equal(f.requests.length,1);
+ assert.deepEqual((await readRecord(f.args.db,'main','teacher-a','gym-budget:'+monthKey())).value,ledger);
+ await assert.rejects(paidCompletion(f.args,{...input,messages:[{role:'user',content:'Changed answer'}]}),/different inputs/);
+ await assert.rejects(paidCompletion(f.args,{...input,learnerId:'another-student'}),/different inputs/);assert.equal(f.requests.length,1);
+});
+test('a timed-out cached request never triggers an automatic second paid request',async t=>{
+ const f=fixture(t);let calls=0;t.mock.method(globalThis,'fetch',async()=>{calls++;throw Error('offline');});
+ const input={ownerId:'teacher-a',purpose:'gym',cacheResponse:true,requestId:'unconfirmed-gym',messages:[]};
+ await assert.rejects(paidCompletion(f.args,input),/could not be confirmed/);
+ await assert.rejects(paidCompletion(f.args,input),/No duplicate AI call/);assert.equal(calls,1);
+ assert((await readRecord(f.args.db,'main','teacher-a','gym-budget:'+monthKey())).value.pending>0);
+});

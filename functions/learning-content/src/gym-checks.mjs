@@ -108,3 +108,62 @@ test('both World Literature sections receive training while AP-only workouts sta
  f.rows.get('classes:lit-blue').status='archived';
  assert.equal((await f.act('gymLibrary',{},teacher)).items.length,2);
 });
+
+test('feedback normalization tolerates whitespace and quote wrappers but never invents evidence',async()=>{
+ const {validateGymFeedback,prepareGymFeedback}=await import('./gym-feedback.js');const item={criteria:['Meaning']};
+ const raw={verdict:'demonstrated',feedback:'Clear meaning.',criteria:[{result:'met',evidence:'"the speaker\'s credibility"'}]};
+ const response='It means the speaker’s\n  credibility.';
+ assert.equal(validateGymFeedback(raw,item,response).criteria[0].evidence,'the speaker’s\n  credibility');
+ assert.equal(raw.criteria[0].evidence,'"the speaker\'s credibility"');
+ const invented=prepareGymFeedback({...raw,criteria:[{result:'met',evidence:'a reliable authority'}]},item,response);
+ assert.equal(invented.verdict,'uncertain');assert.equal(invented.needsReview,true);assert.equal(invented.criteria[0].evidence,'');
+ assert.equal(prepareGymFeedback('not json',item,response).verdict,'uncertain');
+ assert.equal(validateGymFeedback({...raw,verdict:'needs-practice'},item,response).verdict,'uncertain');
+ assert.equal(validateGymFeedback({verdict:'needs_practice',feedback:'Explain the connection.',criteria:[{result:'not_yet',evidence:''}]},item,response).verdict,'needs-practice');
+});
+test('malformed training feedback becomes reviewable uncertainty, with no paid retry or FSRS advance',async t=>{
+ const f=fixture(t);f.setMode('malformed');const input={itemId:'vocab-ethos',response:'Credibility.',requestId:'malformed-training'};
+ const feedback=await f.act('gymTrainAssess',input);assert.equal(feedback.verdict,'uncertain');assert.equal(feedback.needsReview,true);
+ assert.deepEqual(await f.act('gymTrainAssess',input),feedback);assert.equal(f.requests(),1);
+ const rated=await f.act('gymTrainRate',{...input,rating:4});assert.deepEqual(rated.state.cards,{});assert.equal(rated.state.attempts[0].rating,0);
+});
+test('retry after feedback-save failure replays the retained AI reply without charging again',async t=>{
+ const f=fixture(t),input={itemId:'vocab-ethos',response:'Credibility.',requestId:'save-failure'},update=f.db.updateDocument;let failOnce=true;
+ f.db.updateDocument=async(...args)=>{const value=args[3];if(failOnce&&value.kind?.startsWith('gym-train-response:')&&JSON.parse(value.dataJson).feedback){failOnce=false;throw Error('Storage unavailable');}return update(...args);};
+ await assert.rejects(f.act('gymTrainAssess',input),/Storage unavailable/);assert.equal(f.requests(),1);
+ const before=(await readRecord(f.db,'main','teacher','gym-budget:'+monthKey())).value;
+ assert.equal((await f.act('gymTrainAssess',input)).verdict,'demonstrated');assert.equal(f.requests(),1);
+ assert.deepEqual((await readRecord(f.db,'main','teacher','gym-budget:'+monthKey())).value,before);
+});
+test('teacher recovery reassesses a legacy answer once, exposes saved feedback, and leaves schedules untouched',async t=>{
+ const f=fixture(t),input={itemId:'vocab-ethos',response:'Credibility.',requestId:'legacy-failure'};
+ await f.act('gymTrainAssess',input);
+ const responseRow=[...f.rows.values()].find(r=>r.kind?.startsWith('gym-train-response:')),value=JSON.parse(responseRow.dataJson);
+ const {feedback,classId:removedClass,requestId:removedId,...legacy}=value;
+ await writeRecord(f.db,'main','student',responseRow.kind,legacy,responseRow.revision);
+ const paidRow=[...f.rows.values()].find(r=>r.kind?.startsWith('ai-request:')),paid=JSON.parse(paidRow.dataJson);delete paid.completion;delete paid.fingerprint;await writeRecord(f.db,'main','teacher',paidRow.kind,paid,paidRow.revision);
+ const recovery={learnerId:'student',responseKey:responseRow.kind,allowReassessment:true};
+ await assert.rejects(f.act('gymTrainRecover',recovery),e=>e.code===403);
+ await assert.rejects(f.act('gymTrainRecover',{...recovery,allowReassessment:false},teacher),/Authorize a single reassessment/);
+ const before=(await f.act('gymTrainRead')).state,result=await f.act('gymTrainRecover',recovery,teacher);assert.equal(result.recovered,true);assert.equal(f.requests(),2);
+ const read=await f.act('gymTrainRead');assert.deepEqual(read.state,before);assert.equal(read.pending[0].recovered,true);assert.equal(read.pending[0].feedback.verdict,'demonstrated');
+ await f.act('gymTrainRecover',recovery,teacher);assert.equal(f.requests(),2);
+ const p=read.pending[0];await f.act('gymTrainRate',{itemId:p.itemId,requestId:p.requestId,responseKey:p.responseKey,rating:2});assert.equal((await f.act('gymTrainRead')).pending.length,0);
+});
+test('saved-response references cannot cross learners or classes',async t=>{
+ const f=fixture(t);await f.act('gymTrainAssess',{itemId:'vocab-ethos',response:'Credibility.',requestId:'private-one'});
+ const p=(await f.act('gymTrainRead')).pending[0];
+ await assert.rejects(f.act('gymTrainRate',{itemId:p.itemId,requestId:p.requestId,responseKey:p.responseKey,rating:4},{...student,userId:'different-student'}),e=>e.code===403);
+ f.rows.set('classes:other',{$id:'other',teacherId:'teacher',courseName:'World Literature',status:'active'});
+ await assert.rejects(f.act('gymTrainRate',{classId:'other',itemId:p.itemId,requestId:p.requestId,responseKey:p.responseKey,rating:4},{...student,memberClassIds:new Set(['other'])}),e=>e.code===403);
+});
+
+test('legacy recovery refuses ambiguous classes and remains subject to the existing Gym cap',async t=>{
+ const f=fixture(t);await f.act('gymTrainAssess',{itemId:'vocab-ethos',response:'Credibility.',requestId:'legacy-capped'});
+ const row=[...f.rows.values()].find(r=>r.kind?.startsWith('gym-train-response:')),v=JSON.parse(row.dataJson);delete v.feedback;delete v.classId;delete v.requestId;await writeRecord(f.db,'main','student',row.kind,v,row.revision);
+ const paidRow=[...f.rows.values()].find(r=>r.kind?.startsWith('ai-request:')),paid=JSON.parse(paidRow.dataJson);delete paid.completion;await writeRecord(f.db,'main','teacher',paidRow.kind,paid,paidRow.revision);
+ f.rows.set('classes:second',{$id:'second',teacherId:'teacher',courseName:'World Literature',status:'active'});f.rows.set('class_members:second',{userId:'student',classId:'second',role:'student'});
+ const input={learnerId:'student',responseKey:row.kind,allowReassessment:true};await assert.rejects(f.act('gymTrainRecover',input,teacher),/ambiguous/);assert.equal(f.requests(),1);
+ f.rows.delete('class_members:second');const budget=await readRecord(f.db,'main','teacher','gym-budget:'+monthKey());await writeRecord(f.db,'main','teacher','gym-budget:'+monthKey(),{used:5,pending:0},budget.revision);
+ await assert.rejects(f.act('gymTrainRecover',input,teacher),/monthly AI limit/);assert.equal(f.requests(),1);assert.equal((await readRecord(f.db,'main','student',row.kind)).value.feedback,undefined);
+});
