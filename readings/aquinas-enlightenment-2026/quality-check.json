@@ -1,0 +1,37 @@
+{
+  "readings": [
+    {
+      "part": 1,
+      "proseWordCount": 1485,
+      "paragraphs": 35,
+      "illustrations": 4,
+      "dueDate": "2026-12-08",
+      "sourceHashVerified": true
+    },
+    {
+      "part": 2,
+      "proseWordCount": 1528,
+      "paragraphs": 36,
+      "illustrations": 4,
+      "dueDate": "2026-12-10",
+      "sourceHashVerified": true
+    },
+    {
+      "part": 3,
+      "proseWordCount": 1538,
+      "paragraphs": 37,
+      "illustrations": 4,
+      "dueDate": "2026-12-11",
+      "sourceHashVerified": true
+    }
+  ],
+  "checks": [
+    "Historical dates and short quotations checked against linked sources; Kant excerpt corrected to the named Abbott translation.",
+    "Narrative and illustrative cases carry explanations; invented situations are labeled.",
+    "Opening summaries and deeper treatment of natural law, deontology, and utilitarianism included.",
+    "Relevant class vocabulary woven into the text; no appended discussion tasks.",
+    "Twelve illustrations visually inspected; Mill skyline anachronism corrected.",
+    "Representative live reading and first illustration inspected in the authenticated teacher reader."
+  ],
+  "illustrationMethod": "Built-in ImageGen; prompts in image-prompts.json"
+}

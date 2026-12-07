@@ -1,0 +1,57 @@
+{
+  "uploads": {
+    "images/01.png": {
+      "fileId": "img_596c2b2f7f_c705c87c5886904302f6",
+      "sha256": "c705c87c5886904302f6d4c97c6f219e7496c979ad03ceefd591a284db358227"
+    },
+    "images/02.png": {
+      "fileId": "img_596c2b2f7f_700037731830be4de753",
+      "sha256": "700037731830be4de7532dc98235472bb361366fd9642138fb35d0c13333dfd3"
+    },
+    "images/03.png": {
+      "fileId": "img_596c2b2f7f_395bad1bedab0938fb32",
+      "sha256": "395bad1bedab0938fb3227f139b469de9fec79ca9dc4f6e0da3efcfea0e01100"
+    },
+    "images/04.png": {
+      "fileId": "img_596c2b2f7f_d9d5f3d9b7584475872d",
+      "sha256": "d9d5f3d9b7584475872d8bbacb6af7105551761433d819cba6ba4cfb27b64764"
+    },
+    "images/05.png": {
+      "fileId": "img_596c2b2f7f_77209e20488861bdca62",
+      "sha256": "77209e20488861bdca62290271fda2c8b5589714fe577bf23eaeee05cc6b8672"
+    },
+    "images/06.png": {
+      "fileId": "img_596c2b2f7f_f31829256d5dc7238302",
+      "sha256": "f31829256d5dc72383029533ced523943eef8ffab2a2bdd21a8dc65b1e7ac328"
+    },
+    "images/07.png": {
+      "fileId": "img_596c2b2f7f_c329f48d955d8ca358cf",
+      "sha256": "c329f48d955d8ca358cff39587242411297b036a21790b61bebb5907a5585a81"
+    },
+    "images/08.png": {
+      "fileId": "img_596c2b2f7f_0df19dd4a7f14e50e8e7",
+      "sha256": "0df19dd4a7f14e50e8e73118e2160856e9bdbb13149892aabd16ffe4e0ee836a"
+    },
+    "images/09.png": {
+      "fileId": "img_596c2b2f7f_9b948d8ffe4ba37b2a8c",
+      "sha256": "9b948d8ffe4ba37b2a8c8d78a29dd44f332b8d19168027839b2e560d03d3d630"
+    },
+    "images/10.png": {
+      "fileId": "img_596c2b2f7f_dd95f8b78e295ee9d6a7",
+      "sha256": "dd95f8b78e295ee9d6a7de755745ec234937ea425af1bd6dfb4f7382d80fb248"
+    },
+    "images/11.png": {
+      "fileId": "img_596c2b2f7f_153e951298179c509ed7",
+      "sha256": "153e951298179c509ed7dbec58ea6cd552a00bf5384b781a3f567115283d86b3"
+    },
+    "images/12.png": {
+      "fileId": "img_596c2b2f7f_53230ed0f60b1b738043",
+      "sha256": "53230ed0f60b1b738043a1a98c934f17ae538a5f2207a760b18bd4b05bfc79c3"
+    }
+  },
+  "stages": {
+    "aquinas-enlight-2026-1": "verified",
+    "aquinas-enlight-2026-2": "verified",
+    "aquinas-enlight-2026-3": "verified"
+  }
+}

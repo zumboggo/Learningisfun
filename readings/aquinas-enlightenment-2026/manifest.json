@@ -1,0 +1,56 @@
+{
+  "series": "From Aquinas to Enlightenment",
+  "classId": "e24ec8d9-21d7-4c32-a30e-08655c2f4e65",
+  "timezone": "Asia/Shanghai",
+  "readingEstimate": "About 20 minutes per reading, including illustrations and unfamiliar ideas.",
+  "parts": [
+    {
+      "part": 1,
+      "id": "aquinas-enlight-2026-1",
+      "title": "From Aquinas to Enlightenment \u2014 1: The Friar His Family Locked Away",
+      "voice": "A",
+      "date": "2026-12-08",
+      "wordCount": 1485,
+      "images": [
+        "images/01.png",
+        "images/02.png",
+        "images/03.png",
+        "images/04.png"
+      ],
+      "file": "part-1.md",
+      "contentSha256": "d101a7082628aa3234ae8aa9708132995953c42c4e713d63e78dcd3fee9dd580"
+    },
+    {
+      "part": 2,
+      "id": "aquinas-enlight-2026-2",
+      "title": "From Aquinas to Enlightenment \u2014 2: The Monk, the Telescope, and the Honest Shopkeeper",
+      "voice": "A",
+      "date": "2026-12-10",
+      "wordCount": 1528,
+      "images": [
+        "images/05.png",
+        "images/06.png",
+        "images/07.png",
+        "images/08.png"
+      ],
+      "file": "part-2.md",
+      "contentSha256": "39b33e615220a2c9c440beacfd350bf6f5b0a675f49ae07335bfdaf0b2072ac7"
+    },
+    {
+      "part": 3,
+      "id": "aquinas-enlight-2026-3",
+      "title": "From Aquinas to Enlightenment \u2014 3: The Boy Trained to Make Everyone Happy",
+      "voice": "A",
+      "date": "2026-12-11",
+      "wordCount": 1538,
+      "images": [
+        "images/09.png",
+        "images/10.png",
+        "images/11.png",
+        "images/12.png"
+      ],
+      "file": "part-3.md",
+      "contentSha256": "60b266aa68a23e5527e85f0e87296b232c89467f162c752169ed6d7195e10ec3"
+    }
+  ]
+}

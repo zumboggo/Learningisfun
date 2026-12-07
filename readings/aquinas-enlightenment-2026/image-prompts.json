@@ -1,0 +1,67 @@
+{
+  "tool": "built-in image_gen",
+  "sharedPrompt": "Historical-scene; one landscape classroom illustration; painterly ink and watercolor, muted teal and warm ochre, historically grounded clothing and objects; no captions, collage, or watermark. Interpretive illustration, not photograph.",
+  "images": [
+    {
+      "id": "01",
+      "file": "images/01.png",
+      "scene": "Young Thomas Aquinas, aged nineteen, in simple white Dominican tunic and black cloak, confined by his wealthy family in a stone chamber at Roccasecca Italy in 1244, daylight through narrow window, closed heavy door, thoughtful resolve, medium view."
+    },
+    {
+      "id": "02",
+      "file": "images/02.png",
+      "scene": "Thirteenth-century Mediterranean manuscript workshop, Latin Christian and Arabic-speaking scholars studying separate Greek and Arabic manuscripts with unreadable tiny marks, books traveling between cultures suggested by varied bindings, warm lamplight, close view of hands and books; no invented readable text."
+    },
+    {
+      "id": "03",
+      "file": "images/03.png",
+      "scene": "Imagined medieval Italian scene illustrating Aquinas's emergency necessity example: hungry exhausted traveler receiving a small loaf from a plainly dressed person beside a prosperous granary, dignity and urgency, no violence, wide street composition."
+    },
+    {
+      "id": "04",
+      "file": "images/04.png",
+      "scene": "Medieval university disputation in Paris circa 1260, Thomas Aquinas in white Dominican habit black mantle seated before a lectern, students on wooden benches engaging in reasoned debate, stone hall, wide architectural view."
+    },
+    {
+      "id": "05",
+      "file": "images/05.png",
+      "scene": "Martin Luther disguised as a bearded lay nobleman at Wartburg castle circa 1521 translating the New Testament with quill and books, no readable lettering, solitary stone study."
+    },
+    {
+      "id": "06",
+      "file": "images/06.png",
+      "scene": "Galileo as elderly Italian scholar circa 1633 inside his study beside a small early telescope pointing through window, open book, restrained mood of confinement, no modern equipment."
+    },
+    {
+      "id": "07",
+      "file": "images/07.png",
+      "scene": "Immanuel Kant in late eighteenth-century Konigsberg, powdered hair and modest brown coat at a writing desk, window onto Baltic town, precise attentive expression, no readable lettering."
+    },
+    {
+      "id": "08",
+      "file": "images/08.png",
+      "scene": "An imagined eighteenth-century shopkeeper weighing goods fairly for a young customer, brass balance, bolts of cloth, coins, daylight, visually clear ethical decision, no text."
+    },
+    {
+      "id": "09",
+      "file": "images/09.png",
+      "scene": "Young John Stuart Mill at twenty in 1826 London seated over books in a quiet study, troubled and emotionally exhausted, early nineteenth-century dress, intimate compassionate portrait, no readable text.",
+      "revision": "Window changed to plain Georgian brick wall and leaves; no skyline, no towers, no Big Ben or Westminster Palace, to avoid anachronism."
+    },
+    {
+      "id": "10",
+      "file": "images/10.png",
+      "scene": "Young adult John Stuart Mill reading poetry in a green English garden circa 1828, soft light on leaves, reflective mood and renewed attention to nature, book without readable text."
+    },
+    {
+      "id": "11",
+      "file": "images/11.png",
+      "scene": "Harriet Taylor Mill and John Stuart Mill in the 1850s discussing a manuscript together as intellectual collaborators, Victorian sitting room, equal visual prominence, no readable text."
+    },
+    {
+      "id": "12",
+      "file": "images/12.png",
+      "scene": "John Stuart Mill speaking in the British House of Commons in 1867, Victorian male MPs on green benches listening with mixed expressions, view from behind speaker, historically plausible chamber, no text."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "className": "Ethics and Leadership",
+  "section": "Section 1",
+  "verifiedAt": "2026-12-07T00:37:10.004Z",
+  "readings": [
+    {
+      "part": 1,
+      "title": "From Aquinas to Enlightenment — 1: The Friar His Family Locked Away",
+      "textId": "aquinas-enlight-2026-1",
+      "date": "2026-12-08",
+      "voice": "A",
+      "wordCount": 1485,
+      "images": 4,
+      "paragraphs": 35,
+      "url": "https://zumboggo.github.io/Learningisfun/#/texts/aquinas-enlight-2026-1?classId=e24ec8d9-21d7-4c32-a30e-08655c2f4e65"
+    },
+    {
+      "part": 2,
+      "title": "From Aquinas to Enlightenment — 2: The Monk, the Telescope, and the Honest Shopkeeper",
+      "textId": "aquinas-enlight-2026-2",
+      "date": "2026-12-10",
+      "voice": "A",
+      "wordCount": 1528,
+      "images": 4,
+      "paragraphs": 36,
+      "url": "https://zumboggo.github.io/Learningisfun/#/texts/aquinas-enlight-2026-2?classId=e24ec8d9-21d7-4c32-a30e-08655c2f4e65"
+    },
+    {
+      "part": 3,
+      "title": "From Aquinas to Enlightenment — 3: The Boy Trained to Make Everyone Happy",
+      "textId": "aquinas-enlight-2026-3",
+      "date": "2026-12-11",
+      "voice": "A",
+      "wordCount": 1538,
+      "images": 4,
+      "paragraphs": 37,
+      "url": "https://zumboggo.github.io/Learningisfun/#/texts/aquinas-enlight-2026-3?classId=e24ec8d9-21d7-4c32-a30e-08655c2f4e65"
+    }
+  ]
+}
