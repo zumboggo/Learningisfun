@@ -10,16 +10,16 @@
     },
     {
       "part": 2,
-      "proseWordCount": 1528,
-      "paragraphs": 36,
+      "proseWordCount": 1677,
+      "paragraphs": 38,
       "illustrations": 4,
       "dueDate": "2026-12-10",
       "sourceHashVerified": true
     },
     {
       "part": 3,
-      "proseWordCount": 1538,
-      "paragraphs": 37,
+      "proseWordCount": 1775,
+      "paragraphs": 42,
       "illustrations": 4,
       "dueDate": "2026-12-11",
       "sourceHashVerified": true
@@ -39,5 +39,12 @@
     "Student-help anecdote checked against Chesterton III and Bernard Gui summary hosted by Boston University.",
     "No unsupported diagnosis or claim of prolonged academic failure.",
     "Chesterton excerpts checked verbatim; four existing illustrations retained and reordered."
+  ],
+  "laterReadingsRevisionChecks": [
+    "Part 2 framed by Kant\u2019s documented 1794 royal warning and 1798 publication; historical movement sequence leads into the problem of autonomous judgment.",
+    "Part 3 follows education, crisis, recovery, happiness, liberty, justice and suffrage, returning to the opening paper motif.",
+    "Added facts and quotations verified against primary texts and university/parliamentary sources.",
+    "Explicitly imagined extensions distinguished from biography; speculative private thoughts and apocryphal anecdotes avoided.",
+    "Four existing illustrations retained per reading; no reader tasks appended."
   ]
 }

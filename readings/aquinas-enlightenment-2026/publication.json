@@ -1,7 +1,7 @@
 {
   "className": "Ethics and Leadership",
   "section": "Section 1",
-  "verifiedAt": "2026-12-07T00:55:57.215Z",
+  "verifiedAt": "2026-12-07T01:07:08.036Z",
   "readings": [
     {
       "part": 1,
@@ -17,14 +17,15 @@
     },
     {
       "part": 2,
-      "title": "From Aquinas to Enlightenment — 2: The Monk, the Telescope, and the Honest Shopkeeper",
+      "title": "From Aquinas to Enlightenment — 2: The Professor Who Promised to Be Quiet",
       "textId": "aquinas-enlight-2026-2",
       "date": "2026-12-10",
       "voice": "A",
-      "wordCount": 1528,
+      "wordCount": 1677,
       "images": 4,
-      "paragraphs": 36,
-      "url": "https://zumboggo.github.io/Learningisfun/#/texts/aquinas-enlight-2026-2?classId=e24ec8d9-21d7-4c32-a30e-08655c2f4e65"
+      "paragraphs": 38,
+      "url": "https://zumboggo.github.io/Learningisfun/#/texts/aquinas-enlight-2026-2?classId=e24ec8d9-21d7-4c32-a30e-08655c2f4e65",
+      "revisedAt": "2026-12-07T01:06:45.180Z"
     },
     {
       "part": 3,
@@ -32,10 +33,11 @@
       "textId": "aquinas-enlight-2026-3",
       "date": "2026-12-11",
       "voice": "A",
-      "wordCount": 1538,
+      "wordCount": 1775,
       "images": 4,
-      "paragraphs": 37,
-      "url": "https://zumboggo.github.io/Learningisfun/#/texts/aquinas-enlight-2026-3?classId=e24ec8d9-21d7-4c32-a30e-08655c2f4e65"
+      "paragraphs": 42,
+      "url": "https://zumboggo.github.io/Learningisfun/#/texts/aquinas-enlight-2026-3?classId=e24ec8d9-21d7-4c32-a30e-08655c2f4e65",
+      "revisedAt": "2026-12-07T01:07:08.036Z"
     }
   ]
 }

@@ -23,18 +23,18 @@
     {
       "part": 2,
       "id": "aquinas-enlight-2026-2",
-      "title": "From Aquinas to Enlightenment \u2014 2: The Monk, the Telescope, and the Honest Shopkeeper",
+      "title": "From Aquinas to Enlightenment \u2014 2: The Professor Who Promised to Be Quiet",
       "voice": "A",
       "date": "2026-12-10",
-      "wordCount": 1528,
+      "wordCount": 1677,
       "images": [
+        "images/07.png",
         "images/05.png",
         "images/06.png",
-        "images/07.png",
         "images/08.png"
       ],
       "file": "part-2.md",
-      "contentSha256": "39b33e615220a2c9c440beacfd350bf6f5b0a675f49ae07335bfdaf0b2072ac7"
+      "contentSha256": "6de76e545a984ea130a54e3146a62baa97c4e30841f7e974680604b21a6a6da8"
     },
     {
       "part": 3,
@@ -42,7 +42,7 @@
       "title": "From Aquinas to Enlightenment \u2014 3: The Boy Trained to Make Everyone Happy",
       "voice": "A",
       "date": "2026-12-11",
-      "wordCount": 1538,
+      "wordCount": 1775,
       "images": [
         "images/09.png",
         "images/10.png",
@@ -50,7 +50,7 @@
         "images/12.png"
       ],
       "file": "part-3.md",
-      "contentSha256": "60b266aa68a23e5527e85f0e87296b232c89467f162c752169ed6d7195e10ec3"
+      "contentSha256": "dbe4907662c5052aad8af35400e628efefab68e28f8068135aedfeca0149f6d4"
     }
   ]
 }
