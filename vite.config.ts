@@ -14,7 +14,7 @@ export default defineConfig({
     privateEpisodeOutput(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png'],
+      includeAssets: ['favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'images/knowledge-gym/brain-day.webp'],
       manifest: {
         name: 'Learning is Fun',
         short_name: 'Learning',

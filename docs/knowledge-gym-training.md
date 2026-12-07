@@ -14,7 +14,7 @@ All 60 supplied writing focuses have stable numbered tracks and two original, di
 
 Browser and backend share `gym-scheduling.js`, using ts-fsrs 5.4.1, 90% requested retention, one/five-minute learning and relearning steps, and the standard long maximum interval of 36,500 days. This upper bound is not a promised interval: actual next dates come from each review history. Due dates remain visible, and successful skills are never retired. Future-due skills are not automatically drilled early. Again/Hard/Good/Easy record how retrieval felt; unsuccessful answers always receive Again, supported successes receive at most Hard, and uncertain feedback leaves the schedule unchanged.
 
-Independent successful days and source diversity are reported separately from retention. A three-day/two-example milestone is provisional practice evidence, not whole-standard mastery. Definition recall does not confer success on reading or composition tracks. Existing broad weekly evidence is not converted into individual writing achievements.
+Independent successful days and source diversity are reported separately from retention. Counts with a + are lower bounds from compact historical evidence, not exact lifetime totals. A three-day/two-example milestone is provisional practice evidence, not whole-standard mastery. Definition recall does not confer success on reading or composition tracks. Existing broad weekly evidence is not converted into individual writing achievements.
 
 ## Storage and access
 

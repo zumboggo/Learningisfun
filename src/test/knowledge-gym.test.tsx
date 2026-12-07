@@ -56,7 +56,7 @@ it('offers seven areas to students and uses server-saved reviews without teacher
   if(b.action==='gymTrainRate')return {state:{...state,cards:{[item.track]:JSON.stringify({due:'2099-01-01',stability:8,difficulty:1,reps:1,scheduled_days:8,last_review:new Date().toISOString()})},attempts:[{id:b.requestId,itemId:item.id,track:item.track,variant:item.variant,at:new Date().toISOString(),answer:'It rained; we stayed inside.',rating:4,feedback:{verdict:'demonstrated',feedback:'Clear.'},assessor:'ai',supported:false}]}};
  });
  open();await waitFor(()=>expect(screen.getByRole('button',{name:'Train Now'})).toBeEnabled());
- expect(screen.getByText('Don’t skip brain day.')).toBeVisible();expect(screen.getAllByRole('button',{pressed:false})).toHaveLength(7);
+ expect(screen.getByText('Don’t skip brain day.')).toBeVisible();expect(screen.getByAltText(/cheerful pink brain/)).toHaveAttribute('src',import.meta.env.BASE_URL+'images/knowledge-gym/brain-day.webp');expect(screen.getAllByRole('button',{pressed:false})).toHaveLength(7);
  fireEvent.click(screen.getByRole('button',{name:/Write clear, correct sentences/}));
  fireEvent.click(screen.getByRole('button',{name:'Train Now'}));
  await screen.findByRole('dialog',{name:'Knowledge Gym training'});
