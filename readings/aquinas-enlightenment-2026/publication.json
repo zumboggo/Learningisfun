@@ -1,18 +1,19 @@
 {
   "className": "Ethics and Leadership",
   "section": "Section 1",
-  "verifiedAt": "2026-12-07T00:37:10.004Z",
+  "verifiedAt": "2026-12-07T00:55:57.215Z",
   "readings": [
     {
       "part": 1,
-      "title": "From Aquinas to Enlightenment — 1: The Friar His Family Locked Away",
+      "title": "From Aquinas to Enlightenment — 1: The Man They Called the Dumb Ox",
       "textId": "aquinas-enlight-2026-1",
       "date": "2026-12-08",
       "voice": "A",
-      "wordCount": 1485,
+      "wordCount": 1753,
       "images": 4,
-      "paragraphs": 35,
-      "url": "https://zumboggo.github.io/Learningisfun/#/texts/aquinas-enlight-2026-1?classId=e24ec8d9-21d7-4c32-a30e-08655c2f4e65"
+      "paragraphs": 38,
+      "url": "https://zumboggo.github.io/Learningisfun/#/texts/aquinas-enlight-2026-1?classId=e24ec8d9-21d7-4c32-a30e-08655c2f4e65",
+      "revisedAt": "2026-12-07T00:55:57.215Z"
     },
     {
       "part": 2,

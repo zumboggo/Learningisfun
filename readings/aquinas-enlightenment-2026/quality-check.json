@@ -2,8 +2,8 @@
   "readings": [
     {
       "part": 1,
-      "proseWordCount": 1485,
-      "paragraphs": 35,
+      "proseWordCount": 1753,
+      "paragraphs": 38,
       "illustrations": 4,
       "dueDate": "2026-12-08",
       "sourceHashVerified": true
@@ -33,5 +33,11 @@
     "Twelve illustrations visually inspected; Mill skyline anachronism corrected.",
     "Representative live reading and first illustration inspected in the authenticated teacher reader."
   ],
-  "illustrationMethod": "Built-in ImageGen; prompts in image-prompts.json"
+  "illustrationMethod": "Built-in ImageGen; prompts in image-prompts.json",
+  "revisionChecks": [
+    "First reading rewritten as a character-led profile, with Chesterton anecdotes attributed as traditions.",
+    "Student-help anecdote checked against Chesterton III and Bernard Gui summary hosted by Boston University.",
+    "No unsupported diagnosis or claim of prolonged academic failure.",
+    "Chesterton excerpts checked verbatim; four existing illustrations retained and reordered."
+  ]
 }

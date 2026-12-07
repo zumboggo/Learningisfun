@@ -7,18 +7,18 @@
     {
       "part": 1,
       "id": "aquinas-enlight-2026-1",
-      "title": "From Aquinas to Enlightenment \u2014 1: The Friar His Family Locked Away",
+      "title": "From Aquinas to Enlightenment \u2014 1: The Man They Called the Dumb Ox",
       "voice": "A",
       "date": "2026-12-08",
-      "wordCount": 1485,
+      "wordCount": 1753,
       "images": [
+        "images/04.png",
         "images/01.png",
         "images/02.png",
-        "images/03.png",
-        "images/04.png"
+        "images/03.png"
       ],
       "file": "part-1.md",
-      "contentSha256": "d101a7082628aa3234ae8aa9708132995953c42c4e713d63e78dcd3fee9dd580"
+      "contentSha256": "c50142f6d9cb1454f9974641f92d298a3d0c487ad01f455dd7a7fb0d32370351"
     },
     {
       "part": 2,
