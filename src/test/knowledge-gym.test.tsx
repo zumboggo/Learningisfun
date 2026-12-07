@@ -20,7 +20,7 @@ describe('Knowledge Gym',()=>{
 it('runs a teacher-only pilot with saved answers, feedback, and isolated scheduling',async()=>{
  const item={id:'camera-exigence',track:'rhetoric-exigence',kind:'rhetoric',skill:'Exigence',standard:'1.A',variant:'camera',prompt:'What prompted this post?',anchor:'Criticism of filming kindness.',hint:'Identify the trigger.',criteria:['Identifies the trigger.']};
  request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang',enabled:false}]}:b.action==='gymPreviewBank'?{items:[item]}:b.action==='gymPreviewAssess'?{verdict:'demonstrated',feedback:'You identified the criticism. Keep distinguishing it from purpose.',criteria:[{result:'met',evidence:'Criticism'}]}:{teacher:true,revision:0,config:{enabled:false,priorities:[],approved:{}},activities:[],targets:[],standards:[],heldOut:[]});
- open();await waitFor(()=>expect(screen.getByText('Open fullscreen preview')).toBeEnabled());fireEvent.click(screen.getByText('Open fullscreen preview'));
+ open();await waitFor(()=>expect(screen.getByText('Train Now')).toBeEnabled());fireEvent.click(screen.getByText('Train Now'));
  const dialog=screen.getByRole('dialog',{name:'Knowledge Gym teacher pilot'});expect(dialog).toHaveAttribute('open');
  fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'Criticism of filming the kindness prompted the post.'}});
  fireEvent.click(screen.getByText('Get feedback'));
@@ -35,12 +35,46 @@ it('runs a teacher-only pilot with saved answers, feedback, and isolated schedul
 it('keeps the new teacher design preview out of student practice',async()=>{
  request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang',enabled:true}]}:learner());
  open();await screen.findByLabelText('Your response');
- expect(screen.queryByText('Open fullscreen preview')).toBeNull();
- expect(screen.queryByText('New Gym preview')).toBeNull();
+ expect(screen.queryByText('Train Now')).toBeNull();
+ expect(screen.queryByText('Train & preview')).toBeNull();
 });
 
 it('preserves the pilot answer when AI feedback fails and does not schedule it',async()=>{
  const item={id:'word',track:'vocab-ethos',kind:'vocabulary',skill:'ethos',standard:'Vocabulary foundation',variant:'ethos',prompt:'What is ethos?',anchor:'Credibility.',hint:'Think credibility.',criteria:['Meaning']};
  request.mockImplementation(async b=>{if(b.action==='gymLibrary')return {items:[{id:'class',name:'AP Lang',enabled:false}]};if(b.action==='gymPreviewBank')return {items:[item]};if(b.action==='gymPreviewAssess')throw Error('Provider unavailable');return {teacher:true,revision:0,config:{enabled:false,priorities:[],approved:{}},activities:[],targets:[],standards:[],heldOut:[]};});
- open();await waitFor(()=>expect(screen.getByText('Open fullscreen preview')).toBeEnabled());fireEvent.click(screen.getByText('Open fullscreen preview'));fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'Credibility of the speaker.'}});fireEvent.click(screen.getByText('Get feedback'));await screen.findByText(/Provider unavailable/);expect(screen.getByLabelText('Your answer')).toHaveValue('Credibility of the speaker.');expect(storage.put.mock.calls.every(([v])=>JSON.parse(v.value).attempts.length===0)).toBe(true);
+ open();await waitFor(()=>expect(screen.getByText('Train Now')).toBeEnabled());fireEvent.click(screen.getByText('Train Now'));fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'Credibility of the speaker.'}});fireEvent.click(screen.getByText('Get feedback'));await screen.findByText(/Provider unavailable/);expect(screen.getByLabelText('Your answer')).toHaveValue('Credibility of the speaker.');expect(storage.put.mock.calls.every(([v])=>JSON.parse(v.value).attempts.length===0)).toBe(true);
+});
+
+it('offers seven areas to students and uses server-saved reviews without teacher controls',async()=>{
+ const item={id:'writing-01-use-v1-1',track:'writing-01-use',area:'clarity',kind:'writing',skill:'Repairing a comma splice',standard:'Writing practice',variant:'one',prompt:'Repair the comma splice.',hint:'Separate the independent clauses.',criteria:['Repairs the boundary.']};
+ const state={version:1,cards:{},attempts:[]};
+ request.mockImplementation(async b=>{
+  if(b.action==='gymLibrary')return {items:[{id:'class',name:'AP Lang',enabled:false}]};
+  if(b.action==='gymRead')return {training:true,enabled:false};
+  if(b.action==='gymTrainRead')return {items:[item],state};
+  if(b.action==='gymTrainAssess')return {verdict:'demonstrated',feedback:'Your semicolon separates two complete clauses.',criteria:[{result:'met',evidence:';'}]};
+  if(b.action==='gymTrainRate')return {state:{...state,cards:{[item.track]:JSON.stringify({due:'2099-01-01',stability:8,difficulty:1,reps:1,scheduled_days:8,last_review:new Date().toISOString()})},attempts:[{id:b.requestId,itemId:item.id,track:item.track,variant:item.variant,at:new Date().toISOString(),answer:'It rained; we stayed inside.',rating:4,feedback:{verdict:'demonstrated',feedback:'Clear.'},assessor:'ai',supported:false}]}};
+ });
+ open();await waitFor(()=>expect(screen.getByRole('button',{name:'Train Now'})).toBeEnabled());
+ expect(screen.getByText('Don’t skip brain day.')).toBeVisible();expect(screen.getAllByRole('button',{pressed:false})).toHaveLength(7);
+ fireEvent.click(screen.getByRole('button',{name:/Write clear, correct sentences/}));
+ fireEvent.click(screen.getByRole('button',{name:'Train Now'}));
+ await screen.findByRole('dialog',{name:'Knowledge Gym training'});
+ expect(screen.queryByText('Teacher self-review')).toBeNull();
+ fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'It rained; we stayed inside.'}});fireEvent.click(screen.getByText('Get feedback'));
+ await screen.findByText('Your semicolon separates two complete clauses.');fireEvent.click(screen.getByRole('button',{name:'Easy'}));
+ await screen.findByText('A good place to pause.');expect(request).toHaveBeenCalledWith(expect.objectContaining({action:'gymTrainRate',rating:4}));
+ fireEvent.click(screen.getByText('Finish training'));fireEvent.click(screen.getByText('My growth'));
+ expect(screen.getByText('Repairing a comma splice')).toBeInTheDocument();
+});
+
+it('preserves an unfinished answer when switching to another area and back',async()=>{
+ const base={kind:'writing',standard:'Writing practice',variant:'one',hint:'Try again.',anchor:'A clear response.',criteria:['Clear']};
+ const items=[{...base,id:'clarity',track:'clarity',area:'clarity',skill:'Sentence repair',prompt:'Repair this sentence.'},{...base,id:'ideas',track:'ideas',area:'ideas',skill:'A claim',prompt:'Write a claim.'}];
+ request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang'}]}:b.action==='gymPreviewBank'?{items}:{teacher:true,config:{enabled:false,priorities:[],approved:{}},activities:[],targets:[],standards:[],heldOut:[]});
+ open();await waitFor(()=>expect(screen.getByText('Train Now')).toBeEnabled());
+ fireEvent.click(screen.getByRole('button',{name:/Write clear, correct sentences/}));fireEvent.click(screen.getByText('Train Now'));
+ fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'Keep my unfinished sentence.'}});fireEvent.click(screen.getByText('Close preview'));
+ fireEvent.click(screen.getByRole('button',{name:/Develop and test ideas/}));fireEvent.click(screen.getByText('Train Now'));await screen.findByText('Write a claim.');fireEvent.click(screen.getByText('Close preview'));
+ fireEvent.click(screen.getByRole('button',{name:/Write clear, correct sentences/}));fireEvent.click(screen.getByText('Train Now'));expect(screen.getByLabelText('Your answer')).toHaveValue('Keep my unfinished sentence.');
 });

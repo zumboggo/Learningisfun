@@ -19,3 +19,18 @@ it('rotates through more than two sources and avoids recently used sources acros
  s=recordPilot(s,{...item,id:'park-audience',track:'rhetoric-audience',variant:'park'},attempt('audience','2026-12-04T01:00:00Z'));
  expect(choosePilot(bank,s,new Date('2027-01-01'))?.item.variant).toBe('ikea');
 });
+
+it('keeps successful skills in the deck with increasingly spaced FSRS reviews',()=>{
+ let s=emptyPilot(),now=new Date('2026-12-07T01:00:00Z');const intervals:number[]=[];
+ for(let n=0;n<7;n++){s=recordPilot(s,item,{...attempt('review-'+n,now.toISOString()),rating:4});const card=pilotCard(s.cards[item.track]);intervals.push(card.scheduled_days);expect(choosePilot([item],s,new Date(now.getTime()+1000))).toBeNull();now=card.due;expect(choosePilot([item],s,now)?.item.track).toBe(item.track);}
+ expect(intervals.at(-1)).toBeGreaterThan(intervals[0]);expect(intervals.at(-1)).toBeGreaterThan(30);
+});
+it('always schedules unsuccessful supported work Again',()=>{const s=recordPilot(emptyPilot(),item,{...attempt(),supported:true,rating:4,feedback:{...attempt().feedback,verdict:'needs-practice'}});expect(s.attempts[0].rating).toBe(1);});
+it('rotates new work across areas and honors a filtered area without disturbing other cards',()=>{
+ const bank=[{...item,id:'read',track:'read',area:'reading'},{...item,id:'read2',track:'read2',area:'reading'},{...item,id:'write',track:'write',area:'clarity'}];
+ const s=recordPilot(emptyPilot(),bank[0],attempt());
+ expect(choosePilot(bank,s,new Date('2026-12-04T01:00:01Z'))?.item.area).toBe('clarity');
+ expect(choosePilot(bank.filter(i=>i.area==='reading'),s,new Date('2026-12-04T01:00:01Z'))?.item.id).toBe('read2');
+ expect(Object.keys(s.cards)).toEqual(['read']);
+});
+it('retains milestones when older answers are archived',()=>{const s=emptyPilot();s.evidence={[item.track]:{days:['2026-12-01','2026-12-02','2026-12-03'],variants:['camera','cart']}};expect(pilotEvidence(s,item.track).milestone).toBe(true);});
