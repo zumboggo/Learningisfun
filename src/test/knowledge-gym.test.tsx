@@ -108,3 +108,21 @@ it('retries feedback with the same saved request and keeps API errors separate f
  fireEvent.click(screen.getByText('Get feedback'));await screen.findByText('Saved for review.');
  const submissions=request.mock.calls.filter(([b])=>b.action==='gymTrainAssess').map(([b])=>b);expect(submissions).toHaveLength(2);expect(submissions[1]).toEqual(submissions[0]);expect(screen.getByText('Save for review')).toBeVisible();expect(screen.queryByRole('button',{name:'Easy'})).toBeNull();
 });
+
+it('submits with Return but preserves Shift+Return and input-method confirmation',async()=>{
+ const item={id:'repair',track:'repair',area:'clarity',kind:'writing',skill:'Sentence repair',standard:'Writing practice',variant:'one',prompt:'Repair this sentence.',hint:'Separate clauses.',criteria:['Clear']};
+ request.mockImplementation(async b=>{if(b.action==='gymLibrary')return {items:[{id:'class',name:'World Literature'}]};if(b.action==='gymTrainRead')return {items:[item],state:{version:1,cards:{},attempts:[]}};if(b.action==='gymTrainAssess')return {verdict:'uncertain',feedback:'Saved for review.',criteria:[{result:'uncertain',evidence:''}]};return {training:true,trainingOnly:true};});
+ open();await waitFor(()=>expect(screen.getByText('Train Now')).toBeEnabled());fireEvent.click(screen.getByText('Train Now'));
+ const input=screen.getByLabelText('Your answer');fireEvent.keyDown(input,{key:'Enter'});
+ fireEvent.change(input,{target:{value:'My sentence.'}});
+ expect(fireEvent.keyDown(input,{key:'Enter',shiftKey:true})).toBe(true);
+ expect(fireEvent.keyDown(input,{key:'Enter',isComposing:true})).toBe(true);
+ expect(fireEvent.keyDown(input,{key:'Enter',keyCode:229})).toBe(true);
+ fireEvent.keyDown(input,{key:'Enter',repeat:true});
+ expect(request.mock.calls.filter(([b])=>b.action==='gymTrainAssess')).toHaveLength(0);
+ expect(fireEvent.keyDown(input,{key:'Enter'})).toBe(false);
+ fireEvent.keyDown(input,{key:'Enter'});
+ await screen.findByText('Saved for review.');
+ expect(request.mock.calls.filter(([b])=>b.action==='gymTrainAssess')).toHaveLength(1);
+ expect(request).toHaveBeenCalledWith(expect.objectContaining({action:'gymTrainAssess',response:'My sentence.'}));
+});
