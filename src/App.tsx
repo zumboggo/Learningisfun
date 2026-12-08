@@ -1,3 +1,4 @@
+import { ClassPollPage } from '@/pages/ClassPollPage';
 import {KnowledgeGymPage} from '@/pages/KnowledgeGymPage';
 import CreatePage, {LegacyEpisodeCreate} from './pages/CreatePage';
 import WorkshopPage from './pages/WorkshopPage';
@@ -201,6 +202,7 @@ export default function App() {
           <Route path="/classes/:classId/students/:studentId/progress" element={<ProtectedRoute><TeacherRoute><StudentProgressPage /></TeacherRoute></ProtectedRoute>} />
           <Route path="/classes/:classId/notes/today" element={<FullscreenTeacherRoute><TodayNotesPage /></FullscreenTeacherRoute>} />
           <Route path="/classes/:classId/notes/:sessionId/edit" element={<FullscreenTeacherRoute><TodayNotesPage /></FullscreenTeacherRoute>} />
+          <Route path="/classes/:classId/poll" element={<ProtectedRoute><ClassPollPage /></ProtectedRoute>} />
           <Route path="/classes/:classId/timer" element={<FullscreenTeacherRoute><ClassTimerPage /></FullscreenTeacherRoute>} />
 
           <Route path="/teacher-access" element={<ProtectedRoute><TeacherAccessPage /></ProtectedRoute>} />

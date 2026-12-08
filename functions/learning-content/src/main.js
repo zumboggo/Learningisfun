@@ -1,3 +1,4 @@
+import { POLL_ACTIONS, classPollAction } from './class-polls.js';
 import {FAITHFUL_ACTIONS,faithfulAction} from './faithful-translation.js';
 import {englishCornerAction,ENGLISH_CORNER_ACTIONS,runEnglishCornerSchedule} from './english-corner.js';
 import {gymAction,GYM_ACTIONS} from './knowledge-gym.js';
@@ -195,6 +196,7 @@ export default async ({ req, res, error }) => {
     const memberships = {documents:(await allRows(db,databaseId,'class_members',[Query.equal('userId',userId)])).filter(m=>!workshop.learner||(m.classId===WORKSHOP_CLASS_ID&&m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>Date.now())))};
     const nowTime = Date.now();
     const memberClassIds = new Set(memberships.documents.filter(row => row.role !== 'substitute' || (row.expiresAt && new Date(row.expiresAt).getTime() > nowTime)).map(row => row.classId));
+    if(POLL_ACTIONS.includes(body.action)){try{return res.json(await classPollAction({body,profile,userId,memberClassIds:new Set(memberships.documents.filter(m=>m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>nowTime)).map(m=>m.classId)),db,databaseId}));}catch(e){return res.json({error:e.message},[400,403,404,409].includes(e.code)?e.code:500);}}
     if(FAITHFUL_ACTIONS.includes(body.action)){try{return res.json(await faithfulAction({body,profile,userId,memberClassIds:new Set(memberships.documents.filter(m=>m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>nowTime)).map(m=>m.classId)),db,databaseId}));}catch(e){return res.json({error:e.message},e.code||500);}}
     if(body.action==='ethicsPresentationSuggestions'){try{return res.json(await ethicsPresentationAction({body,profile,userId,memberClassIds:new Set(memberships.documents.filter(m=>m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>nowTime)).map(m=>m.classId)),db,databaseId}));}catch(e){return res.json({error:e.message},e.code||500);}}
     if(QFT_ACTIONS.includes(body.action)){try{return res.json(await qftAction({body,profile,userId,memberClassIds:new Set(memberships.documents.filter(m=>m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>nowTime)).map(m=>m.classId)),db,databaseId,tokens:new Tokens(client),endpoint:process.env.APPWRITE_ENDPOINT,projectId:process.env.APPWRITE_FUNCTION_PROJECT_ID}));}catch(e){return res.json({error:e.message},e.code||500);}}

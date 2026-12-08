@@ -399,6 +399,7 @@ export function ClassDetailPage() {
             <Link to={`/classes/${cls.$id}/notes/today`}><Button size="sm">Today&apos;s Notes</Button></Link>
             <Button onClick={() => setShowDiscussionModal(true)} size="sm">Discussion Prompt</Button>
             <Button onClick={() => setShowTimerSetup(true)} size="sm" variant="secondary">Timer</Button>
+            <Link to={`/classes/${cls.$id}/poll`}><Button size="sm" variant="secondary">Create Poll</Button></Link>
             <details className="relative">
               <summary className="inline-flex min-h-9 cursor-pointer list-none items-center rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-950">More <span className="ml-1 text-xs" aria-hidden="true">▾</span></summary>
               <div className="absolute right-0 z-20 mt-2 grid w-52 gap-1 rounded-xl border border-gray-200 bg-white p-2 shadow-xl">
@@ -416,6 +417,7 @@ export function ClassDetailPage() {
       </div>
 
 
+      {!isOwner && !isParent && <Link to={`/classes/${cls.$id}/poll`} className="block rounded-xl border border-indigo-200 bg-indigo-50 p-4 font-semibold text-indigo-950">Class vote · Open and stay ready for each question →</Link>}
       <p className="mb-3 text-xs text-gray-500">Use Refresh class to check for newly published material.</p>
       {materialRefreshMessage && <p role="status" className={`rounded-lg px-3 py-2 text-sm ${materialRefreshFailed ? 'bg-amber-50 text-amber-800' : 'bg-green-50 text-green-800'}`}>{materialRefreshMessage}</p>}
 

@@ -44,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [viewAsStudent, setViewAsStudent] = useState(false);
   const location=useLocation();
+  const inPollRoom = /^\/classes\/[^/]+\/poll\/?$/.test(location.pathname);
   const [workshopState, setWorkshopState] = useState<{userId: string; access: WorkshopAccess | null; error: string} | null>(null);
   const workshopAccess = workshopState?.userId === user?.$id ? workshopState?.access || null : null;
   const workshopError = workshopState?.userId === user?.$id ? workshopState?.error || '' : '';
@@ -112,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [workshopMode, user?.$id, syncUserData]);
 
   // Content is fetched on navigation or explicit refresh, never on idle account polls.
-  useEffect(()=>{if(user?.$id)void syncUserData(user.$id,false,ALL_SYNC_DOMAINS);},[location.pathname,user?.$id,syncUserData]);
+  useEffect(()=>{if(user?.$id && !inPollRoom)void syncUserData(user.$id,false,ALL_SYNC_DOMAINS);},[location.pathname,inPollRoom,user?.$id,syncUserData]);
 
   const refreshUser = useCallback(async () => {
     try {
@@ -155,7 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let disposed = false;
     const pendingDomains = new Set<SyncDomain>();
     const runSync = async (force = false) => {
-      if (disposed || document.visibilityState !== 'visible') return;
+      if (disposed || document.visibilityState !== 'visible' || (inPollRoom && !pendingDomains.size)) return;
       // The catalog cache permits a weekly refresh on Cards/class pages, not idle full-content scans.
       const domains: SyncDomain[] = pendingDomains.size ? [...pendingDomains] : ['account','flashcards'];
       pendingDomains.clear();
@@ -167,7 +168,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
     const refresh = () => { if (document.visibilityState === 'visible') scheduleSync(500, false); };
     document.addEventListener('visibilitychange', refresh);
-    const poll=window.setInterval(refresh,60000);
+    const poll=inPollRoom ? undefined : window.setInterval(refresh,60000);
     const domainCollections: Array<[SyncDomain, string[]]> = [
       ['account', [COLLECTIONS.classes, COLLECTIONS.class_members]],
       ['sessions', [COLLECTIONS.class_sessions]],
@@ -208,7 +209,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.clearInterval(poll);
       unsubscribe();
     };
-  }, [user, syncUserData]);
+  }, [user, syncUserData, inPollRoom]);
 
   const loginHandler = useCallback(async (email: string, password: string) => {
     const u = await authService.login(email, password);
