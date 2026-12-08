@@ -10,6 +10,8 @@ describe('share reading links',()=>{
   });
   it('only returns internal reading destinations after sign-in',()=>{
     expect(sharedReadingDestination({from:'/texts/reading'})).toBe('/texts/reading');
+    expect(sharedReadingDestination({from:'/lessons/ap-class/sentence-v1'})).toBe('/lessons/ap-class/sentence-v1');
+    expect(sharedReadingDestination({from:'/lessons/ap-class/../../login'})).toBeUndefined();
     for(const from of ['//example.com','https://example.com','/login','/texts/a/../login'])expect(sharedReadingDestination({from})).toBeUndefined();
   });
   it('copies both HTML and plain text where supported',async()=>{

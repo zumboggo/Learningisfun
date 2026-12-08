@@ -1,7 +1,7 @@
 import {SocialRhetoricLesson} from './GymSocialPreview';
 import {socialWorkoutId,withSocialLessons} from '@/services/social-rhetoric-lessons';
 import StudioSection from '@/components/common/StudioSection';
-import {useNavigate} from 'react-router-dom';
+import {useNavigate,useParams} from 'react-router-dom';
 import TeacherExamples from '@/components/teachers/TeacherExamples';
 import {previewState,previewView,previewAnswer,type LessonDefinition} from '@/services/lesson-authoring';
 import './lessons.css';
@@ -68,12 +68,16 @@ function StudentLibrary({items,onChoose}:{items:Item[];onChoose:(selection:{item
 
 function Library({teacher}:{teacher:boolean}){
  const navigate=useNavigate();
+ const {classId:linkedClassId,lessonId:linkedLessonId}=useParams();
  const {user}=useAuth();
  const [editing,setEditing]=useState(false);
  async function editAssigned(item:Item){if(editing)return;setEditing(true);setError('');try{const result=await call<{draftId:string}>({action:'lessonEditAssigned',classId:item.classId,lessonId:item.id});navigate('/create/lesson?draft='+encodeURIComponent(result.draftId))}catch(e){setError(message(e))}finally{setEditing(false)}}
  const [query,setQuery]=useState(''),[classFilter,setClassFilter]=useState(''),[previousVersions,setPreviousVersions]=useState(false);
  const [items,setItems]=useState<Item[]>(),[error,setError]=useState(''),[load,setLoad]=useState(0);
- const [choice,choose]=useState<{item:Item;report:boolean}|null>(null);
+ const [selection,setSelection]=useState<{item:Item;report:boolean}|null>(null);
+ const linkedItem=items?.find(i=>i.id===linkedLessonId&&i.classId===linkedClassId);
+ const choice=selection||(linkedItem?{item:linkedItem,report:false}:null);
+ function choose(next:{item:Item;report:boolean}|null){setSelection(next);if(!next&&linkedLessonId)navigate('/lessons');}
  useEffect(()=>{let live=true;call<{items:Item[]}>({action:'lessonLibrary',previousVersions}).then(r=>{if(live)setItems(withSocialLessons(r.items,previousVersions))}).catch(e=>{if(live)setError(message(e))});return()=>{live=false}},[load,previousVersions]);
  const item=choice?.item,classLabels=classFilterLabels(items||[],teacher);
  const classes=[...classLabels].sort((a,b)=>a[1].localeCompare(b[1]));
@@ -83,6 +87,7 @@ function Library({teacher}:{teacher:boolean}){
  {!choice&&<><header className="lesson-library-head"><div><p className="lesson-eyebrow">Learning is Fun · {teacher?'Teaching studio':'Practice studio'}</p><h1>Lessons</h1><p>{teacher?'Find assigned lessons, resume a draft, or create something new.':'Study a model, try it yourself, and put feedback to work.'}</p></div>{teacher&&<button className="lesson-create" onClick={()=>navigate('/create/lesson')}><span aria-hidden="true">＋</span> Create lesson</button>}</header>
  <div className="lesson-library-tools">{teacher&&<nav aria-label="Lesson library"><button aria-current="page">Assigned</button><button onClick={()=>navigate('/create/lesson?resume=1')}>Drafts</button></nav>}<div className="lesson-filters"><label><span className="sr-only">Search lessons</span><input type="search" placeholder="Search lessons" value={query} onChange={e=>setQuery(e.target.value)}/></label><label><span className="sr-only">Filter by class</span><select value={classFilter} onChange={e=>setClassFilter(e.target.value)}><option value="">All classes</option>{classes.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label></div></div></>}
  {!choice&&<label className="lesson-meta"><input type="checkbox" checked={previousVersions} onChange={e=>{setItems(undefined);setPreviousVersions(e.target.checked)}}/> Previous lesson versions · earlier work stays here</label>}
+ {linkedLessonId&&items&&!linkedItem&&<p role="alert">This lesson is not available to your signed-in class account. Check your class account or choose a lesson below.</p>}
  <div className={teacher&&!choice?"teacher-library-grid":""}><div className="teacher-library-main space-y-4">
  {editing&&<p role="status">Opening a revision draft… Existing student work stays with the original version.</p>}
  {error&&<p role="alert" className="lesson-empty">{error} <button onClick={()=>{setError('');setLoad(load+1)}}>Retry</button></p>}

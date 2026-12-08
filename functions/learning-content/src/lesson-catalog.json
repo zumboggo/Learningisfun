@@ -3665,5 +3665,269 @@
       ],
       "delayedCheck": "When revising your Symbolism Essay, cover this lesson. Choose a different moment involving your symbol. Write two possible readings, identify one detail that helps distinguish them, and explain whether the new evidence strengthens or complicates your thesis. Check the exact quotation and page in your own edition before adding it."
     }
+  },
+  {
+    "id": "ap-lang-same-ideas-different-argument-v1",
+    "title": "Same Ideas, Different Argument: How Sentences Shape Meaning",
+    "objective": "Explain how clauses and punctuation connect and emphasize ideas, then demonstrate the effect with a deliberately weaker rewrite. AP skills 7.B and 7.C.",
+    "classIds": [
+      "88421c66-9cda-4002-8e15-086312b7805e"
+    ],
+    "minutes": 15,
+    "assignedOn": "2026-12-08",
+    "dueOn": "2026-12-11",
+    "stages": [
+      {
+        "title": "Two facts. Whose story gets the spotlight?",
+        "shortTitle": "Find the clauses",
+        "teachFirst": true,
+        "explanation": "Your newspaper team delivers every copy in the rain. The editor writes: “Although we delivered the paper, it rained.” Both facts are true. Yet your achievement has become background scenery in a weather report. You want readers to notice the team’s effort. Can you change the argument without changing the facts?\nA clause has a subject and a verb. An independent clause can stand as a complete sentence. A dependent clause cannot stand alone in standard written English: words such as although or because make it depend on another clause.",
+        "model": "Although it rained, we delivered the paper. “Although it rained” is dependent; “we delivered the paper” is independent. Reverse which idea depends on although and the main assertion changes.",
+        "modelRows": [
+          [
+            "Although it rained",
+            "It = subject; rained = verb. Although makes this a dependent clause: it raises an expectation that the rest of the sentence must answer."
+          ],
+          [
+            "we delivered the paper",
+            "We = subject; delivered = verb. This independent clause makes the main assertion. The opening dependent clause is followed by a comma."
+          ],
+          [
+            "Reverse the emphasis",
+            "Although we delivered the paper, it rained. Delivery is now the concession (an acknowledged fact that does not prevent the main assertion). Rain becomes the main assertion. This is a strange choice for celebrating the team!"
+          ],
+          [
+            "Read the illustration literally",
+            "Both panels contain rain AND delivery. Size represents grammatical foregrounding, not how much an event matters in real life. Clause order and context also affect emphasis; the last words are not automatically the most important."
+          ]
+        ],
+        "image": {
+          "path": "lessons/same-ideas-clause-spotlight-v1.webp",
+          "alt": "Two panels show rain and newspaper delivery. Delivery fills the foreground when it is the independent clause; rain fills the foreground when it becomes the independent clause.",
+          "caption": "The facts stay; the spotlight moves. Although marks the concession, while the independent clause states the main point. Visual size is a metaphor for emphasis. AI-generated teaching illustration."
+        },
+        "questions": [
+          {
+            "prompt": "In “Although it rained, we delivered the paper,” which clause could stand alone as a complete sentence?",
+            "options": [
+              "Although it rained",
+              "we delivered the paper"
+            ],
+            "answers": [
+              "we delivered the paper"
+            ],
+            "hint": "Remove each clause from the sentence. Which one leaves you waiting for the rest?",
+            "explanation": "“We delivered the paper” has a subject and verb and makes a complete assertion. “Although it rained” needs a main clause.",
+            "alternate": {
+              "prompt": "In “Because the printer broke, we shared a digital copy,” which clause can stand alone?",
+              "options": [
+                "Because the printer broke",
+                "we shared a digital copy"
+              ],
+              "answers": [
+                "we shared a digital copy"
+              ]
+            }
+          },
+          {
+            "prompt": "Which version foregrounds the team’s success while acknowledging an obstacle?",
+            "options": [
+              "Although the deadline was tight, the team finished.",
+              "Although the team finished, the deadline was tight."
+            ],
+            "answers": [
+              "Although the deadline was tight, the team finished."
+            ],
+            "hint": "Find the independent clause, not just the first idea.",
+            "explanation": "The first version makes finishing the main assertion and the tight deadline a concession.",
+            "alternate": {
+              "prompt": "Which version foregrounds a student’s generosity while acknowledging limited resources?",
+              "options": [
+                "Although her budget was small, she shared her lunch.",
+                "Although she shared her lunch, her budget was small."
+              ],
+              "answers": [
+                "Although her budget was small, she shared her lunch."
+              ]
+            },
+            "rehearsal": {
+              "prompt": "Say or write one sentence explaining why “Although the team finished, the deadline was tight” is a poor choice for celebrating the team. Name the exact clause that receives the main emphasis.",
+              "sample": "“The deadline was tight” is the independent clause, so the sentence foregrounds the difficulty; the team’s success is tucked into the although clause."
+            }
+          }
+        ]
+      },
+      {
+        "title": "A connector makes a claim",
+        "shortTitle": "Explain the relationship",
+        "explanation": "Cause explains why; contrast sets different ideas against each other; concession acknowledges an obstacle or opposing point before the main claim. Because signals cause. Although signals concession. But signals contrast between coordinated ideas. A semicolon joins closely related independent clauses without naming their relationship. Punctuation is a traffic signal, not evidence: it cannot prove a cause.\nOur memorably unhelpful analysis: “The writer uses a comma. It makes the sentence comma-like.” Repair it by naming the two ideas and explaining their relationship.",
+        "model": "Because the printer broke, we shared a digital copy. The dependent because clause presents the breakdown as the reason for sharing digitally. The comma marks the end of the opening dependent clause. We shared a digital copy; the printer broke. Both assertions remain, but the explicit causal link disappears.",
+        "modelRows": [
+          [
+            "Because the printer broke",
+            "The breakdown is offered as the reason for the digital edition. This is a causal claim; grammar alone does not prove it."
+          ],
+          [
+            "Comma after broke",
+            "Separates the opening dependent clause from the main assertion “we shared a digital copy”; it is not simply a place to breathe."
+          ],
+          [
+            "We shared a digital copy; the printer broke.",
+            "The semicolon links two complete assertions. The connection is left for readers to infer; it no longer explicitly names cause. A comma alone would create a comma splice here."
+          ],
+          [
+            "One missing move",
+            "“Although the editor praised our evidence, she rejected our headline.” We have identified the dependent opening and independent main clause. Your job: explain what the relationship makes us notice."
+          ]
+        ],
+        "questions": [
+          {
+            "prompt": "Complete the explanation: “Although the editor praised our evidence, she rejected our headline” presents the praise as…",
+            "options": [
+              "the cause of the rejection.",
+              "a concession that does not prevent rejection.",
+              "proof that the headline was accepted."
+            ],
+            "answers": [
+              "a concession that does not prevent rejection."
+            ],
+            "hint": "Although grants a point before a main assertion that might seem unexpected.",
+            "explanation": "The sentence acknowledges praise, then foregrounds rejection despite it. It does not say the praise caused the rejection.",
+            "alternate": {
+              "prompt": "“Although the audience applauded the speech, the committee rejected the proposal” presents the applause as…",
+              "options": [
+                "a concession that does not prevent rejection.",
+                "the stated cause of rejection.",
+                "evidence the proposal passed."
+              ],
+              "answers": [
+                "a concession that does not prevent rejection."
+              ]
+            },
+            "rehearsal": {
+              "prompt": "Fill the ONE missing analytical move in your own words: “Although the editor praised our evidence” is dependent; “she rejected our headline” is independent. This structure makes the rejection stand out because ___.",
+              "sample": "The opening grants us an apparent reason to expect approval, but the main clause overturns that expectation: even praise did not save the headline."
+            }
+          },
+          {
+            "prompt": "A writer changes “Because the interview was delayed, we postponed publication” to “The interview was delayed; we postponed publication.” What is lost?",
+            "options": [
+              "The two events are no longer stated.",
+              "The explicit statement that the delay caused the postponement.",
+              "All grammatical correctness."
+            ],
+            "answers": [
+              "The explicit statement that the delay caused the postponement."
+            ],
+            "hint": "A semicolon links independent clauses but does not mean because.",
+            "explanation": "Both events survive, but the cause is now inferred rather than named. The rewrite is grammatical and may be less precise for this purpose.",
+            "alternate": {
+              "prompt": "A writer changes “Because the bridge was closed, we took another route” to “The bridge was closed; we took another route.” What is lost?",
+              "options": [
+                "The explicit statement that the closure caused the route change.",
+                "The fact that a route change happened.",
+                "The ability of either clause to stand alone."
+              ],
+              "answers": [
+                "The explicit statement that the closure caused the route change."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "title": "Watch a real sentence lose its argument",
+        "shortTitle": "Compare a rewrite",
+        "sourceUrl": "https://www.presidency.ucsb.edu/documents/address-the-dedication-the-national-cemetery-gettysburg-pennsylvania-gettysburg-address",
+        "explanation": "At the dedication of the Gettysburg cemetery on November 19, 1863, Abraham Lincoln honors the soldiers’ actions over the speakers’ words. Read this public-domain passage from the Gettysburg Address. The two main clauses each contain a smaller dependent what-clause: those name what is said or done. You need not label every embedded clause to explain the main contrast.",
+        "model": "“The world will little note, nor long remember what we say here, but it can never forget what they did here.” — Abraham Lincoln, Gettysburg Address (1863).\nTeaching rewrite (not Lincoln): “The world can never forget what they did here. It will little note or long remember what we say here.”\nThe core claims remain, but the rewrite removes but, separates the assertions, and ends with the speakers rather than the soldiers. It weakens the explicit pivot from modest words to lasting deeds.",
+        "modelRows": [
+          [
+            "The world will little note, nor long remember what we say here",
+            "The first main clause minimizes the speakers’ words. “What we say here” names the object of note/remember; it is an embedded dependent clause."
+          ],
+          [
+            ", but it can never forget what they did here",
+            "Comma + but joins the contrasting main clauses. “Never” reverses the limited memory of words; ending with “what they did here” leaves the soldiers’ deeds in focus."
+          ],
+          [
+            "Deliberately weaker rewrite",
+            "“The world can never forget what they did here. It will little note or long remember what we say here.” Both claims survive. Full stops and reversal remove the explicit but-pivot and finish on words rather than deeds."
+          ],
+          [
+            "Precise explanation",
+            "The problem is not “short sentences are bad.” For Lincoln’s purpose of honoring the soldiers, this version loses the direct grammatical contrast and the closing emphasis on their actions."
+          ]
+        ],
+        "questions": [
+          {
+            "prompt": "Which explanation connects Lincoln’s wording to his purpose?",
+            "options": [
+              "But makes the speech sound formal.",
+              "Comma + but pivots from forgettable words to unforgettable deeds, foregrounding the soldiers’ actions.",
+              "Every comma makes an argument more emotional."
+            ],
+            "answers": [
+              "Comma + but pivots from forgettable words to unforgettable deeds, foregrounding the soldiers’ actions."
+            ],
+            "hint": "Name BOTH ideas, the relationship, and why that relationship matters here.",
+            "explanation": "A rhetorical explanation ties a specific choice to its local effect and the speaker’s purpose.",
+            "alternate": {
+              "prompt": "Original practice sentence: “The judge praised the plan, but the workers bore its cost.” Which explanation connects structure to a critical purpose?",
+              "options": [
+                "But pivots from official praise to the workers’ burden, challenging the favorable view.",
+                "But proves that the judge intended harm.",
+                "The comma makes the sentence objective."
+              ],
+              "answers": [
+                "But pivots from official praise to the workers’ burden, challenging the favorable view."
+              ]
+            }
+          },
+          {
+            "prompt": "Which comparison demonstrates a weaker rewrite without inventing a new claim?",
+            "options": [
+              "Change “never forget” to “soon forget” and claim only the punctuation changed.",
+              "Keep both claims, remove the explicit contrast, then explain the changed emphasis.",
+              "Delete the soldiers’ actions and say the ideas are unchanged."
+            ],
+            "answers": [
+              "Keep both claims, remove the explicit contrast, then explain the changed emphasis."
+            ],
+            "hint": "An experiment keeps the core ideas so you can isolate what the structure changes.",
+            "explanation": "Changing the facts or reversing a claim does not isolate a structural effect. A grammatically correct version can still weaken the original purpose.",
+            "alternate": {
+              "prompt": "Original: “Although the hall was crowded, volunteers found seats for everyone.” Which experiment keeps the core ideas?",
+              "options": [
+                "The hall was empty, so everyone sat down.",
+                "The hall was crowded. Volunteers found seats for everyone. Then explain the loss of an explicit despite-the-obstacle link.",
+                "No volunteers arrived."
+              ],
+              "answers": [
+                "The hall was crowded. Volunteers found seats for everyone. Then explain the loss of an explicit despite-the-obstacle link."
+              ]
+            },
+            "rehearsal": {
+              "prompt": "Try a tiny experiment before the final: rewrite the ORIGINAL PRACTICE sentence “Although the alarm interrupted her speech, she finished her appeal” as two complete sentences. Explain one precise loss in a further sentence. Preserve both events.",
+              "sample": "The alarm interrupted her speech. She finished her appeal. Removing although makes the contrast between interruption and persistence less explicit; readers must infer that finishing happened despite the obstacle."
+            }
+          }
+        ]
+      }
+    ],
+    "final": {
+      "title": "Rhetorical Experiment 2: make it weaker, explain the loss",
+      "shortTitle": "Run your experiment",
+      "prompt": "Use the supplied Declaration passage for a fresh experiment. Write about 120–180 words (a guide, not a limit). 1. Identify the two main independent clauses and explain how the semicolon and “and accordingly” connect them. You may also discuss an embedded dependent clause such as “while evils are sufferable.” 2. Write a deliberately weaker version that preserves BOTH core claims. Change clause arrangement, connectors or punctuation; it can remain grammatically correct. Label this as YOUR rewrite. 3. Quote a specific part of the original and compare it with your version: explain precisely what clarity, logical connection or emphasis is lost for the writers’ purpose. Do not just call it weaker. Read the feedback, then revise one part of your explanation. Work here in the app; no separate Canvas upload is required.",
+      "source": "Declaration of Independence, adopted July 4, 1776; National Archives transcription (original spelling and punctuation). Public domain. Context: the writers are justifying separation from British rule. Here they first acknowledge that established governments should not be changed for slight, temporary reasons; they then argue that people tend to endure tolerable wrongs rather than overthrow familiar institutions. This is their argument, not proof that every person behaves this way.\n\n“Prudence, indeed, will dictate that Governments long established should not be changed for light and transient causes; and accordingly all experience hath shewn, that mankind are more disposed to suffer, while evils are sufferable, than to right themselves by abolishing the forms to which they are accustomed.”\n\nGlossary: prudence = careful judgment; transient = temporary; accordingly = in line with that/therefore; hath shewn = has shown; disposed = inclined; sufferable = bearable; forms = forms of government. Analyze the supplied historical punctuation rather than treating every comma as a modern rule.",
+      "sourceUrl": "https://www.archives.gov/founding-docs/declaration-transcript",
+      "rubric": [
+        "Clause relationships: Identifies the two main clauses (Prudence ... will dictate ...; all experience hath shewn ...) and accurately explains their relationship. May paraphrase boundaries; do not demand exhaustive parsing. Recognizes accordingly as explicitly aligning the observed reluctance with the principle of cautious change, not proof of a universal fact.",
+        "Controlled rewrite: Supplies a distinct, deliberately weaker version preserving both the caution about changing governments for slight reasons and people’s tendency to endure bearable wrongs. Accept grammatical rewrites and varied structural choices; do not require one model.",
+        "Evidence and effect: Quotes specific original wording or punctuation and compares with the rewrite to explain a plausible loss of connection, clarity or emphasis for the justification of separation. Naming a device or saying it flows better is insufficient. Do not reward invented historical claims.",
+        "Reasoned explanation: Connects the comparison coherently to the supplied context. Give one response-grounded strength and one actionable next move without writing replacement prose. Compare first and revised attempts only when both are supplied; never invent improvement. Do not require revision if the first response already demonstrates the skill."
+      ],
+      "delayedCheck": "Next class: “Because the warning arrived late, the team missed the deadline.” Rewrite this as two independent sentences while preserving both events. Explain what the reader must now infer. Then say why correct grammar alone cannot guarantee an equally clear argument."
+    }
   }
 ]

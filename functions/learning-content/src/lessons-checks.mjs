@@ -118,3 +118,22 @@ test('AP argument sequence supports full periods and all fresh retry gates witho
  }
  assert.equal(globalThis.fetch.mock.callCount(),0);
 });
+
+test('sentence experiment is assigned to AP with six working fresh retry gates',async t=>{
+ t.mock.method(globalThis,'fetch',async()=>{throw Error('No paid AI during verification');});
+ const l=JSON.parse(readFileSync(new URL('./lesson-catalog.json',import.meta.url))).find(l=>l.id==='ap-lang-same-ideas-different-argument-v1');
+ assert.deepEqual(l.classIds,['88421c66-9cda-4002-8e15-086312b7805e']);assert.equal(l.dueOn,'2026-12-11');
+ const act=fixture(l.classIds[0]);const scope={lessonId:l.id};
+ assert.ok((await act('lessonLibrary')).items.some(x=>x.id===l.id));
+ await assert.rejects(act('lessonSubmit',{...scope,draft:'Early final'}),/Finish practice/);
+ let step=0;
+ for(const q of l.stages.flatMap(s=>s.questions)){
+  for(const candidate of [q,q.alternate])assert.ok(candidate.answers.every(a=>candidate.options.includes(a)));
+  await act('lessonAnswer',{...scope,answer:'incorrect'});
+  const retry=await act('lessonAnswer',{...scope,answer:'incorrect'});
+  assert.equal(retry.state.step,step);
+  assert.equal(retry.lesson.stages.flatMap(s=>s.questions)[step].prompt,q.alternate.prompt);
+  const correct=await act('lessonAnswer',{...scope,answer:q.alternate.answers[0]});assert.equal(correct.state.step,++step);
+ }
+ assert.equal(step,6);assert.equal(globalThis.fetch.mock.callCount(),0);
+});

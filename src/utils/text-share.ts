@@ -12,5 +12,5 @@ export async function copyTextLink(id:string,title:string) {
 }
 export function sharedReadingDestination(state:unknown):string|undefined {
   const path=(state as {from?:unknown}|null)?.from;
-  return typeof path==='string' && /^\/texts\/[^/?#]+$/.test(path)?path:undefined;
+  return typeof path==='string' && (/^\/texts\/[^/?#]+$/.test(path)||/^\/lessons\/[\w-]+\/[\w-]+$/.test(path))?path:undefined;
 }

@@ -1,5 +1,6 @@
 const navigate=vi.hoisted(()=>vi.fn());
-vi.mock('react-router-dom',async importOriginal=>({...await importOriginal<typeof import('react-router-dom')>(),useNavigate:()=>navigate}));
+const routeParams=vi.hoisted(()=>({classId:undefined as string|undefined,lessonId:undefined as string|undefined}));
+vi.mock('react-router-dom',async importOriginal=>({...await importOriginal<typeof import('react-router-dom')>(),useNavigate:()=>navigate,useParams:()=>routeParams}));
 import {afterEach,expect,it,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,within} from '@testing-library/react';
 import {LessonsPage} from '@/pages/LessonsPage';
@@ -7,7 +8,7 @@ const auth=vi.hoisted(()=>({isTeacher:false,user:{$id:'learner'}}));
 const request=vi.hoisted(()=>vi.fn());
 vi.mock('@/contexts/AuthContext',()=>({useAuth:()=>auth}));
 vi.mock('@/services/learning-content.service',()=>({executeLearningContent:request}));
-afterEach(()=>{cleanup();localStorage.clear();request.mockReset()});
+afterEach(()=>{cleanup();localStorage.clear();request.mockReset();routeParams.classId=undefined;routeParams.lessonId=undefined});
 const item={id:'pilot',classId:'wl',title:'Annotated entry',className:'World Literature',minutes:13,objective:'Cite and assess a source.'};
 it('restores an unsent entry and reports saved completion when coaching is unavailable',async()=>{
  auth.isTeacher=false;localStorage.setItem('lesson-draft:learner:wl:pilot','My entry');
@@ -169,4 +170,18 @@ it('does not add AP Lang social lessons to another class or the archive',async()
  const ap={...item,classId:'88421c66-9cda-4002-8e15-086312b7805e'};
  expect(withSocialLessons([ap],true)).toEqual([ap]);
  expect(withSocialLessons(withSocialLessons([ap]))).toHaveLength(3);
+});
+
+
+it('opens the linked lesson only within the authorized class library',async()=>{
+ auth.isTeacher=false;routeParams.classId='wl';routeParams.lessonId='pilot';
+ const lesson={...item,stages:[{title:'Direct lesson stage',explanation:'Read this',model:'Model',questions:[{prompt:'Direct check',options:['Yes','No']}]}],final:{title:'Task'}};
+ request.mockImplementation(async b=>b.action==='lessonLibrary'?{items:[item]}:{lesson,state:{step:0,draft:'',checks:[],submissions:[],outcome:''},revision:0});
+ render(<LessonsPage/>);expect(await screen.findByText('Direct check')).toBeVisible();
+ expect(request).toHaveBeenCalledWith({action:'lessonRead',citationBuilder:true,classId:'wl',lessonId:'pilot'});
+ fireEvent.click(screen.getByText('← All lessons'));expect(navigate).toHaveBeenCalledWith('/lessons');
+});
+it('does not request a linked lesson outside the returned class library',async()=>{
+ auth.isTeacher=false;routeParams.classId='other';routeParams.lessonId='pilot';request.mockResolvedValue({items:[item]});
+ render(<LessonsPage/>);expect(await screen.findByRole('alert')).toHaveTextContent('not available');expect(request).toHaveBeenCalledTimes(1);
 });

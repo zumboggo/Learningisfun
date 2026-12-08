@@ -166,6 +166,7 @@ export default function App() {
 
           <Route path="/knowledge-gym" element={<ProtectedRoute><KnowledgeGymPage /></ProtectedRoute>} />
           <Route path="/lessons" element={<ProtectedRoute><LessonsPage /></ProtectedRoute>} />
+          <Route path="/lessons/:classId/:lessonId" element={<ProtectedRoute><LessonsPage /></ProtectedRoute>} />
           <Route path="/writing" element={<ProtectedRoute><WritingPage /></ProtectedRoute>} />
           <Route path="/presentations/:sessionId/live" element={<ProtectedRoute><LivePresentationPage /></ProtectedRoute>} />
           <Route path="/texts" element={<ProtectedRoute><TextsPage /></ProtectedRoute>} />
