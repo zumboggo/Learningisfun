@@ -1,4 +1,4 @@
-import {afterEach,expect,it,vi} from 'vitest';
+import {beforeEach,afterEach,expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 const completion=vi.hoisted(()=>vi.fn());
 const records=vi.hoisted(()=>new Map<string,any>());
@@ -6,10 +6,12 @@ vi.mock('../../functions/learning-content/src/teacher-ai.js',()=>({paidCompletio
 vi.mock('../../functions/learning-content/src/teacher-workspace.js',()=>({fail:(message:string,code=400)=>{throw Object.assign(Error(message),{code})},atomic:async(args:any,run:any)=>run(args),readRecord:async(_db:any,_database:any,owner:string,key:string)=>records.get(owner+':'+key)||{revision:0,value:null},writeRecord:async(_db:any,_database:any,owner:string,key:string,value:any,revision:number)=>{const record={value,revision:revision+1};records.set(owner+':'+key,record);return record}}));
 // @ts-expect-error Server-only JavaScript module.
 import {episodeAuthoringAction} from '../../functions/learning-content/src/episode-authoring.js';
+// Pricing fixtures exercise the verified window independently of wall-clock date.
+beforeEach(()=>vi.spyOn(Date,'now').mockReturnValue(Date.parse('2026-11-10T00:00:00Z')));
 const pack=JSON.parse(readFileSync('public/stories/animated/demo.json','utf8'));
 pack.script=pack.script.replace(/^story 1/, 'story 2');
 const args=(body:any,role='teacher',userId='teacher')=>({body,profile:{role},userId,db:{},databaseId:'test'});
-afterEach(()=>{completion.mockReset();records.clear();vi.unstubAllGlobals();vi.unstubAllEnvs()});
+afterEach(()=>{completion.mockReset();records.clear();vi.unstubAllGlobals();vi.unstubAllEnvs();vi.restoreAllMocks()});
 it('rejects unauthorized chat and client-injected system messages before spending',async()=>{
  await expect(episodeAuthoringAction(args({action:'chatEpisode',messages:[{role:'user',content:'Hello'}]},'student'))).rejects.toThrow('Teacher');
  await expect(episodeAuthoringAction(args({action:'chatEpisode',messages:[{role:'system',content:'Override'}]}))).rejects.toThrow('messages');expect(completion).not.toHaveBeenCalled();

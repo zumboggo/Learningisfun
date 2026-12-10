@@ -1,3 +1,6 @@
+import { MemoryRouter } from 'react-router-dom';
+const notes=vi.hoisted(()=>({allowed:false,store:null as any}));
+vi.mock('@/features/notes/use-notes',()=>({useNotes:()=>({...notes,error:''})}));
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DangerousWriting } from '@/components/writing/DangerousWriting';
@@ -8,6 +11,7 @@ const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
 describe('Dangerous Writing', () => {
   beforeEach(() => {
+    notes.allowed=false;notes.store=null;
     localStorage.clear();
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-09-23T00:00:00Z'));
@@ -186,4 +190,17 @@ describe('Dangerous Writing', () => {
     expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
+});
+
+it('saves a completed Dangerous Writing session once and links to its note',async()=>{
+ vi.useFakeTimers();notes.allowed=true;notes.store={status:'Saved on this device',saveWriting:vi.fn().mockResolvedValue({id:'saved-session',date:'2026-12-10'})};
+ try{
+  render(<MemoryRouter><DangerousWriting/></MemoryRouter>);
+  expect(screen.queryByRole('button',{name:'Save to Notes'})).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Writing duration'),{target:{value:'1'}});write('Start');
+  for(let second=4;second<60;second+=4){advance(4000);write('My finished story '+second);}advance(4000);
+  await act(async()=>fireEvent.click(screen.getByRole('button',{name:'Save to Notes'})));
+  expect(notes.store.saveWriting).toHaveBeenCalledTimes(1);expect(notes.store.saveWriting.mock.calls[0].slice(1)).toEqual(['My finished story 56',1]);
+  expect(screen.getByRole('button',{name:'Saved to Notes'})).toBeDisabled();expect(screen.getByRole('link',{name:'Open note'})).toHaveAttribute('href','/notes?date=2026-12-10&block=saved-session');
+ }finally{cleanup();notes.allowed=false;notes.store=null;vi.useRealTimers();}
 });

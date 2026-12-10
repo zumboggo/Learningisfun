@@ -1,3 +1,4 @@
+vi.mock('@/features/notes/use-notes',()=>({useNotes:()=>({store:null,allowed:false,error:''})}));
 import {afterEach,expect,it,vi} from 'vitest';
 import {cleanup,render,screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';

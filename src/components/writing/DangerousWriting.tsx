@@ -1,3 +1,5 @@
+import { useNotes } from '@/features/notes/use-notes';
+import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/common/Button';
 import './dangerous-writing.css';
@@ -8,6 +10,11 @@ const IDLE_LIMIT = 5000;
 type Phase = 'ready' | 'writing' | 'lost' | 'complete';
 
 export function DangerousWriting() {
+  const {store:notesStore,allowed:notesAllowed,error:notesError}=useNotes();
+  const notesSession=useRef(crypto.randomUUID());
+  const [notesSaved,setNotesSaved]=useState<{date:string;id:string}|null>(null);
+  const [notesSaving,setNotesSaving]=useState(false);
+  const [notesMessage,setNotesMessage]=useState('');
   const [textSize, setTextSize] = useState(() => {
     try { const saved = Number(localStorage.getItem('writing-text-size')); return saved >= 16 && saved <= 28 ? saved : 19; } catch { return 19; }
   });
@@ -186,6 +193,7 @@ export function DangerousWriting() {
   }
 
   function restart() {
+    notesSession.current=crypto.randomUUID();setNotesSaved(null);setNotesMessage('');
     session.current = { phase: 'ready', end: 0, lastInput: 0 };
     setPhase('ready');
     setText('');
@@ -236,6 +244,7 @@ export function DangerousWriting() {
         style={{ fontSize: `${textSize}px`, color: danger > 0 ? `rgb(${Math.round(31 + 189 * danger)}, ${Math.round(41 - 3 * danger)}, ${Math.round(55 - 17 * danger)})` : undefined, opacity: 1 - danger * 0.8, animationDuration: `${0.35 - danger * 0.23}s` }} />
       <div className="writing-footer mt-3 flex items-center justify-between gap-3"><span className="text-xs text-gray-400">{wordCount} {wordCount === 1 ? 'word' : 'words'}</span>{phase === 'complete' && <Button variant="secondary" onClick={restart}>Start another session</Button>}</div>
     </div>}
+    {phase==='complete'&&notesAllowed&&<div className="px-5 pb-4 flex flex-wrap items-center gap-3"><Button variant="secondary" disabled={!notesStore||notesSaving||!!notesSaved} onClick={async()=>{if(!notesStore)return;setNotesSaving(true);try{const block=await notesStore.saveWriting(notesSession.current,text,minutes);setNotesSaved({date:block.date,id:block.id});setNotesMessage('Saved on this device. '+notesStore.status);}catch(err){setNotesMessage(err instanceof Error?err.message:'Could not save writing.');}finally{setNotesSaving(false);}}}>{notesSaved?'Saved to Notes':notesSaving?'Saving…':'Save to Notes'}</Button>{notesSaved&&<Link to={'/notes?date='+notesSaved.date+'&block='+notesSaved.id}>Open note</Link>}<span role="status">{notesError||notesMessage}</span></div>}
     {copyMessage && <p role="status" className="px-5 pb-4 text-sm text-gray-500">{copyMessage}</p>}
     {copyMessage.startsWith('Select') && <textarea aria-label="Text to copy manually" readOnly value={text} onFocus={event => event.target.select()} className="mx-5 mb-5 w-[calc(100%-2.5rem)] rounded-lg border p-3" rows={6} />}
   </section>;

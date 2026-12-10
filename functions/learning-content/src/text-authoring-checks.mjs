@@ -1,4 +1,6 @@
-import test from 'node:test';
+import test,{beforeEach} from 'node:test';
+// Keep mocked provider tests within their verified pricing window.
+beforeEach(t=>{t.mock.method(Date,'now',()=>Date.parse('2026-11-10T00:00:00Z'));});
 import assert from 'node:assert/strict';
 import {textAuthoringAction,validateTextDraft,imagePrice} from './text-authoring.js';
 import {newTextDraft,lengthRange,proseWords,readingParagraphs} from './text-authoring-model.js';

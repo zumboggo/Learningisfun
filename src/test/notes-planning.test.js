@@ -1,0 +1,15 @@
+import {test,expect} from 'vitest';
+import {JSDOM} from 'jsdom';
+import markup from '../features/planning/editor.html?raw';
+import editor from '../features/planning/editor.js?raw';
+import bridge from '../features/planning/notes.js?raw';
+async function setup(){
+ const dom=new JSDOM(markup,{url:'https://example.test/',runScripts:'outside-only'});const w=dom.window;w.PLANNING_USER='owner';w.PLANNING_NOTES=true;w.PLANNING_ORIGIN='https://example.test';w.confirm=()=>true;
+ const tasks=[{id:'task-1',blockId:'block-1',date:'2026-12-10',text:'Call Anna',done:false,slot:null,boardId:'board-1'}],updates=[];
+ w.notesPlanningRequest=async(action,body)=>{if(action==='notes-task'){updates.push(body);Object.assign(tasks[0],body.patch);}return {tasks:JSON.parse(JSON.stringify(tasks))};};
+ w.eval(editor+"\nlibrary.boards[0].id='board-1';currentId='board-1';library.currentId='board-1';\n"+bridge+"\nwindow.testApi={moveTodoToCard,swapCards,refreshPlanner,archiveColumn,moveRow,getState:()=>state,getLibrary:()=>library};");
+ await new Promise(r=>setTimeout(r,30));return {dom,w,tasks,updates};
+}
+test('injects one linked task and mirrors completion by stable ID',async()=>{const {dom,w,updates}=await setup();expect(w.testApi.getState().todoLinks.filter(Boolean)).toEqual(['task-1']);const box=w.document.querySelector('.todo-row input');box.checked=true;box.dispatchEvent(new w.Event('change'));await new Promise(r=>setTimeout(r,30));expect(updates.some(u=>u.taskId==='task-1'&&u.patch.done===true)).toBe(true);expect(w.testApi.getState().todoLinks.filter(Boolean)).toHaveLength(1);dom.window.close();});
+test('card moves, swaps and row movement preserve source references',async()=>{const {dom,w}=await setup();w.testApi.moveTodoToCard(0,0);expect(w.testApi.getState().cardLinks[0]).toBe('task-1');w.testApi.swapCards(0,1);expect(w.testApi.getState().cardLinks[1]).toBe('task-1');w.testApi.moveRow(0,1);expect(w.testApi.getState().cardLinks[11]).toBe('task-1');dom.window.close();});
+test('refresh archives a completed source task without losing its reference',async()=>{const {dom,w,updates}=await setup();w.testApi.getState().todoChecked[0]=true;w.testApi.refreshPlanner();await new Promise(r=>setTimeout(r,30));expect(w.testApi.getState().archive.some(item=>item.taskLink==='task-1')).toBe(true);expect(updates.some(u=>u.patch.archived)).toBe(true);dom.window.close();});

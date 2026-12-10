@@ -42,6 +42,7 @@ import { DiscussionPage } from '@/pages/DiscussionPage';
 import { QuizzesPage } from '@/pages/QuizzesPage';
 import { QuizTakingPage } from '@/pages/QuizTakingPage';
 import { LessonsPage } from '@/pages/LessonsPage';
+import { NotesPage } from '@/pages/NotesPage';
 import { WritingPage } from '@/pages/WritingPage';
 import { LivePresentationPage } from '@/pages/LivePresentationPage';
 import { TextsPage } from '@/pages/TextsPage';
@@ -168,6 +169,7 @@ export default function App() {
           <Route path="/knowledge-gym" element={<ProtectedRoute><KnowledgeGymPage /></ProtectedRoute>} />
           <Route path="/lessons" element={<ProtectedRoute><LessonsPage /></ProtectedRoute>} />
           <Route path="/lessons/:classId/:lessonId" element={<ProtectedRoute><LessonsPage /></ProtectedRoute>} />
+          <Route path="/notes" element={<ProtectedRoute><NotesPage /></ProtectedRoute>} />
           <Route path="/writing" element={<ProtectedRoute><WritingPage /></ProtectedRoute>} />
           <Route path="/presentations/:sessionId/live" element={<ProtectedRoute><LivePresentationPage /></ProtectedRoute>} />
           <Route path="/texts" element={<ProtectedRoute><TextsPage /></ProtectedRoute>} />

@@ -1,4 +1,5 @@
 import './teacher-workspace.css';
+import { canUseNotes } from '@/features/notes/model';
 import './student-workspace.css';
 import {WORKSHOP_CLASS_ID,isWorkshopPath} from '@/services/workshop-context';
 import {GameDisplay} from '@/components/GameDisplay';
@@ -84,6 +85,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         { to: '/knowledge-gym', label: 'Knowledge Gym', icon: 'K' },
         { to: '/lessons', label: 'Lessons', icon: 'L' },
         { to: '/writing', label: 'Writing', icon: 'W' },
+        ...(canUseNotes(user) ? [{to:'/notes',label:'Notes',icon:'N'}] : []),
         { to: '/game', label: 'Episodes', icon: 'E' },
         { to: '/settings', label: 'Settings', icon: '?' },
       ]

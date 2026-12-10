@@ -1,4 +1,6 @@
-import test from 'node:test';
+import test,{beforeEach} from 'node:test';
+// Keep mocked provider tests within their verified pricing window.
+beforeEach(t=>{t.mock.method(Date,'now',()=>Date.parse('2026-11-10T00:00:00Z'));});
 import assert from 'node:assert/strict';
 import {aiBillingAction,resolveBilling,billingReference,encryptCredential,decryptCredential,monthKey,settleUsage,reserveUsage} from './ai-billing.js';
 import {paidCompletion} from './teacher-ai.js';
@@ -70,3 +72,5 @@ test('a timed-out cached request never triggers an automatic second paid request
  await assert.rejects(paidCompletion(f.args,input),/No duplicate AI call/);assert.equal(calls,1);
  assert((await readRecord(f.args.db,'main','teacher-a','gym-budget:'+monthKey())).value.pending>0);
 });
+
+test('expired image pricing blocks before any provider request',async t=>{const f=fixture(t);t.mock.method(Date,'now',()=>Date.parse('2026-12-10T00:00:00Z'));await assert.rejects(backgroundAction({...f.args,body:{action:'generateEpisodeBackground',requestId:'expired-quote',prompt:'Sky'}}),/pricing needs verification/);assert.equal(f.requests.length,0);});

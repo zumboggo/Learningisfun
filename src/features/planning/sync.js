@@ -9,6 +9,7 @@
       parent.postMessage({ type: 'planning-request', id, action, ...extra }, window.PLANNING_ORIGIN);
     });
   }
+  window.notesPlanningRequest=request;
   window.addEventListener('message', event => {
     if (event.origin !== window.PLANNING_ORIGIN || event.source !== parent || event.data?.type !== 'planning-response') return;
     const item = pending.get(event.data.id);
@@ -75,12 +76,12 @@
       }
       if (!library.boards.length) library.boards.push({ id: newId(), data: blankBoard() });
       if (content() !== before) {
-        applying = true;
+        applying = true;window.notesPlanningRemote=true;
         if (!library.boards.some(b => b.id === currentId)) currentId = library.boards[0].id;
         state = library.boards.find(b => b.id === currentId).data;
         $('#title').value = state.title;
         observed = JSON.parse(JSON.stringify(library));
-        render(); refreshBoards(); applying = false;
+        render(); refreshBoards(); applying = false;window.notesPlanningRemote=false;
       }
       if (content() !== backedUp) await upload();
       status.textContent = 'Synced to your account';
