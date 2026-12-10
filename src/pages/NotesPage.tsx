@@ -30,9 +30,9 @@ function NoteBlock({block,store,task,templates,allTags,onTag,onInsert,onMove,onD
  useLayoutEffect(()=>{
   const element=field.current;if(!element)return;
   const resize=()=>{element.style.height='0px';element.style.height=Math.max(32,element.scrollHeight)+'px';};
-  resize();let width=element.clientWidth;
-  const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(()=>{if(element.clientWidth!==width){width=element.clientWidth;resize();}});observer?.observe(element);
-  return ()=>observer?.disconnect();
+  resize();let width=element.clientWidth,frame=0;
+  const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(()=>{if(element.clientWidth!==width){width=element.clientWidth;cancelAnimationFrame(frame);frame=requestAnimationFrame(resize);}});observer?.observe(element);
+  return ()=>{observer?.disconnect();cancelAnimationFrame(frame);};
  },[text,expanded,block.style]);
  const commit = (value:string, patch:Partial<Block>={}) => {
   const before=base.current; base.current=value; const updated={...latest.current,...patch,text:value}; latest.current=updated;
