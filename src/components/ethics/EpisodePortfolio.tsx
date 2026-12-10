@@ -1,7 +1,7 @@
 import {STONE_CLASS_ID} from '@/services/stone.service';
 import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {episodeNotesEntry,exportEntries,portfolioDb,questionsForEntry,upgradeEmptyNotebook,notebookContent,queueEntry,readPortfolio,saveDraft,syncPortfolio,type Entry,type NotebookQuestions,type EpisodeNotesSource} from '@/services/ethics-portfolio.service';
+import {episodeNotesEntry,exportEntries,portfolioDb,questionsForEntry,upgradeEmptyNotebook,notebookContent,queueEntry,queueNotebookDraft,readPortfolio,saveDraft,syncPortfolio,type Entry,type NotebookQuestions,type EpisodeNotesSource} from '@/services/ethics-portfolio.service';
 
 type Props={userId:string;classId:string;source:EpisodeNotesSource;preview?:boolean;showSubmitted?:boolean};
 export default function EpisodePortfolio(props:Props){
@@ -27,17 +27,12 @@ function EthicsNotebook({userId,classId,source,preview=false,showSubmitted=false
    flushing=true;
 
    try{
-    if(!preview){
-     if(!navigator.onLine){await chain.current;report('Saved on this device · waiting for a connection.');return;}
-     // Finish an older pending snapshot before creating another; offline edits coalesce locally.
-     await syncPortfolio(userId,classId);
-    }
+    if(!preview&&!navigator.onLine){await chain.current;report('Saved on this device · waiting for a connection.');return;}
     await (chain.current=chain.current.then(async()=>{
      const e=current.current;
-     if(!e?.dirty)return;
-     const stored=await portfolioDb.entries.get(e.key);
-     if(!stored?.dirty)return;
-     const next=await queueEntry(stored);
+     if(!e)return;
+     const next=await queueNotebookDraft(e.key);
+     if(!next)return;
      const latest=current.current!;
      current.current={...latest,revision:next.revision,dirty:notebookContent(latest)!==notebookContent(next)};
      if(active)setEntry(current.current);
@@ -45,9 +40,10 @@ function EthicsNotebook({userId,classId,source,preview=false,showSubmitted=false
     if(storageFailed)throw Error('Device save failed. Keep this page open and export your answers.');
     if(!preview){
      if(!navigator.onLine){report('Saved on this device · waiting for a connection.');return;}
-     await syncPortfolio(userId,classId);
+     const key=current.current?.key;
+     if(key)await syncPortfolio(userId,classId,key);
     }
-    report(current.current?.dirty?'Latest changes saved on this device · account save pending.':preview?'Teacher preview saved on this device.':'Saved to your account.');
+    report(current.current?.dirty?'Latest changes saved on this device · account save pending.':preview?'Teacher preview saved on this device.':current.current?.revision?'Saved to your account.':'Ready · answers save automatically.');
    }catch(e){report('Save pending · '+(e instanceof Error?e.message:String(e)));}
    finally{flushing=false;}
   };
@@ -62,7 +58,7 @@ function EthicsNotebook({userId,classId,source,preview=false,showSubmitted=false
    try{
     let e=await episodeNotesEntry(userId,classId,source,preview);
     let connected=preview;
-    if(!preview&&navigator.onLine){try{await syncPortfolio(userId,classId);await readPortfolio(userId,classId);e=await portfolioDb.entries.get(e.key)||e;connected=true;}catch{ /* Local writing remains available while disconnected. */ }}
+    if(!preview&&navigator.onLine){try{await syncPortfolio(userId,classId,e.key);await readPortfolio(userId,classId);e=await portfolioDb.entries.get(e.key)||e;connected=true;}catch{ /* Local writing remains available while disconnected. */ }}
     e=upgradeEmptyNotebook(e);
     if(!active)return;current.current=e;setEntry(e);setHidden(e.submitted&&!showSubmitted);
     report(preview?'Teacher preview · saved only on this device.':connected?'Ready · answers save automatically.':'Account unavailable · answers will save on this device until synchronization succeeds.');
@@ -96,7 +92,7 @@ function EthicsNotebook({userId,classId,source,preview=false,showSubmitted=false
    const next=await queueEntry({...stored,submitted:true,submittedAt:stored.submittedAt||new Date().toISOString()});
    current.current=next;setEntry(next);setHidden(true);
    setStatus(preview?'Preview submitted on this device.':'Submitted on this device · account synchronization pending.');
-   if(!preview&&navigator.onLine){await syncPortfolio(userId,classId);setStatus('Submitted. You can read your answers in See all answers.');}
+   if(!preview&&navigator.onLine){await syncPortfolio(userId,classId,next.key);setStatus('Submitted to your account. You can read your answers in See all answers.');}
   }catch(e){setStatus('Your answers are retained · '+(e instanceof Error?e.message:String(e)));}
   finally{setBusy(false);}
  };
@@ -118,7 +114,7 @@ function EthicsNotebook({userId,classId,source,preview=false,showSubmitted=false
     <textarea className="mt-2 block w-full rounded-lg border border-teal-200 bg-white p-3 font-normal" disabled={busy} rows={3} maxLength={6000} value={entry.answers[i]||''} onChange={e=>edit.current(Array.from({length:questionsForEntry(entry).length},(_,j)=>j===i?e.target.value:current.current?.answers[j]||''))}/>
    </label>
   </div>)}
-  {hidden&&<p>Your answers have been submitted. Open See all answers whenever you want to read them.</p>}
+  {hidden&&<p>Open See all answers to read your saved answers and check their sync status.</p>}
   <p role="status" className="text-sm">{status}</p>
   {entry&&<div className="flex flex-wrap gap-4">{!hidden&&<button disabled={busy} className="rounded border px-3 py-2 disabled:opacity-50" onClick={()=>void submit()}>{busy?'Submitting…':'Submit'}</button>}<button className="rounded border px-3 py-2" onClick={()=>exportEntries([current.current||entry])}>Export these answers</button><Link className="px-3 py-2 underline" to={`/classes/${classId}/principles`}>See all answers</Link></div>}
  </section>;

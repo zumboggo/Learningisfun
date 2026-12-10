@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import {beforeEach,describe,it,expect,vi} from 'vitest';
 vi.mock('@/services/learning-content.service',()=>({executeLearningContent:vi.fn()}));
 import {executeLearningContent} from '@/services/learning-content.service';
-import {decisionSource,newEntry,saveDraft,queueEntry,syncPortfolio,localEntries,portfolioDb,readPortfolio,syncNotebookDrafts} from '@/services/ethics-portfolio.service';
+import {decisionSource,entryKey,newEntry,saveDraft,queueEntry,syncPortfolio,localEntries,portfolioDb,readPortfolio,syncNotebookDrafts,type Entry} from '@/services/ethics-portfolio.service';
 import {newAttempt,extendAttempt,STONE_CLASS_ID} from '@/services/stone.service';
 // @ts-expect-error Separately deployed backend module.
 import {cleanEntry,choiceContext,ethicsPortfolioAction} from '../../functions/learning-content/src/ethics-portfolio.js';
@@ -56,6 +56,59 @@ it('recovers device-only episode answers from the class portfolio without upload
  await syncNotebookDrafts('alice',STONE_CLASS_ID);
  expect(call).toHaveBeenCalledTimes(1);
  expect((await portfolioDb.entries.get(e.key))?.revision).toBe(1);
+ expect(await portfolioDb.outbox.count()).toBe(0);
+});
+
+it('recovers an existing device-only notebook even when an older upload conflicts',async()=>{
+ const blockedId='aaa-blocked';
+ const blocked=await queueEntry({...draft(),id:blockedId,key:entryKey('alice',STONE_CLASS_ID,blockedId),submitted:true});
+ await queueEntry({...blocked,reconsideration:'A later revision of the blocked entry.'});
+ const notebookId='notes-recovered';
+ const notebook={...draft(),id:notebookId,key:entryKey('alice',STONE_CLASS_ID,notebookId),source:{kind:'episode-notes' as const,format:'stone' as const,episode:'grain-we-keep',version:1,title:'The Grain We Keep'}};
+ // Older device-only entries can predate the dirty flag.
+ await portfolioDb.entries.put(notebook);
+ call.mockImplementation(async({entry})=>{
+  if((entry as Entry).id===blocked.id)throw Error('This entry changed on another device.');
+  return {saved:true};
+ });
+
+ await expect(syncNotebookDrafts('alice',STONE_CLASS_ID)).rejects.toThrow('another device');
+
+ expect(call.mock.calls.map(([request])=>request.entry)).toEqual([
+  expect.objectContaining({id:blocked.id,revision:1}),
+  expect.objectContaining({id:notebook.id,answers:notebook.answers,submitted:false,revision:1}),
+ ]);
+ expect((await portfolioDb.outbox.toArray()).map(item=>item.entry.id)).toEqual([blocked.id,blocked.id]);
+ expect(await portfolioDb.entries.get(notebook.key)).toMatchObject({answers:notebook.answers,dirty:false});
+});
+
+it('can submit a notebook while a previous account sync is still running',async()=>{
+ const blocked=await queueEntry({...draft(),submitted:true});
+ let rejectUpload!: (error:Error)=>void;
+ let notifyStarted!: ()=>void;
+ const started=new Promise<void>(resolve=>{notifyStarted=resolve;});
+ call.mockImplementationOnce(()=>new Promise((_,reject)=>{rejectUpload=reject;notifyStarted();}));
+ call.mockResolvedValue({saved:true});
+ const accountSync=syncPortfolio('alice',STONE_CLASS_ID);
+ const failure=expect(accountSync).rejects.toThrow('another device');
+ await started;
+ const notebook=await queueEntry({...draft(),submitted:true});
+ const notebookSync=syncPortfolio('alice',STONE_CLASS_ID,notebook.key);
+ rejectUpload(Error('This entry changed on another device.'));
+ await failure;
+ await notebookSync;
+
+ expect(call.mock.calls.map(([request])=>request.entry)).toEqual([blocked,notebook]);
+ expect((await portfolioDb.outbox.toArray()).map(item=>item.entry.id)).toEqual([blocked.id]);
+});
+
+it('keeps the device copy queued until the account confirms the save',async()=>{
+ const entry=await queueEntry({...draft(),submitted:true});
+ call.mockResolvedValueOnce({}).mockResolvedValueOnce({saved:true});
+
+ await expect(syncPortfolio('alice',STONE_CLASS_ID,entry.key)).rejects.toThrow('did not confirm');
+ expect(await portfolioDb.outbox.count()).toBe(1);
+ await syncPortfolio('alice',STONE_CLASS_ID,entry.key);
  expect(await portfolioDb.outbox.count()).toBe(0);
 });
 

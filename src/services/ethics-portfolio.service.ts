@@ -51,11 +51,63 @@ export async function queueEntry(entry:Entry){
   await portfolioDb.entries.put(next);if(!next.preview)await portfolioDb.outbox.put({key:next.key+':'+next.revision,userId:next.userId,classId:next.classId,entry:next});
  });return next;
 }
-const syncing=new Map<string,Promise<void>>();
-export function syncPortfolio(userId:string,classId:string){const scope=entryKey(userId,classId,'sync');const running=syncing.get(scope);if(running)return running;
- const job=(async()=>{const pending=await portfolioDb.outbox.where('[userId+classId]').equals([userId,classId]).toArray();pending.sort((a,b)=>a.entry.revision-b.entry.revision);for(const item of pending){await executeLearningContent({action:'saveEthicsPortfolio',classId,entry:item.entry});await portfolioDb.outbox.delete(item.key);}})().finally(()=>syncing.delete(scope));syncing.set(scope,job);return job;
+
+function hasDeviceNotebook(entry:Entry){
+ return entry.source.kind==='episode-notes'&&(entry.dirty||(
+  entry.revision===0&&(entry.submitted||entry.answers.some(answer=>answer.trim()))
+ ));
 }
-export async function readPortfolio(userId:string,classId:string){const data=await executeLearningContent<PortfolioData>({action:'readEthicsPortfolio',classId});if(!data.teacher){for(const e of data.entries){const key=entryKey(userId,classId,e.id),local=await portfolioDb.entries.get(key);const pending=await portfolioDb.outbox.where('[userId+classId]').equals([userId,classId]).filter(r=>r.entry.id===e.id).count();if(!pending&&!local?.dirty&&(!local||e.revision>local.revision))await portfolioDb.entries.put({...e,userId,classId,key});}}return data;}
+
+export function queueNotebookDraft(key:string){
+ return portfolioDb.transaction('rw',portfolioDb.entries,portfolioDb.outbox,async()=>{
+  const entry=await portfolioDb.entries.get(key);
+  if(entry&&hasDeviceNotebook(entry))return queueEntry(entry);
+ });
+}
+
+const syncing=new Map<string,Promise<void>>();
+export function syncPortfolio(userId:string,classId:string,onlyEntryKey?:string){
+ const scope=entryKey(userId,classId,'sync');
+ // Read the queue after the preceding sync. The caller may have queued another revision while it ran.
+ const previous=syncing.get(scope)?.catch(()=>{})??Promise.resolve();
+ const job=previous.then(async()=>{
+  const pending=await portfolioDb.outbox.where('[userId+classId]').equals([userId,classId]).toArray();
+  pending.sort((a,b)=>a.entry.revision-b.entry.revision);
+  const failures=new Map<string,Error>();
+  for(const item of pending){
+   if((onlyEntryKey&&item.entry.key!==onlyEntryKey)||failures.has(item.entry.key))continue;
+   try{
+    const result=await executeLearningContent<{saved?:boolean}>({action:'saveEthicsPortfolio',classId,entry:item.entry});
+    if(result?.saved!==true)throw new Error('The account did not confirm the save. Refresh to try again.');
+    await portfolioDb.outbox.delete(item.key);
+   }catch(error){
+    // Later revisions of this notebook need the failed revision. Other notebooks can still sync.
+    failures.set(item.entry.key,error instanceof Error?error:new Error(String(error)));
+   }
+  }
+  if(failures.size===1)throw failures.values().next().value;
+  if(failures.size)throw new Error(`${failures.size} entries are still waiting to sync.`,{cause:failures.values().next().value});
+ }).finally(()=>{if(syncing.get(scope)===job)syncing.delete(scope);});
+ syncing.set(scope,job);
+ return job;
+}
+
+export async function readPortfolio(userId:string,classId:string){
+ const data=await executeLearningContent<PortfolioData>({action:'readEthicsPortfolio',classId});
+ if(!data.teacher){
+  await portfolioDb.transaction('rw',portfolioDb.entries,portfolioDb.outbox,async()=>{
+   const pending=new Set((await portfolioDb.outbox.where('[userId+classId]').equals([userId,classId]).toArray()).map(item=>item.entry.key));
+   for(const entry of data.entries){
+    const key=entryKey(userId,classId,entry.id);
+    const local=await portfolioDb.entries.get(key);
+    if(!pending.has(key)&&!local?.dirty&&(!local||entry.revision>local.revision)){
+     await portfolioDb.entries.put({...entry,userId,classId,key});
+    }
+   }
+  });
+ }
+ return data;
+}
 export const setPortfolioStage=(classId:string,open:boolean,deadline:string|null)=>executeLearningContent<{settings:PortfolioData['settings']}>({action:'setEthicsPortfolioStage',classId,open,deadline});
 export function exportEntries(entries:Entry[]){const text=entries.map(e=>{const s=e.source;return [`# ${s.title||'Episode decision'}`,`Source: ${s.kind==='episode-notes'?s.episode:s.kind==='reading'?s.url:`${s.episode} · version ${s.version} · life ${s.attemptId} · decision ${s.index+1}`}`,textOnly('passage' in s?s.passage||'':''),s.kind==='episode'?`Choice: ${s.label}\nOutcome: ${s.outcome}`:'',...e.answers.map((a,i)=>`## ${questionsForEntry(e)[i]}\n${a}`),...(s.kind==='episode-notes'?[]:[`Original submitted: ${e.submittedAt||'Draft'}`,`## Reconsideration\n${e.reconsideration||'Not yet added'}\n${e.reconsideredAt||''}`])].join('\n\n');}).join('\n\n---\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='principles-portfolio.txt';a.click();URL.revokeObjectURL(url);}
 
@@ -70,14 +122,10 @@ export async function episodeNotesEntry(userId:string,classId:string,source:Epis
 // Recover device-only episode drafts when returning to the class portfolio after a reload.
 export async function syncNotebookDrafts(userId:string,classId:string){
  if(!navigator.onLine)return;
+ const drafts=(await localEntries(userId,classId)).filter(entry=>!entry.preview&&hasDeviceNotebook(entry));
+ // A queueing failure must still permit uploads of previously queued entries.
+ const queued=await Promise.allSettled(drafts.map(entry=>queueNotebookDraft(entry.key)));
  await syncPortfolio(userId,classId);
- for(const e of await localEntries(userId,classId)){
-  if(e.source.kind!=='episode-notes'||!e.dirty||e.preview)continue;
-  try{await queueEntry(e);}catch(error){
-   // An outgoing editor may already have queued this same draft while navigating here.
-   const latest=await portfolioDb.entries.get(e.key);
-   if(!latest||latest.revision===e.revision)throw error;
-  }
- }
- await syncPortfolio(userId,classId);
+ const failure=queued.find(result=>result.status==='rejected');
+ if(failure)throw failure.reason;
 }

@@ -1,12 +1,18 @@
 import 'fake-indexeddb/auto';
 import {afterEach,beforeEach,it,expect,vi} from 'vitest';
 import {act,cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
-import {MemoryRouter} from 'react-router-dom';
+import {MemoryRouter,Route,Routes} from 'react-router-dom';
 vi.mock('@/services/learning-content.service',()=>({executeLearningContent:vi.fn()}));
+vi.mock('@/contexts/AuthContext',()=>({useAuth:()=>({user:{$id:'alice',role:'student'}})}));
+vi.mock('@/db/schema',()=>({db:{
+ classes:{get:async()=>({teacherId:'teacher'})},
+ class_members:{where:()=>({equals:()=>({toArray:async()=>[{role:'student'}]})})},
+}}));
 import {executeLearningContent} from '@/services/learning-content.service';
 import {STONE_CLASS_ID} from '@/services/stone.service';
 import EpisodePortfolio,{EpisodeNotebook} from '@/components/ethics/EpisodePortfolio';
-import {episodeNotesEntry,portfolioDb,localEntries,questionsForEpisode,secondShipQuestions,principleQuestions,type EpisodeNotesSource} from '@/services/ethics-portfolio.service';
+import PrinciplesPortfolioPage from '@/pages/PrinciplesPortfolioPage';
+import {episodeNotesEntry,portfolioDb,localEntries,questionsForEpisode,secondShipQuestions,principleQuestions,queueEntry,type EpisodeNotesSource} from '@/services/ethics-portfolio.service';
 const call=vi.mocked(executeLearningContent);
 const source:EpisodeNotesSource={kind:'episode-notes',format:'stone',episode:'teaching-stone',version:1,title:'The Grain We Keep'};
 const mount=()=>render(<MemoryRouter><EpisodeNotebook userId="alice" classId={STONE_CLASS_ID} source={source}/></MemoryRouter>);
@@ -66,11 +72,11 @@ it('submits without deleting answers, stays collapsed on return, and opens them 
  const view=mount();await screen.findAllByRole('textbox');
  fireEvent.change(screen.getAllByRole('textbox')[0],{target:{value:'Protect the vulnerable.'}});
  fireEvent.click(screen.getByRole('button',{name:/^Submit$/}));
- await screen.findByText('Submitted. You can read your answers in See all answers.');
+ await screen.findByText('Submitted to your account. You can read your answers in See all answers.');
  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
  expect(screen.getByRole('link',{name:'See all answers'})).toHaveAttribute('href',`/classes/${STONE_CLASS_ID}/principles`);
  expect((await localEntries('alice',STONE_CLASS_ID))[0]).toMatchObject({submitted:true,answers:['Protect the vulnerable.','','']});
- view.unmount();const reopened=mount();await screen.findByText(/Your answers have been submitted/);
+ view.unmount();const reopened=mount();await screen.findByText(/check their sync status/);
  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();reopened.unmount();
  render(<MemoryRouter><EpisodeNotebook userId="alice" classId={STONE_CLASS_ID} source={source} showSubmitted/></MemoryRouter>);
  expect((await screen.findAllByRole('textbox'))[0]).toHaveValue('Protect the vulnerable.');
@@ -89,7 +95,7 @@ it('saves the selected third question across sync and reopening, and prevents ac
  fireEvent.change(screen.getAllByRole('textbox')[2],{target:{value:'I need to know who is at risk.'}});
  await waitFor(async()=>expect((await localEntries('alice',STONE_CLASS_ID))[0]).toMatchObject({notebook:{selected:2},answers:['','','I need to know who is at risk.']}));
  expect(select).toBeDisabled();
- fireEvent.click(screen.getByRole('button',{name:'Submit'}));await screen.findByText('Submitted. You can read your answers in See all answers.');
+ fireEvent.click(screen.getByRole('button',{name:'Submit'}));await screen.findByText('Submitted to your account. You can read your answers in See all answers.');
  expect(call.mock.calls.filter(c=>c[0].action==='saveEthicsPortfolio').at(-1)?.[0].entry).toMatchObject({notebook:{selected:2}});
  view.unmount();render(<MemoryRouter><EpisodeNotebook userId="alice" classId={STONE_CLASS_ID} source={source} showSubmitted/></MemoryRouter>);
  expect(await screen.findByRole('combobox')).toHaveValue('2');expect(screen.getAllByRole('textbox')[2]).toHaveValue('I need to know who is at risk.');
@@ -105,4 +111,21 @@ it('preserves device-only legacy answers and upgrades an empty legacy draft',asy
  await portfolioDb.entries.put({...legacy,answers:['An older answer','','','','']});
  const view=mount();expect(await screen.findAllByRole('textbox')).toHaveLength(5);expect(screen.getAllByRole('textbox')[0]).toHaveValue('An older answer');view.unmount();
  await portfolioDb.entries.put({...legacy,answers:['','','','','']});mount();expect(await screen.findAllByRole('textbox')).toHaveLength(3);expect(screen.getByRole('combobox')).toBeInTheDocument();
+});
+
+it('shows a queued submission as device-only until it syncs on reconnection',async()=>{
+ const online=vi.spyOn(navigator,'onLine','get').mockReturnValue(false);
+ const entry=await episodeNotesEntry('alice',STONE_CLASS_ID,source);
+ await queueEntry({...entry,answers:['First','Second','Third'],submitted:true});
+ render(<MemoryRouter initialEntries={[`/classes/${STONE_CLASS_ID}/principles`]}>
+  <Routes><Route path="/classes/:classId/principles" element={<PrinciplesPortfolioPage/>}/></Routes>
+ </MemoryRouter>);
+ await screen.findByText('Latest answers on this device only');
+ await screen.findByText('3/3 answered');
+ expect(screen.queryByText('Submitted to account')).not.toBeInTheDocument();
+
+ online.mockReturnValue(true);
+ fireEvent(window,new Event('online'));
+ await screen.findByText('Submitted to account');
+ expect(screen.queryByText('Latest answers on this device only')).not.toBeInTheDocument();
 });
