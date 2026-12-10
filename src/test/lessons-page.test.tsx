@@ -185,3 +185,20 @@ it('does not request a linked lesson outside the returned class library',async()
  auth.isTeacher=false;routeParams.classId='other';routeParams.lessonId='pilot';request.mockResolvedValue({items:[item]});
  render(<LessonsPage/>);expect(await screen.findByRole('alert')).toHaveTextContent('not available');expect(request).toHaveBeenCalledTimes(1);
 });
+
+it('shows saved completion and refreshes the lesson list after earning every writing checkmark',async()=>{
+ auth.isTeacher=false;
+ const player={complete:false,lesson:{...item,stages:[],final:{title:'New source',source:'Source',rubric:['Summary'],prompt:'Write.',delayedCheck:'Recall.'}},state:{step:0,draft:'My entry',submissions:[],outcome:''},revision:0};
+ let complete=false;
+ request.mockImplementation(async b=>{
+  if(b.action==='lessonLibrary')return {items:[{...item,complete}]};
+  if(b.action==='lessonSubmit'){complete=true;return {...player,complete:true,state:{...player.state,submissions:[{text:'My entry',feedback:'Clear summary.',criteria:[true]}]}};}
+  return player;
+ });
+ render(<LessonsPage/>);
+ fireEvent.click(await screen.findByText('Open lesson'));
+ fireEvent.click(await screen.findByText('Submit for feedback'));
+ expect(await screen.findByText('✓ Complete — you have met all the writing criteria.')).toBeVisible();
+ fireEvent.click(screen.getByText('← All lessons'));
+ expect(await screen.findByText('Complete')).toBeVisible();
+});

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {lessonAction} from './lessons.js';
+import {lessonAction,lessonComplete} from './lessons.js';
 const [lesson]=JSON.parse(readFileSync(new URL('./lesson-catalog.json',import.meta.url)));
 const classId=lesson.classIds[0];
 function fixture(selectedClassId=classId){
@@ -21,7 +21,9 @@ test('practice help, independent and revised outcomes, outage, and teacher overr
  let pass=true,online=false;
  t.mock.method(globalThis,'fetch',async()=>({ok:online,json:async()=>({usage:{cost:0},choices:[{message:{content:JSON.stringify({criteria:lesson.final.rubric.map(()=>pass),feedback:'Specific next step.'})}}]})}));
  r=await act('lessonSubmit',{draft:'Original entry'});assert.equal(r.state.outcome,'Completed');assert.equal(r.state.draft,'Original entry');
+ assert.equal(r.complete,false);assert.equal((await act('lessonLibrary')).items.find(i=>i.id===lesson.id).complete,false);
  online=true;r=await act('lessonSubmit',{draft:'Original entry'});assert.equal(r.state.outcome,'Demonstrated independently');
+ assert.equal(r.complete,true);assert.equal((await act('lessonLibrary')).items.find(i=>i.id===lesson.id).complete,true);
  pass=false;r=await act('lessonSubmit',{draft:'Another entry'});assert.equal(r.state.outcome,'Needs another attempt');
  pass=true;r=await act('lessonSubmit',{draft:'Revised entry'});assert.equal(r.state.outcome,'Demonstrated with support');
  const teacher={userId:'teacher',profile:{role:'teacher'}};const {rows}=await act('lessonRoster',{},teacher);assert.equal(rows[0].state.submissions.length,3);
@@ -136,4 +138,10 @@ test('sentence experiment is assigned to AP with six working fresh retry gates',
   const correct=await act('lessonAnswer',{...scope,answer:q.alternate.answers[0]});assert.equal(correct.state.step,++step);
  }
  assert.equal(step,6);assert.equal(globalThis.fetch.mock.callCount(),0);
+});
+
+test('completion requires every writing checkmark on the latest assessed submission',()=>{
+ const l={final:{rubric:['One','Two']}};
+ for(const state of [null,{submissions:[]},{submissions:[{text:'Saved'}]},{submissions:[{feedback:'Revise',criteria:[true,false]}]},{submissions:[{feedback:'Incomplete',criteria:[true]}]},{submissions:[{feedback:'Good',criteria:[true,true]},{text:'New entry'}]}])assert.equal(lessonComplete(l,state),false);
+ assert.equal(lessonComplete(l,{submissions:[{feedback:'Good',criteria:[true,true]}]}),true);
 });

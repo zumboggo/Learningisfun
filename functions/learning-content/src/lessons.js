@@ -17,10 +17,14 @@ export function answerCheck(state,lesson,answer){
  else {state.misses++;state.notice=state.misses===1?q.hint:q.explanation+' Try the new example.';}
  return state;
 }
+export function lessonComplete(lesson,state){
+ const last=state?.submissions?.at(-1);
+ return !!last?.feedback&&lesson.final.rubric.length>0&&last.criteria?.length===lesson.final.rubric.length&&last.criteria.every(ok=>ok===true);
+}
 function view(lesson,state,revision,canOrder){
  let index=0;const stages=lesson.stages.map(s=>({title:s.title,shortTitle:s.shortTitle,teachFirst:s.teachFirst,image:s.image,modelRows:s.modelRows,explanation:s.explanation,model:s.model,sourceUrl:s.sourceUrl,questions:s.questions.map(q=>{
  const item=index++===state.step&&state.misses>=2?q.alternate:q;return {prompt:item.prompt+(item.pieces&&!canOrder?' If you see a text box instead of movable pieces, reload the app to get the citation builder. Your saved checks will stay in place.':''),rehearsal:item.rehearsal,options:item.options,pieces:item.pieces,italicPieces:item.italicPieces};})}));
- return {lesson:{id:lesson.id,finalOptional:lesson.finalOptional===true,title:lesson.title,objective:lesson.objective,minutes:lesson.minutesLabel||lesson.minutes,stages,final:{...lesson.final,rubric:lesson.final.rubric.map(r=>r.split(':')[0])}},state,revision};
+ return {complete:lessonComplete(lesson,state),lesson:{id:lesson.id,finalOptional:lesson.finalOptional===true,title:lesson.title,objective:lesson.objective,minutes:lesson.minutesLabel||lesson.minutes,stages,final:{...lesson.final,rubric:lesson.final.rubric.map(r=>r.split(':')[0])}},state,revision};
 }
 export function parseFeedback(raw,rubric){
  let f;try{f=JSON.parse(raw);}catch{fail('Feedback could not be read. Your entry is saved.',503);}
@@ -37,7 +41,9 @@ export async function lessonAction(args){
  const classes=(await Promise.all(classIds.map(async id=>{try{return await db.getDocument(databaseId,'classes',id);}catch(e){if(e.code!==404)throw e;return null;}}))).filter(c=>c?.status==='active'&&(!teacher||c.teacherId===userId));
  if(body.action==='lessonLibrary'){
  const items=[];for(const c of classes)for(const l of available.filter(l=>l.classIds.includes(c.$id)&&Boolean(l.previousVersion)===(body.previousVersions===true))){
- items.push({id:l.id,progressId:l.progressId||l.id,title:l.title,objective:l.objective,releaseAt:l.releaseAt||null,dueOn:l.dueOn||null,assignedOn:l.assignedOn||null,courseName:c.courseName||'',minutes:l.minutesLabel||l.minutes,classId:c.$id,className:c.name||c.courseName});}return {items};}
+ items.push({id:l.id,progressId:l.progressId||l.id,title:l.title,objective:l.objective,releaseAt:l.releaseAt||null,dueOn:l.dueOn||null,assignedOn:l.assignedOn||null,courseName:c.courseName||'',minutes:l.minutesLabel||l.minutes,classId:c.$id,className:c.name||c.courseName});}
+ if(!teacher)await Promise.all(items.map(async item=>{const r=await readRecord(db,databaseId,userId,'lesson:'+item.classId+':'+item.progressId);const lesson=available.find(l=>l.id===item.id);item.complete=lessonComplete(lesson,r.value);}));
+ return {items};}
  const cls=classes.find(c=>c.$id===body.classId);let l=available.find(l=>l.id===body.lessonId&&l.classIds.includes(body.classId));
  if(!cls||!l)fail('This lesson is unavailable for your class.',403);
  if(body.action==='lessonEditAssigned'){if(!teacher)fail('Class teacher required.',403);return createAssignedLessonDraft(args,l);}

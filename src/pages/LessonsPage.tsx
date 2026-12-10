@@ -11,13 +11,13 @@ import {useAuth} from '@/contexts/AuthContext';
 import {executeLearningContent as call} from '@/services/learning-content.service';
 import {lessonClassLabel} from '@/services/lesson-class-label';
 
-type Item={id:string;dueOn?:string|null;assignedOn?:string|null;progressId?:string;releaseAt?:string|null;courseName?:string;classId:string;title:string;objective:string;minutes:number|string;className:string};
+type Item={complete?:boolean;id:string;dueOn?:string|null;assignedOn?:string|null;progressId?:string;releaseAt?:string|null;courseName?:string;classId:string;title:string;objective:string;minutes:number|string;className:string};
 type Question={rehearsal?:{prompt:string;sample:string};pieces?:string[];italicPieces?:string[];prompt:string;options?:string[]};
 type Stage={image?:{path?:string;url?:string;fileId?:string;alt:string;caption:string};teachFirst?:boolean;shortTitle?:string;modelRows?:[string,string][];title:string;explanation:string;model:string;sourceUrl?:string;questions:Question[]};
 type Attempt={text:string;feedback?:string;criteria?:boolean[]};
 type Progress={practiceSubmittedAt?:string;step:number;misses:number;checks:{step:number;correct:boolean;answer:string}[];draft:string;submissions:Attempt[];outcome:string;notice:string;reviewed?:boolean};
 type Task={shortTitle?:string;title:string;prompt:string;source:string;sourceUrl:string;rubric:string[];delayedCheck:string};
-type Player={previewDefinition?:LessonDefinition;lesson:Item&{finalOptional?:boolean;stages:Stage[];final:Task};state:Progress;revision:number;warning?:string};
+type Player={complete?:boolean;previewDefinition?:LessonDefinition;lesson:Item&{finalOptional?:boolean;stages:Stage[];final:Task};state:Progress;revision:number;warning?:string};
 type Row={studentId:string;name:string;revision:number;state:Progress|null};
 const outcomes=['Completed','Demonstrated with support','Demonstrated independently','Needs another attempt'];
 const panel='space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm';
@@ -56,12 +56,13 @@ function TeacherLibrary({items,onChoose,onEdit,busy,expandAll=false}:{expandAll?
  </StudioSection>)}</section>;
 }
 
+function CompleteBadge(){return <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800"><span aria-hidden="true">✓</span> Complete</span>;}
 function StudentLibrary({items,onChoose}:{items:Item[];onChoose:(selection:{item:Item;report:boolean})=>void}){
  const labels=classFilterLabels(items,false);
  return <section aria-label="Lessons by class">{[...labels].map(([classId,title],index)=>{
   const rows=items.filter(item=>item.classId===classId);
   return <StudioSection key={classId} title={title} defaultOpen tone={(['sage','peach','lavender','blue'] as const)[index%4]} meta={`${rows.length} ${rows.length===1?'lesson':'lessons'}`}>
-   {rows.map(i=><article className="lesson-student-row" key={i.id+i.classId}><div><p className="lesson-meta">{i.minutes} min{dueLabel(i)}</p><h2>{i.title}</h2><p>{i.objective}</p></div><button className="lesson-create" onClick={()=>onChoose({item:i,report:false})}>Open lesson</button></article>)}
+   {rows.map(i=><article className="lesson-student-row" key={i.id+i.classId}><div><p className="lesson-meta">{i.minutes} min{dueLabel(i)}</p><h2>{i.title} {i.complete&&<CompleteBadge/>}</h2><p>{i.objective}</p></div><button className="lesson-create" onClick={()=>onChoose({item:i,report:false})}>Open lesson</button></article>)}
   </StudioSection>;
  })}</section>;
 }
@@ -77,7 +78,7 @@ function Library({teacher}:{teacher:boolean}){
  const [selection,setSelection]=useState<{item:Item;report:boolean}|null>(null);
  const linkedItem=items?.find(i=>i.id===linkedLessonId&&i.classId===linkedClassId);
  const choice=selection||(linkedItem?{item:linkedItem,report:false}:null);
- function choose(next:{item:Item;report:boolean}|null){setSelection(next);if(!next&&linkedLessonId)navigate('/lessons');}
+ function choose(next:{item:Item;report:boolean}|null){setSelection(next);if(!next){setLoad(n=>n+1);if(linkedLessonId)navigate('/lessons');}}
  useEffect(()=>{let live=true;call<{items:Item[]}>({action:'lessonLibrary',previousVersions}).then(r=>{if(live)setItems(withSocialLessons(r.items,previousVersions))}).catch(e=>{if(live)setError(message(e))});return()=>{live=false}},[load,previousVersions]);
  const item=choice?.item,classLabels=classFilterLabels(items||[],teacher);
  const classes=[...classLabels].sort((a,b)=>a[1].localeCompare(b[1]));
@@ -110,7 +111,7 @@ export function Practice({item,definition}:{item:Item;definition?:LessonDefiniti
  const rehearsal=current?.q.rehearsal;const practiceText=practice.key===rehearsal?.prompt?practice.text:'';const compared=!!practiceText.trim()&&practice.compared;
  return <div className="space-y-4">{error&&<p className={panel} role="alert">{error} <button className={secondary} onClick={()=>{setError('');setReload(reload+1)}}>Reload saved work</button></p>}{!data?<p>Opening lesson…</p>:<>
  {data.previewDefinition&&<p role="status" className="rounded-lg bg-amber-50 p-3">Teacher preview · Practice stays here. No student work is saved and no AI feedback is requested.</p>}
- <header className="lesson-intro"><p className={label}>Lessons · Practice studio</p><h1>{item.title}</h1><p>{item.className} <span aria-hidden="true">·</span> {item.minutes} min{dueLabel(item)}</p></header>
+ <header className="lesson-intro"><p className={label}>Lessons · Practice studio</p><h1>{item.title} {data.complete&&<CompleteBadge/>}</h1><p>{item.className} <span aria-hidden="true">·</span> {item.minutes} min{dueLabel(item)}</p></header>
  <ol className="lesson-trail" aria-label="Lesson stages">{[...data.lesson.stages.map(s=>s.shortTitle||s.title),final?.shortTitle||'Independent application'].map((title,i)=>{
  const active=current?.si??data.lesson.stages.length;return <li key={i} aria-current={i===active?'step':undefined} className={i<active?'done':''}><b aria-hidden="true">{i<active?'✓':i+1}</b>{title}</li>})}</ol>
  {data.state.notice&&<p role="status" className="rounded-xl bg-teal-50 p-4">{data.state.notice}</p>}
@@ -128,7 +129,7 @@ export function Practice({item,definition}:{item:Item;definition?:LessonDefiniti
  final&&<section className={panel}>{data.lesson.finalOptional&&<div className="space-y-3 rounded-xl bg-teal-50 p-4"><p>You have finished the practice checks. You can submit this lesson now without completing the final application.</p><button className={btn} disabled={!!data.previewDefinition||busy||!!data.state.practiceSubmittedAt} onClick={()=>void send('lessonComplete')}>{data.state.practiceSubmittedAt?'Lesson submitted without final application':busy?'Saving…':'Submit lesson without final application'}</button><p className="text-sm">The final application below is optional.</p></div>}<p className={label}>Independent application{data.lesson.finalOptional?' · Optional':''}</p><h3 className="text-xl font-bold">{final.title}</h3><p className="whitespace-pre-line">{final.prompt}</p><aside className="whitespace-pre-line rounded-xl bg-slate-50 p-4">{final.source}<br/>{final.sourceUrl&&<a className="text-teal-800 underline" href={final.sourceUrl} target="_blank" rel="noreferrer">Open original source ↗</a>}</aside><details><summary>Success criteria</summary><ul className="list-disc pl-6">{final.rubric.map(r=><li key={r}>{r}</li>)}</ul></details>
  <label className="block font-semibold">Your entry<textarea disabled={busy} rows={7} maxLength={4500} className="mt-2 w-full rounded-lg border p-3 font-normal" value={draft} onChange={e=>{setDraft(e.target.value);try{if(!data.previewDefinition)localStorage.setItem(cache,e.target.value)}catch{/* Save draft is also available */}}}/></label>
  <div className="flex flex-wrap gap-2"><button className={btn} disabled={!!data.previewDefinition||busy||!draft.trim()||(!!last?.feedback&&last.text.trim()===draft.trim())||data.state.submissions.filter(a=>a.feedback).length>=5} onClick={()=>void send('lessonSubmit')}>{busy?'Saving…':last?'Submit for feedback again':'Submit for feedback'}</button><button className={secondary} disabled={!!data.previewDefinition||busy||draft===data.state.draft} onClick={()=>void send('lessonDraft')}>Save draft</button></div>
- {last&&<div role="status" className="space-y-2 rounded-xl bg-teal-50 p-4"><strong>{data.state.outcome}</strong><p>{last.feedback||data.warning||'Entry saved for teacher review.'}</p>{last.criteria&&<ul>{final.rubric.map((r,i)=><li key={r}>{last.criteria?.[i]?'✓ Met':'○ Revisit'} · {r}</li>)}</ul>}<p className="text-sm">Next time: {final.delayedCheck}</p></div>}</section>}</>}</div>
+ {last&&<div role="status" className="space-y-2 rounded-xl bg-teal-50 p-4">{data.complete&&<p className="font-semibold">✓ Complete — you have met all the writing criteria.</p>}<strong>{data.state.outcome}</strong><p>{last.feedback||data.warning||'Entry saved for teacher review.'}</p>{last.criteria&&<ul>{final.rubric.map((r,i)=><li key={r}>{last.criteria?.[i]?'✓ Met':'○ Revisit'} · {r}</li>)}</ul>}<p className="text-sm">Next time: {final.delayedCheck}</p></div>}</section>}</>}</div>
 }
 function Report({item}:{item:Item}){
  const [report,setReport]=useState<{rows:Row[];rubric:string[]}>(),[error,setError]=useState(''),[n,setN]=useState(0),[busy,setBusy]=useState(false);
