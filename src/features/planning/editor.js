@@ -489,3 +489,42 @@ for (const [trigger, panel] of [['options-toggle','planning-options'],['help-tog
   content.addEventListener('keydown', event => { if(event.key === 'Escape') { content.hidden = true; button.setAttribute('aria-expanded','false'); button.focus(); } });
   button.addEventListener('keydown', event => { if(event.key === 'Escape') { content.hidden = true; button.setAttribute('aria-expanded','false'); } });
 }
+
+// Freeze the current screen layout before print media can reflow the board.
+// A dedicated frame keeps the surrounding app and old print rules off the page.
+$('#print-board').onclick=async()=>{
+  document.getElementById('board-print-frame')?.remove();
+  const sheet=document.querySelector('.planning-sheet');
+  const bounds=sheet.getBoundingClientRect();
+  if(!bounds.width||!bounds.height)return;
+  const clone=sheet.cloneNode(true);
+  const sources=[sheet,...sheet.querySelectorAll('*')];
+  const copies=[clone,...clone.querySelectorAll('*')];
+  sources.forEach((source,index)=>{
+    const target=copies[index],style=getComputedStyle(source);
+    for(const property of style)target.style.setProperty(property,style.getPropertyValue(property));
+    if(source instanceof HTMLTextAreaElement){target.value=source.value;target.textContent=source.value;}
+    if(source instanceof HTMLInputElement){target.value=source.value;target.checked=source.checked;}
+  });
+  const landscape=bounds.width>bounds.height;
+  const pageWidth=landscape?281:194,pageHeight=landscape?194:281;
+  const scale=Math.min(pageWidth*96/25.4/bounds.width,(pageHeight-0.5)*96/25.4/bounds.height);
+  const frame=document.createElement('iframe');
+  frame.id='board-print-frame';frame.title='Board print preview';
+  frame.style.cssText='position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0';
+  document.body.append(frame);
+  const doc=frame.contentDocument;
+  doc.open();doc.write('<!doctype html><html><head><title>Planning board</title><style>@page{size:A4 '+(landscape?'landscape':'portrait')+';margin:8mm}html,body{margin:0;padding:0;background:white}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.print-page{position:relative;overflow:hidden;width:'+pageWidth+'mm;height:'+(pageHeight-0.5)+'mm}</style></head><body><div class="print-page"></div></body></html>');doc.close();
+  clone.style.setProperty('width',bounds.width+'px');
+  clone.style.setProperty('height',bounds.height+'px');
+  clone.style.setProperty('margin','0');
+  clone.style.setProperty('position','absolute');
+  clone.style.setProperty('transform-origin','top left');
+  clone.style.setProperty('transform','scale('+scale+')');
+  doc.querySelector('.print-page').append(clone);
+  sources.forEach((source,index)=>{copies[index].scrollTop=source.scrollTop;copies[index].scrollLeft=source.scrollLeft;});
+  await doc.fonts?.ready;
+  frame.contentWindow.addEventListener('afterprint',()=>frame.remove(),{once:true});
+  frame.contentWindow.focus();
+  frame.contentWindow.print();
+};

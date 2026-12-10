@@ -442,3 +442,37 @@ test('Refresh moves populated columns left in order and preserves named empty to
  expect(dom.window.document.querySelector('[aria-label="Expand column 1"] svg')).not.toBeNull();
  dom.window.close();
 });
+
+test('print button fits the displayed board on A4 without changing the live board', async () => {
+  const { dom, win } = open('print-user');
+  const sheet = win.document.querySelector('.planning-sheet');
+  sheet.getBoundingClientRect = () => ({ width: 1200, height: 700 });
+  sheet.querySelector('#title').value = 'Current unsaved title';
+  const before = sheet.outerHTML;
+  // jsdom does not implement CSSStyleDeclaration iteration or native printing.
+  const computed = win.getComputedStyle.bind(win);
+  win.getComputedStyle = element => {
+    const style = computed(element);
+    style[Symbol.iterator] = function* () { for (let i = 0; i < this.length; i++) yield this[i]; };
+    return style;
+  };
+  const pending = win.document.querySelector('#print-board').onclick();
+  const frame = win.document.querySelector('#board-print-frame');
+  let printed = false;
+  frame.contentWindow.focus = () => {};
+  frame.contentWindow.print = () => { printed = true; };
+  await pending;
+  expect(printed).toBe(true);
+  expect(frame.contentDocument.querySelector('style').textContent).toContain('size:A4 landscape');
+  expect(frame.contentDocument.querySelector('#title').value).toBe('Current unsaved title');
+  expect(frame.contentDocument.querySelectorAll('.card')).toHaveLength(80);
+  expect(frame.contentDocument.querySelector('.compact-header')).toBeNull();
+  expect(frame.contentDocument.querySelector('.calendar-disclosure').open).toBe(false);
+  const scale = Number(frame.contentDocument.querySelector('.planning-sheet').style.transform.match(/[\d.]+/)[0]);
+  expect(1200 * scale).toBeLessThanOrEqual(281 * 96 / 25.4);
+  expect(700 * scale).toBeLessThanOrEqual(194 * 96 / 25.4);
+  expect(sheet.outerHTML).toBe(before);
+  frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('afterprint'));
+  expect(win.document.querySelector('#board-print-frame')).toBeNull();
+  dom.window.close();
+});
