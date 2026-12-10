@@ -53,7 +53,7 @@
     let index=d.todoLinks.indexOf(task.id);
     if(position?.boardId!==board.id||position?.slot!==null){removeReferences(task.id);index=-1;}
     let lines=(d.notes[0]||'').split('\n');
-    if(index<0){if(lines.length===1&&!lines[0]){lines=[];d.todoIds=[];d.todoLinks=[];d.todoChecked=[];}index=lines.length;d.todoIds.push(task.id);d.todoLinks.push(task.id);d.todoChecked.push(false);lines.push('');}
+    if(index<0){if(lines.length===1&&!lines[0]){lines=[];d.todoIds=[];d.todoLinks=[];d.todoChecked=[];}index=lines.length&& !lines.at(-1).trim()?lines.length-1:lines.length;d.todoIds.splice(index,0,task.id);d.todoLinks.splice(index,0,task.id);d.todoChecked.splice(index,0,false);lines.splice(index,0,'');}
     lines[index]=task.text.replace(/\r?\n/g,' ');d.todoChecked[index]=!!task.done;if(lines.at(-1)?.trim()){lines.push('');d.todoIds.push(newId());d.todoLinks.push(null);d.todoChecked.push(false);}d.notes[0]=lines.join('\n');
    }
   }

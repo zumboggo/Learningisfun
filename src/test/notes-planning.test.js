@@ -13,3 +13,12 @@ async function setup(){
 test('injects one linked task and mirrors completion by stable ID',async()=>{const {dom,w,updates}=await setup();expect(w.testApi.getState().todoLinks.filter(Boolean)).toEqual(['task-1']);const box=w.document.querySelector('.todo-row input');box.checked=true;box.dispatchEvent(new w.Event('change'));await new Promise(r=>setTimeout(r,30));expect(updates.some(u=>u.taskId==='task-1'&&u.patch.done===true)).toBe(true);expect(w.testApi.getState().todoLinks.filter(Boolean)).toHaveLength(1);dom.window.close();});
 test('card moves, swaps and row movement preserve source references',async()=>{const {dom,w}=await setup();w.testApi.moveTodoToCard(0,0);expect(w.testApi.getState().cardLinks[0]).toBe('task-1');w.testApi.swapCards(0,1);expect(w.testApi.getState().cardLinks[1]).toBe('task-1');w.testApi.moveRow(0,1);expect(w.testApi.getState().cardLinks[11]).toBe('task-1');dom.window.close();});
 test('refresh archives a completed source task without losing its reference',async()=>{const {dom,w,updates}=await setup();w.testApi.getState().todoChecked[0]=true;w.testApi.refreshPlanner();await new Promise(r=>setTimeout(r,30));expect(w.testApi.getState().archive.some(item=>item.taskLink==='task-1')).toBe(true);expect(updates.some(u=>u.patch.archived)).toBe(true);dom.window.close();});
+
+test('linked checklist rows keep a compact source arrow after the text, with no inline unlink control',async()=>{
+ const {dom,w}=await setup();let opened='';w.openNoteSource=id=>{opened=id;};
+ const row=[...w.document.querySelectorAll('.todo-row')].find(row=>row.querySelector('textarea').value==='Call Anna');
+ expect([...row.children].map(child=>child.tagName)).toEqual(['BUTTON','INPUT','DIV','TEXTAREA','BUTTON']);
+ expect(row.querySelector('textarea').hidden).toBe(true);expect(row.querySelector('.todo-linked-text').textContent).toBe('Call Anna');
+ expect(row.lastElementChild.className).toBe('todo-source');expect(row.textContent).not.toContain('Unlink');
+ row.lastElementChild.click();expect(opened).toBe('task-1');dom.window.close();
+});

@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useNotes } from '@/features/notes/use-notes';
 import { type Block, type Template, type NoteTask, noteDay, shiftDay, tagsIn, matchesSearch } from '@/features/notes/model';
 import type { NotesStore } from '@/features/notes/store';
+import { documentBlocks } from '@/features/notes/document-flow';
 import { listNoteBoards, type NoteBoard } from '@/features/notes/boards';
 import '@/features/notes/notes.css';
 const newBlock = (date: string, order = Date.now()): Block => ({ id: crypto.randomUUID(), date, order, text:'', style:'paragraph', createdAt:new Date().toISOString() });
@@ -19,7 +20,7 @@ function InlineNote({text}:{text:string}) {
  return <>{text.split(/((?:^|\s)#[\p{L}\p{N}_-]+)/gu).map((part,i)=>/^(?:\s)?#/.test(part)?<span className="notes-inline-tag" key={i}>{part}</span>:part)}</>;
 }
 function closeNotePopovers(){document.querySelectorAll<HTMLDetailsElement>('.notes-popover[open]').forEach(menu=>menu.open=false);}
-function NoteBlock({block,store,task,templates,allTags,onTag,onInsert,onMove,onDelete,focusId,report}:{block:Block;store:NotesStore;task?:NoteTask;templates:Template[];allTags:string[];onTag:(tag:string)=>void;onInsert:(block:Block,text?:string)=>void;onMove:(id:string,direction:number)=>void;onDelete:(block:Block)=>void;focusId:string;report:(message:string)=>void}) {
+function NoteBlock({block,store,task,templates,allTags,onTag,onInsert,onMove,onDelete,focusId,onBoundary,showPlaceholder,report}:{block:Block;store:NotesStore;task?:NoteTask;templates:Template[];allTags:string[];onTag:(tag:string)=>void;onInsert:(block:Block,text?:string)=>void;onMove:(id:string,direction:number)=>void;onDelete:(block:Block)=>void;focusId:string;onBoundary:(block:Block,direction:number,merge:boolean)=>void;showPlaceholder:boolean;report:(message:string)=>void}) {
  const [text,setText] = useState(block.text), [expanded,setExpanded] = useState(block.id===focusId), [focused,setFocused] = useState(false);
  const [writingTitle,setWritingTitle]=useState(block.title||'');useEffect(()=>{if(!focused)setWritingTitle(block.title||'');},[block.title,focused]);
  const [checked,setChecked]=useState(!!task?.done);useEffect(()=>setChecked(!!task?.done),[task?.done]);
@@ -41,16 +42,22 @@ function NoteBlock({block,store,task,templates,allTags,onTag,onInsert,onMove,onD
  const update = (value:string) => {setText(value);commit(value);};
  const key = (event:KeyboardEvent<HTMLTextAreaElement>) => {
   if(event.nativeEvent.isComposing||event.keyCode===229)return;
+  const start=event.currentTarget.selectionStart,end=event.currentTarget.selectionEnd;
+  if(!event.shiftKey&&!event.metaKey&&!event.ctrlKey&&!event.altKey&&start===end&&((start===0&&(event.key==='Backspace'||event.key==='ArrowUp'))||(end===text.length&&event.key==='ArrowDown'))){
+   event.preventDefault();void saveQueue.current.then(()=>onBoundary({...latest.current,text},event.key==='ArrowDown'?1:-1,event.key==='Backspace'));return;
+  }
   if(event.key==='Enter'&&!event.shiftKey&&block.style!=='writing'){
-   event.preventDefault();const start=event.currentTarget.selectionStart,end=event.currentTarget.selectionEnd;
-   const after=text.slice(end);update(text.slice(0,start));onInsert({...block,order:latest.current.order},after);
+   event.preventDefault();
+   if(!text.trim()){update(text.slice(0,start)+'\n'+text.slice(end));requestAnimationFrame(()=>field.current?.setSelectionRange(start+1,start+1));return;}
+   const after=text.slice(end);update(text.slice(0,start));
+   void saveQueue.current.then(()=>onInsert({...block,order:latest.current.order},after));
   }
  };
  const templateQuery = text.match(/^\/([^\s]*)$/)?.[1]?.toLowerCase();
  const tagQuery = text.match(/(?:^|\s)#([\p{L}\p{N}_-]*)$/u)?.[1]?.toLowerCase();
  const editor = <>
   {block.style==='writing'&&<input className="notes-writing-title" aria-label="Writing title" value={writingTitle} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} onChange={e=>{setWritingTitle(e.target.value);commit(text,{title:e.target.value});}}/>}
-  <div className={'notes-text-layer'+(focused?' is-editing':'')}><div className="notes-text-mirror" aria-hidden="true"><InlineNote text={text}/>{text.endsWith('\n')?'\u200b':''}</div><textarea ref={field} aria-label={block.style==='writing'?'Saved writing':'Note block'} placeholder="Start writing…" value={text} maxLength={40000} rows={1} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} onChange={e=>update(e.target.value)} onKeyDown={key}/></div>
+  <div className={'notes-text-layer'+(focused?' is-editing':'')}><div className="notes-text-mirror" aria-hidden="true"><InlineNote text={text}/>{text.endsWith('\n')?'\u200b':''}</div><textarea ref={field} aria-label={block.style==='writing'?'Saved writing':'Note block'} placeholder={showPlaceholder?"Start writing…":""} value={text} maxLength={40000} rows={1} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} onChange={e=>update(e.target.value)} onKeyDown={key}/></div>
   {focused&&templateQuery!==undefined&&<div className="notes-suggestions">{templates.filter(t=>t.name.toLowerCase().startsWith(templateQuery)).map(t=><button key={t.id} onMouseDown={e=>e.preventDefault()} onClick={()=>{const chunks=t.text.split(/\n\s*\n/).filter(Boolean);if(!chunks.length)return;const first=chunks.shift()!;const heading=/^#{1,3}\s/.test(first);const value=first.replace(/^#{1,3}\s/,'');setText(value);commit(value,{style:heading?'heading':'paragraph'});let order=block.order;for(const chunk of chunks)onInsert({...block,order:order+=0.001},chunk);}}>/{t.name}</button>)}</div>}
   {focused&&tagQuery!==undefined&&<div className="notes-suggestions">{allTags.filter(t=>t.startsWith(tagQuery)&&t!==tagQuery).slice(0,8).map(t=><button key={t} onMouseDown={e=>e.preventDefault()} onClick={()=>update(text.replace(/#[\p{L}\p{N}_-]*$/u,'#'+t+' '))}>#{t}</button>)}</div>}
  </>;
@@ -89,6 +96,7 @@ export function NotesPage(){
  if(!allowed)return <Navigate to="/dashboard" replace/>;
  if(!store)return <div className="notes-workspace"><h1>Notes</h1><p role="status">{error||'Opening your private notebook…'}</p></div>;
  const notebook=store.notebook,blocks=notebook.blocks.filter(b=>!b.deleted&&b.text.trim()),dayBlocks=notebook.blocks.filter(b=>!b.deleted&&b.date===day).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
+ const editingBlocks=documentBlocks(dayBlocks,blank,focusId);
  const allTags=[...new Set(blocks.flatMap(b=>tagsIn(b.text)))].sort();
  const templates=notebook.templates.filter(t=>!t.deleted);const availableTemplates=templates.length?templates:[{id:'daily',name:'Daily',text:'## Priorities\n\n## Schedule\n\n## Notes\n\n## Reflection'}];
  const go=(date:string,blockId='')=>{closeNotePopovers();setParams({date,...(blockId?{block:blockId}:{})});setView('day');setFocusId(blockId);if(!blockId)requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('.notes-writing textarea')?.focus({preventScroll:true}));};
@@ -96,6 +104,22 @@ export function NotesPage(){
   const next=dayBlocks.find(b=>b.order>after.order);const order=next?(after.order+next.order)/2:after.order+1;
   const created:Block={...newBlock(day,order),text:text.replace(/^#{1,3}\s/,''),style:/^#{1,3}\s/.test(text)?'heading':'paragraph'};
   if(text.trim()){try{await store.saveBlock(created);setFocusId(created.id);}catch(e){setMessage(String(e));}}else{setBlank(created);setFocusId(created.id);}
+ };
+ const boundary=async(block:Block,direction:number,merge:boolean)=>{
+  const index=editingBlocks.findIndex(b=>b.id===block.id),neighbor=editingBlocks[index+direction];if(!neighbor)return;
+  let caret=direction<0?neighbor.text.length:0;
+  try{
+   if(merge&&block.style!=='writing'&&neighbor.style!=='writing'){
+    const linked=(b:Block)=>tagsIn(b.text).includes('todo')||notebook.tasks.some(t=>t.blockId===b.id&&!t.detached&&!t.removed);
+    if(!block.text.trim()||(!linked(block)&&!linked(neighbor))){
+     if(block.text.trim())await store.saveBlock({...neighbor,text:neighbor.text+block.text},neighbor.text);
+     if(dayBlocks.some(b=>b.id===block.id))await store.saveBlock({...block,deleted:true},block.text);
+     if(blank.id===block.id)setBlank(newBlock(day));
+    }
+   }
+   setFocusId(neighbor.id);
+   requestAnimationFrame(()=>{const field=document.querySelector<HTMLTextAreaElement>('#block-'+CSS.escape(neighbor.id)+' textarea');field?.focus();field?.setSelectionRange(caret,caret);});
+  }catch(error){setMessage(String(error));}
  };
  const move=async(id:string,direction:number)=>{const index=dayBlocks.findIndex(b=>b.id===id),other=dayBlocks[index+direction];if(index<0||!other)return;await store.change('block',id,{order:other.order});await store.change('block',other.id,{order:dayBlocks[index].order});};
  const remove=async(block:Block)=>{try{setUndoLinked(notebook.tasks.some(t=>t.blockId===block.id&&!t.detached&&!t.removed));await store.saveBlock({...block,deleted:true},block.text);setUndo(block);setMessage('Block deleted. Any Planning item was kept and unlinked.');}catch(e){setMessage(String(e));}};
@@ -125,7 +149,7 @@ export function NotesPage(){
   {view==='day'?<div className="notes-layout">
    <section className="notes-writing" aria-label="Daily note"><header className="notes-date-heading"><p className="notes-weekday">{new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})}</p><h1 className="notes-day-title">{new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</h1></header>
    <div className="notes-template-row"><details className="notes-popover notes-template-menu"><summary>Add Templates <span aria-hidden="true">⌄</span></summary><div className="notes-menu-content" role="group" aria-label="Add Templates">{availableTemplates.map(template=><button key={template.id} onClick={()=>void addTemplate(template)}>{template.name}<small>/{template.name}</small></button>)}<button onClick={()=>{closeNotePopovers();setSettings(true);setTemplateId(crypto.randomUUID());setTemplateName('');setTemplateText('');requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('[aria-label="Template name"]')?.focus());}}>Create a template…</button><button onClick={()=>{closeNotePopovers();setSettings(true);}}>Manage templates…</button></div></details><span className="notes-template-hint">Type / and a template name to add its text.</span></div>
-    {[...dayBlocks,...(dayBlocks.some(b=>b.id===blank.id)?[]:[{...blank,order:focusId===blank.id?blank.order:Math.max(blank.order,...dayBlocks.map(b=>b.order))+1}])].sort((a,b)=>a.order-b.order).map(block=><NoteBlock key={block.id} block={block} store={store} task={notebook.tasks.find(t=>t.blockId===block.id)} templates={availableTemplates} allTags={allTags} onTag={tag=>{setTag(tag);setView('tags');}} onInsert={(b,text)=>void insert(b,text)} onMove={(id,d)=>void move(id,d).catch(e=>setMessage(e.message))} onDelete={b=>void remove(b)} focusId={focusId} report={setMessage}/>)}
+    {editingBlocks.map(block=><NoteBlock key={block.id} block={block} store={store} task={notebook.tasks.find(t=>t.blockId===block.id)} templates={availableTemplates} allTags={allTags} onTag={tag=>{setTag(tag);setView('tags');}} onInsert={(b,text)=>void insert(b,text)} onMove={(id,d)=>void move(id,d).catch(e=>setMessage(e.message))} onDelete={b=>void remove(b)} focusId={focusId} onBoundary={(block,direction,merge)=>void boundary(block,direction,merge)} showPlaceholder={!blocks.some(b=>b.date===day)&&block.id===editingBlocks[0]?.id} report={setMessage}/>)}
    </section></div>:<section>
    {view==='tags'?<><h2>Tags</h2><div className="notes-tags">{allTags.map(t=><button key={t} aria-pressed={tag===t} onClick={()=>setTag(t)}>#{t} · {blocks.filter(b=>tagsIn(b.text).includes(t)).length}</button>)}</div>{!allTags.length&&<p className="notes-empty">Add #Anna or another tag to any block to collect it here.</p>}</>:<><label htmlFor="notes-search">Search your writing</label><input autoFocus id="notes-search" type="search" className="notes-search" placeholder="Find a phrase, idea, or person…" value={query} onChange={e=>setQuery(e.target.value)}/><p className="notes-status">{store.status==='Saved'?'All synced notes, including saved writing.':'Searching writing currently available on this device.'}</p></>}
    <div className="notes-results">{results.map(b=>{const position=b.text.toLowerCase().indexOf(query.toLowerCase().trim().split(/\s+/)[0]),start=Math.max(0,position-80),excerpt=(start?'…':'')+b.text.slice(start,start+350)+(b.text.length>start+350?'…':'');return <button className="notes-result" key={b.id} onClick={()=>go(b.date,b.id)}><small>{dateLabel(b.date)}{b.title?' · '+b.title:''}</small><p><Highlight text={excerpt} query={view==='search'?query:''}/></p></button>;})}</div>{!results.length&&(query||tag)&&<p className="notes-empty">No matching writing yet.</p>}

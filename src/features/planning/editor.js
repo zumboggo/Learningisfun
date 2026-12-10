@@ -197,7 +197,7 @@ function updateTodoPriorities(){
   document.querySelectorAll('.todo-row').forEach(row=>{
     const input=row.querySelector('textarea'),check=row.querySelector('input[type=checkbox]');
     const priority=!!input.value.trim()&&!check.checked&&remaining>0;
-    input.classList.toggle('priority',priority);if(priority)remaining--;
+    input.classList.toggle('priority',priority);row.querySelector('.todo-linked-text')?.classList.toggle('priority',priority);if(priority)remaining--;
   });
 }
 function moveTodo(from,to){
@@ -273,9 +273,10 @@ function renderTodos(focusIndex){
     check.setAttribute('aria-label','Complete task '+(index+1));
     const input=document.createElement('textarea');input.rows=1;input.value=text;input.placeholder='To do…';input.setAttribute('aria-label','Task '+(index+1));
     input.classList.toggle('completed',check.checked);
-    if(state.todoLinks[index]){input.readOnly=true;input.title='Edit this task in its source note';const source=document.createElement('button');source.textContent='↗';source.title='Open source note';source.setAttribute('aria-label','Open source note');source.onclick=()=>window.openNoteSource?.(state.todoLinks[index]);row.append(source);const unlink=document.createElement('button');unlink.textContent='Unlink';unlink.onclick=()=>{if(confirm('Unlink this task? Both the note and task will be kept.')){state.todoLinks[index]=null;save();renderTodos()}};row.append(unlink);}
+    let source,linkedText;
+    if(state.todoLinks[index]){input.readOnly=true;input.hidden=true;input.classList.add('todo-linked-input');linkedText=document.createElement('div');linkedText.className='todo-linked-text'+(check.checked?' completed':'');linkedText.textContent=text;source=document.createElement('button');source.type='button';source.className='todo-source';source.textContent='↗';source.title='Read the full task in its source note';source.setAttribute('aria-label','Open source note');source.onclick=()=>window.openNoteSource?.(state.todoLinks[index]);}
     const resize=()=>{input.style.height='auto';input.style.height=Math.max(21,input.scrollHeight)+'px'};
-    check.onchange=()=>{state.todoChecked[index]=check.checked;input.classList.toggle('completed',check.checked);updateTodoPriorities();save()};
+    check.onchange=()=>{state.todoChecked[index]=check.checked;input.classList.toggle('completed',check.checked);linkedText?.classList.toggle('completed',check.checked);updateTodoPriorities();save()};
     input.oninput=()=>{
       const current=state.notes[0].split('\n'),parts=input.value.split('\n');
       current.splice(index,1,...parts);state.notes[0]=current.join('\n');
@@ -295,7 +296,7 @@ function renderTodos(focusIndex){
         e.preventDefault();const current=state.notes[0].split('\n');current.splice(index,1);state.notes[0]=current.join('\n');state.todoChecked.splice(index,1);state.todoIds.splice(index,1);state.todoLinks.splice(index,1);save();renderTodos(Math.max(0,index-1));
       }
     };
-    row.append(grip,check,input);list.append(row);resize();
+    row.append(grip,check);if(linkedText)row.append(linkedText);row.append(input);if(source)row.append(source);list.append(row);resize();
     if(index===focusIndex){input.focus();input.setSelectionRange(input.value.length,input.value.length)}
   });
   updateTodoPriorities();
