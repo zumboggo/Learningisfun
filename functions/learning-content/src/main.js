@@ -1,3 +1,4 @@
+import { gradingChanges } from './grading-changes.js';
 import { POLL_ACTIONS, classPollAction } from './class-polls.js';
 import {FAITHFUL_ACTIONS,faithfulAction} from './faithful-translation.js';
 import {englishCornerAction,ENGLISH_CORNER_ACTIONS,runEnglishCornerSchedule} from './english-corner.js';
@@ -179,6 +180,7 @@ export default async ({ req, res, error }) => {
     if(['listPrivateVocabulary','savePrivateVocabulary'].includes(body.action))return res.json(await vocabularyAction({body,profile,userId,db,databaseId}));
     if(['redeemTeacherInvitation','readTeacherPreferences','saveTeacherPreferences','manageTeacherInvitation','readTeacherInvitation'].includes(body.action)) {try{return res.json(await teacherWorkspaceAction({body,profile,userId,db,databaseId}));}catch(e){return res.json({error:e.message},e.code||500);}}
     if(['readFamilyContacts','saveFamilyContacts'].includes(body.action))return res.json({error:'The family contact form has been retired.'},410);
+    if (body.action === 'gradingChanges') return res.json(await gradingChanges({body,profile,userId,db,databaseId}));
     if (['usageSummary','teacherData'].includes(body.action)) {
       try { return res.json(await usageSummary({body,profile,userId,db,databaseId,storage:new Storage(client)})); }
       catch (cause) { if ([400,403,404].includes(cause.code)) return res.json({error:cause.message},cause.code); throw cause; }
