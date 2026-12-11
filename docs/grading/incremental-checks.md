@@ -73,3 +73,7 @@ node scripts/check-grading-changes.mjs graded /absolute/scope.json /absolute/cla
 ```
 
 This command records local bookkeeping only; it cannot authorize or perform Canvas writes. It rejects versions that no longer match the checkpoint. Report new/changed counts, still-pending work, held evidence and both timestamps separately. Keep all student evidence and receipts private and out of Git.
+
+## AP Lang Knowledge Gym final-grade bonus
+
+Run `node scripts/check-ap-lang-gym-bonus.mjs` from the app checkout when David requests a fresh check. Read the private JSON file at the path printed by the command. To reopen the last results, read that file directly. The first check is a baseline. Later checks list each current student's distinct completed Train Now prompt IDs added or removed since the preceding successful check, total completions, and earned final-grade percentage points (0.1 each, capped at 3). Earlier work counts. Recording the retrieval rating completes a prompt, including supported practice and uncertain feedback. The report includes zero-progress students and does not write grades.
