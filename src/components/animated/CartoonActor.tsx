@@ -8,7 +8,7 @@ import KevinFace from './KevinFace';
 import RefinedFace from './RefinedFace';
 import {armGeometry,legGeometry,FACE_PATHS,heldPropPose} from './character-geometry';
 import {useEffect,useId,useRef,useState} from 'react';
-import {AUTO_ACTING,POSES} from '../../../functions/learning-content/src/acting-library.js';
+import {AUTO_ACTING,EVERYDAY,POSES} from '../../../functions/learning-content/src/acting-library.js';
 
 type Props={angleDesigns?:Partial<Record<'three-quarter'|'profile',VectorAngleDesign>>;orientation?:CharacterOrientation;actingStyle?:'classic'|'polished';turn?:number;listening?:boolean;idlePaused?:boolean;activity?:StoryActivity;activityPaused?:boolean;gazeX?:number;gazeY?:number;character:any;emotion?:string;talking?:boolean;gesture?:string;rest?:string;prop?:string;response?:string;reduced?:boolean;actorId?:string;performanceKey?:number;experiment?:'current'|'polished'|'hybrid';headImage?:string;portrait?:boolean;rider?:boolean};
 export function shade(hex:string,amount:number){const target=amount<0?0:255;return '#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-Math.abs(amount))+target*Math.abs(amount)).toString(16).padStart(2,'0')).join('');}
@@ -16,6 +16,21 @@ const joints=['bodyDrop','leftFootX','rightFootX','head','torso','leftUpperArm',
 const smooth=(t:number)=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 /** One finite gesture: preparation, emphasis, hold, then a quiet return. */
 export function gestureEnvelope(ms:number){if(ms<180)return -.08*smooth(ms/180);if(ms<650)return -.08+1.08*smooth((ms-180)/470);if(ms<1150)return 1;if(ms<1900)return 1-smooth((ms-1150)/750);return 0;}
+// Silhouettes use the wrist as their origin, with fingers extending along
+// the local positive Y axis. The same artwork mirrors onto the opposite hand.
+function gestureHand(shape:string|undefined, fingers:number):string|undefined{
+ switch(shape){
+  case 'pinch':return 'M-7 -3 Q-12 2 -13 12 Q-14 20 -9 21 Q-6 20 -6 16 L-4 12 Q-2 10 1 11 L3 13 L4 20 Q5 24 8 21 L8 10 Q10 6 8 0 Q4 -5 -7 -3Z';
+  case 'cup':return 'M-7 -3 Q-10 1 -9 7 L-12 13 Q-12 17 -9 16 L-5 12 Q-5 21 -1 23 Q5 26 8 18 L10 8 Q10 1 6 -2Z';
+  case 'loose-fist':return 'M-7 -3 Q-12 1 -10 9 Q-11 15 -5 17 Q1 20 7 16 L10 9 Q11 5 8 3 Q9 -2 3 -3Z';
+  case 'count':
+   if(fingers<.5)return gestureHand('loose-fist',0);
+   if(fingers>=2.5)return 'M-7 -3 L-10 5 L-12 12 Q-12 17 -9 15 L-6 11 L-8 24 Q-7 27 -4 25 L-1 13 L0 27 Q2 30 4 26 L4 13 L7 23 Q10 26 10 21 L8 6 Q8 -3 2 -3Z';
+   if(fingers>=1.5)return 'M-7 -3 Q-11 2 -10 10 L-6 16 L-7 24 Q-6 28 -3 25 L0 13 L3 25 Q5 29 7 24 L5 11 Q12 11 9 3 Q7 -4 2 -3Z';
+   return gestureHand('index',0);
+  case 'index':return 'M-7 -3 Q-11 1 -9 10 L-6 14 L-5 25 Q-4 29 -1 26 L1 14 Q7 17 9 11 L9 3 Q7 -4 1 -3Z';
+ }
+}
 export default function CartoonActor({character,angleDesigns,orientation='auto',actingStyle='polished',activity,activityPaused=false,emotion='neutral',talking=false,gesture,rest,prop,response,reduced=false,actorId='Lin',performanceKey=0,turn=0,listening=false,idlePaused=false,gazeX=0,gazeY=0,experiment,headImage,portrait=false,rider=false}:Props){
  const identity=experiment?undefined:classroomIdentity(character);
  // Authorised classroom refresh: retain identity data and the canonical animation controller.
@@ -28,9 +43,6 @@ export default function CartoonActor({character,angleDesigns,orientation='auto',
  const turnStyle=(amount:number,scale:number,duration=360)=>({transform:`translateX(${yaw*amount}px) scaleX(${1-Math.abs(yaw)*scale})`,transformOrigin:'120px 176px',transition:reduced?'none':`transform ${duration}ms ease-out`});
  const listeningState=listening?(['skeptical','angry','worried','scared'].includes(emotion)?'guarded':['happy','relieved','laughing'].includes(emotion)?'warm':'attentive'):undefined;
  const featureStyle={transform:`translateX(${yaw*5}px)`,transition:reduced?'none':'transform 280ms ease-out'};
- if(['take-notes','read-book','check-time'].includes(response||''))gazeY=2.6;
- if(response==='double-take')gazeX=gazeX||3;
- const gazeStyle={transform:`translate(${gazeX}px, ${gazeY}px)`,transition:reduced?'none':'transform 240ms ease-out'};
  const faceRef=useRef<SVGGElement>(null);
  useEffect(()=>{if(reduced)return;const a=faceRef.current?.animate?.([{opacity:.65},{opacity:1}],{duration:220});return()=>a?.cancel();},[emotion,reduced,view.angle,view.direction]);
  const gradientId=useId().replace(/:/g,'');
@@ -43,14 +55,21 @@ export default function CartoonActor({character,angleDesigns,orientation='auto',
  const automatic=AUTO_ACTING[emotion]||AUTO_ACTING.neutral;
  const expressive=['shock','laugh','rage','excited','scared','facepalm','proud','plead','disappointed'];
  const acting=response||(!activity&&(rest==='arms-crossed'&&!gesture?'cross-arms':talking?(gesture||automatic.talk):!listening&&expressive.includes(automatic.talk)?automatic.talk:''))||'';
- const grip=rider?POSES['mounted-charge']:POSES[heldPropPose(prop)]||{};
- const resting={...(POSES[rest||(listeningState==='attentive'?'attentive':listeningState==='warm'?'relaxed':automatic.rest)]||{}),...grip},action={...resting,...(POSES[acting]||{}),...((prop==='phone'||(prop==='lance'&&!['lance-threat','mounted-charge'].includes(acting)))?grip:{})};
+ const studyItem=prop?.match(/^(open|closed)-(book|notebook)$/);
+ const studyGesture=acting==='read-book'||acting==='take-notes';
+ const studyAction=studyGesture?acting:studyItem?(studyItem[1]==='closed'?'closed-book':studyItem[2]==='book'?'hold-book':'hold-notebook'):undefined;
+ const studyGrip=studyItem?{leftUpperArm:47,leftForearm:-127,rightUpperArm:-45,rightForearm:128}:undefined;
+ const grip:Record<string,number>=studyGrip??(rider?POSES['mounted-charge']:POSES[heldPropPose(prop)]||{});
+ const resting:Record<string,number>={leftUpperArm:10,leftForearm:-17,rightUpperArm:-11,rightForearm:17,...(POSES[rest||(listeningState==='attentive'?'attentive':listeningState==='warm'?'relaxed':automatic.rest)]||{}),...grip},action={...resting,...(POSES[acting]||{}),...((!!studyItem&&!studyGesture||prop==='phone'||(prop==='lance'&&!['lance-threat','mounted-charge'].includes(acting)))?grip:{})};
  const [heldPose,setPose]=useState<Record<string,number>>(resting),[blink,setBlink]=useState(false),[speechMouth,setMouth]=useState(0);
  const current=useRef(heldPose);
  const pausedRef=useRef(idlePaused);pausedRef.current=idlePaused;
  const lastPerformance=useRef<{response?:string;emotion?:string;talking?:boolean;gesture?:string;performanceKey?:number}>({});
  // Audio changes and ordinary text cursors do not restart an explicit reaction.
  const motionTalking=response?false:talking,responseKey=response?performanceKey:0;
+ // Kevin commits a little early. Mei lets the first thought register before
+ // the hand follows. The rig identity owns this phrasing, independent of cast ID.
+ const phrasing=character.rig.appearance?.face==='kevin'?.25:identity==='Mei'?-.22:0;
  const phase=[...actorId].reduce((a,c)=>a*31+c.charCodeAt(0),0)>>>0;
  useEffect(()=>{
  const previous=lastPerformance.current;lastPerformance.current={response,emotion,talking,gesture,performanceKey};
@@ -63,7 +82,7 @@ export default function CartoonActor({character,angleDesigns,orientation='auto',
   if(last!==undefined&&!document.hidden&&!pausedRef.current)elapsed+=Math.min(64,now-last);
   last=now;
   const entry=smooth(elapsed/420);
-  const next=shouldPerform?performancePose(acting,elapsed,from,resting,action,phase,actingStyle==='classic'):Object.fromEntries([...new Set([...joints,...Object.keys(from),...Object.keys(resting)])].map(k=>[k,(from[k]||0)*(1-entry)+(resting[k]||0)*entry]));
+  const next=shouldPerform?performancePose(acting,elapsed,from,resting,action,phase,actingStyle==='classic',phrasing):Object.fromEntries([...new Set([...joints,...Object.keys(from),...Object.keys(resting)])].map(k=>[k,(from[k]||0)*(1-entry)+(resting[k]||0)*entry]));
   if(response==='wave')next.rightHand=(next.rightHand||0)+Math.sin(elapsed/110)*12*gestureEnvelope(elapsed);
   if(acting==='rage'){const swing=Math.sin(elapsed/100)*18*gestureEnvelope(elapsed);next.leftUpperArm+=swing;if(prop!=='phone'&&prop!=='lance')next.rightUpperArm-=swing;}
   if(acting==='excited')next.torso+=Math.sin(elapsed/100)*5*gestureEnvelope(elapsed);
@@ -87,6 +106,11 @@ export default function CartoonActor({character,angleDesigns,orientation='auto',
  // Utensils follow the blended wrist, including activity entry and interruptions.
  const mealWrist=armGeometry('right',pose.rightUpperArm||0,pose.rightForearm||0);
  const mealLeft=armGeometry('left',pose.leftUpperArm||0,pose.leftForearm||0);
+ gazeX=Math.max(-3,Math.min(3,gazeX+(pose.gazeDX||0)));
+ gazeY=Math.max(-2.8,Math.min(2.8,gazeY+(pose.gazeDY||0)));
+ const gazeStyle={transform:`translate(${gazeX}px, ${gazeY}px)`,transition:reduced?'none':'transform 100ms ease-out'};
+ const handShapes=Object.hasOwn(EVERYDAY,acting)?EVERYDAY[acting].hands:undefined;
+ const studyOpacity=studyItem?1:(pose.paper||0);
  const manga=character.rig.style==='manga';
  const appearance=character.rig.appearance||{},elder=appearance.age==='elder',adult=['adult','elder'].includes(appearance.age),hairstyle=appearance.hair||'layered',teacher=appearance.outfit==='teacher',glasses=appearance.glasses==='round',bearded=appearance.facialHair==='full';
  const eyeStyle=appearance.eyes||'default',keen=eyeStyle==='keen',gentle=eyeStyle==='gentle',narrow=eyeStyle==='narrow',tailored=['workshirt','cardigan','suit'].includes(appearance.outfit),suit=appearance.outfit==='suit',cardigan=appearance.outfit==='cardigan',longSleeves=suit||cardigan;
@@ -101,14 +125,14 @@ export default function CartoonActor({character,angleDesigns,orientation='auto',
  const seated=rest==='seated',recumbent=rest==='lying'||rest==='reclining';
  const drop=Math.max(0,pose.bodyDrop||0),low=drop>.01,hem=robe?541-drop:Math.min(414,548-drop);
  const bowHand=armGeometry('left',pose.leftUpperArm||0,pose.leftForearm||0);
- const arm=(side:'left'|'right')=>{const {x,y,wx,wy,a,b,path:d}=armGeometry(side,pose[side+'UpperArm']||0,pose[side+'Forearm']||0);const open=!!acting;const fist=(acting==='take-notes'&&side==='right')||acting==='cross-arms'||acting==='rage'||acting==='insist'||((side==='right'||prop==='bow')&&!!prop&&prop!=='none');return <g data-arm={side} style={{transform:`translateX(${shoulderOffset(side,view.amount,view.direction)}px)`,transformOrigin:`${side==='left'?73:167}px 204px`,transition:reduced?'none':'transform 460ms ease-out'}}><path d={d} fill="none" stroke={ink} strokeWidth="21" strokeLinecap="round"/><path d={d} fill="none" stroke={longSleeves?shirt:finish?`url(#${gradientId}-${side}-limb-skin)`:skin} strokeWidth="17" strokeLinecap="round"/>{finish&&<path data-limb-light="true" d={d} transform="translate(-3 0)" fill="none" stroke={shade(longSleeves?shirtBase:skinBase,.38)} opacity=".25" strokeWidth="3" strokeLinecap="round"/>}<g transform={`translate(${x} ${y}) rotate(${a*180/Math.PI})`}><path d="M -13 -14 C -11 -24 8 -25 14 -13 Q 17 3 12 20 Q 0 26 -12 20 Q -16 3 -13 -14 Z" fill={shirt} stroke={ink} strokeWidth="2"/><path d="M -12 17 Q 0 21 12 17" fill="none" stroke={tailored?shade(shirtBase,.18):historical?(palette.trim||'#b19a63'):'#f9e8dc'} strokeWidth="2"/></g>{longSleeves&&<path d={`M ${wx+Math.cos(b)*7} ${wy+Math.sin(b)*7-5} L ${wx-Math.cos(b)*7} ${wy-Math.sin(b)*7-5}`} stroke={palette.trim||'#e8e1cf'} strokeWidth="4"/>}<g data-prop={side==='right'?prop:undefined} transform={`translate(${wx} ${wy}) rotate(${b*180/Math.PI+(pose[side+'Hand']||0)})`} fill="none" stroke={ink} strokeWidth="2" strokeLinejoin="round">
+ const arm=(side:'left'|'right')=>{const shape=handShapes?.[side];const handPath=gestureHand(shape,pose.fingers||0);const {x,y,wx,wy,a,b,path:d}=armGeometry(side,pose[side+'UpperArm']||0,pose[side+'Forearm']||0);const open=!!acting;const fist=(acting==='take-notes'&&side==='right')||acting==='cross-arms'||acting==='rage'||acting==='insist'||((side==='right'||prop==='bow')&&!!prop&&prop!=='none');return <g data-arm={side} style={{transform:`translateX(${shoulderOffset(side,view.amount,view.direction)}px)`,transformOrigin:`${side==='left'?73:167}px 204px`,transition:reduced?'none':'transform 460ms ease-out'}}><path d={d} fill="none" stroke={ink} strokeWidth="21" strokeLinecap="round"/><path d={d} fill="none" stroke={longSleeves?shirt:finish?`url(#${gradientId}-${side}-limb-skin)`:skin} strokeWidth="17" strokeLinecap="round"/>{finish&&<path data-limb-light="true" d={d} transform="translate(-3 0)" fill="none" stroke={shade(longSleeves?shirtBase:skinBase,.38)} opacity=".25" strokeWidth="3" strokeLinecap="round"/>}<g transform={`translate(${x} ${y}) rotate(${a*180/Math.PI})`}><path d="M -13 -14 C -11 -24 8 -25 14 -13 Q 17 3 12 20 Q 0 26 -12 20 Q -16 3 -13 -14 Z" fill={shirt} stroke={ink} strokeWidth="2"/><path d="M -12 17 Q 0 21 12 17" fill="none" stroke={tailored?shade(shirtBase,.18):historical?(palette.trim||'#b19a63'):'#f9e8dc'} strokeWidth="2"/></g>{longSleeves&&<path d={`M ${wx+Math.cos(b)*7} ${wy+Math.sin(b)*7-5} L ${wx-Math.cos(b)*7} ${wy-Math.sin(b)*7-5}`} stroke={palette.trim||'#e8e1cf'} strokeWidth="4"/>}<g data-prop={side==='right'?prop:undefined} transform={`translate(${wx} ${wy}) rotate(${b*180/Math.PI+(pose[side+'Hand']||0)})`} fill="none" stroke={ink} strokeWidth="2" strokeLinejoin="round">
  {side==='right'&&prop==='rubber-duck'&&<g data-comic-prop="rubber-duck" transform="translate(0 -20)"><path d="M -27 2 Q -36 -13 -20 -8 Q -9 -4 -6 -13 Q -15 -32 0 -38 Q 19 -45 23 -25 Q 25 -13 16 -9 Q 35 -5 27 10 Q 16 24 -12 17 Q -28 15 -27 2 Z" fill="#f5d447"/><path d="M 20 -28 L 39 -23 L 21 -17 Z" fill="#ed983f"/><circle cx="13" cy="-29" r="2.5" fill="#30383f"/><path d="M -15 1 Q 0 -8 13 1 Q 5 13 -15 1" fill="#eaba34"/></g>}
  {side==='right'&&prop==='pool-noodle'&&<g data-comic-prop="pool-noodle"><path d="M 0 35 Q -9 -28 7 -102" fill="none" stroke="#673c69" strokeWidth="23" strokeLinecap="round"/><path d="M 0 35 Q -9 -28 7 -102" fill="none" stroke="#e590bf" strokeWidth="18" strokeLinecap="round"/><path d="M -4 29 Q -11 -28 3 -96" fill="none" stroke="#f5bcd9" strokeWidth="4" strokeLinecap="round"/><ellipse cx="7" cy="-102" rx="8" ry="5" fill="#be699c"/><ellipse cx="7" cy="-102" rx="3" ry="2" fill="#673c69"/></g>}
  {side==='right'&&prop==='phone'&&<g transform="rotate(180)"><rect x="-11" y="-9" width="22" height="45" rx="4" fill="#263842"/><rect x="-7" y="-3" width="14" height="28" rx="1" fill="#a4d5df"/><path d="M -3 -6 H 3" stroke="#f4e3c2"/><circle cx="0" cy="30" r="2" fill="#dce6eb"/></g>}
  {side==='right'&&prop==='lance'&&<g data-lance="true"><path d="M 0 188 V -204" stroke="#755034" strokeWidth="7"/><path d="M -1 181 V -202" stroke="#ba9060" strokeWidth="2"/><path d="M -7 -203 L 0 -237 L 7 -203 L 0 -194 Z" fill="#d5e6ec"/><path d="M 0 -230 V -200" stroke="#8ca6b4"/><path d="M -4 -14 H 4 M -4 -7 H 4 M -4 0 H 4 M -4 7 H 4" stroke="#44372e" strokeWidth="3"/></g>}
  {side==='right'&&prop==='sword'&&<g><path d="M -5 -18 L -6 -98 L 0 -116 L 6 -98 L 5 -18 Z" fill="#d5e6ec"/><path d="M 0 -108 V -19" stroke="#8ca6b4"/><path d="M -20 -15 Q 0 -23 20 -15" stroke="#be9348" strokeWidth="7"/><path d="M 0 -12 V 20" stroke="#6a4433" strokeWidth="9"/><circle cy="22" r="6" fill="#be9348"/></g>}
  {side==='right'&&prop==='bow'&&<g><path d="M 0 -85 Q 66 0 0 85" stroke="#8a582c" strokeWidth="7"/><path d={`M 0 -85 L ${bowHand.wx-wx} ${bowHand.wy-wy} L 0 85`} stroke="#e7d7ac"/><path d="M -8 -8 V 8" stroke="#4e352b" strokeWidth="9"/>{acting==='draw-bow'&&<g key={performanceKey} className={reduced?'':'story-nocked-arrow'}><path d={`M ${bowHand.wx-wx} ${bowHand.wy-wy} L 52 0`} stroke="#c5b080" strokeWidth="3"/><path d="M 52 0 L 40 -5 L 40 5 Z" fill="#d7e8ee"/></g>}</g>}
- </g><g data-hand={fist?'fist':open?'open':'relaxed'} transform={`translate(${wx} ${wy}) rotate(${b*180/Math.PI+(pose[side+'Hand']||0)})`}><path d={response==='point'&&side==='right'?'M -7 -2 L -7 10 Q -11 16 -6 19 L 5 19 Q 10 16 8 8 L 4 6 L 3 -17 Q 0 -21 -2 -17 L -2 4 Z':fist?'M -7 -3 Q -12 0 -10 9 L -7 16 Q 1 21 9 14 L 9 1 Q 5 -7 -7 -3 Z':open?'M -7 -2 Q -9 5 -12 8 Q -13 13 -9 12 L -6 8 L -6 22 Q -5 26 -2 23 L -1 12 L 0 25 Q 2 28 4 24 L 4 12 L 6 22 Q 9 24 9 20 L 8 6 Q 7 -2 3 -3 Z':'M -7 -3 L -8 14 Q -7 21 -3 21 L 5 20 Q 9 18 8 13 L 7 1 Q 4 -5 -7 -3 Z'} fill={handSkin} stroke={ink} strokeWidth="1.7" strokeLinejoin="round"/>{finish&&<path d="M -4 5 Q -1 2 4 5 M -3 12 L -3 16" fill="none" stroke={shade(skinBase,-.25)} opacity=".55" strokeWidth=".8" strokeLinecap="round"/>}</g></g>;};
+ </g><g opacity={studyAction?1-studyOpacity:undefined} data-hand={shape||(fist?'fist':open?'open':'relaxed')} transform={`translate(${wx} ${wy}) rotate(${b*180/Math.PI+(pose[side+'Hand']||0)})`}><path transform={handPath&&side==='left'?'scale(-1 1)':undefined} d={handPath||(response==='point'&&side==='right'?'M -7 -2 L -7 10 Q -11 16 -6 19 L 5 19 Q 10 16 8 8 L 4 6 L 3 -17 Q 0 -21 -2 -17 L -2 4 Z':fist?'M -7 -3 Q -12 0 -10 9 L -7 16 Q 1 21 9 14 L 9 1 Q 5 -7 -7 -3 Z':open?'M -7 -2 Q -9 5 -12 8 Q -13 13 -9 12 L -6 8 L -6 22 Q -5 26 -2 23 L -1 12 L 0 25 Q 2 28 4 24 L 4 12 L 6 22 Q 9 24 9 20 L 8 6 Q 7 -2 3 -3 Z':'M -7 -3 L -8 14 Q -7 21 -3 21 L 5 20 Q 9 18 8 13 L 7 1 Q 4 -5 -7 -3 Z')} fill={handSkin} stroke={ink} strokeWidth="1.7" strokeLinejoin="round"/>{finish&&<path d="M -4 5 Q -1 2 4 5 M -3 12 L -3 16" fill="none" stroke={shade(skinBase,-.25)} opacity=".55" strokeWidth=".8" strokeLinecap="round"/>}</g></g>;};
  const startled=acting==='phone-shout'||['surprised','shocked','scared'].includes(emotion)||['shock','scared'].includes(acting),laughing=emotion==='laughing'||acting==='laugh',skeptical=emotion==='skeptical';
  const worried=['worried','sad','embarrassed','scared','pleading','disappointed','frustrated'].includes(emotion),smile=['happy','relieved','laughing','excited','proud'].includes(emotion),firm=(['angry','determined'].includes(emotion)||acting==='rage'),tilt=pose.head||0;
  const kevin=appearance.face==='kevin'&&!illustrated;
@@ -187,9 +211,9 @@ export default function CartoonActor({character,angleDesigns,orientation='auto',
  <g data-bowl="true" transform={`translate(${mealLeft.wx-103} ${mealLeft.wy-281})`}><path d="M 75 260 Q 78 285 106 286 Q 134 285 137 260 Z" fill="#b8794e"/><ellipse cx="106" cy="260" rx="31" ry="9" fill="#f4ead2"/>{[85,96,108,120].map((x,i)=><path key={x} d={`M ${x} ${257+i%2*4} l 6 1`} stroke="#d8ccaa" strokeWidth="2"/>)}<path d="M 84 276 Q 106 285 129 276" fill="none" stroke="#e4b17a"/></g>
  <g data-spoon="true" transform={`translate(${mealWrist.wx-meal.wx} ${mealWrist.wy-meal.wy})`}><path d={`M ${meal.wx} ${meal.wy} L ${meal.tipX+5} ${meal.tipY+3}`} stroke="#aa8661" strokeWidth="5" strokeLinecap="round"/><ellipse cx={meal.tipX} cy={meal.tipY} rx="9" ry="4" fill="#d9b889"/>{meal.rice&&<ellipse cx={meal.tipX} cy={meal.tipY-2} rx="6" ry="3" fill="#fff4d6" stroke="none"/>}</g>
  </g>}{acting==='check-time'&&<g opacity={pose.watch||0} transform={`translate(${mealLeft.wx} ${mealLeft.wy}) rotate(${mealLeft.b*180/Math.PI})`}><rect x="-11" y="-13" width="22" height="10" rx="2" fill="#4e3f38"/><circle cy="-8" r="7" fill="#fff6da" stroke="#263843" strokeWidth="2"/><path d="M0 -13 V-8 H4" stroke="#263843" strokeWidth="1.6" fill="none"/></g>}
- {(acting==='read-book'||acting==='take-notes')&&<g data-study={acting} opacity={pose.paper||0} stroke="#303d4c" strokeWidth="1.8" strokeLinejoin="round">
- {acting==='read-book'?<g transform={`translate(${(mealLeft.wx+mealWrist.wx)/2} ${(mealLeft.wy+mealWrist.wy)/2})`}>
-  <path d="M-39 -24 L0 -17 L39 -24 V19 L0 27 L-39 19Z" fill="#256063"/>
+ {studyAction&&<g data-study={studyAction} data-held-item={studyItem?prop:undefined} opacity={studyOpacity} stroke="#303d4c" strokeWidth="1.8" strokeLinejoin="round">
+ {studyAction==='closed-book'?<g transform={`translate(${mealLeft.wx+24} ${mealLeft.wy-4}) rotate(-7)`}><rect x="-24" y="-25" width="49" height="43" rx="3" fill="#445f6e"/><path d="M-17 -24V17 M-12 13H19" stroke="#e6c788"/></g>:studyAction==='read-book'||studyAction==='hold-book'?<g transform={`translate(${(mealLeft.wx+mealWrist.wx)/2} ${(mealLeft.wy+mealWrist.wy)/2})`}>
+  <path d="M-39 -24 L0 -17 L39 -24 V19 L0 27 L-39 19Z" fill={studyItem?.[2]==='notebook'?'#536d80':'#256063'}/>
   <path d="M-38 -25 Q-16 -28 0 -20 Q16 -28 38 -25 L38 -20 L0 -13 L-38 -20Z" fill="#f9efd5"/>
   <path d="M0 -13 V26 M-31 -10 L-9 -6 M-31 -4 L-9 0" stroke="#e2c171"/>
  </g>:<>
@@ -199,13 +223,18 @@ export default function CartoonActor({character,angleDesigns,orientation='auto',
    <path d="M-19 -12 H21 M-19 -4 H21 M-19 4 H21 M-19 12 H21" stroke="#91a9b5" strokeWidth="1"/>
    <path d="M-18 -13 l5 -2 4 1 7 -1 M-18 -6 l3 -1 6 1 4 -2" fill="none"/>
   </g>
-  <g transform={`translate(${mealWrist.wx} ${mealWrist.wy}) rotate(44)`}>
+  {studyAction==='take-notes'&&<g transform={`translate(${mealWrist.wx} ${mealWrist.wy}) rotate(44)`}>
    <path d="M-2 -24 H2 V15 L0 21 L-2 15Z" fill="#edb340"/><path d="M-2 -20 H2" stroke="#fff"/>
-  </g>
+  </g>}
  </>}
  <g fill={handSkin} stroke={ink} strokeWidth="1.55">
   <g transform={`translate(${mealLeft.wx} ${mealLeft.wy})`}><path d="M-6 -7 Q-4 -13 0 -11 L11 -13 Q15 -11 12 -7 L6 -5 Q19 -7 13 -1 Q18 2 12 5 Q14 10 4 10 L-5 8Z"/><path d="M6 -5 L0 -4 M13 -1 L2 0 M12 5 L2 5" fill="none"/></g>
-  <g transform={`translate(${mealWrist.wx} ${mealWrist.wy}) scale(-1 1)`}><path d="M-6 -7 Q-4 -13 0 -11 L11 -13 Q15 -11 12 -7 L6 -5 Q19 -7 13 -1 Q18 2 12 5 Q14 10 4 10 L-5 8Z"/><path d="M6 -5 L0 -4 M13 -1 L2 0 M12 5 L2 5" fill="none"/></g>
+  <g transform={`translate(${mealWrist.wx} ${mealWrist.wy}) scale(-1 1)`}>
+   {studyAction==='take-notes'?<>
+    <path d="M-7 -5 Q-3 -12 2 -10 L11 -6 Q15 -3 11 0 L4 -2 Q7 3 5 6 Q8 8 4 11 Q0 13 -6 8 L-10 5Z"/>
+    <path d="M3 -3 Q9 -1 10 3 Q9 6 5 4 L1 1 M4 6 L0 4" fill="none"/>
+   </>:<><path d="M-6 -7 Q-4 -13 0 -11 L11 -13 Q15 -11 12 -7 L6 -5 Q19 -7 13 -1 Q18 2 12 5 Q14 10 4 10 L-5 8Z"/><path d="M6 -5 L0 -4 M13 -1 L2 0 M12 5 L2 5" fill="none"/></>}
+  </g>
  </g>
  </g>}</g></g></g></g></svg>;
 }

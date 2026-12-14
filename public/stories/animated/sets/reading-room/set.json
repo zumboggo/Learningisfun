@@ -1,0 +1,67 @@
+{
+  "name": "The reading room",
+  "src": "stories/animated/sets/reading-room/room.webp",
+  "stage": {
+    "marks": {
+      "bookshelf": {
+        "x": 50,
+        "y": 66,
+        "scale": 0.48,
+        "depth": 24
+      },
+      "window": {
+        "x": 85,
+        "y": 67,
+        "scale": 0.51,
+        "depth": 26
+      },
+      "reading_table": {
+        "x": 66,
+        "y": 90,
+        "scale": 0.82,
+        "depth": 52
+      },
+      "room_center": {
+        "x": 39,
+        "y": 83,
+        "scale": 0.72,
+        "depth": 45
+      },
+      "foreground_left": {
+        "x": 15,
+        "y": 102,
+        "scale": 1.02,
+        "depth": 82
+      }
+    },
+    "layers": [
+      {
+        "id": "reading_table",
+        "src": "stories/animated/sets/reading-room/reading-table.webp",
+        "x": 50,
+        "y": 63,
+        "width": 37,
+        "height": 35,
+        "depth": 62
+      },
+      {
+        "id": "reading_lamp",
+        "src": "stories/animated/sets/reading-room/lamp-books.webp",
+        "x": 76,
+        "y": 48,
+        "width": 9,
+        "height": 17.5,
+        "depth": 64
+      }
+    ],
+    "objects": {
+      "book": {
+        "kind": "book",
+        "mark": "reading_table",
+        "x": 63,
+        "y": 69.6,
+        "depth": 64
+      }
+    }
+  }
+}

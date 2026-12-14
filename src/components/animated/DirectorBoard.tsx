@@ -10,13 +10,20 @@ import './director-board.css'
 function Shot({pack,frame,onJump,onStage}:Props&{frame:Frame,onStage?:()=>void}) {
   const {current,state,notes,line,shot}=frame
   const root=useRef<HTMLDivElement>(null)
-  const [playing,setPlaying]=useState(false)
+  const [phase,setPhase]=useState<'still'|'setup'|'playing'>('still')
+  const playing=phase==='playing'
+  const setup=phase==='setup'?frame.incoming:undefined
+  useEffect(()=>{
+    if(phase!=='setup')return
+    const timer=requestAnimationFrame(()=>setPhase('playing'))
+    return ()=>cancelAnimationFrame(timer)
+  },[phase])
   const [responses,setResponses]=useState<Record<string,string>>({})
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   useEffect(()=>{
     if(!playing||!root.current)return
     const controller=new AbortController()
-    const stop=()=>{if(!controller.signal.aborted)setPlaying(false)}
+    const stop=()=>{if(!controller.signal.aborted)setPhase('still')}
     const timer=setTimeout(stop,8000)
     void playSceneMotion(root.current,state.cues||[],current,false,setResponses,controller.signal).catch(stop)
     return ()=>{controller.abort();clearTimeout(timer)}
@@ -35,16 +42,16 @@ function Shot({pack,frame,onJump,onStage}:Props&{frame:Frame,onStage?:()=>void})
     }
   }
   const {camera,actors}=state.stage
-  const focus=[camera?.actor,camera?.otherActor].filter(Boolean).join(' + ')
+  const focus=[camera?.actor,camera?.otherActor,camera?.object].filter(Boolean).join(' + ')
   return <article className="director-shot">
     <header><b>{onJump?<button type="button" onClick={()=>onJump(line)}>Line {line}</button>:'Line '+line}</b>
       <span>{shot} {focus}</span>
-      {!reduced&&<button type="button" onClick={()=>{setResponses({});setPlaying(!playing)}}>{playing?'Stop':'Rehearse'}</button>}
+      {!reduced&&<button type="button" onClick={()=>{setResponses({});setPhase(phase==='still'?'setup':'still')}}>{phase==='still'?'Rehearse':'Stop'}</button>}
     </header>
     <div ref={root} className="animated-story story-modern director-screen">
-      <StoryStage key={String(playing)} pack={pack} state={state} current={current}
+      <StoryStage key={phase==='still'?'still':'rehearsal'} pack={pack} state={setup?.state || state} current={setup?.current || current}
         reduced={!playing} speaking={playing&&current.type==='say'&&current.actor!=='I'}
-        hideMotionControl responses={playing?responses:poses}/>
+        hideMotionControl responses={phase==='still'?poses:responses}/>
     </div>
     <div className="director-caption">
       <strong>{current.type==='choice'?'Choice · '+current.id:current.actor==='I'?'Narration':current.actor}</strong>
@@ -52,7 +59,9 @@ function Shot({pack,frame,onJump,onStage}:Props&{frame:Frame,onStage?:()=>void})
       {notes.map(note=><p className="director-note" key={note}>{note}</p>)}
       {onStage&&current.type==='say'&&!current.beat&&<button type="button" onClick={onStage}>Direct this line</button>}
       <details><summary>{frame.label||state.stage.background||'Opening'} · stage and route</summary>
-        {Object.entries(actors).map(([id,a])=><p key={id}>{id} · {[a.position,a.expression,a.rest,a.activity?.kind,a.prop,a.gaze&&'looking '+a.gaze,names[id]||poses[id]].filter(Boolean).join(' · ')}</p>)}
+        {Object.entries(actors).map(([id,a])=><p key={id}>{id} · {[a.mark || a.position,a.expression,a.rest,a.activity?.kind,a.prop,(a.gazeMark || a.gaze) && 'looking '+(a.gazeMark || a.gaze),names[id]||poses[id]].filter(Boolean).join(' · ')}</p>)}
+        {Object.entries(state.stage.objects || {}).map(([id,object])=>
+          <p key={'object-'+id}>{id} · {object.state} · {object.holder?'held by '+object.holder:'at '+object.mark}</p>)}
         <p>Seed {frame.seed} · {frame.route||'Opening path'}</p>
       </details>
     </div>

@@ -1,4 +1,4 @@
-import {readFile,writeFile} from 'node:fs/promises'
+import {readFile,readdir,realpath,writeFile} from 'node:fs/promises'
 import {resolve,basename} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
@@ -20,14 +20,26 @@ async function run(){
   }
   const [runtime,acting,beats]=await Promise.all([load('story-engine'),load('acting-library'),load('scene-beats')])
   if(values.catalogue){
-    console.log(JSON.stringify(catalogue(acting,beats.SCENE_BEATS),null,2))
+    const result=catalogue(acting,beats.SCENE_BEATS)
+    const setsPath=resolve(values.chunky || root,'public/stories/animated/sets')
+    const folders=await readdir(setsPath,{withFileTypes:true}).catch(e=>{if(e.code==='ENOENT')return [];throw e})
+    if(folders.length){
+      const stage=await load('cinematic-stage')
+      result.shots=[...new Set([...result.shots,...stage.STAGE_CAMERAS])]
+      result.locations={}
+      for(const folder of folders.filter(f=>f.isDirectory()).sort((a,b)=>a.name.localeCompare(b.name))){
+        const set=JSON.parse(await readFile(resolve(setsPath,folder.name,'set.json'),'utf8'))
+        result.locations[folder.name]={name:set.name,marks:Object.keys(set.stage.marks),objects:set.stage.objects||{},layers:set.stage.layers?.map(l=>l.id)}
+      }
+    }
+    console.log(JSON.stringify(result,null,2))
     return
   }
   if(positionals.length!==1)throw Error('Supply one Story 2 package. See --help.')
   const pack=JSON.parse(await readFile(positionals[0],'utf8'))
   if(values.script)pack.script=await readFile(values.script,'utf8')
   if(pack.chinese && !shared)console.error('Using the Learning is Fun engine. For Chunky Chinese supply --chunky APP_ROOT.')
-  const {frames,errors,chance,truncated}=reviewEpisode(pack,runtime)
+  const {frames,errors,chance,truncated}=reviewEpisode(pack,runtime,undefined,acting)
   if(values.json){
     console.log(JSON.stringify({errors,chance,truncated,frames:frames.map(({line,label,shot,route,seed,state,notes})=>
       ({line,label,shot,route,seed,stage:state.stage,notes}))}))
@@ -42,13 +54,33 @@ async function run(){
   if(values.board)await renderBoard(pack,values.board)
 }
 
+// Embed only artwork from the destination's public scenery library. Other URLs stay
+// subject to the board's data-only CSP. Never resolve arbitrary package paths.
+async function boardBackgrounds(backgrounds) {
+  const publicRoot = resolve(values.chunky || root, 'public')
+  const copies = structuredClone(backgrounds)
+  const images = Object.values(copies).flatMap(bg => [bg, ...(bg.stage?.layers || [])])
+  const cache = new Map()
+  for (const image of images) {
+    if (!/^stories\/(?:animated\/[\w/-]+|teaching-stone\/v1\/village)\.webp$/.test(image.src)) continue
+    if (!cache.has(image.src)) {
+      const path = resolve(publicRoot, image.src)
+      if (await realpath(path) !== resolve(await realpath(publicRoot), image.src))
+        throw Error('Storyboard scenery must be a regular library file: '+image.src)
+      cache.set(image.src, 'data:image/webp;base64,'+await readFile(path, 'base64'))
+    }
+    image.src = cache.get(image.src)
+  }
+  return copies
+}
+
 // Build a private, portable contact sheet from the same React stage as the host.
 // Package contents are data only. Never include teacher chat, quiz, audio or sources.
 async function renderBoard(pack,path){
   if(!/\.html$/i.test(path))throw Error('Choose a new .html path for the storyboard.')
   const {build}=await import('vite')
   const preview={format:2,script:pack.script,assets:{
-    backgrounds:pack.assets.backgrounds,
+    backgrounds:await boardBackgrounds(pack.assets.backgrounds),
     characters:Object.fromEntries(Object.entries(pack.assets.characters).map(([id,c])=>
       [id,{name:c.name,rig:c.rig,expressions:c.expressions,impact:c.impact}]))
   }}
@@ -65,6 +97,8 @@ async function renderBoard(pack,path){
       resolveId(id,importer){
         if(id===entry)return id
         if(!shared||!importer||!['DirectorBoard.tsx','episode-director.ts'].includes(basename(importer)))return
+        // Direction-only checks also support pinned players that predate layered scenery.
+        if(id.endsWith('/cinematic-stage.js'))return resolve(root,'functions/learning-content/src/cinematic-stage.js')
         if(id.includes('/learning-content/src/'))return resolve(dir,basename(id))
         if(['./StoryStage','./scene-motion','./story-player.css'].includes(id)){
           const ext=id==='./StoryStage'?'.tsx':id==='./scene-motion'?'.ts':''

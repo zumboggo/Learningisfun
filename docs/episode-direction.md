@@ -47,7 +47,7 @@ react Mei wave
 Mei [curious]: Are you writing the answers or interviewing the paper?
 ```
 
-Use a medium or wider shot for hand gestures, especially the book and notebook. The illustrated objects accompany their gesture only. Do not describe a persistent handoff. For a new draft run the catalogue again when changing hosts. A pinned host may offer fewer performances.
+Use a medium or wider shot for hand gestures, especially the book and notebook. On a flat background the illustrated objects accompany their gesture only. For a persistent study item or transfer, use a layered set and its object commands below. For a new draft run the catalogue again when changing hosts. A pinned host may offer fewer performances.
 
 ## Rehearse the actual draft
 
@@ -71,3 +71,44 @@ Use `--json` for a compact report of lines, labels, choices, seeds and stage sta
 Inspect the board in phone and wide framing. Rehearse the decisive moments, then check the actual player with real text, reduced motion, quick and slow advances, resume, audio when applicable, and contrasting branches. Check framing, hands, readable expressions, competing movement and unintended differences at rejoins. Repair the draft and rerun. Record the turn, example routes, findings, conscious exceptions and verification limits in the existing QA notes. Never mark an unviewed board as visually verified.
 
 For Chinese phone stories keep text-first reveals, interlinear alignment, cached speech and bookmarks. For requested watch adaptations retain the same story labels and use the watch's own supported scene recipes and emulator checks. The board previews the Story 2 stage only. Always retain destination validation and the full release checks.
+
+## Direct on a layered set
+
+Choose a layered location in the studio's illustrated background library, or load its descriptor from `public/stories/animated/sets/<id>/set.json`. Use `episode:direct -- --catalogue` to discover the current destination's marks, objects, layers and shots. A package can give a set its own background ID. For a portable package, embed the selected backdrop and layer images. Keep the source set reusable for the next production.
+
+The [location pack guide](episode-locations.md) lists the classroom, reading room and village market marks, recommended compositions, source artwork and standalone export command.
+
+A mark has a horizontal position and foot baseline in percentages, an actor height relative to the stage, and a draw depth. The same depth order applies to actors, scenery and objects. Put a desk front just ahead of its seated mark. Layer rectangles use top-left coordinates. A conditional layer can draw the door leaf when the door is closed. Use the existing pack descriptors as examples. Validate every route through a mark or prop interaction.
+
+```story
+scene classroom
+object door open
+show Kevin proud at doorway
+camera wide cut
+I: The chairs are the ideal audience. They never ask a follow-up question.
+walk Kevin to student_desk_left
+camera track Kevin over 1.4
+I: I have brought supporting documentation.
+rest Kevin seated
+object notebook hold Kevin
+object notebook open
+camera insert notebook cut
+# gesture take-notes
+react Kevin point
+I: Under “pause naturally,” I write “two and a half seconds.”
+```
+
+Use `place A at MARK` for a cut, `walk A to MARK` for the crossing and `look A at MARK` for an eyeline. A named set object also works as the gaze target. The traditional `show A neutral left` still works. Use `rest A relaxed` to stand. The object table tracks the current holder, placement and open/closed state for the life of the scene. Use `object notebook give Mei` after staging Mei within reach, or `object notebook put student_desk_left` when leaving it. Open and closed use those exact words. For close study work use a supported cartoon rig and the writing or reading gesture on the line that needs it. A scene change initializes the next set.
+
+| Composition | Command |
+| --- | --- |
+| Establishing or fitted two-shot | `camera wide cut` or `camera two Kevin Mei cut` |
+| Conversation from behind Mei | `camera shoulder Mei Kevin cut` (swap actors for the reverse angle) |
+| Listener reaction or extreme close-up | `camera listener Mei cut` or `camera extreme Kevin cut` |
+| Dramatic push or pull-back | `camera push Kevin over 2` or `camera pullback over 2` |
+| Follow a crossing or reveal a subject | `camera track Kevin over 1.5` or `camera reveal Mei over 2` |
+| Object insert | `camera insert notebook cut` |
+
+Place the camera cue immediately before a readable beat. Continue remains available during movement. Inspect the approach and recovery, the owner's wrist, object visibility, and the next route join with the actual cast. Door state, a transfer of ownership, and an actor's gesture are distinct instructions. Select the shot and timing that make the action visible. Use hand-authored marks within reach for contact. Furniture and props do not supply a general collision or physics solver.
+
+Play the [Kevin and Mei comparison](https://zumboggo.github.io/Learningisfun/#/game/perfect-excuse). The shared renderer boundary, adapter design and references for the next phase are in [the architecture notes](episode-animation-architecture.md).

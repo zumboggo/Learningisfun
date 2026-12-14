@@ -15,6 +15,7 @@ const SceneBeatsPage = lazy(() => import('@/pages/SceneBeatsPage'));
 const CastGalleryPage = lazy(() => import('@/pages/CastGalleryPage'));
 const ActingAnglesPage=lazy(()=>import('./pages/ActingAnglesPage'));
 const AnimationLabPage = lazy(() => import('@/pages/AnimationLabPage'));
+const PerfectExcusePage = lazy(() => import('./pages/PerfectExcusePage'));
 const ActingDemoPage = lazy(() => import('@/pages/ActingDemoPage'));
 const TeacherDataPage = lazy(() => import('@/pages/TeacherDataPage'));
 const AnimatedEpisodePage = lazy(() => import('@/pages/AnimatedEpisodePage'));
@@ -147,6 +148,7 @@ export default function App() {
           <Route path="/game/cast" element={<Suspense fallback={<p>Loading the cast…</p>}><CastGalleryPage/></Suspense>} />
           <Route path="/game/acting-angles" element={<Suspense fallback={<p>Loading rehearsal…</p>}><ActingAnglesPage/></Suspense>} />
           <Route path="/game/animation-lab" element={<Suspense fallback={<p>Loading animation comparison…</p>}><AnimationLabPage/></Suspense>} />
+          <Route path="/game/perfect-excuse" element={<Suspense fallback={<p>Opening Supporting Documents…</p>}><PerfectExcusePage/></Suspense>} />
           <Route path="/game/acting-demo" element={<Suspense fallback={<p>Loading Kevin…</p>}><ActingDemoPage/></Suspense>} />
           <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
           <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />

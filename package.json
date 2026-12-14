@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run story:check && tsc -b && vite build",
+    "postbuild": "node scripts/export-perfect-excuse.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "canvas:push": "node --env-file=.env.canvas.local scripts/push-to-canvas.mjs",

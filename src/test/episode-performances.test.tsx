@@ -53,6 +53,26 @@ it('keeps both arms connected throughout all accents and settles back at rest',(
   }
 })
 
+it('keeps contact targets and authored timing across distinct acting personalities',()=>{
+  const key='smooth-collar', clip=EVERYDAY[key], duration=performanceDuration(key)
+  const start={rightUpperArm:-11,rightForearm:17}, rest={...start,bodyDrop:105}
+  const peak={...rest,...clip.pose}
+  function pose(at:number,phrasing:number){
+    return performancePose(key,at*duration,start,rest,peak,1,false,phrasing)
+  }
+  expect(pose(.2,.25).rightUpperArm).not.toBeCloseTo(pose(.2,-.22).rightUpperArm,1)
+  for (const phrasing of [.25,-.22,0]){
+    expect(pose(0,phrasing)).toMatchObject(start)
+    expect(pose(1,phrasing)).toMatchObject(rest)
+    // Find the time each actor arrives at the unchanged collar contact.
+    const samples=Array.from({length:201},(_,i)=>pose(i/200,phrasing))
+    expect(samples.some(p=>{
+      const wrist=armGeometry('right',p.rightUpperArm,p.rightForearm)
+      return Math.hypot(wrist.wx-135,wrist.wy-212)<.1 && p.bodyDrop===105
+    })).toBe(true)
+  }
+})
+
 it('stages each complete sequence and refuses to cross choices or overwrite held actions',()=>{
   for(const key of Object.keys(sequences)){
     const {script}=directLines(draft,initial,'Kevin','Nia',key)
@@ -75,7 +95,11 @@ it('previews the prop with the actual cast, applies to draft only on request and
   fireEvent.click(screen.getAllByText('Direct this line')[0])
   fireEvent.change(screen.getByLabelText('Performance'),{target:{value:'take-notes'}})
   fireEvent.click(screen.getByText('Preview staging'))
-  expect(document.querySelector('[data-study="take-notes"]')).toBeTruthy()
+  const study=document.querySelector('[data-study="take-notes"]')
+  expect(study).toBeTruthy()
+  const hands=study?.closest('svg')?.querySelectorAll('[data-arm] [data-hand]')
+  expect(hands).toHaveLength(2)
+  for(const hand of hands!)expect(hand).toHaveAttribute('opacity','0')
   expect(screen.getByTestId('draft').textContent).toBe(draft.script)
   fireEvent.click(screen.getByText('Apply to draft'))
   expect(screen.getByTestId('draft').textContent).toContain('# gesture take-notes')

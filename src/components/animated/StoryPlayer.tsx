@@ -1,3 +1,4 @@
+import {MARK_MOTION_ID} from '../../../functions/learning-content/src/cinematic-stage.js';
 import {periodCount,formatTrackingDeadline} from '../../../functions/learning-content/src/english-corner-model.js';
 import EncounterControls from './EncounterControls';
 import {readEncounters} from './encounters';
@@ -62,7 +63,7 @@ export default function StoryPlayer({pack,mediaUrls,initial,onProgress,onReplay,
  // Opening only; later cues are dispatched by advance, and saved motion is not replayed.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[accepted]);
- useEffect(()=>{if(reduced||motionPaused){motion.current?.abort();setResponses({});animationRoot.current?.getAnimations?.({subtree:true}).forEach(a=>a.cancel());}},[reduced,motionPaused]);
+ useEffect(()=>{if(reduced||motionPaused){motion.current?.abort();setResponses({});animationRoot.current?.getAnimations?.({subtree:true}).forEach(a=>{if(reduced||a.id!==MARK_MOTION_ID)a.cancel();});}},[reduced,motionPaused]);
  const simulation=story?simulationResult(pack,story,state):null;
  const current=story?.nodes[state?.cursor],score=progress.quizzes.length?quizScore(pack.quiz,progress.quizzes.at(-1)!):null,passed=pack.assessmentMode==='none'||score!==null&&score>=75;
  const taxiCursors=useMemo(()=>pack.template&&pack.taxiClips!==true?{}:taxiCutsceneCursors(story),[story,pack.template,pack.taxiClips]);

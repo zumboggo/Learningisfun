@@ -1,0 +1,116 @@
+{
+  "name": "Morning classroom",
+  "src": "stories/animated/sets/classroom-morning/room.webp",
+  "stage": {
+    "marks": {
+      "doorway": {
+        "x": 78.6,
+        "y": 52,
+        "scale": 0.27,
+        "depth": 12
+      },
+      "student_desk_left": {
+        "x": 34,
+        "y": 94,
+        "scale": 0.83,
+        "depth": 53
+      },
+      "teacher_desk": {
+        "x": 29.2,
+        "y": 53.5,
+        "scale": 0.29,
+        "depth": 18
+      },
+      "window": {
+        "x": 15,
+        "y": 62,
+        "scale": 0.43,
+        "depth": 28
+      },
+      "bookshelf": {
+        "x": 92,
+        "y": 60,
+        "scale": 0.39,
+        "depth": 25
+      },
+      "room_center": {
+        "x": 64,
+        "y": 84,
+        "scale": 0.71,
+        "depth": 47
+      },
+      "foreground_left": {
+        "x": 13,
+        "y": 103,
+        "scale": 1.06,
+        "depth": 84
+      },
+      "desk_side": {
+        "x": 47.8,
+        "y": 91,
+        "scale": 0.8,
+        "depth": 52
+      }
+    },
+    "layers": [
+      {
+        "id": "corridor",
+        "src": "stories/animated/sets/classroom-morning/corridor.webp",
+        "x": 74.16,
+        "y": 22.63,
+        "width": 9.09,
+        "height": 28.69,
+        "depth": 2,
+        "parallax": 0.16
+      },
+      {
+        "id": "door_leaf",
+        "src": "stories/animated/sets/classroom-morning/door.webp",
+        "x": 73.95,
+        "y": 22.1,
+        "width": 9.42,
+        "height": 29.7,
+        "depth": 8,
+        "when": {
+          "object": "door",
+          "state": "closed"
+        },
+        "hinge": "right"
+      },
+      {
+        "id": "desk_chair",
+        "src": "stories/animated/sets/classroom-morning/chair.webp",
+        "x": 28.6,
+        "y": 50.5,
+        "width": 10.8,
+        "height": 41.5,
+        "depth": 50
+      },
+      {
+        "id": "writing_desk",
+        "src": "stories/animated/sets/classroom-morning/desk.webp",
+        "x": 18.5,
+        "y": 65.5,
+        "width": 31,
+        "height": 33,
+        "depth": 60
+      }
+    ],
+    "objects": {
+      "door": {
+        "kind": "door",
+        "mark": "doorway",
+        "x": 78.6,
+        "y": 51.8,
+        "depth": 8
+      },
+      "notebook": {
+        "kind": "notebook",
+        "mark": "student_desk_left",
+        "x": 34.7,
+        "y": 72.1,
+        "depth": 62
+      }
+    }
+  }
+}

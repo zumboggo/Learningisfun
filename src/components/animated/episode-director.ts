@@ -1,5 +1,6 @@
 import type { StoryPackage, StoryState } from '../../../functions/learning-content/src/story-engine.js'
 import * as engine from '../../../functions/learning-content/src/story-engine.js'
+import {allowsHeldGesture} from '../../../functions/learning-content/src/cinematic-stage.js'
 import * as acting from '../../../functions/learning-content/src/acting-library.js'
 import { SCENE_BEATS } from '../../../functions/learning-content/src/scene-beats.js'
 
@@ -68,9 +69,7 @@ export function directingBrief(lib = acting, beats = SCENE_BEATS) {
     'Stage actors first. react A RESPONSE plays under the next line. perform A SOLO repeat 1 steady or perform A PAIR B repeat 1 steady. Keep action wide.',
     'Solo '+actions(false), 'Pairs '+actions(true),
     'beat PRESET A B "Caption" resets to a wide pair. '+Object.keys(beats).join(' '),
-    'For a free cartoon-v1 actor, use two consecutive script lines "# gesture KEY" and "react A FALLBACK" before dialogue. KEY=FALLBACK pairs:',
-    ...Object.entries(lib.EVERYDAY||{}).map(([key,c])=>key+'='+c.fallback),
-    'Use sparingly. Preserve dialogue and branches on direction-only revisions.',
+    'Use the available named marks and objects for physical beats. Preserve dialogue and branches on staging revisions.',
   ].join('\n')
 }
 
@@ -88,10 +87,18 @@ export function catalogue(lib = acting, beats = SCENE_BEATS) {
 
 export type Frame = {
   line:number, label:string, route:string, seed:number, state:StoryState,
-  current:any, notes:string[], shot:string
+  current:any, notes:string[], shot:string, incoming?:{state:StoryState,current:any}
 }
 export type Review = {
   frames:Frame[], errors:{line:number,message:string}[], truncated:boolean, chance:boolean
+}
+
+function canGesture(pack:StoryPackage, state:StoryState, actor:string, gestureKey:string) {
+  const held=Object.entries(state.stage.objects||{}).find(([,o])=>o.holder===actor)
+  if(!held)return true
+  const [id,item]=held
+  const kind=pack.assets.backgrounds[state.stage.background || '']?.stage?.objects?.[id]?.kind
+  return allowsHeldGesture(item.state+'-'+kind,gestureKey)
 }
 
 function inspect(frame:Frame, pack:StoryPackage) {
@@ -110,8 +117,9 @@ function inspect(frame:Frame, pack:StoryPackage) {
     if(cue.type==='react' && !actors[cue.actor]) notes.push(cue.actor+' reacts offstage.')
   }
   for(const [id,a] of Object.entries(actors)) {
-    if(seen.has(a.position)) notes.push('Two actors share the '+a.position+' mark.')
-    seen.add(a.position)
+    const mark=a.mark || a.position
+    if(seen.has(mark)) notes.push('Two actors share the '+mark+' mark.')
+    seen.add(mark)
     if(a.gaze && !['front','down','away','auto'].includes(a.gaze) && !actors[a.gaze])
       notes.push(id+' is looking at an actor who has left.')
     const rig=pack.assets.characters[id]?.rig
@@ -138,7 +146,7 @@ function inspect(frame:Frame, pack:StoryPackage) {
 }
 
 // History and emitted events are output only. Keep one example of each visible variant.
-export function reviewEpisode(pack:StoryPackage, runtime = engine, limit=12000):Review {
+export function reviewEpisode(pack:StoryPackage, runtime = engine, limit=12000, library = acting):Review {
   const result:Review={frames:[],errors:[],truncated:false,chance:false}
   const {frames}=result
   if(!pack?.assets?.characters || !pack.assets.backgrounds || !/^story 2(?:\r?\n|$)/.test(pack.script)){
@@ -173,8 +181,8 @@ export function reviewEpisode(pack:StoryPackage, runtime = engine, limit=12000):
   }
   const seen=new Set<string>()
   const arrivals=new Map<number,Frame>()
-  const queue:{state:StoryState,route:string,seed:number,previous:number}[]=[]
-  function enqueue(state:StoryState,route:string,seed:number,previous:number){
+  const queue:{state:StoryState,route:string,seed:number,previous?:StoryState}[]=[]
+  function enqueue(state:StoryState,route:string,seed:number,previous?:StoryState){
     if(state.ended) return
     state.history=[]
     state.events=[]
@@ -186,33 +194,37 @@ export function reviewEpisode(pack:StoryPackage, runtime = engine, limit=12000):
     queue.push({state,route,seed,previous})
   }
   for(const seed of result.chance?[1,42,2026,314159]:[1])
-    enqueue(runtime.settleStory(story,runtime.initialStoryState(story,seed)),'',seed,-1)
-  const prior=new Map<number,number>()
+    enqueue(runtime.settleStory(story,runtime.initialStoryState(story,seed)),'',seed)
   for(const {state,route,seed,previous} of queue){
     const n=story.nodes[state.cursor]
-    const frame:Frame={line:n.line,label:labels[state.cursor],route,seed,state,current:n,notes:[],shot:state.stage.camera?.shot||'auto'}
+    const frame:Frame={line:n.line,label:labels[state.cursor],route,seed,state,incoming:previous?{state:previous,current:story.nodes[previous.cursor]}:undefined,current:n,notes:[],shot:state.stage.camera?.shot||'auto'}
     inspect(frame,pack)
     for(const cue of state.cues||[]){
       if(cue.type!=='react')continue
       const marker=sourceLines[cue.line-2]?.trim()||''
       if(!marker.startsWith('# gesture '))continue
-      const key=acting.everydayAt?.(sourceLines,cue)
+      const key=library.everydayAt?.(sourceLines,cue)
       const actor=state.stage.actors[cue.actor]
       if(!key)frame.notes.push('Check the gesture and its fallback at line '+cue.line+'.')
-      else if(!actor||actor.activity||actor.prop&&actor.prop!=='none'||actor.rest&&['lying','reclining'].includes(actor.rest)||
+      else if(!actor||!canGesture(pack,state,cue.actor,key)||actor.activity||actor.prop&&actor.prop!=='none'||actor.rest&&['lying','reclining'].includes(actor.rest)||
         pack.assets.characters[cue.actor]?.rig?.preset!=='cartoon-v1')
         frame.notes.push('The '+key+' gesture needs a free cartoon actor. Check '+cue.actor+' on this path.')
     }
     const other=arrivals.get(state.cursor)
     if(!other){
       arrivals.set(state.cursor,frame)
-      prior.set(state.cursor,previous)
-    } else if(prior.get(state.cursor)!==previous){
+    } else if(other.incoming?.state.cursor!==previous?.cursor ||
+      JSON.stringify(other.incoming?.state.stage)===JSON.stringify(previous?.stage)){
+      // Two options can change only the prop or camera, rejoining before either
+      // route has spoken. Both arrivals then have the same preceding cursor.
       const before=other.state.stage
       const differences=[...new Set([...Object.keys(before.actors),...Object.keys(state.stage.actors)])]
         .filter(id=>JSON.stringify(before.actors[id])!==JSON.stringify(state.stage.actors[id]))
       if(JSON.stringify(before.camera)!==JSON.stringify(state.stage.camera))differences.push('camera')
       if(before.background!==state.stage.background)differences.push('background')
+      for(const id of new Set([...Object.keys(before.objects||{}), ...Object.keys(state.stage.objects||{})])) {
+        if(JSON.stringify(before.objects?.[id])!==JSON.stringify(state.stage.objects?.[id])) differences.push('object '+id)
+      }
       if(differences.length) {
         const message='Paths rejoin with different staging for '+differences.join(', ')+'. Keep intended differences or set a shared pose.'
         for(const item of [other,frame])if(!item.notes.includes(message))item.notes.push(message)
@@ -221,8 +233,8 @@ export function reviewEpisode(pack:StoryPackage, runtime = engine, limit=12000):
     frames.push(frame)
     if(n.type==='choice'){
       for(const option of n.options) enqueue(runtime.advanceStory(story,state,option.id),
-        [route,n.id+'='+option.id].filter(Boolean).join(' / '),seed,state.cursor)
-    }else enqueue(runtime.advanceStory(story,state,null),route,seed,state.cursor)
+        [route,n.id+'='+option.id].filter(Boolean).join(' / '),seed,state)
+    }else enqueue(runtime.advanceStory(story,state,null),route,seed,state)
   }
   const views=new Map<string,Frame>()
   for(const frame of frames){
@@ -254,7 +266,8 @@ export function directLines(pack:StoryPackage,frame:Frame,lead:string,partner:st
   const variants=review.frames.filter(f=>f.line>=frame.line&&f.line<frame.line+groups.length)
   if(!variants.length||variants.some(f=>ids.some(id=>{
     const actor=f.state.stage.actors[id]
-    return !actor || actor.activity || actor.prop&&actor.prop!=='none' ||
+    const gestures=[...groups[f.line-frame.line].matchAll(/^# gesture ([\w-]+)\nreact ([\w-]+) /gm)]
+    return !actor || gestures.some(([,key,target])=>target===id&&!canGesture(pack,f.state,id,key)) || actor.activity || actor.prop&&actor.prop!=='none' ||
       actor.rest&&['lying','reclining'].includes(actor.rest) ||
       pack.assets.characters[id]?.rig?.preset!=='cartoon-v1' ||
       f.state.cues?.some(c=>['react','perform'].includes(c.type)&&(c.actor===id||c.targetActor===id))

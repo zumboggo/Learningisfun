@@ -1,0 +1,63 @@
+// Assemble the self-contained demonstration from the same approved set, cast and StoryPlayer as the public route.
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import {dirname, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {parseArgs} from 'node:util';
+import {build} from 'vite';
+import {loadExcusePackage, comparisonScript} from '../src/components/animated/perfect-excuse.mjs';
+import {validatePackage} from '../functions/learning-content/src/story-engine.js';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const publicFile = path => resolve(root, 'public', path);
+const {values, positionals} = parseArgs({options: {package: {type: 'boolean'}}, allowPositionals: true});
+if (positionals.length > 1 || values.package && !positionals[0]) {
+  throw Error('Use export-perfect-excuse.mjs [OUTPUT.html] or --package OUTPUT.json');
+}
+const output = resolve(positionals[0] ?? resolve(root, 'dist/stories/animated/perfect-excuse/offline.html'));
+const pack = await loadExcusePackage({
+  readText: path => readFile(publicFile(path), 'utf8'),
+  readJson: async path => JSON.parse(await readFile(publicFile(path), 'utf8')),
+  imageUrl: async path => 'data:image/webp;base64,'+await readFile(publicFile(path), 'base64'),
+});
+for (const script of [pack.script, comparisonScript(pack.script)]) {
+  const {errors} = validatePackage({...pack, script});
+  if (errors.length) throw Error(JSON.stringify(errors));
+}
+if (values.package) {
+  await writeFile(output, JSON.stringify(pack), {flag: 'wx'});
+  console.log('Portable Story 2 package saved to '+output);
+} else {
+  await writeOfflinePlayer();
+}
+
+async function writeOfflinePlayer() {
+  const entry = resolve(root, 'src/perfect-excuse-offline-entry.tsx');
+  const result = await build({
+    root, configFile: false, publicDir: false, logLevel: 'warn',
+    resolve: {alias: {'@': resolve(root, 'src')}},
+    define: {'process.env.NODE_ENV': '"production"'},
+    plugins: [{
+      name: 'standalone-demo',
+      resolveId(id) {if (id === entry) return entry;},
+      load(id) {
+        if (id !== entry) return;
+        return `import {createRoot} from 'react-dom/client';
+          import {ExcusePlayer} from './pages/PerfectExcusePage';
+          const pack=JSON.parse(document.getElementById('episode').textContent);
+          createRoot(document.getElementById('root')).render(<ExcusePlayer pack={pack}/>);`;
+      },
+    }],
+    build: {write: false, minify: true, lib: {entry, formats: ['iife'], name: 'SupportingDocuments'}},
+  });
+  const files = (Array.isArray(result) ? result[0] : result).output;
+  const css = files.filter(f => f.fileName.endsWith('.css')).map(f => f.source).join('\n');
+  const js = files.find(f => f.type === 'chunk' && f.isEntry).code;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+  <title>Supporting Documents · Kevin and Mei</title><style>*{box-sizing:border-box}body{margin:0;font:16px system-ui;background:#172b32}button{font:inherit;color:inherit}h1,h2,p{margin:0}.cinema-back{display:none!important}${css}</style></head>
+  <body><div id="root"></div><script type="application/json" id="episode">${JSON.stringify(pack).replaceAll('<', '\\u003c')}</script><script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
+  await mkdir(dirname(output), {recursive:true});
+  await writeFile(output, html);
+  console.log('Offline episode saved to '+output+' ('+Buffer.byteLength(html)+' bytes)');
+}

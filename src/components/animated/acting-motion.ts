@@ -25,10 +25,12 @@ export function performanceEnvelope(cue:string,ms:number){const p=ACTING_PROFILE
  ms-=p.rise;if(ms<p.hold)return 1;
  return 1-smooth((ms-p.hold)/p.recover);
 }
-export function performancePose(cue:string,elapsed:number,from:Record<string,number>,rest:Record<string,number>,target:Record<string,number>,seed:number,classic=false){
+export function performancePose(cue:string,elapsed:number,from:Record<string,number>,rest:Record<string,number>,target:Record<string,number>,seed:number,classic=false,phrasing=0){
  if(Object.hasOwn(EVERYDAY,cue)){
   const clip=EVERYDAY[cue]
-  const phase=Math.max(0,Math.min(1,elapsed/performanceDuration(cue)))
+  const progress=Math.max(0,Math.min(1,elapsed/performanceDuration(cue)))
+  // Shape the approach without changing the scheduled recovery or contact pose.
+  const phase=classic?progress:progress+phrasing*progress*(1-progress)
   let start=0,prior=from
   for(const [at,changes] of clip.accents){
    const next={...target,...changes}

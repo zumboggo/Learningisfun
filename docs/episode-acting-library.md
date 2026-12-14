@@ -1,4 +1,4 @@
-# Shared acting library v7
+# Shared acting library v9
 
 Generated from `functions/learning-content/src/acting-library.js`. Use Story 2 for all new episodes. Do not invent cue names. The reusable Lin, Hepting, Mei and Yeyul cast uses cartoon-v1: a coherent vector character with continuous arms and finite coordinated gestures. Raster teen-v1 remains supported for existing packages. Both use this same closed cue vocabulary.
 
@@ -111,6 +111,13 @@ Generated from `functions/learning-content/src/acting-library.js`. Use Story 2 f
 - `action`
 - `speaker`
 - `listener`
+- `shoulder`
+- `extreme`
+- `push`
+- `pullback`
+- `track`
+- `insert`
+- `reveal`
 
 ## Action beats
 
@@ -151,6 +158,45 @@ Generated from `functions/learning-content/src/acting-library.js`. Use Story 2 f
 - `lance`
 - `rubber-duck`
 - `pool-noodle`
+
+## Everyday performances
+
+Insert a marker above its matching reaction, just before a readable beat. For example, `# gesture smooth-collar` above `react Kevin sigh` plays the collar adjustment in a current cartoon rig. The fallback plays on older readers. Each clip runs once and recovers while the reader stays on the line. Kevin leans into the timing and Mei takes a little longer to commit. Their contact poses and total cue durations match. Rehearse each selection on the intended cast and shot in the storyboard.
+
+| Gesture | Fallback | Performance |
+|---|---|---|
+| `raise-hand` | `wave` | Volunteer, hesitate briefly and reach a little higher. |
+| `think` | `sigh` | Rest fingers at the chin, then tip the head as an idea forms. |
+| `double-take` | `recoil` | Notice something, almost dismiss it, then look again. |
+| `lean-in` | `reach` | Incline toward the other person to catch a quiet reply. |
+| `stifle-laugh` | `laugh` | Cover a smile as two small chuckles escape. |
+| `fidget` | `shrug` | Bring the hands together and nervously wring them. |
+| `check-time` | `point` | Raise a wrist, glance down, then look back up. |
+| `applaud` | `cheer` | Clap twice at chest height, then let both arms drop. |
+| `hand-on-heart` | `bow` | Place a hand over the heart with a small sincere nod. |
+| `rub-neck` | `sigh` | Touch the side of the neck and tilt the head in embarrassment. |
+| `read-book` | `reach` | Lift an open book, scan the page, then lower it. |
+| `take-notes` | `point` | Steady a notebook, make two short pencil strokes, then pause. |
+| `smooth-collar` | `sigh` | Pinch one side of the collar, straighten it, then check the other person. |
+| `count-on-fingers` | `point` | Raise one finger, unfold a second and then a third while listing reasons. |
+| `catch-an-idea` | `point` | Look up first. A single finger rises as the thought arrives. |
+| `measure-a-little` | `point` | Hold finger and thumb a small distance apart and peer at the gap. |
+| `lose-train-of-thought` | `shrug` | Start a confident gesture, search sideways for the missing word, then deflate. |
+| `offer-the-floor` | `reach` | Gather a hand near the chest, open the palm toward a partner, then listen. |
+| `deadpan-pause` | `nod` | Stop mid-response. Only the eyes move before a tiny tilt breaks the silence. |
+| `hide-a-grin` | `laugh` | Turn a little away, lift the knuckles to one corner of the mouth, then peek back. |
+| `tiny-victory` | `cheer` | Tuck a fist in close, draw it down in one private victory pump, then compose yourself. |
+| `take-a-breath` | `sigh` | Lay a hand at the ribs, expand a little, hold, then ease the shoulders down. |
+| `cup-an-ear` | `reach` | Cup an ear, incline the head to listen, then lower the hand. |
+| `quiet-please` | `point` | Lift a single finger to the lips and wait for quiet. |
+| `palm-stop` | `block` | Shift back a little as one palm rises to interrupt. |
+| `weigh-options` | `shrug` | Balance an imagined alternative in each palm, comparing them in turn. |
+| `rub-temple` | `sigh` | Press two fingers near the temple and make a small deliberate circle. |
+| `throw-up-hands` | `shrug` | Draw both elbows in, throw the hands out in exasperation, then let the energy drain. |
+| `brush-sleeve` | `reach` | Notice a speck on the opposite sleeve, brush it once, and check the spot. |
+| `trace-a-plan` | `point` | Sketch a short route in the air, pausing at the corner before the last stroke. |
+| `clasp-thanks` | `bow` | Meet both hands at the sternum, dip the head, and look up before releasing. |
+| `shoulder-release` | `sigh` | Brace, roll one shoulder loose, then soften through the other arm. |
 
 Use `act Lin attack-blocked Jordan "Lin lunges; Jordan blocks."` for a coordinated action beat, or `act Lin bow "Lin bows."` for one character. Show both actors in distinct positions first. Paired actions face each other and default to a wide shot (or fitted `camera action Lead Target`); later dialogue uses the authored camera again. A caption is required (one line, no double quotes inside it). Actions pause until Continue; motion cannot change scores, variables or outcomes. Reload restores the caption and stage without replaying the action. Reduced motion skips movement; static images use whole-character motion. Polished/hybrid cartoon-v1 characters support visible props: `prop Lin phone`, `prop Lin sword`, `prop Lin bow`, `prop Lin lance`, `prop Lin none`. Equip only after show; scene, exit or a new show resets the prop. Prop actions auto-equip their object and leave it held. `phone-talk` and `phone-shout` also work as talking gestures while the phone stays at the ear. Ordinary give remains mimed. Use wide framing for weapons and projectiles; magic-beam clears the held object. Reduced motion shows static props and a static effect. Mounted-charge shows a horse and buckler for that caption only, with a levelled lance; use a solo wide shot. It does not simulate a hit or fall. Wince adds a pained flinch. Steady offers a supporting arm and preserves the existing resting poses; narrate any rise separately. Every action returns to its resting pose at its original marks. Use `rest Lin arms-crossed` for folded arms that stay folded during speech; use angry emotion for a stern expression. `act Lin cross-arms "Lin folds her arms."` is a finite gesture and frees both hands; follow with that rest to hold it. `lance-threat` levels the visible lance without a hit. Put props away before a held folded-arm pose. Use kneeling, crouched or sheltered rests to stay low; relaxed returns upright. Use a following line/exit to describe lasting injury or absence; a return to the mark is not a recovery in the story.
 

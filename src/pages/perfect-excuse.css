@@ -1,0 +1,10 @@
+.excuse-demo {margin:0; background:#102b33; min-height:100dvh}
+.excuse-menu {display:grid;justify-items:start;gap:12px}
+.excuse-menu a {color:inherit;text-decoration:underline;text-underline-offset:3px}
+.excuse-menu button {padding:.5rem 1rem;min-height:44px}
+.excuse-ending {padding:14px 28px 24px;background:#18363e}
+.excuse-demo .cinema-intro .story-disclaimer {background:linear-gradient(90deg,#14272ce8,#172b32df);border-color:#ceaf79}
+.excuse-demo .cinema-intro {background:linear-gradient(0deg,#122a30bb,transparent 70%),var(--excuse-room) center / cover}
+.excuse-demo .cinema-intro .story-disclaimer {margin:auto auto max(5dvh,20px) clamp(18px,5vw,100px);width:min(600px,calc(100% - 36px));border-left:3px solid #dfbd79;box-shadow:0 8px 40px #14272c55}
+@media(max-width:600px){.excuse-demo .cinema-intro .story-disclaimer{margin:auto 18px 22px}}
+.excuse-demo .cinema-intro .story-disclaimer h2 {font-family:Georgia,serif;font-weight:500}

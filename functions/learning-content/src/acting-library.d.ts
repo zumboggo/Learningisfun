@@ -14,6 +14,6 @@ export const CHARACTER_OPTIONS:Record<string,string[]>;
 export const ACTION_DURATION:number;
 export const ACTIONS:Record<string,{paired:boolean;actor:string;target?:string;prop?:string;description:string}>;
 
-export const EVERYDAY:Record<string,{fallback:string,description:string,pose:Record<string,number>,accents:[number,Record<string,number>][]}>
+export const EVERYDAY:Record<string,{fallback:string,description:string,hands?:Partial<Record<'left'|'right','count'|'pinch'|'index'|'loose-fist'|'cup'>>,pose:Record<string,number>,accents:[number,Record<string,number>][]}>
 export function everydayCommand(actor:string,key:string):string
 export function everydayAt(lines:string[],cue:any):string|undefined

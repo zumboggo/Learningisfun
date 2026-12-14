@@ -1,0 +1,51 @@
+{
+  "name": "The village market",
+  "src": "stories/animated/sets/village-street/room.webp",
+  "stage": {
+    "marks": {
+      "stall": {
+        "x": 22,
+        "y": 81,
+        "scale": 0.67,
+        "depth": 42
+      },
+      "well": {
+        "x": 51,
+        "y": 69,
+        "scale": 0.42,
+        "depth": 26
+      },
+      "gate": {
+        "x": 61,
+        "y": 62,
+        "scale": 0.31,
+        "depth": 18
+      },
+      "room_center": {
+        "x": 58,
+        "y": 87,
+        "scale": 0.77,
+        "depth": 49
+      },
+      "foreground_left": {
+        "x": 12,
+        "y": 104,
+        "scale": 1.03,
+        "depth": 86
+      }
+    },
+    "layers": [
+      {
+        "id": "fruit_crates",
+        "src": "stories/animated/sets/village-street/harvest.webp",
+        "x": 3,
+        "y": 67.5,
+        "width": 30,
+        "height": 30,
+        "depth": 65,
+        "parallax": 0.1
+      }
+    ],
+    "objects": {}
+  }
+}

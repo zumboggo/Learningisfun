@@ -22,6 +22,22 @@ it('includes the craft, source brief and conversation in generation and blocks i
  expect(completion.mock.calls[0][1].json).toBe(true);const messages=completion.mock.calls[0][1].messages;expect(messages[0].content).toContain('Choice–response–callback');expect(messages[1].content).toContain('A costly promise');expect(messages[1].content).toContain('A verified excerpt');
  completion.mockResolvedValue(JSON.stringify({...pack,script:'story 2\nnot a real command'}));await expect(episodeAuthoringAction(args(body))).rejects.toThrow('did not pass playback');
 });
+it('directs a staged draft using its available marks and live performances without sending media to the writer',async()=>{
+ const set=JSON.parse(readFileSync('public/stories/animated/sets/classroom-morning/set.json','utf8'))
+ const kevin=JSON.parse(readFileSync('public/stories/animated/rigs/kevin-cartoon.json','utf8'))
+ const assets={characters:{Kevin:kevin}, backgrounds:{studio:set}}
+ const lines=['story 2','scene studio','show Kevin neutral at doorway','I: Early.','walk Kevin to student_desk_left','camera track Kevin','I: My desk.','object notebook hold Kevin','object notebook open','camera insert notebook cut','# gesture take-notes','react Kevin point','I: Page two.','end']
+ completion.mockResolvedValue(JSON.stringify({title:'Notes',scriptLines:lines}))
+ const r=await episodeAuthoringAction(args({action:'generateEpisodeDraft',topic:'An early rehearsal',assets,quiz:false}))
+ const [system,prompt]=completion.mock.calls[0][1].messages
+ expect(system.content).toContain('take-notes=point')
+ expect(system.content).toContain('walk ACTOR to MARK')
+ const bg=JSON.parse(prompt.content).backgrounds[0]
+ expect(bg.marks).toContain('student_desk_left')
+ expect(bg.objects).toContainEqual({id:'notebook',kind:'notebook',mark:'student_desk_left'})
+ expect(prompt.content).not.toContain('.webp')
+ expect(r.pack.script.split('\n')).toEqual(lines)
+})
 it('reserves background cost once, fixes cheap model settings, and scopes polling to the owner',async()=>{
  vi.stubEnv('REPLICATE_API_TOKEN','test-only');const fetcher=vi.fn().mockResolvedValue({ok:true,json:async()=>({id:'prediction1',status:'processing'})});vi.stubGlobal('fetch',fetcher);
  const body={action:'generateEpisodeBackground',requestId:'request-12345',prompt:'A peaceful courtyard'};await episodeAuthoringAction(args(body));await episodeAuthoringAction(args(body));expect(fetcher).toHaveBeenCalledTimes(1);

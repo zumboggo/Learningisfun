@@ -34,7 +34,7 @@ export function playSceneMotion(root:HTMLElement,cues:any[],current:any,reduced:
      if(i<(n.repeat||1)-1&&valid())await wait(n.pace==='tiring'?180+i*180:80);
     }
    }else if(n.type==='react'){update({[n.actor]:n.action});await wait(performanceDuration(n.action)*1.06);update({});}
-   else if(n.type==='show'&&n.entering)await animate(el,[{opacity:0,transform:'translateX(-45px)'},{opacity:1,transform:'translateX(0)'}]);
+   else if(n.type==='show'&&n.entering)await animate(el,n.mark?[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'scale(1)'}]:[{opacity:0,transform:'translateX(-45px)'},{opacity:1,transform:'translateX(0)'}]);
    else if(n.type==='effect'||n.type==='move'){
     const transforms:Record<string,string[]>={enter:['translateX(-70px)','translateX(0)'],nod:['translateY(0)','translateY(10px)','translateY(0)'],shake:['translateX(-8px)','translateX(8px)','translateX(0)'],bounce:['translateY(0)','translateY(-25px)','translateY(0)'],recoil:['rotate(0)','rotate(-5deg)','rotate(0)'],closeup:['scale(1)','scale(1.08)','scale(1)'],magic:['scale(.6) rotate(-4deg)','scale(1.08) rotate(2deg)','scale(1)']};
     await animate(el,(transforms[n.action]||['scale(.98)','scale(1)']).map((transform,i)=>({transform,opacity:(n.action==='fade'||n.action==='magic')&&i===0?0:1})),n.action==='magic'?850:420);

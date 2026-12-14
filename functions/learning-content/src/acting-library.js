@@ -1,5 +1,6 @@
+import {STAGE_CAMERAS} from './cinematic-stage.js';
 /** Closed, versioned vocabulary shared by parser, renderer, studio and authoring tools. */
-export const ACTING_VERSION=8;
+export const ACTING_VERSION=9;
 export const CHARACTER_OPTIONS={age:['teen','adult','elder'],hair:['layered','side-part','long','bob','cropped','tousled','bun','swept','ponytail'],glasses:['none','round'],outfit:['uniform','teacher','tunic','robe','workshirt','cardigan','suit'],face:['default','oval','round','angular','lean','broad','scrappy','spirited','kevin'],eyes:['default','keen','gentle','narrow'],facialHair:['none','full']};
 export const EMOTIONS=['neutral','happy','worried','sad','angry','surprised','curious','confused','skeptical','embarrassed','relieved','determined','shocked','laughing','excited','scared','frustrated','proud','pleading','disappointed'];
 export const PROPS=['none','phone','sword','bow','lance','rubber-duck','pool-noodle'];
@@ -39,7 +40,7 @@ export const ACTIONS={
 export const ACTION_DURATION=2200;
 export const MOVES=['enter','exit','far-left','left','center','right','far-right','turn','nod','shake','bounce','recoil'];
 export const EFFECTS=['fade','closeup','shake','magic'];
-export const CAMERAS=['auto','wide','medium','close','two','action','speaker','listener'];
+export const CAMERAS=['auto','wide','medium','close','two','action','speaker','listener',...STAGE_CAMERAS];
 export const RIG_PARTS=['torso','pelvis','head','leftUpperArm','leftForearm','leftHand','rightUpperArm','rightForearm','rightHand','leftThigh','leftShin','rightThigh','rightShin'];
 export const AUTO_ACTING={
  shocked:{rest:'attentive',talk:'shock'},laughing:{rest:'relaxed',talk:'laugh'},
@@ -127,7 +128,7 @@ export const ACTING_DESCRIPTIONS={
  explain:'One open hand presents an idea.',reassure:'Gentle open hands and a sympathetic tilt.',question:'Both hands open with a questioning head tilt.',insist:'A firm single-hand emphasis.',hesitant:'Small hand movement and a tentative tilt.',celebrate:'Open arms and an upbeat emphasis.',
  nod:'One head nod, then return to rest.','shake-head':'A small side-to-side head motion.',shrug:'Raised forearms and a questioning tilt.',point:'Extend an arm toward something.',wave:'Lift a forearm and wave the hand.',recoil:'Lean back with raised forearms.',laugh:'Lean back, tip the head up and hold the belly through a burst of laughter.',sigh:'Head and shoulders settle downward.',
 };
-export function packageAssetEntries(pack){return [...Object.values(pack.assets?.backgrounds||{}),...Object.values(pack.assets?.characters||{}).flatMap(c=>[...Object.values(c.expressions||{}),...Object.values(c.rig?.parts||{}),...(c.rig?.head?[c.rig.head]:[]),...Object.values(c.rig?.views||{})]),...(pack.assets?.music?[pack.assets.music]:[])];}
+export function packageAssetEntries(pack){return [...Object.values(pack.assets?.backgrounds||{}).flatMap(b=>[b,...(b.stage?.layers||[])]),...Object.values(pack.assets?.characters||{}).flatMap(c=>[...Object.values(c.expressions||{}),...Object.values(c.rig?.parts||{}),...(c.rig?.head?[c.rig.head]:[]),...Object.values(c.rig?.views||{})]),...(pack.assets?.music?[pack.assets.music]:[])];}
 export function validateRig(rig){
  if(rig?.version===2&&rig.preset==='cartoon-v1'){if(rig.style!==undefined&&!['manga','simple'].includes(rig.style))return 'Cartoon style must be simple or manga';if(!rig.palette||Object.keys(rig.palette).some(k=>!['skin','hair','shirt','glasses','beard','trim'].includes(k))||Object.values(rig.palette).some(v=>typeof v!=='string'||!/^#[0-9a-fA-F]{6}$/.test(v)))return 'Cartoon palette accepts only skin, hair, shirt, glasses, beard and trim hex colours';if(rig.appearance!==undefined&&(typeof rig.appearance!=='object'||rig.appearance===null||Array.isArray(rig.appearance)||Object.entries(rig.appearance).some(([k,v])=>!Object.hasOwn(CHARACTER_OPTIONS,k)||!CHARACTER_OPTIONS[k].includes(v))))return 'Cartoon appearance must use the shared age, hair, glasses, outfit, face, eyes and facialHair options';if(rig.parts)return 'Cartoon rigs use continuous vector shapes, not image parts';
   if(rig.finish!==undefined&&!['polished','hybrid'].includes(rig.finish))return 'Character finish must be polished or hybrid';
@@ -156,6 +157,135 @@ export function validateRig(rig){
 /** Decoded payload plus metadata; shared so studio and backend enforce the same budget. */
 export function packageContentBytes(pack){const copy=structuredClone(pack);let bytes=0;for(const a of packageAssetEntries(copy)){const data=String(a.src||'').split(',')[1]||'';bytes+=Math.floor(data.length*3/4)-(data.endsWith('==')?2:data.endsWith('=')?1:0);a.src='';}return bytes+new TextEncoder().encode(JSON.stringify(copy)).length;}
 
+// Wrist targets are in the cartoon rig's 240 × 600 body coordinates. Solve the
+// two rigid segments once when building the catalogue, outside the render loop.
+// Mirrored elbow bends keep both sleeves attached and give the fingers a stable
+// contact point. An optional final angle points the hand toward its subject.
+function wrist(side, x, y, handAngle, outward = false) {
+ const shoulderX = side === 'left' ? 76 : 164
+ const dx = x - shoulderX, dy = y - 213
+ const radians = Math.PI / 180
+ const cosine = (dx * dx + dy * dy - 58 * 58 - 57 * 57) / (2 * 58 * 57)
+ const bend = ((side === 'left') !== outward ? -1 : 1) * Math.acos(Math.max(-1, Math.min(1, cosine)))
+ const tilt = Math.atan2(-dx, dy) - Math.atan2(57 * Math.sin(bend), 58 + 57 * Math.cos(bend))
+ const degrees = angle => ((angle + 540) % 360) - 180
+ const pose = {[side+'UpperArm']:degrees(tilt/radians), [side+'Forearm']:bend/radians}
+ if (handAngle !== undefined) pose[side+'Hand'] = Math.max(-70, Math.min(70, degrees(handAngle - (tilt+bend)/radians)))
+ return pose
+}
+const left = (x,y,angle) => wrist('left',x,y,angle)
+const right = (x,y,angle) => wrist('right',x,y,angle)
+
+// Choose the bend direction per gesture so the elbow stays below a raised
+// hand. Keep that choice through all accents, including the approach.
+const rightRaised = (x,y,angle) => wrist('right',x,y,angle,true)
+const leftRaised = (x,y,angle) => wrist('left',x,y,angle,true)
+
+// Each accent overrides the peak posture. Unspecified channels (including a
+// seated actor's hips and planted feet) follow their authored rest state.
+const conversationalClips = {
+ 'smooth-collar': {
+  fallback:'sigh', description:'Pinch one side of the collar, straighten it, then check the other person.',
+  hands:{right:'pinch'}, pose:{...right(135,212,166),head:8,gazeDY:2},
+  accents:[[.12,{...right(160,298),head:3}],[.35,{}],[.50,{...right(140,218,145)}],[.64,{head:-3,gazeDY:0}]]
+ },
+ 'count-on-fingers': {
+  fallback:'point', description:'Raise one finger, unfold a second and then a third while listing reasons.',
+  hands:{right:'count'}, pose:{...rightRaised(213,201,175),head:-4,fingers:3},
+  accents:[[.13,{...rightRaised(168,270,145),fingers:0}],[.28,{fingers:1}],[.44,{fingers:2}],[.58,{}],[.76,{}]]
+ },
+ 'catch-an-idea': {
+  fallback:'point', description:'Look up first. A single finger rises as the thought arrives.',
+  hands:{right:'index'}, pose:{...rightRaised(200,178,176),head:-9,gazeDY:-2},
+  accents:[[.14,{...rightRaised(158,306),head:3,gazeDY:0}],[.27,{...rightRaised(176,273,127),head:-8}],[.46,{}],[.62,{head:-4,gazeDY:0}]]
+ },
+ 'measure-a-little': {
+  fallback:'point',description:'Hold finger and thumb a small distance apart and peer at the gap.',
+  hands:{right:'pinch'}, pose:{...rightRaised(198,191,157),head:-10,torso:-4,gazeDX:2},
+  accents:[[.14,{...rightRaised(164,289,102),torso:1}],[.36,{}],[.53,{...rightRaised(194,190,163),head:-15}],[.70,{head:-7}]]
+ },
+ 'lose-train-of-thought': {
+  fallback:'shrug',description:'Start a confident gesture, search sideways for the missing word, then deflate.',
+  hands:{right:'index'},pose:{...rightRaised(188,232,138),head:-4},
+  accents:[[.16,{...rightRaised(160,293,45)}],[.31,{}],[.47,{head:4,gazeDX:-2.8}],[.62,{...rightRaised(181,254,132),gazeDX:2.5}],[.74,{...rightRaised(172,281,82),head:9,gazeDY:2}]]
+ },
+ 'offer-the-floor': {
+  fallback:'reach',description:'Gather a hand near the chest, open the palm toward a partner, then listen.',
+  pose:{...rightRaised(233,249,-82),torso:-3,head:4},
+  accents:[[.19,{...rightRaised(143,255,70),torso:2}],[.43,{}],[.63,{head:-1}],[.75,{...rightRaised(225,257,-77)}]]
+ },
+ 'deadpan-pause': {
+  fallback:'nod',description:'Stop mid-response. Only the eyes move before a tiny tilt breaks the silence.',
+  pose:{head:3,gazeDX:2.8},
+  accents:[[.16,{head:0,gazeDX:0}],[.33,{head:0}],[.56,{head:0}],[.70,{}],[.80,{}]]
+ },
+ 'hide-a-grin': {
+  fallback:'laugh',description:'Turn a little away, lift the knuckles to one corner of the mouth, then peek back.',
+  hands:{right:'loose-fist'},pose:{...right(139,168,159),torso:3,head:8,gazeDX:-2},
+  accents:[[.14,{...right(153,270),head:3}],[.34,{}],[.47,{head:11,torso:6}],[.58,{}],[.71,{gazeDX:2,head:5}]]
+ },
+ 'tiny-victory': {
+  fallback:'cheer',description:'Tuck a fist in close, draw it down in one private victory pump, then compose yourself.',
+  hands:{right:'loose-fist'},pose:{...rightRaised(175,237,143),torso:-3,head:-6},
+  accents:[[.16,{...rightRaised(156,263),head:2}],[.34,{...rightRaised(181,214,150)}],[.47,{}],[.61,{...rightRaised(171,241,130),head:1}]]
+ },
+ 'take-a-breath': {
+  fallback:'sigh',description:'Lay a hand at the ribs, expand a little, hold, then ease the shoulders down.',
+  pose:{...right(134,257,79),head:-5,torso:-3},
+  accents:[[.18,{...right(148,276,62),head:4,torso:1}],[.45,{}],[.56,{}],[.79,{head:7,torso:3,...right(135,265,82)}]]
+ },
+ 'cup-an-ear': {
+  fallback:'reach',description:'Cup an ear, incline the head to listen, then lower the hand.',
+  hands:{right:'cup'},pose:{...rightRaised(165,155,169),head:-7,torso:-3},
+  accents:[[.14,{...rightRaised(194,265),head:5}],[.27,{...rightRaised(209,203,155)}],[.41,{}],[.58,{head:-12}],[.73,{head:-9}]]
+ },
+ 'quiet-please': {
+  fallback:'point',description:'Lift a single finger to the lips and wait for quiet.',
+  hands:{right:'index'},pose:{...right(123,175,-178),head:2},
+  accents:[[.15,{...right(148,265,110),head:-4}],[.38,{}],[.67,{}],[.78,{...right(130,187,157)}]]
+ },
+ 'palm-stop': {
+  fallback:'block',description:'Shift back a little as one palm rises to interrupt.',
+  pose:{...rightRaised(218,201,-174),head:5,torso:4},
+  accents:[[.13,{...rightRaised(169,270,121),head:-2,torso:1}],[.31,{}],[.52,{}],[.67,{...rightRaised(189,238,157),torso:1}]]
+ },
+ 'weigh-options': {
+  fallback:'shrug',description:'Balance an imagined alternative in each palm, comparing them in turn.',
+  pose:{...leftRaised(36,247,81),...rightRaised(204,247,-81)},
+  accents:[[.18,{...leftRaised(48,265,70),...rightRaised(179,286,-58)}],[.35,{...leftRaised(34,230,87),head:7,gazeDX:-2}],[.59,{...rightRaised(207,228,-87),head:-7,gazeDX:2}],[.74,{}]]
+ },
+ 'rub-temple': {
+  fallback:'sigh',description:'Press two fingers near the temple and make a small deliberate circle.',
+  hands:{right:'pinch'},pose:{...rightRaised(165,153,164),head:-5},
+  accents:[[.18,{...rightRaised(190,265),head:4}],[.29,{...rightRaised(202,206,154)}],[.40,{}],[.48,{...rightRaised(162,151,157)}],[.58,{...rightRaised(164,155,157)}],[.72,{}]]
+ },
+ 'throw-up-hands': {
+  fallback:'shrug',description:'Draw both elbows in, throw the hands out in exasperation, then let the energy drain.',
+  pose:{...leftRaised(40,204,174),...rightRaised(204,202,-173),head:-6},
+  accents:[[.19,{...leftRaised(89,266,-54),...rightRaised(156,270,54),head:8}],[.38,{}],[.49,{...leftRaised(36,203,151),head:-10}],[.67,{...leftRaised(35,242,95),...rightRaised(209,239,-95),head:5}]]
+ },
+ 'brush-sleeve': {
+  fallback:'reach',description:'Notice a speck on the opposite sleeve, brush it once, and check the spot.',
+  pose:{...right(87,233,101),...left(70,317),head:9,gazeDX:-2,gazeDY:2},
+  accents:[[.17,{...right(145,277,78)}],[.38,{...right(94,227,115)}],[.48,{}],[.63,{...right(78,248,93)}],[.75,{...right(111,260,83)}]]
+ },
+ 'trace-a-plan': {
+  fallback:'point',description:'Sketch a short route in the air, pausing at the corner before the last stroke.',
+  hands:{right:'index'},pose:{...rightRaised(197,227,142),head:-3,gazeDX:1.8},
+  accents:[[.18,{...rightRaised(156,264,129),gazeDX:0}],[.33,{...rightRaised(154,220,155)}],[.52,{}],[.59,{}],[.74,{...rightRaised(202,245,134),gazeDY:1.2}]]
+ },
+ 'clasp-thanks': {
+  fallback:'bow',description:'Meet both hands at the sternum, dip the head, and look up before releasing.',
+  hands:{left:'cup',right:'cup'},pose:{...left(114,242,-74),...right(128,245,95),head:11,torso:4},
+  accents:[[.16,{...left(92,277,-52),...right(148,281,56),head:-3,torso:0}],[.34,{head:0,torso:0}],[.53,{}],[.70,{head:-2,torso:1}]]
+ },
+ 'shoulder-release': {
+  fallback:'sigh',description:'Brace, roll one shoulder loose, then soften through the other arm.',
+  pose:{...left(58,303,-15),...right(173,310,12),head:6,torso:3},
+  accents:[[.19,{...right(155,283,52),head:-7,torso:-4}],[.36,{...left(74,283,-36),head:9,torso:5}],[.53,{}],[.72,{...left(65,318,-8),head:-2,torso:1}]]
+ },
+}
+
 // Normalized phase, peak pose and timed accents. Each motion travels through a
 // compatible reaction, so earlier Story 2 readers still perform the fallback.
 export const EVERYDAY = {
@@ -166,8 +296,8 @@ export const EVERYDAY = {
   pose:{head:11,torso:4,rightUpperArm:56,rightForearm:141,rightHand:-8,leftUpperArm:-20,leftForearm:-91},
   accents:[[.2,{rightUpperArm:15,rightForearm:95,head:5}],[.38,{}],[.68,{head:-4,rightUpperArm:54}]]},
  'double-take':{fallback:'recoil',description:'Notice something, almost dismiss it, then look again.',
-  pose:{head:-19,torso:-10,leftUpperArm:11,rightUpperArm:-18,rightForearm:-26},
-  accents:[[.13,{head:-12,torso:-5}],[.28,{head:6,torso:2,rightUpperArm:-5,rightForearm:0}],[.44,{}],[.64,{head:-13,torso:-6}]]},
+  pose:{head:-14,torso:-7,gazeDX:2.8,leftUpperArm:11,rightUpperArm:-18,rightForearm:-26},
+  accents:[[.13,{head:-12,torso:-5}],[.28,{head:6,torso:2,gazeDX:-1.5,rightUpperArm:-5,rightForearm:0}],[.44,{}],[.64,{head:-13,torso:-6}]]},
  'lean-in':{fallback:'reach',description:'Incline toward the other person to catch a quiet reply.',
   pose:{head:-5,torso:16,leftUpperArm:8,rightUpperArm:6,rightForearm:10},
   accents:[[.12,{head:6,torso:-2}],[.4,{}],[.72,{head:2,torso:13}]]},
@@ -178,10 +308,10 @@ export const EVERYDAY = {
   pose:{leftUpperArm:20,leftForearm:-101,rightUpperArm:-20,rightForearm:101,leftHand:25,rightHand:-25,head:12},
   accents:[[.26,{}],[.39,{rightUpperArm:-15,leftUpperArm:25}],[.53,{rightUpperArm:-25,leftUpperArm:15}],[.67,{}]]},
  'check-time':{fallback:'point',description:'Raise a wrist, glance down, then look back up.',
-  pose:{leftUpperArm:12,leftForearm:-132,leftHand:20,rightUpperArm:-21,rightForearm:131,rightHand:4,head:19,torso:7,watch:1},
-  accents:[[.22,{rightUpperArm:-12,rightForearm:28,head:5}],[.4,{}],[.62,{}],[.73,{head:-3,rightForearm:96,watch:0}]]},
+  pose:{leftUpperArm:12,leftForearm:-132,leftHand:20,rightUpperArm:-21,rightForearm:131,rightHand:4,head:15,torso:5,watch:1,gazeDY:2.6},
+  accents:[[.22,{rightUpperArm:-12,rightForearm:28,head:5}],[.4,{}],[.62,{}],[.73,{head:-3,rightForearm:96,watch:0,gazeDY:0}]]},
  'applaud':{fallback:'cheer',description:'Clap twice at chest height, then let both arms drop.',
-  pose:{leftUpperArm:21,rightUpperArm:-21,leftForearm:-131,rightForearm:131,leftHand:-56,rightHand:56,head:-5},
+  pose:{...left(111,245,-41),...right(129,245,41),head:-5},
   accents:[[.2,{leftUpperArm:49,rightUpperArm:-49}],[.32,{}],[.45,{leftUpperArm:44,rightUpperArm:-44}],[.56,{}],[.72,{leftUpperArm:40,rightUpperArm:-40}]]},
  'hand-on-heart':{fallback:'bow',description:'Place a hand over the heart with a small sincere nod.',
   pose:{rightUpperArm:-13,rightForearm:138,rightHand:25,head:9,torso:6},
@@ -190,12 +320,13 @@ export const EVERYDAY = {
   pose:{rightUpperArm:57,rightForearm:151,rightHand:-7,head:-14,torso:4},
   accents:[[.26,{}],[.4,{rightUpperArm:53,head:-18}],[.51,{}],[.65,{rightUpperArm:54,head:-11}]]},
  'read-book':{fallback:'reach',description:'Lift an open book, scan the page, then lower it.',
-  pose:{leftUpperArm:66,leftForearm:-140,rightUpperArm:-66,rightForearm:140,head:14,torso:5,paper:1},
+  pose:{leftUpperArm:66,leftForearm:-140,rightUpperArm:-66,rightForearm:140,head:12,torso:5,paper:1,gazeDY:2.6},
   accents:[[.14,{head:3,paper:0,leftForearm:-80,rightForearm:80}],[.32,{}],[.7,{head:19}],[.86,{paper:0,leftForearm:-80,rightForearm:80}]]},
  'take-notes':{fallback:'point',description:'Steady a notebook, make two short pencil strokes, then pause.',
-  pose:{leftUpperArm:42,leftForearm:-130,rightUpperArm:-42,rightForearm:130,head:17,torso:7,paper:1},
+  pose:{leftUpperArm:42,leftForearm:-130,rightUpperArm:-42,rightForearm:130,head:13,torso:5,paper:1,gazeDY:2.6},
   accents:[[.13,{paper:0,leftForearm:-77,rightForearm:77}],[.29,{}],[.38,{rightUpperArm:-50}],[.47,{rightUpperArm:-40,rightForearm:125}],[.57,{rightUpperArm:-49,rightForearm:126}],[.71,{}],[.85,{paper:0,leftForearm:-77,rightForearm:77}]]},
 }
+Object.assign(EVERYDAY, conversationalClips)
 for(const [key,clip] of Object.entries(EVERYDAY))POSES[key]=clip.pose
 
 export function everydayCommand(actor,key){

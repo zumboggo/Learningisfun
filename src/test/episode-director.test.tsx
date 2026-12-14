@@ -60,6 +60,28 @@ Nia: Fine.`))
   expect(joined.every(f=>f.notes.join().includes('Kevin, camera'))).toBe(true)
 })
 
+it('reports a prop state change when both options rejoin before any dialogue',()=>{
+  const room=JSON.parse(readFileSync('public/stories/animated/sets/classroom-morning/set.json','utf8'))
+  const pack={...seven,assets:{...seven.assets,backgrounds:{room}},script:`story 2
+scene room
+show Kevin neutral at student_desk_left
+choice handling
+option read "Read it" -> read
+option skip "Leave it" -> skip
+label read
+object notebook open
+goto answer
+label skip
+object notebook closed
+label answer
+I: The bell rings.
+end`}
+  const review=reviewEpisode(pack)
+  expect(review.errors).toEqual([])
+  const arrivals=review.frames.filter(f=>f.label==='answer')
+  expect(arrivals).toHaveLength(2)
+  expect(arrivals.every(f=>f.notes.some(note=>note.includes('object notebook')))).toBe(true)
+})
 it('marks sampled and capped reports and stops on invalid stage commands',()=>{
   expect(reviewEpisode(script('camera listener Unknown cut\nI: Wait.')).errors.length).toBeGreaterThan(0)
   expect(reviewEpisode(script('I: A.\nI: B.'),undefined,1).truncated).toBe(true)
