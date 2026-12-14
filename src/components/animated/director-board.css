@@ -1,0 +1,21 @@
+.director-board{margin:20px 0;padding:16px;border:1px solid #d5dfd9;background:#f5f8f5;border-radius:16px;font:14px/1.5 system-ui,sans-serif;color:#193c32;overflow-wrap:anywhere}
+.director-board button,.director-board input{border:1px solid #b7cac0;background:white;color:#1b493b;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}
+.director-board>button{background:#22483c;color:white;font-weight:600}
+.director-board button[aria-pressed=true]{background:#d1e6da;border-color:#478169}
+.director-board button:disabled{opacity:.5;cursor:default}
+.director-board p,.director-board details{margin:10px 0}
+.director-board summary{cursor:pointer;font-weight:600}
+.director-controls,.director-shot header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.director-controls input{flex:1 1 180px;min-width:0;cursor:text}
+.director-grid{display:grid;gap:14px;margin:16px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,292px),1fr))}
+.director-shot{border:1px solid #d5dfd9;border-radius:12px;overflow:hidden;background:#fff;min-width:0}
+.director-shot header{padding:8px 12px;font-size:12px;justify-content:space-between}
+.director-shot .director-screen{border-radius:0;max-width:none}
+.director-shot .director-screen .story-stage{height:auto;min-height:0;aspect-ratio:16/9}
+.director-grid[data-phone=true] .director-screen .story-stage{aspect-ratio:390/306}
+.director-caption{padding:14px}
+.director-caption>strong{font-size:12px;text-transform:uppercase;letter-spacing:.07em}
+.director-board .director-note{background:#fff2d6;color:#6e4307;padding:9px 12px;border-radius:6px}
+.director-caption details{font-size:12px;color:#47605a}
+.director-board ol{list-style:decimal;padding-left:24px}
+.director-board code{white-space:pre-wrap}

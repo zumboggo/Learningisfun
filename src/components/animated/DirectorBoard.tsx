@@ -1,0 +1,103 @@
+import {useEffect, useMemo, useRef, useState} from 'react'
+import type {StoryPackage} from '../../../functions/learning-content/src/story-engine.js'
+import {ACTIONS} from '../../../functions/learning-content/src/acting-library.js'
+import {reviewEpisode, sequences, catalogue, type Frame} from './episode-director'
+import {playSceneMotion} from './scene-motion'
+import StoryStage from './StoryStage'
+import './story-player.css'
+import './director-board.css'
+
+function Shot({pack,frame,onJump}:{pack:StoryPackage,frame:Frame,onJump?:(line:number)=>void}) {
+  const {current,state,notes,line,shot}=frame
+  const root=useRef<HTMLDivElement>(null)
+  const [playing,setPlaying]=useState(false)
+  const [responses,setResponses]=useState<Record<string,string>>({})
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  useEffect(()=>{
+    if(!playing||!root.current)return
+    const controller=new AbortController()
+    const stop=()=>{if(!controller.signal.aborted)setPlaying(false)}
+    const timer=setTimeout(stop,8000)
+    void playSceneMotion(root.current,state.cues||[],current,false,setResponses,controller.signal).catch(stop)
+    return ()=>{controller.abort();clearTimeout(timer)}
+  },[playing,state,current])
+  const poses:Record<string,string>={}
+  for(const cue of [...state.cues||[],current]){
+    if(cue.type==='react')poses[cue.actor]=cue.action
+    if(['perform','act'].includes(cue.type)){
+      const action=ACTIONS[cue.action]
+      if(action)poses[cue.actor]=action.actor
+      if(action?.target)poses[cue.targetActor]=action.target
+    }
+  }
+  const {camera,actors}=state.stage
+  const focus=[camera?.actor,camera?.otherActor].filter(Boolean).join(' + ')
+  return <article className="director-shot">
+    <header><b>{onJump?<button type="button" onClick={()=>onJump(line)}>Line {line}</button>:'Line '+line}</b>
+      <span>{shot} {focus}</span>
+      {!reduced&&<button type="button" onClick={()=>{setResponses({});setPlaying(!playing)}}>{playing?'Stop':'Rehearse'}</button>}
+    </header>
+    <div ref={root} className="animated-story story-modern director-screen">
+      <StoryStage key={String(playing)} pack={pack} state={state} current={current}
+        reduced={!playing} speaking={playing&&current.type==='say'&&current.actor!=='I'}
+        hideMotionControl responses={playing?responses:poses}/>
+    </div>
+    <div className="director-caption">
+      <strong>{current.type==='choice'?'Choice · '+current.id:current.actor==='I'?'Narration':current.actor}</strong>
+      <p>{current.text||current.options?.map((o:{text:string})=>o.text).join(' / ')}</p>
+      {notes.map(note=><p className="director-note" key={note}>{note}</p>)}
+      <details><summary>{frame.label||state.stage.background||'Opening'} · stage and route</summary>
+        {Object.entries(actors).map(([id,a])=><p key={id}>{id} · {[a.position,a.expression,a.rest,a.activity?.kind,a.prop,a.gaze&&'looking '+a.gaze,poses[id]].filter(Boolean).join(' · ')}</p>)}
+        <p>Seed {frame.seed} · {frame.route||'Opening path'}</p>
+      </details>
+    </div>
+  </article>
+}
+
+function Sheet({pack,onJump}:Props) {
+  const result=useMemo(()=>reviewEpisode(pack),[pack])
+  const cues=useMemo(()=>catalogue(),[])
+  const [onlyNotes,setOnlyNotes]=useState(false)
+  const [search,setSearch]=useState('')
+  const [page,setPage]=useState(0)
+  const [phone,setPhone]=useState(true)
+  const frames=result.frames.filter(f=>(!onlyNotes||f.notes.length)&&
+    [f.label,f.line,f.current.text,f.current.actor,f.route,...f.notes].join(' ').toLowerCase().includes(search.toLowerCase().trim()))
+  const pages=Math.ceil(frames.length/6)
+  const index=Math.min(page,Math.max(0,pages-1))
+  if(result.errors.length)return <p role="alert">Line {result.errors[0].line} · {result.errors[0].message}</p>
+  return <>
+    <p>{result.frames.length} staged moments · {result.frames.filter(f=>f.notes.length).length} with review notes. Each frame shows one example path. Check timing in the full preview.</p>
+    {result.chance&&<p className="director-note">Chance events sampled with four seeds. Some outcomes may be missing.</p>}
+    {result.truncated&&<p className="director-note">Partial review. The exploration limit was reached. Check the remaining paths in playback.</p>}
+    <div className="director-controls">
+      <input type="search" aria-label="Find a shot" placeholder="Find a line, actor or branch" value={search} onChange={e=>{setSearch(e.target.value);setPage(0)}}/>
+      <button type="button" aria-pressed={onlyNotes} onClick={()=>{setOnlyNotes(!onlyNotes);setPage(0)}}>Notes only</button>
+      <button type="button" aria-pressed={phone} onClick={()=>setPhone(!phone)}>{phone?'Phone framing':'Wide framing'}</button>
+      <button type="button" disabled={!index} onClick={()=>setPage(index-1)}>Previous</button>
+      <span aria-live="polite">{pages?index+1:0} / {pages}</span>
+      <button type="button" disabled={index+1>=pages} onClick={()=>setPage(index+1)}>Next page</button>
+    </div>
+    {!frames.length&&<p>No matching shots.</p>}
+    <div className="director-grid" data-phone={phone}>{frames.slice(index*6,index*6+6).map((frame,i)=>
+      <Shot key={frame.line+'-'+frame.route+'-'+frame.seed+'-'+i} pack={pack} frame={frame} onJump={onJump}/>)}</div>
+    <details><summary>Reusable shot sequences</summary>
+      <p>Replace A and B with staged actors. Use each group before its corresponding line. Restore any gaze or pose you want to release.</p>
+      {Object.entries(sequences).map(([name,steps])=><div key={name}><strong>{name}</strong><ol>{steps.map((step,i)=><li key={i}><code>{step}</code></li>)}</ol></div>)}
+    </details>
+    <details><summary>Available acting and camera cues</summary>
+      {Object.entries({Expressions:cues.emotions,Speech:cues.talk,Reactions:cues.reactions,Poses:cues.rests,
+        Moves:cues.moves,Props:cues.props,Shots:cues.shots,'Scene beats':Object.keys(cues.beats)}).map(([title,list])=>
+        <p key={title}><strong>{title}</strong> · {list.join(', ')}</p>)}
+      {Object.entries(cues.actions).map(([id,action])=><p key={id}><strong>{id}</strong> · {action.paired?'Pair':'Solo'} · {action.description}</p>)}
+    </details>
+  </>
+}
+type Props={pack:StoryPackage,onJump?:(line:number)=>void,expanded?:boolean}
+export default function DirectorBoard(props:Props){
+  const [open,setOpen]=useState(!!props.expanded)
+  return <section className="director-board" aria-label="Directing review">
+    <button type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>Storyboard &amp; continuity {open?'−':'+'}</button>
+    {open&&<Sheet {...props}/>}
+  </section>
+}

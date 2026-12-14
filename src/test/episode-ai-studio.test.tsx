@@ -20,6 +20,7 @@ it('discusses an idea and includes the conversation and unsent refinements in ge
  fireEvent.click(screen.getByRole('button',{name:/Create episode/}));
  await screen.findByText('Your episode is ready. Play the preview, or describe a change here.');
  const request=call.mock.calls.find(([action])=>action==='generateEpisodeDraft')![1];
+ expect(request.purpose).toContain('Frame the turn');
  expect(request.messages.map((m:any)=>m.content)).toEqual(['A story about trust','Let’s make trust the central conflict.','Set it in a library.']);
  expect(screen.getByLabelText('Current story')).toHaveTextContent('The promise matters.');
  expect(screen.getByRole('button',{name:/Revise episode/})).toBeEnabled();

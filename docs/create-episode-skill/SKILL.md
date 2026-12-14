@@ -5,6 +5,8 @@ description: Create, revise, package, publish and assign animated classroom stor
 
 # Create Episode
 
+For all Story 2 destinations, use [shared direction and rehearsal](../episode-direction.md) before drafting and again on the assembled package. Run the director with the destination's actual cast and runtime. The classroom guidance below applies to Learning is Fun. For standalone and Mandarin episodes, retain the host's own source, presentation, audio, assessment and publication rules.
+
 Use Learning is Fun's native animated player and teacher studio. Follow scope: ideas/drafts do not authorize publication or assignment. Inspect the current checkout and AGENTS.md first.
 
 Read [narrative craft](references/narrative-craft.md), [curriculum sources](references/curriculum-sources.md), the relevant class reference, [integration](references/app-integration.md), and [Story 2 format](references/story-format.md). Read the assigned texts and weekly vocabulary. Discover class/section, date/year and reading boundary from current material; ask only for materially missing information. Keep Canvas course IDs separate from app class IDs.
