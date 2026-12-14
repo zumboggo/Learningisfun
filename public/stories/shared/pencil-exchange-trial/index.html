@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>The pencil exchange · Renderer trial</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f1e7;color:#243e38;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1500px;margin:auto;padding:clamp(18px,3vw,50px)}h1{font:500 clamp(2.5rem,5.8vw,5.5rem)/1.02 Georgia,serif;letter-spacing:-.055em;margin:.14em 0 .17em}
+h2{margin:0;font:normal 1.35rem/1.3 Georgia,serif}p{max-width:76ch;margin:0 0 1.2em}.opts{padding:16px 0;border-block:1px solid #b6c4ae;display:flex;gap:1rem 1.4rem;align-items:center;flex-wrap:wrap}
+label{display:inline-flex;align-items:center;gap:.55em}input{accent-color:#22584a}select,a:focus-visible{font:inherit}
+select{max-width:100%;background:#fffcf3;border:1px solid #889e8a;color:inherit;border-radius:4px;padding:.45em}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.3vw,22px);margin:1.3em 0}
+figure{margin:0}figcaption{margin:.55em 0;display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.still{overflow:hidden;background:#243e38;aspect-ratio:16/9}img{width:100%;display:block}.zoom img{transform:scale(2.6);transform-origin:50% 58%}
+a{color:#18574b;text-underline-offset:3px}figcaption a{font-size:.9em}.note{border-top:1px solid #b6c4ae;padding-top:1em;margin-top:1em;font-size:.94em}#cue{font:normal clamp(1.17rem,2.3vw,1.6rem)/1.38 Georgia,serif;margin:.8em 0}
+@media(max-width:780px){.gallery{grid-template-columns:1fr}.opts{gap:.7em}.still{max-width:100%}main{padding:14px}h1{margin-top:.35em}}
+</style>
+<main><h1>The pencil exchange</h1><p>Mei offers Kevin a pencil, draws it back, then lets him take it. Compare the same instant in three renderers or open a player to watch the full 20 seconds.</p>
+<div class="opts"><label>Moment <select id="moment">
+<option value="3600">3.60 s · Extending</option><option value="5200">5.20 s · The offer</option><option value="6400">6.40 s · Withdrawal</option><option value="15300">15.30 s · Second reach</option><option value="16300">16.30 s · Contact</option><option value="16310" selected>16.31 s · Shared grip</option><option value="16700">16.70 s · Release</option><option value="19000">19.00 s · Settled</option></select></label>
+<label>Cast <select id="cast"><option value="primary">Mei and Kevin</option><option value="recast">Mr. Hepting and Lin</option></select></label>
+<label><input id="zoom" type="checkbox" checked> Close-up</label></div>
+<p id="cue" aria-live="polite"></p>
+<div class="gallery zoom" id="gallery">
+<figure data-engine="native"><div class="still"><img alt="Native Story 2 frame"></div><figcaption><h2>Native Story 2</h2><a href="native.html">Open player</a></figcaption></figure>
+<figure data-engine="anime"><div class="still"><img alt="animeStudio frame"></div><figcaption><h2>animeStudio</h2><a href="anime.html">Open player</a></figcaption></figure>
+<figure data-engine="rive"><div class="still"><img alt="Rive Canvas bridge frame"></div><figcaption><h2>Rive Canvas bridge</h2><a href="rive.html">Open player</a></figcaption></figure>
+</div>
+<p class="note">The stills come from the three live players. Native Story 2 and animeStudio solve the arms inside their render paths. The Rive Canvas bridge draws host-solved arms. The separately authored Rive rig was tested in the official CLI. <a href="https://github.com/zumboggo/Learningisfun/blob/master/docs/episode-renderer-results.md">Read the measurements and rig review</a>.</p>
+</main><script>
+const by=id=>document.getElementById(id);
+const notes={
+ 3600:'The giver starts the reach while the receiver watches the pencil.',
+ 5200:'The giver holds the offer. A small gap remains at the receiving hand.',
+ 6400:'The pencil retreats while the receiving hand is still reaching.',
+ 15300:'The giver starts the second reach.',
+ 16300:'The two hands meet opposite sockets on the pencil.',
+ 16310:'Both wrists meet the pencil. The giver still owns it.',
+ 16700:'Ownership has changed. The receiving hand draws the pencil back.',
+ 19000:'The giver’s hand is empty. The receiver holds the pencil.'
+};
+function update(){
+ const t=by('moment').value,cast=by('cast').value;
+ by('cue').textContent=notes[t];by('gallery').classList.toggle('zoom',by('zoom').checked);
+ for(const f of document.querySelectorAll('figure')){
+  const r=f.dataset.engine;f.querySelector('img').src='frames/'+cast+'-'+r+'-'+t+'.webp';
+  f.querySelector('a').href=r+'.html?cast='+cast;
+ }
+}
+for(const el of document.querySelectorAll('select,input'))el.addEventListener('change',update);update();
+</script></html>

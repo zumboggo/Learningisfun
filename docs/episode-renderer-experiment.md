@@ -1,6 +1,6 @@
 # One pencil exchange in three renderers
 
-Can the hand that receives a pencil look equally convincing after a pause, a fast tap and a saved-game reload? Use the reading-room set, Kevin, Mei and the single pencil from *The Emergency*. Keep the native Story 2 player as the reference. Rive and animeStudio are proposed experiments. Only the native renderer and the portable state contract have been exercised in Phase 3.
+Can the hand that receives a pencil look equally convincing after a pause, a fast tap and a saved-game reload? Use the reading-room set, Kevin, Mei and the single pencil from *The Emergency*. Keep the native Story 2 player as the reference. This document records the original experiment design. The completed trial includes three browser readers, an authored Rive CLI project, a second cast and measured results. [Open the comparison](https://zumboggo.github.io/Learningisfun/stories/shared/pencil-exchange-trial/) · [Read the findings](episode-renderer-results.md)
 
 ## What the host supplies
 
@@ -38,4 +38,4 @@ The referenced project is `denerFernandes/animeStudio`. Its core compiles scene 
 
 For the first trial, bind the same two character drawings to two small `toon.json` rigs, with one named socket on each participating hand. Translate the captured marks and cue times into one `scene.json`. Evaluate only the current beat and its absolute time with the core's `compileScene`, `evaluateScene` and `frameToSVG` path. Supply the pencil transform from the sampled owner and grip targets. Benchmark live SVG updates at both viewport sizes. Rasterized or video output may be useful for inspecting fixed frames, but reader controls, branch recovery and grip correctness require the live prototype. [Core evaluation example](https://github.com/denerFernandes/animeStudio#using-the-core-directly)
 
-Keep all three results beside the native take. Recommend a second experiment only if the replacement preserves character identity, makes the offer and withdrawal readable without text, keeps every tested grip attached and offers a measurable authoring or rendering advantage. Neither experimental engine currently has an installed project runtime, a measured result or a published episode.
+Keep all three results beside the native take. Recommend a second experiment only if the replacement preserves character identity, makes the offer and withdrawal readable without text, keeps every tested grip attached and offers a measurable authoring or rendering advantage. The browser editions and CLI authoring tools are isolated from the production episode runtime. [Reproduction guide](../experiments/pencil-exchange/README.md)

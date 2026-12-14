@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pencil exchange · independent review</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; background:#eef0e7; color:#163932; font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif }
+    main { max-width:1500px; margin:auto; padding:clamp(16px,3vw,45px) }
+    h1,h2,figcaption { font-family:Georgia,serif; font-weight:500 }
+    h1 { font-size:clamp(2.7em,6vw,4.6em); line-height:1.03; margin:.2em 0 }
+    h2 { font-size:1.8em; margin:1.3em 0 .2em }
+    p { max-width:85ch }
+    select { padding:.5em; font:inherit; color:inherit }
+    label { display:inline-flex; gap:7px; align-items:center; margin:0 12px 12px 0 }
+    .frames { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:12px }
+    figure { margin:0; min-width:0 }
+    figcaption { font-size:1.3em }
+    img { display:block; width:100%; height:auto }
+    a { color:#225951; text-underline-offset:3px }
+    td,th { padding:6px 10px; text-align:left; border-bottom:1px solid #c1cbc0; white-space:nowrap }
+    table { border-collapse:collapse; font-size:.93rem; font-variant-numeric:tabular-nums }
+    .table-wrap { overflow:auto }
+    .note { color:#36534d; font-size:.94rem }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>One pencil, two hands</h1>
+    <p>Compare the same library exchange at the same instant. The phone frames show the fixed composition inside a 390 × 844 viewport. Open a still to inspect the original pixels.</p>
+    <label>Cast <select id="cast"><option value="primary">Mei and Kevin</option><option value="recast">Mr. Hepting and Lin</option></select></label>
+    <label>Viewport <select id="size"><option value="desktop">Desktop</option><option value="phone">Phone</option></select></label>
+    <label>Moment <select id="ms">%OPTIONS%</select></label>
+    <div id="board" class="frames"></div>
+    <p><a href="Exchange contact sheet.jpg">Open the labeled contact sheet</a></p>
+    <p>At 16.310 seconds the exposed yellow shaft runs between two closed hands in both casts. In the enlarged frames, the native drawing keeps the finger creases and narrow cuff visible. animeStudio adds a fine diagonal line near the inner forearm. The canvas bridge uses a flatter sleeve and a simpler hand silhouette. At normal phone size, the offer, withdrawal and transfer read in all three.</p>
+    <h2>Measured playback</h2>
+    <p>Each row reports the median of three cold, offline Chromium loads on this Mac. Each run started a new process and browser profile. Readiness was measured from file navigation to two animation frames after the renderer signaled readiness. Filesystem caches may be warm. The 2.2-second frame-pacing sample covers the transfer. Chromium’s display refresh interval limits the observable frame rate. The heap column measures retained JavaScript memory after garbage collection. Backing storage includes other V8 allocations. GPU memory and total process residency require separate measurements.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Renderer</th><th>Cast</th><th>Viewport</th><th>File bytes</th><th>Ready ms</th><th>p95 ms</th><th>Heap MiB</th><th>Backing MiB</th><th>Gap / pencil length</th><th>Failed checks</th><th>Evidence</th></tr></thead>
+        <tbody>%ROWS%</tbody>
+      </table>
+    </div>
+    <p class="note">The grip fraction refers to 16.310 seconds. Native uses screen-space SVG wrists and sockets. animeStudio measures the SVG emitted by its evaluator. The Rive browser bridge reports submitted draw coordinates. A zero there means the two inputs coincide. The independent canvas check searches captured pixels for the exposed yellow shaft. Hand occlusion and phone antialiasing limit this test. <a href="Evidence summary.json">Per-cast measurements and provenance</a></p>
+    %CLI%
+  </main>
+  <script>
+    const names = %NAMES%;
+    function draw() {
+      const cast = document.querySelector('#cast').value;
+      const size = document.querySelector('#size').value;
+      const ms = document.querySelector('#ms').value;
+      const board = document.querySelector('#board');
+      board.replaceChildren();
+      for (const [key,name] of Object.entries(names)) {
+        const folder = 'Evidence/'+key+'/'+cast+'/'+size+'/';
+        const frame = folder+'frame-'+ms+'.png';
+        const figure = document.createElement('figure');
+        const label = document.createElement('figcaption');
+        label.textContent = name;
+        const link = document.createElement('a');
+        link.href = frame;
+        const image = document.createElement('img');
+        image.src = frame;
+        image.alt = name+' at '+Number(ms)/1000+' seconds';
+        link.append(image);
+        const video = document.createElement('a');
+        video.href = folder+'exchange.webm';
+        video.textContent = 'Play this take';
+        figure.append(label, link, video);
+        board.append(figure);
+      }
+    }
+    document.querySelectorAll('select').forEach(select => select.addEventListener('change',draw));
+    draw();
+  </script>
+</body>
+</html>

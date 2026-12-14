@@ -1,0 +1,806 @@
+[
+  {
+    "renderer": "anime",
+    "bytes": 2642615,
+    "sha256": "4e8bc63bc3a07d1886c8a98f64a9dedfa7f03e0d690f15a1eb743d4d1e5cdd3b",
+    "browser": "148.0.7778.96",
+    "cast": "primary",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "samples": [
+      {
+        "run": 1,
+        "firstDrawMs": 101.5,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.600000000000136,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7429296,
+          "totalSize": 8241152,
+          "embedderHeapUsedSize": 1421888,
+          "backingStorageSize": 992325
+        },
+        "advanceMs": 2230.59999996427,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 2,
+        "firstDrawMs": 96.69999998807907,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.699999999999818,
+        "worstMs": 17.700000000000273,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7430088,
+          "totalSize": 8241152,
+          "embedderHeapUsedSize": 1421120,
+          "backingStorageSize": 992325
+        },
+        "advanceMs": 2215.100000000024,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 3,
+        "firstDrawMs": 106.20000004768372,
+        "intervalCount": 132,
+        "medianMs": 16.69999999999999,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7437040,
+          "totalSize": 8765440,
+          "embedderHeapUsedSize": 1419272,
+          "backingStorageSize": 992325
+        },
+        "advanceMs": 2215.1999999881045,
+        "requests": [],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "renderer": "anime",
+    "bytes": 2642615,
+    "sha256": "4e8bc63bc3a07d1886c8a98f64a9dedfa7f03e0d690f15a1eb743d4d1e5cdd3b",
+    "browser": "148.0.7778.96",
+    "cast": "primary",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "samples": [
+      {
+        "run": 1,
+        "firstDrawMs": 106.10000002384186,
+        "intervalCount": 132,
+        "medianMs": 16.69999999999999,
+        "p95Ms": 17.699999999999818,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7430248,
+          "totalSize": 8503296,
+          "embedderHeapUsedSize": 1421872,
+          "backingStorageSize": 992325
+        },
+        "advanceMs": 2214.900000023881,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 2,
+        "firstDrawMs": 108.39999997615814,
+        "intervalCount": 133,
+        "medianMs": 16.69999999999999,
+        "p95Ms": 17.600000000000136,
+        "worstMs": 17.700000000000273,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7430040,
+          "totalSize": 8765440,
+          "embedderHeapUsedSize": 1424472,
+          "backingStorageSize": 992325
+        },
+        "advanceMs": 2231.800000023879,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 3,
+        "firstDrawMs": 98.30000001192093,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999932,
+        "p95Ms": 17.600000000000136,
+        "worstMs": 17.700000000000273,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7430080,
+          "totalSize": 8241152,
+          "embedderHeapUsedSize": 1421416,
+          "backingStorageSize": 992325
+        },
+        "advanceMs": 2215.500000011936,
+        "requests": [],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "renderer": "anime",
+    "bytes": 2642615,
+    "sha256": "4e8bc63bc3a07d1886c8a98f64a9dedfa7f03e0d690f15a1eb743d4d1e5cdd3b",
+    "browser": "148.0.7778.96",
+    "cast": "recast",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "samples": [
+      {
+        "run": 1,
+        "firstDrawMs": 97.10000002384186,
+        "intervalCount": 132,
+        "medianMs": 16.69999999999999,
+        "p95Ms": 17.600000000000136,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7430688,
+          "totalSize": 8765440,
+          "embedderHeapUsedSize": 1427040,
+          "backingStorageSize": 992323
+        },
+        "advanceMs": 2216.099999976177,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 2,
+        "firstDrawMs": 107,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.700000000000273,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7430780,
+          "totalSize": 8503296,
+          "embedderHeapUsedSize": 1428224,
+          "backingStorageSize": 992323
+        },
+        "advanceMs": 2215.999999976175,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 3,
+        "firstDrawMs": 109,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999932,
+        "p95Ms": 17.600000000000023,
+        "worstMs": 17.699999999999932,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7430676,
+          "totalSize": 8503296,
+          "embedderHeapUsedSize": 1425912,
+          "backingStorageSize": 992323
+        },
+        "advanceMs": 2215.3000000357824,
+        "requests": [],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "renderer": "anime",
+    "bytes": 2642615,
+    "sha256": "4e8bc63bc3a07d1886c8a98f64a9dedfa7f03e0d690f15a1eb743d4d1e5cdd3b",
+    "browser": "148.0.7778.96",
+    "cast": "recast",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "samples": [
+      {
+        "run": 1,
+        "firstDrawMs": 105.79999995231628,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999932,
+        "p95Ms": 17.600000000000023,
+        "worstMs": 17.69999999999999,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7430028,
+          "totalSize": 8765440,
+          "embedderHeapUsedSize": 1428272,
+          "backingStorageSize": 992323
+        },
+        "advanceMs": 2233.0000000119508,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 2,
+        "firstDrawMs": 103.70000004768372,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999932,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7431024,
+          "totalSize": 8503296,
+          "embedderHeapUsedSize": 1429464,
+          "backingStorageSize": 992323
+        },
+        "advanceMs": 2230.899999964262,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 3,
+        "firstDrawMs": 96.40000003576279,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999932,
+        "p95Ms": 17.599999999999966,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7430640,
+          "totalSize": 8503296,
+          "embedderHeapUsedSize": 1427456,
+          "backingStorageSize": 992323
+        },
+        "advanceMs": 2216.3999999881053,
+        "requests": [],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "renderer": "native",
+    "bytes": 1572966,
+    "sha256": "a4bbd45435c3e44949b39fb7d18c0ca3fac6aa362e246cc3a2dc3639f6e442a9",
+    "browser": "148.0.7778.96",
+    "cast": "primary",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "samples": [
+      {
+        "run": 1,
+        "firstDrawMs": 73.30000001192093,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999932,
+        "p95Ms": 17.399999999999864,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 5984992,
+          "totalSize": 6651904,
+          "embedderHeapUsedSize": 1476896,
+          "backingStorageSize": 402733
+        },
+        "advanceMs": 2215.400000035803,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 2,
+        "firstDrawMs": 82.39999997615814,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.5,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 5984992,
+          "totalSize": 6914048,
+          "embedderHeapUsedSize": 1476896,
+          "backingStorageSize": 402733
+        },
+        "advanceMs": 2230.900000000027,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 3,
+        "firstDrawMs": 65.69999998807907,
+        "intervalCount": 132,
+        "medianMs": 16.69999999999999,
+        "p95Ms": 17.100000000000023,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 5985020,
+          "totalSize": 6651904,
+          "embedderHeapUsedSize": 1476720,
+          "backingStorageSize": 402733
+        },
+        "advanceMs": 2214.9000000357883,
+        "requests": [],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "renderer": "native",
+    "bytes": 1572966,
+    "sha256": "a4bbd45435c3e44949b39fb7d18c0ca3fac6aa362e246cc3a2dc3639f6e442a9",
+    "browser": "148.0.7778.96",
+    "cast": "primary",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "samples": [
+      {
+        "run": 1,
+        "firstDrawMs": 79.5,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999932,
+        "p95Ms": 17.5,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 5984128,
+          "totalSize": 6651904,
+          "embedderHeapUsedSize": 1478648,
+          "backingStorageSize": 402733
+        },
+        "advanceMs": 2215.2999999761814,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 2,
+        "firstDrawMs": 71.10000002384186,
+        "intervalCount": 132,
+        "medianMs": 16.69999999999999,
+        "p95Ms": 17.5,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 5985028,
+          "totalSize": 6651904,
+          "embedderHeapUsedSize": 1506936,
+          "backingStorageSize": 402739
+        },
+        "advanceMs": 2215.400000000027,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 3,
+        "firstDrawMs": 64.09999996423721,
+        "intervalCount": 133,
+        "medianMs": 16.69999999999999,
+        "p95Ms": 17.600000000000023,
+        "worstMs": 17.69999999999999,
+        "over50": 0,
+        "heap": {
+          "usedSize": 5985052,
+          "totalSize": 6914048,
+          "embedderHeapUsedSize": 1506760,
+          "backingStorageSize": 402739
+        },
+        "advanceMs": 2231.90000004771,
+        "requests": [],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "renderer": "native",
+    "bytes": 1572966,
+    "sha256": "a4bbd45435c3e44949b39fb7d18c0ca3fac6aa362e246cc3a2dc3639f6e442a9",
+    "browser": "148.0.7778.96",
+    "cast": "recast",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "samples": [
+      {
+        "run": 1,
+        "firstDrawMs": 82,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999932,
+        "p95Ms": 17.40000000000009,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 5987628,
+          "totalSize": 6651904,
+          "embedderHeapUsedSize": 1432752,
+          "backingStorageSize": 401392
+        },
+        "advanceMs": 2231.7999999523527,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 2,
+        "firstDrawMs": 65.60000002384186,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999932,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 5988364,
+          "totalSize": 6651904,
+          "embedderHeapUsedSize": 1432560,
+          "backingStorageSize": 401388
+        },
+        "advanceMs": 2232.0000000119508,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 3,
+        "firstDrawMs": 67.89999997615814,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 5987464,
+          "totalSize": 6914048,
+          "embedderHeapUsedSize": 1432560,
+          "backingStorageSize": 401388
+        },
+        "advanceMs": 2230.4000000000196,
+        "requests": [],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "renderer": "native",
+    "bytes": 1572966,
+    "sha256": "a4bbd45435c3e44949b39fb7d18c0ca3fac6aa362e246cc3a2dc3639f6e442a9",
+    "browser": "148.0.7778.96",
+    "cast": "recast",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "samples": [
+      {
+        "run": 1,
+        "firstDrawMs": 80.60000002384186,
+        "intervalCount": 132,
+        "medianMs": 16.69999999999999,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 5988752,
+          "totalSize": 7176192,
+          "embedderHeapUsedSize": 1462600,
+          "backingStorageSize": 401388
+        },
+        "advanceMs": 2214.799999976196,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 2,
+        "firstDrawMs": 73.09999996423721,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.699999999999932,
+        "over50": 0,
+        "heap": {
+          "usedSize": 5988524,
+          "totalSize": 6914048,
+          "embedderHeapUsedSize": 1462600,
+          "backingStorageSize": 401388
+        },
+        "advanceMs": 2215.6000000000204,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 3,
+        "firstDrawMs": 65.30000001192093,
+        "intervalCount": 132,
+        "medianMs": 16.69999999999999,
+        "p95Ms": 17.40000000000009,
+        "worstMs": 17.59999999999991,
+        "over50": 0,
+        "heap": {
+          "usedSize": 5988544,
+          "totalSize": 6651904,
+          "embedderHeapUsedSize": 1434744,
+          "backingStorageSize": 401392
+        },
+        "advanceMs": 2215.300000000021,
+        "requests": [],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "renderer": "rive",
+    "bytes": 5645771,
+    "sha256": "01f1bba7a71f6baa6b9964a428e46174c221b06dfca4334bdde133c07533bc12",
+    "browser": "148.0.7778.96",
+    "cast": "primary",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "samples": [
+      {
+        "run": 1,
+        "firstDrawMs": 245.80000001192093,
+        "intervalCount": 132,
+        "medianMs": 16.69999999999999,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7043508,
+          "totalSize": 7995392,
+          "embedderHeapUsedSize": 2066944,
+          "backingStorageSize": 10509599
+        },
+        "advanceMs": 2215.0999999761952,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 2,
+        "firstDrawMs": 240.30000001192093,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.600000000000023,
+        "worstMs": 17.700000000000273,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7061692,
+          "totalSize": 7733248,
+          "embedderHeapUsedSize": 2077000,
+          "backingStorageSize": 10509599
+        },
+        "advanceMs": 2232.2999999761814,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 3,
+        "firstDrawMs": 248.60000002384186,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7061684,
+          "totalSize": 7733248,
+          "embedderHeapUsedSize": 2077000,
+          "backingStorageSize": 10509599
+        },
+        "advanceMs": 2231.8000000000247,
+        "requests": [],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "renderer": "rive",
+    "bytes": 5645771,
+    "sha256": "01f1bba7a71f6baa6b9964a428e46174c221b06dfca4334bdde133c07533bc12",
+    "browser": "148.0.7778.96",
+    "cast": "primary",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "samples": [
+      {
+        "run": 1,
+        "firstDrawMs": 236.19999998807907,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.600000000000136,
+        "worstMs": 17.700000000000273,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7061404,
+          "totalSize": 7995392,
+          "embedderHeapUsedSize": 2078944,
+          "backingStorageSize": 10509599
+        },
+        "advanceMs": 2231.1999999880973,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 2,
+        "firstDrawMs": 238.80000001192093,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7043488,
+          "totalSize": 7733248,
+          "embedderHeapUsedSize": 2068936,
+          "backingStorageSize": 10509599
+        },
+        "advanceMs": 2215.099999976177,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 3,
+        "firstDrawMs": 238.5,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999932,
+        "p95Ms": 17.600000000000023,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7042672,
+          "totalSize": 7471104,
+          "embedderHeapUsedSize": 2068936,
+          "backingStorageSize": 10509599
+        },
+        "advanceMs": 2215.3999999881053,
+        "requests": [],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "renderer": "rive",
+    "bytes": 5645771,
+    "sha256": "01f1bba7a71f6baa6b9964a428e46174c221b06dfca4334bdde133c07533bc12",
+    "browser": "148.0.7778.96",
+    "cast": "recast",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "samples": [
+      {
+        "run": 1,
+        "firstDrawMs": 251.80000001192093,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7056824,
+          "totalSize": 7995392,
+          "embedderHeapUsedSize": 2085224,
+          "backingStorageSize": 10513561
+        },
+        "advanceMs": 2232.000000000018,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 2,
+        "firstDrawMs": 241,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.599999999999966,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7038392,
+          "totalSize": 7733248,
+          "embedderHeapUsedSize": 2075192,
+          "backingStorageSize": 10513561
+        },
+        "advanceMs": 2215.0000000000255,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 3,
+        "firstDrawMs": 247.89999997615814,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999932,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7056832,
+          "totalSize": 7471104,
+          "embedderHeapUsedSize": 2085224,
+          "backingStorageSize": 10513561
+        },
+        "advanceMs": 2231.200000023873,
+        "requests": [],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "renderer": "rive",
+    "bytes": 5645771,
+    "sha256": "01f1bba7a71f6baa6b9964a428e46174c221b06dfca4334bdde133c07533bc12",
+    "browser": "148.0.7778.96",
+    "cast": "recast",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "samples": [
+      {
+        "run": 1,
+        "firstDrawMs": 236,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.59999999999991,
+        "worstMs": 17.699999999999932,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7038624,
+          "totalSize": 7733248,
+          "embedderHeapUsedSize": 2077136,
+          "backingStorageSize": 10513561
+        },
+        "advanceMs": 2215.699999964265,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 2,
+        "firstDrawMs": 246.30000001192093,
+        "intervalCount": 133,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.600000000000023,
+        "worstMs": 17.69999999999999,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7056572,
+          "totalSize": 7733248,
+          "embedderHeapUsedSize": 2087192,
+          "backingStorageSize": 10513561
+        },
+        "advanceMs": 2233.000000000018,
+        "requests": [],
+        "errors": []
+      },
+      {
+        "run": 3,
+        "firstDrawMs": 246.9000000357628,
+        "intervalCount": 132,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 17.600000000000023,
+        "worstMs": 17.700000000000045,
+        "over50": 0,
+        "heap": {
+          "usedSize": 7038660,
+          "totalSize": 7471104,
+          "embedderHeapUsedSize": 2077136,
+          "backingStorageSize": 10513561
+        },
+        "advanceMs": 2215.5000000000146,
+        "requests": [],
+        "errors": []
+      }
+    ]
+  }
+]
