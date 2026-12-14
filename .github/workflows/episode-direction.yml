@@ -45,4 +45,47 @@ jobs:
           assert.equal(dom.window.document.querySelectorAll('.director-shot').length,6)
           dom.window.close()
           JS
+      - name: Check all Story 2 packages and both storyboard widths
+        run: |
+          node --input-type=module <<'JS'
+          import {globSync, readFileSync, writeFileSync} from 'node:fs'
+          import {execFileSync} from 'node:child_process'
+          import {pathToFileURL} from 'node:url'
+          import assert from 'node:assert/strict'
+          import {reviewEpisode} from './src/components/animated/episode-director.ts'
+          let count=0
+          for(const path of globSync('public/stories/animated/*/episode.json')){
+            const pack=JSON.parse(readFileSync(path,'utf8'))
+            if(pack.format!==2) continue
+            const review=reviewEpisode(pack)
+            assert.deepEqual(review.errors,[],path)
+            assert.ok(review.frames.length>0,path)
+            if(review.truncated)console.log('Partial review for '+path)
+            count++
+          }
+          console.log('Reviewed '+count+' Story 2 packages.')
+          const path=process.env.RUNNER_TEMP+'/storyboard.html'
+          const probe=process.env.RUNNER_TEMP+'/check-board.html'
+          const check=()=>{
+            setTimeout(()=>{
+              const cards=[...document.querySelectorAll('.director-shot')]
+              const valid=cards.length===6 && cards.every(c=>{
+                const stage=c.querySelector('.story-stage')
+                return stage && stage.clientWidth>100 && stage.clientHeight>70
+              })
+              const fits=document.documentElement.scrollWidth<=window.innerWidth+2
+              if(valid&&fits&&document.querySelector('[data-actor="Kevin"] svg')){
+                document.body.dataset.stageCheck='pass'
+              }
+            },1200)
+          }
+          writeFileSync(probe,readFileSync(path,'utf8').replace('</html>','<script>('+check+')()</script></html>'))
+          for(const size of ['390,844','1366,768']){
+            const html=execFileSync('google-chrome',['--headless','--disable-gpu','--window-size='+size,
+              '--user-data-dir='+process.env.RUNNER_TEMP+'/browser-'+size,'--virtual-time-budget=3000','--dump-dom',pathToFileURL(probe).href],
+              {encoding:'utf8',maxBuffer:24000000,timeout:45000})
+            assert.ok(html.includes('data-stage-check="pass"'),'Check rendered stages at '+size)
+            console.log('Rendered storyboard at '+size)
+          }
+          JS
       - run: npx vite build
