@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "purpose": "concealment",
+  "roles": {
+    "lead": "Kevin",
+    "partner": "Mei"
+  },
+  "events": [
+    {
+      "at": "This one's full.",
+      "actor": "Kevin",
+      "object": "notebook",
+      "action": "pickup",
+      "intent": "conceal"
+    },
+    {
+      "at": "Especially the back.",
+      "actor": "Kevin",
+      "object": "notebook",
+      "action": "close",
+      "intent": "conceal"
+    },
+    {
+      "at": "You only ever write on the front.",
+      "actor": "Mei",
+      "intent": "notice",
+      "object": "notebook"
+    },
+    {
+      "at": "Then leave it here. I'll save the seats.",
+      "actor": "Kevin",
+      "intent": "acceptance",
+      "object": "notebook",
+      "action": "return"
+    }
+  ],
+  "refinements": {
+    "You only ever write on the front.": [
+      "camera medium Mei over 0.45",
+      "look Mei at notebook",
+      "# acting Mei polite-disbelief subtle"
+    ],
+    "I wrote it six times. I still can't go over there.": [
+      "camera two Kevin Mei over 0.75",
+      "look Kevin down",
+      "# acting Kevin recover-composure",
+      "# acting Mei lean-in subtle"
+    ]
+  }
+}

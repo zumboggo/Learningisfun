@@ -4,6 +4,7 @@ import {ACTIONS,everydayAt} from '../../../functions/learning-content/src/acting
 import {reviewEpisode, directLines, directPerformance, performanceCatalogue, catalogue, type Frame} from './episode-director'
 import {playSceneMotion} from './scene-motion'
 import StoryStage from './StoryStage'
+import ScenePlanEditor from './ScenePlanEditor'
 import './story-player.css'
 import './director-board.css'
 
@@ -85,7 +86,7 @@ function StageEditor({pack,frame,onApply,onClose}:{pack:StoryPackage,frame:Frame
       if(typeof data?.key!=='string')return
       const k=data.key
       if(!(k.startsWith('face:')&&Object.hasOwn(performanceCatalogue.faces,k.slice(5))||Object.hasOwn(performanceCatalogue.dramatic,k)||Object.hasOwn(cues.everyday,k)||
-        /^object:[A-Za-z][\w-]*:(offer|withdraw|give|poised|write|turn)$/.test(k)))return
+        /^object:[A-Za-z][\w-]*:(?:(?:offer|withdraw|give|poised|write|turn|examine|return)|pickup(?::(?:left|right))?|operate:(?:open|closed)(?::(?:left|right))?|slide:[A-Za-z][\w-]*)$/.test(k)))return
       setCue(k);setPlaying(false)
       if(['normal','subtle','strong'].includes(data.intensity))setIntensity(data.intensity)
       setStudioNotice('Studio selection received. Review it with this line’s cast before applying.')
@@ -103,8 +104,15 @@ function StageEditor({pack,frame,onApply,onClose}:{pack:StoryPackage,frame:Frame
     const actions=o.offeredTo?['give','withdraw']:['offer','give']
     if(o.state==='open' && ['notebook','book'].includes(definition?.kind))actions.push('turn')
     if(o.state==='open' && definition?.kind==='notebook')actions.push('poised','write')
+    if(definition?.surface)actions.push('examine','return')
     return actions.map(action=>({key:'object:'+id+':'+action,label:action+' '+id}))
   })
+  for(const [id,obj] of Object.entries(frame.state.stage.objects||{})){
+    const def=pack.assets.backgrounds[frame.state.stage.background||'']?.stage?.objects?.[id];
+    if(obj.holder||!def)continue;
+    if(def.surface&&!['chair','door'].includes(def.kind))objectOptions.push({key:'object:'+id+':pickup',label:'Pick up '+id});
+    if(def.kind==='door')for(const value of ['open','closed'])objectOptions.push({key:'object:'+id+':operate:'+value,label:'Move '+id+' '+value});
+  }
   const next=useMemo(()=>{
     try {
       const change=advanced?directPerformance(pack,frame,lead,partner,cue.startsWith('face:')?cue.slice(5):cue,intensity,inscription):directLines(pack,frame,lead,partner,cue)
@@ -167,6 +175,7 @@ function Sheet({pack,onJump,onApply}:Props) {
     {undo&&undo.after===pack.script&&onApply&&<button type="button" onClick={()=>{onApply(undo.before);setUndo(null);select(null)}}>Undo staging</button>}
     <div ref={editor}>{selected&&result.frames.includes(selected)&&onApply&&<StageEditor key={selected.line+selected.route} frame={selected} pack={pack}
       onClose={()=>select(null)} onApply={script=>{setUndo({before:pack.script,after:script});select(null);onApply(script)}}/>}</div>
+    {onApply&&<ScenePlanEditor pack={pack} apply={script=>{setUndo({before:pack.script,after:script});select(null);onApply(script)}}/>}
     <div className="director-controls">
       <input type="search" aria-label="Find a shot" placeholder="Find a line, actor or branch" value={search} onChange={e=>{setSearch(e.target.value);setPage(0)}}/>
       <button type="button" aria-pressed={onlyNotes} onClick={()=>{setOnlyNotes(!onlyNotes);setPage(0)}}>Notes only</button>

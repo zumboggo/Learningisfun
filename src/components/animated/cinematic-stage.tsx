@@ -1,13 +1,19 @@
-import {useLayoutEffect,useRef,useState,type CSSProperties,type RefObject} from 'react';
+import {LIGHTING_PRESETS,planTravel,walkRoute,windowExposure,type StageAtmosphere} from '../../../functions/learning-content/src/stage-world.js';
+import {useHingeContact} from './physical-contact';
+import {Fragment,useLayoutEffect,useRef,useState,type CSSProperties,type RefObject} from 'react';
 import type {StoryActivity,StoryState} from '../../../functions/learning-content/src/story-engine.js';
 import {MARK_MOTION_ID,type StageMark,type StageSet} from '../../../functions/learning-content/src/cinematic-stage.js';
 import {travelProgress,type MarkTravel} from './activity-motion';
 import {actorBounds,fitCamera,unionBoxes,type Framing,type Box} from './camera-framing';
 
-export function placementStyle(mark:StageMark):CSSProperties {
+export function placementStyle(mark:StageMark,atmosphere?:StageAtmosphere,facing=1):CSSProperties {
  const height=mark.scale*100;
  return {height:height+'%',width:height*.4+'cqh',left:`calc(${mark.x}% - ${height*.2}cqh)`,
-  bottom:100-mark.y+'%',zIndex:mark.depth,transition:'none',transformOrigin:'50% 100%'};
+  bottom:100-mark.y+'%',zIndex:mark.depth,...(atmosphere?.windowLight?{
+   '--actor-sun':windowExposure(atmosphere.windowLight,mark),
+   '--sun-side':(atmosphere.windowLight.side==='left'?1:-1)*facing,
+   '--actor-light':LIGHTING_PRESETS[atmosphere.lighting]?.light,
+  }:{}),transition:'none',transformOrigin:'50% 100%'};
 }
 
 export function objectLocation(set:StageSet,id:string,state:StoryState){
@@ -20,20 +26,27 @@ export function objectLocation(set:StageSet,id:string,state:StoryState){
 }
 
 export function Scenery({set,state,frame,duration,still}:{set:StageSet;state:StoryState;frame:Framing;duration:number;still:boolean}){
+ const activeDoor=set.layers?.find(l=>l.hinge)?.when?.object;
+ const liveHinge=useHingeContact(activeDoor);
  return <>
   {(set.layers??[]).filter(l=>l.hinge||!l.when||state.stage.objects?.[l.when.object]?.state===l.when.state).map(l=>{
    // Artists opt distant plates into a small independent offset. Contact layers remain registered.
    const shift=(l.parallax??0)*.035/frame.scale;
    const isOpen=l.hinge&&l.when&&state.stage.objects?.[l.when.object]?.state==='open';
-   const swing=l.hinge?` perspective(900px) rotateY(${isOpen?(l.hinge==='left'?-84:84):0}deg)`:'';
-   const speed=l.hinge?(still?0:.72):duration;
-   return <img key={l.id} data-layer={l.id} aria-hidden="true" alt="" draggable={false} src={l.src}
-    style={{position:'absolute',pointerEvents:'none',maxWidth:'none',left:l.x+'%',top:l.y+'%',width:l.width+'%',height:l.height+'%',
-     zIndex:l.depth,transformOrigin:l.hinge?l.hinge+' center':undefined,transform:`translate(${frame.x*shift}px, ${frame.y*shift}px)${swing}`,transition:`transform ${speed}s ease`}}/>;
+   const fraction=l.when?.object===activeDoor&&liveHinge!==undefined?liveHinge:isOpen?1:0;
+   const swing=l.hinge?` perspective(900px) rotateY(${fraction*(l.hinge==='left'?-84:84)}deg)`:'';
+   const mirror=l.mirror?' translateX(100%) scaleX(-1)':'';
+   const speed=l.hinge?(still||liveHinge!==undefined?0:.72):duration;
+   const style:CSSProperties={position:'absolute',pointerEvents:'none',maxWidth:'none',left:l.x+'%',top:l.y+'%',width:l.width+'%',height:l.height+'%',
+    zIndex:l.depth,transformOrigin:l.hinge?l.hinge+' center':undefined,transform:`translate(${frame.x*shift}px, ${frame.y*shift}px)${swing}`,transition:`transform ${speed}s ease`};
+   const door=l.hinge&&l.when&&set.objects?.[l.when.object];
+   return <Fragment key={l.id}><img data-layer={l.id} aria-hidden="true" alt="" draggable={false} src={l.src} style={{...style,transform:style.transform+mirror}}/>
+    {door&&l.when&&<div aria-hidden="true" style={style}><i data-door-socket={l.when.object} style={{position:'absolute',left:100*(door.x-l.x)/l.width+'%',top:100*(door.y-l.y)/l.height+'%',width:0,height:0}}/></div>}
+   </Fragment>;
   })}
   {Object.entries(state.stage.objects??{}).map(([id,item])=>{
    const obj=set.objects?.[id],p=objectLocation(set,id,state);
-   if(!obj||!p||item.holder||obj.kind==='door')return null;
+   if(!obj||!p||item.holder||obj.surface||obj.kind==='door')return null;
    return <svg key={id} data-stage-object={id} data-state={item.state} role="img" aria-label={obj.kind==='pencil'?'pencil':item.state+' '+obj.kind} viewBox="0 0 100 48"
     style={{position:'absolute',pointerEvents:'none',width:p.scale*16+'cqh',height:p.scale*7.68+'cqh',left:p.x+'%',top:p.y+'%',zIndex:p.depth,transform:'translate(-50%,-100%)'}}>
     {obj.kind==='pencil'?<g transform="translate(13 32) rotate(-12)"><path d="M1 -3h65l10 3-10 3H1Z" fill="#edba46" stroke="#554536" strokeWidth="1.5"/><path d="M65 -3 76 0 65 3Z" fill="#dcc09b"/><path d="m72 -1.3 4 1.3-4 1.2" fill="#393635"/><path d="M1 -3h6v6H1Z" fill="#d08780"/></g>:item.state==='open'?<><path d="M2 9Q24 2 50 11Q76 2 98 9L88 42Q67 37 50 47Q30 37 9 42Z" fill="#315a60" stroke="#243c43" strokeWidth="2"/>
@@ -47,59 +60,106 @@ export function Scenery({set,state,frame,duration,still}:{set:StageSet;state:Sto
 
 // Moving the actor with a transform leaves the requested camera geometry stable.
 // On fresh mount or resume show the saved mark. A fresh readable step always wins.
-export function useMarkWalk(world:RefObject<HTMLDivElement|null>,set:StageSet|undefined,state:StoryState,suspended:boolean,reduced:boolean){
+export function useMarkWalk(world:RefObject<HTMLDivElement|null>,set:StageSet|undefined,state:StoryState,suspended:boolean,reduced:boolean,rehearsalMs?:number){
  const last=useRef<StoryState|undefined>(undefined),animations=useRef<Animation[]>([]);
  const [walking,setWalking]=useState<Record<string,StoryActivity & {travel?:MarkTravel}>>({});
+ const interrupted=useRef<Record<string,{mark:StageMark;via:string}>>({});
+ const preview=rehearsalMs!==undefined;
+ const clockRef=useRef(rehearsalMs);clockRef.current=rehearsalMs;
  const isSuspended=useRef(suspended);isSuspended.current=suspended;
  useLayoutEffect(()=>{
   const previous=last.current;last.current=state;
   const el=world.current,jobs:Animation[]=[];
-  if(!el||!set||!previous||state.history.length<=previous.history.length||previous.stage.background!==state.stage.background||isSuspended.current){setWalking({});return;}
+  const continuing=previous&&state.history.length===previous.history.length+1&&previous.stage.background===state.stage.background;
+  const inPreview=preview&&!!set?.navigation;
+  const carry=continuing?interrupted.current:{};interrupted.current={};
+  if(!el||!set||(!continuing||isSuspended.current)&&!inPreview){setWalking({});return;}
+  const capture:(()=>void)[]=[];
   const active:Record<string,StoryActivity & {travel?:MarkTravel}>={};
   const cues=(state.cues??[]).filter(n=>n.type==='walk');
   for(const [id,a] of Object.entries(state.stage.actors)){
-   if(!cues.some(n=>n.actor===id))continue;
-   const from=set.marks[previous.stage.actors[id]?.mark??''],to=set.marks[a.mark??''];
+   const moves=cues.filter(n=>n.actor===id);
+   if(!moves.length)continue;
+   const origin=moves[0].from??previous?.stage.actors[id]?.mark??'';
+   const from=set.marks[origin],to=set.marks[a.mark??''];
    const actor=el.querySelector<HTMLElement>(`[data-actor="${id}"]`);
-   if(!from||!to||from===to||!actor?.animate)continue;
-   const dx=(from.x-to.x)*el.clientWidth/100,dy=(from.y-to.y)*el.clientHeight/100;
-   const change=to.scale/from.scale;
-   const averageScale=change===1?from.scale:(to.scale-from.scale)/Math.log(change);
-   const stridePixels=96*el.clientHeight*averageScale/600;
-   const distanceMs=1050*Math.hypot(dx,dy*.7)/Math.max(1,stridePixels);
-   const duration=Math.max(460,distanceMs+Math.min(220,distanceMs*.22));
-   // Constant walking cadence projects to a larger screen stride nearer the lens.
-   const steps=Array.from({length:33},(_,i)=>{
-    const t=i/32,travel=travelProgress(t*duration,duration);
-    const progress=change===1?travel:(change**travel-1)/(change-1);
-    return {t,back:1-progress};
+   if(!from||!to||!actor?.animate)continue;
+   const others=Object.entries(previous?.stage.actors??state.stage.actors).filter(([other])=>id!==other)
+    .map(([,person])=>set.marks[person.mark??'']).filter(Boolean);
+   const pending=carry[id];
+   const route=[pending?.via??origin];
+   for(const move of moves){
+    const start=route[route.length-1];
+    const leg=move.route?.[0]===start?move.route:walkRoute(set,start,move.mark,others,state.stage.objects);
+    if(!leg.length){route.length=0;break;}
+    route.push(...leg.slice(1));
+   }
+   const points=route.map(k=>set.marks[k]);
+   if(pending&&points.length){points.unshift(pending.mark);route.unshift(pending.via);}
+   if(points.length<2)continue;
+   const width=el.clientWidth,height=el.clientHeight;
+   const {distanceMs,duration:crossingMs,sample,bends}=planTravel(points,width,height);
+   const turnMs=set.navigation?Math.min(175,distanceMs*.18):0;
+   const duration=crossingMs+turnMs;
+   const progressAt=(ms:number)=>travelProgress(ms-turnMs,crossingMs);
+   const count=Math.max(32,16*route.length);
+   const offsets=new Set(Array.from({length:count+1},(_,i)=>i/count));
+   for(const bend of bends){
+    let lo=0,hi=1;for(let i=0;i<22;i++){const mid=(lo+hi)/2;if(progressAt(mid*duration)<bend)lo=mid;else hi=mid;}
+    offsets.add(hi);
+   }
+   const oldFacing=previous?.stage.actors[id]?.facing??a.facing;
+   const frames=[...offsets].sort((a,b)=>a-b).map(t=>{
+    const mark=sample(progressAt(t*duration));
+    const x=(mark.x-to.x)*width/100,y=(mark.y-to.y)*height/100,ratio=mark.scale/to.scale;
+    const facing=t*duration<turnMs*.5?oldFacing:Math.sign(mark.dx)||a.facing;
+    return {t,x,y,ratio,facing,depth:mark.depth,light:set.atmosphere?.windowLight?windowExposure(set.atmosphere.windowLight,mark):undefined};
    });
-   const anim=actor.animate(steps.map(({t,back})=>({offset:t,
-    transform:`translate(${dx*back}px,${dy*back}px) scale(${1+back*(from.scale/to.scale-1)})`,
-    zIndex:String(Math.round(to.depth+back*(from.depth-to.depth)))})),{duration,easing:'linear'});
+   const anim=actor.animate(frames.map(({t,x,y,ratio,depth,light,facing})=>({offset:t,...(light!==undefined?{'--actor-sun':String(light),'--sun-side':String((set.atmosphere?.windowLight?.side==='left'?1:-1)*facing)}:{}),
+    transform:`translate(${x}px,${y}px) scale(${ratio})`,zIndex:String(Math.round(depth))})),{duration,easing:'linear'});
+   if(set.navigation){
+    capture.push(()=>{
+     const elapsed=Number(anim.currentTime);
+     if(!Number.isFinite(elapsed)||elapsed>=duration)return;
+     const mark=sample(progressAt(elapsed));
+     interrupted.current[id]={mark,via:route[mark.segment+1]};
+    });
+    const facing=actor.querySelector<HTMLElement>('.story-facing');
+    if(facing?.animate){
+     const keys=frames.map(({t,facing})=>({offset:t,easing:'steps(1,end)',transform:'scaleX('+facing+')'}));
+     jobs.push(facing.animate(keys,{duration,easing:'linear'}));
+    }
+   }
    // Follow the same walk clock at the same world positions, including scale and
    // camera bounds at the edges. A fast next tap cancels both animations.
    if(state.stage.camera?.shot==='track'&&state.stage.camera.actor===id&&el.parentElement?.animate){
     const box=actorBounds(actor,'medium'),width=el.clientWidth,height=el.clientHeight;
     const cx=to.x*width/100,feet=to.y*height/100;
-    const keys=steps.map(({t,back})=>{
-     const ratio=1+back*(from.scale/to.scale-1);
-     const sample={x:cx+dx*back+(box.x-cx)*ratio,y:feet+dy*back+(box.y-feet)*ratio,width:box.width*ratio,height:box.height*ratio};
+    const keys=frames.map(({t,x,y,ratio})=>{
+     const sample={x:cx+x+(box.x-cx)*ratio,y:feet+y+(box.y-feet)*ratio,width:box.width*ratio,height:box.height*ratio};
      const f=fitStageWindow(el,sample,1.65);
      return {offset:t,transform:`translate(${f.x}px,${f.y}px) scale(${f.scale})`};
     });
     jobs.push(el.parentElement.animate(keys,{duration,easing:'linear'}));
    }
-   jobs.push(anim);active[id]={kind:'walk',pace:'brisk',direction:dx>0?'left':'right',paused:false,travel:{animation:anim,distanceMs,duration}};
+   jobs.push(anim);active[id]={kind:'walk',pace:'brisk',direction:to.x<from.x?'left':'right',paused:false,travel:{animation:anim,distanceMs,duration,...(set.navigation?{heading:(p:number)=>sample(p),turnMs,progressAt}:{})}};
    anim.onfinish=()=>setWalking(old=>{const next={...old};delete next[id];return next;});
   }
-  for(const job of jobs)job.id=MARK_MOTION_ID;
+  for(const job of jobs){
+   job.id=MARK_MOTION_ID;
+   if(inPreview){job.pause();job.currentTime=Math.min(Number(job.effect?.getTiming().duration)||0,clockRef.current??0);}
+  }
   animations.current=jobs;setWalking(active);
-  return ()=>{for(const anim of jobs){anim.onfinish=null;anim.cancel();}animations.current=[];};
+  return ()=>{if(!inPreview)for(const save of capture)save();for(const anim of jobs){anim.onfinish=null;anim.cancel();}animations.current=[];};
  // Preview controls can re-create state snapshots without advancing.
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[world,state.cursor,state.stage.background,set,reduced]);
- useLayoutEffect(()=>{for(const a of animations.current)if(a.playState!=='finished'){if(suspended)a.pause();else a.play();}},[suspended]);
+ },[world,state.cursor,state.stage.background,set,reduced,preview]);
+ useLayoutEffect(()=>{
+  for(const a of animations.current){
+   if(rehearsalMs!==undefined&&set?.navigation){a.pause();a.currentTime=Math.min(Number(a.effect?.getTiming().duration)||0,rehearsalMs);}
+   else if(a.playState!=='finished'){if(suspended)a.pause();else a.play();}
+  }
+ },[suspended,rehearsalMs,set]);
  return walking;
 }
 

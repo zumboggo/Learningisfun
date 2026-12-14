@@ -10,6 +10,8 @@ const flatScenes = [
 export const locationSets = [
   {id:'classroom-morning', name:'Morning classroom'},
   {id:'reading-room', name:'Library reading room'},
+  {id:'library-entrance', name:'Library entrance'},
+  {id:'quiet-classroom', name:'Quiet classroom'},
   {id:'village-street', name:'Village market'},
 ]
 

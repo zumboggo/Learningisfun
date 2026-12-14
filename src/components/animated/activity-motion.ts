@@ -12,7 +12,7 @@ export function useWalkClock(active:boolean){
 }
 export const WALK_PERIOD:Record<string,number>={slow:1800,steady:1400,brisk:1050};
 // The feet and moving set mark share the browser animation's paused clock.
-export type MarkTravel={animation:Animation;distanceMs:number;duration:number}
+export type MarkTravel={animation:Animation;distanceMs:number;duration:number;heading?:(progress:number)=>{dx:number;dy:number};turnMs?:number;progressAt?:(ms:number)=>number}
 export function travelProgress(time:number,duration:number){
  const t=Math.max(0,Math.min(1,time/duration)),ramp=Math.min(.22,220/duration);
  if(t<ramp)return t*t/(2*ramp*(1-ramp));

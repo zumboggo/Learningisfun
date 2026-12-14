@@ -10,4 +10,5 @@
 .excuse-demo .cinema-intro .story-disclaimer h2 {font-family:Georgia,serif;font-weight:500}
 
 .excuse-demo[data-picture-only=true] .story-dialogue:not(.story-choice-dialogue):has(button[data-next])>strong,
-.excuse-demo[data-picture-only=true] .story-dialogue:not(.story-choice-dialogue):has(button[data-next])>p{visibility:hidden}
+.excuse-demo[data-picture-only=true] .story-dialogue:not(.story-choice-dialogue):has(button[data-next])>p,
+.excuse-demo[data-picture-only=true] .cinema-choice-context{visibility:hidden}

@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "purpose": "concealment",
+  "sourceBeats": 13,
+  "events": 4,
+  "generatedDirections": 19,
+  "correctedBeats": 2,
+  "turningPoint": {
+    "line": 25,
+    "text": "I wrote it six times. I still can't go over there.",
+    "intent": "admission",
+    "basis": "dialogue"
+  },
+  "decisions": [
+    {
+      "line": 9,
+      "text": "This one's full.",
+      "actor": "Kevin",
+      "partner": "Mei",
+      "intent": "conceal",
+      "basis": "author event",
+      "reason": "Look at the evidence before trying to look innocent.",
+      "cues": [
+        "object notebook pickup Kevin",
+        "look Kevin at notebook",
+        "# acting Kevin feign-innocence subtle",
+        "# acting Mei polite-disbelief subtle"
+      ]
+    },
+    {
+      "line": 11,
+      "text": "Especially the back.",
+      "actor": "Kevin",
+      "partner": "Mei",
+      "intent": "conceal",
+      "basis": "author event",
+      "reason": "Look at the evidence before trying to look innocent.",
+      "cues": [
+        "object notebook closed",
+        "look Kevin at notebook",
+        "# acting Kevin feign-innocence subtle",
+        "# acting Mei polite-disbelief subtle"
+      ]
+    },
+    {
+      "line": 12,
+      "text": "You only ever write on the front.",
+      "actor": "Mei",
+      "partner": "Kevin",
+      "intent": "notice",
+      "basis": "author event",
+      "reason": "Stay with the person who first registers the evidence.",
+      "cues": [
+        "camera medium Mei over 0.5",
+        "look Mei at notebook",
+        "# acting Mei sudden-realization subtle",
+        "# acting Kevin deadpan subtle"
+      ]
+    },
+    {
+      "line": 25,
+      "text": "I wrote it six times. I still can't go over there.",
+      "actor": "Kevin",
+      "partner": "Mei",
+      "intent": "admission",
+      "basis": "dialogue",
+      "reason": "Let the admission land before the listener answers.",
+      "cues": [
+        "look Kevin down",
+        "# acting Kevin recover-composure",
+        "# acting Mei lean-in subtle"
+      ]
+    },
+    {
+      "line": 28,
+      "text": "Then leave it here. I'll save the seats.",
+      "actor": "Kevin",
+      "partner": "Mei",
+      "intent": "acceptance",
+      "basis": "author event",
+      "reason": "Resolve the exchange in a held pose.",
+      "cues": [
+        "object notebook return",
+        "look Kevin Mei",
+        "# acting Kevin reluctant-agreement subtle",
+        "# acting Mei recover-composure subtle"
+      ]
+    }
+  ],
+  "corrections": [
+    {
+      "line": 12,
+      "before": [
+        "camera medium Mei over 0.5",
+        "look Mei at notebook",
+        "# acting Mei sudden-realization subtle",
+        "# acting Kevin deadpan subtle"
+      ],
+      "after": [
+        "camera medium Mei over 0.45",
+        "look Mei at notebook",
+        "# acting Mei polite-disbelief subtle"
+      ]
+    },
+    {
+      "line": 25,
+      "before": [
+        "look Kevin down",
+        "# acting Kevin recover-composure",
+        "# acting Mei lean-in subtle"
+      ],
+      "after": [
+        "camera two Kevin Mei over 0.75",
+        "look Kevin down",
+        "# acting Kevin recover-composure",
+        "# acting Mei lean-in subtle"
+      ]
+    }
+  ],
+  "warnings": []
+}

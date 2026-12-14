@@ -1,0 +1,164 @@
+{
+  "format": 2,
+  "title": "The Spare Page",
+  "description": "Mei asks for a sheet of paper. Kevin has an excellent reason for saying no.",
+  "notice": "An original story in three editions. Each edition uses the same dialogue and decisions.",
+  "profile": "standalone",
+  "assessmentMode": "none",
+  "quiz": [],
+  "script": "story 2\nlabel blank\nscene library\nshow Kevin neutral at writer\nrest Kevin seated\nshow Mei neutral at reader\ncamera wide cut\nMei: Got a spare page?\nKevin: This one's full.\nMei: Even the back?\nKevin: Especially the back.\nMei: You only ever write on the front.\nchoice excuse\noption cover \"Try a new excuse.\" -> excuse\noption read \"Read the first word.\" -> read\nlabel excuse\nKevin: The back is where I keep my mistakes.\nMei: Must be quite an interesting page.\ngoto turn\nlabel read\nKevin: “Hi.”\nMei: Good start.\ngoto turn\nlabel turn\nKevin: I wrote it six times. I still can't go over there.\nMei: The new boy?\nKevin: “Want to sit with us?” It sounds easy when I read it.\nMei: Then leave it here. I'll save the seats.\nend\n",
+  "assets": {
+    "backgrounds": {
+      "library": {
+        "name": "The reading room",
+        "src": "stories/animated/sets/reading-room/room.webp",
+        "stage": {
+          "marks": {
+            "bookshelf": {
+              "x": 50,
+              "y": 66,
+              "scale": 0.48,
+              "depth": 24
+            },
+            "window": {
+              "x": 85,
+              "y": 67,
+              "scale": 0.51,
+              "depth": 26
+            },
+            "reading_table": {
+              "x": 66,
+              "y": 90,
+              "scale": 0.82,
+              "depth": 52
+            },
+            "room_center": {
+              "x": 39,
+              "y": 83,
+              "scale": 0.72,
+              "depth": 45
+            },
+            "foreground_left": {
+              "x": 15,
+              "y": 102,
+              "scale": 1.02,
+              "depth": 82
+            },
+            "reader": {
+              "x": 66,
+              "y": 84,
+              "scale": 0.8,
+              "depth": 52
+            },
+            "table_end": {
+              "x": 53,
+              "y": 94,
+              "scale": 0.8,
+              "depth": 59
+            },
+            "writer": {
+              "x": 55,
+              "y": 86.5,
+              "scale": 0.8,
+              "depth": 51
+            },
+            "aisle": {
+              "x": 14,
+              "y": 76,
+              "scale": 0.61,
+              "depth": 38
+            },
+            "ceiling": {
+              "x": 50,
+              "y": 9,
+              "scale": 0.48,
+              "depth": 15
+            }
+          },
+          "layers": [
+            {
+              "id": "reading_table",
+              "src": "stories/animated/sets/reading-room/reading-table.webp",
+              "x": 50,
+              "y": 63,
+              "width": 37,
+              "height": 35,
+              "depth": 62
+            },
+            {
+              "id": "reading_lamp",
+              "src": "stories/animated/sets/reading-room/lamp-books.webp",
+              "x": 76,
+              "y": 48,
+              "width": 9,
+              "height": 17.5,
+              "depth": 64
+            }
+          ],
+          "objects": {
+            "notebook": {
+              "kind": "notebook",
+              "mark": "writer",
+              "x": 54,
+              "y": 66,
+              "depth": 66,
+              "state": "open",
+              "surface": {
+                "angle": -5
+              }
+            }
+          }
+        }
+      }
+    },
+    "characters": {
+      "Kevin": {
+        "name": "Kevin",
+        "version": 3,
+        "rig": {
+          "version": 2,
+          "preset": "cartoon-v1",
+          "style": "manga",
+          "finish": "polished",
+          "palette": {
+            "skin": "#dca678",
+            "hair": "#222321",
+            "shirt": "#f5f1e8",
+            "trim": "#bd3543"
+          },
+          "appearance": {
+            "age": "teen",
+            "hair": "tousled",
+            "glasses": "none",
+            "outfit": "uniform",
+            "face": "kevin"
+          }
+        },
+        "expressions": {}
+      },
+      "Mei": {
+        "name": "Mei",
+        "version": 6,
+        "rig": {
+          "version": 2,
+          "preset": "cartoon-v1",
+          "style": "manga",
+          "finish": "polished",
+          "palette": {
+            "skin": "#efc6a3",
+            "hair": "#292b31",
+            "shirt": "#bb3d46"
+          },
+          "appearance": {
+            "age": "teen",
+            "hair": "long",
+            "glasses": "none",
+            "outfit": "uniform",
+            "face": "round"
+          }
+        },
+        "expressions": {}
+      }
+    }
+  }
+}

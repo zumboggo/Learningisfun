@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useState, type CSSProperties} from 'react';
 import StoryPlayer, {type StoryProgress} from '@/components/animated/StoryPlayer';
-import {comparisonScript, loadExcusePackage, type Edition} from '@/components/animated/perfect-excuse.mjs';
+import {comparisonScript, loadExcusePackage, offlineEditionPath, type Edition} from '@/components/animated/perfect-excuse.mjs';
 import {replayStory, validatePackage, type StoryPackage} from '../../functions/learning-content/src/story-engine.js';
 import './perfect-excuse.css';
 
@@ -19,12 +19,18 @@ function readBookmark(pack: StoryPackage, saveKey: string) {
 
 export function ExcusePlayer({pack, downloadUrl, edition = 'perfect-excuse'}: {pack: StoryPackage; downloadUrl?: string; edition?:Edition}) {
   const reference = edition === 'perfect-excuse';
-  const saveKey = reference ? 'lif-supporting-documents-v1' : 'lif-the-emergency-v1';
+  const saveKey = reference ? 'lif-supporting-documents-v1' : 'lif-'+edition+'-v1';
   const [cut, setCut] = useState<Cut>(() => {
     try {return reference && localStorage.getItem(saveKey+'-cut') === 'plain' ? 'plain' : 'staged';}
     catch {return 'staged';}
   });
-  const [pictureOnly, setPictureOnly] = useState(false);
+  const [pictureOnly, setPictureOnly] = useState(() => {
+    try {return localStorage.getItem(saveKey+'-picture-only') === 'true';} catch {return false;}
+  });
+  function showPictures(value: boolean) {
+    setPictureOnly(value);
+    try {localStorage.setItem(saveKey+'-picture-only', String(value));} catch { /* Session setting still applies. */ }
+  }
   const [session, setSession] = useState(0);
   const [bookmark, setBookmark] = useState(() => readBookmark(pack, saveKey));
   const version = useMemo(() => {
@@ -51,7 +57,7 @@ export function ExcusePlayer({pack, downloadUrl, edition = 'perfect-excuse'}: {p
     {reference && <><p>{cut === 'staged' ? 'Watching the directed cut.' : 'Watching the unstaged read-through.'} Both cuts use the same dialogue and choices.</p>
     <button onClick={switchCut}>{cut === 'staged' ? 'Compare unstaged version' : 'Watch directed version'}</button></>}
     <button onClick={() => {setInitial(undefined); restart();}}>Restart from the beginning</button>
-    <label><input type="checkbox" checked={pictureOnly} onChange={e=>setPictureOnly(e.target.checked)}/> Picture only during dialogue</label>
+    <label><input type="checkbox" checked={pictureOnly} onChange={e=>showPictures(e.target.checked)}/> Picture only during dialogue and narration</label>
     {downloadUrl && <a href={downloadUrl} download={pack.title+'.html'}>Save offline edition</a>}
   </div>;
   return <main className="excuse-demo" data-picture-only={pictureOnly} style={{'--excuse-room': `url("${Object.values(pack.assets.backgrounds)[0].src}")`} as CSSProperties}>
@@ -80,5 +86,5 @@ export default function PerfectExcusePage({edition = 'perfect-excuse'}:{edition?
     return () => {active = false;};
   }, [edition]);
   if (!pack) return <main className="p-6" role="status">{error || 'Opening episode…'}</main>;
-  return <ExcusePlayer key={edition} edition={edition} pack={pack} downloadUrl={import.meta.env.PROD ? import.meta.env.BASE_URL+'stories/animated/'+edition+'/offline.html' : undefined}/>;
+  return <ExcusePlayer key={edition} edition={edition} pack={pack} downloadUrl={import.meta.env.PROD ? import.meta.env.BASE_URL+offlineEditionPath(edition) : undefined}/>;
 }

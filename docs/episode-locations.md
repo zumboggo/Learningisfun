@@ -29,3 +29,30 @@ node scripts/export-perfect-excuse.mjs "/tmp/Supporting Documents offline.html"
 The offline edition embeds the same StoryPlayer, cast, scenery and script in one document. Opening it from disk does not require an account or a server. The production build makes it available for download from the episode menu. This demonstration has no classroom assignment, assessment or student reporting.
 
 The reading room includes a reader's chair, the table end, a writer's seat and an aisle entrance. The ceiling mark is a gaze target. Its book, pencil and notebook can be staged independently. For the library exchange, seat the giver at `reader`, approach the `table_end` and use a fitted two-shot through shared contact. At `writer` verify that the tabletop, wrist, page and inscription are all readable in the insert.
+
+## Navigable locations and turnarounds
+
+The library entrance provides a hinged leaf, a threshold, inside and outside marks, two exchange marks and parallel courtesy lanes. Its empty library painting was generated for this production with the built-in image generator on December 15, 2026. Both leaf faces reuse the original morning-classroom painted door. The quiet classroom reuses the approved room, corridor and desk artwork. Its second desk and empty chair give the reader a visible destination for the reconciliation.
+
+In a new set, list bidirectional pairs of mark IDs in `stage.navigation.links`. Optional `obstacles` are rectangular floor footprints in stage percentages. A link crossing a footprint fails validation. Optional `gates` name a `from` mark, a `to` mark and a door `object`. A closed gate keeps the actor at the current mark and emits a `blocked-walk` cue. Routing favours the shorter walk and adds a cost to lanes occupied by another actor. It cannot choreograph two bodies passing simultaneously in a narrow single lane. Stage that exchange with distinct waiting positions.
+
+`walk Actor to destination` uses the selected route, a brief turn before stepping, and perspective-adjusted stride, size and layer depth. Track shots follow the same path. `orient Actor rear-three-quarter` and `orient Actor back` select a rear drawing on the benchmark cartoon rigs. Walk direction establishes screen facing. The existing `move Actor turn` reverses it. Kevin and Mei reuse their approved palette and proportions with new crown, nape, shirt-back and trouser-pocket drawings. Other established classroom identities use a palette-derived fallback. Unsupported rigs retain the available front or three-quarter artwork. Demanding held-object work uses its calibrated frontal arm sockets.
+
+For another character, first compare the front, profile and rear silhouettes together at a medium shot. Preserve skull height, shoulder width, hair length, outfit and planted ankles; check both travel directions against the same floor marks. Use the existing shirt and skin palette, then approve the side of the ear, nape, collar and back seam in a short walk. A single vector recipe serves both directions.
+
+A set can specify `stage.atmosphere.lighting` and up to three normalized ambient bounds with `recipe`, `x`, `y`, `width` and `height` (percentages in painting space). Supported recipes are window light, rain on a pane and steam. Choose presets with the exported `LIGHTING_PRESETS` in `stage-world.js`. For a story change, use e.g. `lighting rainy-afternoon`; `lighting location` restores its set default. Ambient loops pause outside the visible stage and during hidden tabs, reader pause and choices. Reduced motion keeps the still lighting. These surface effects preserve the original illustrated highlights and use no frame-by-frame JavaScript particle loop.
+
+### Background performers and window pools
+
+Two small background performers can share the set without occupying a cast slot. Each performer has an independent pose and its own illustrated prop. A seated reader turns a page, a seated writer moves a pencil across a clipboard, and a standing figure glances aside. Author them in `stage.atmosphere.extras`. The coordinates locate the feet in stage percentages. The named palette supplies neutral uniform colors. For example:
+
+```json
+{
+  "id": "quiet_reader", "activity": "read", "palette": "sage",
+  "x": 29, "y": 76, "scale": 0.37, "depth": 25, "facing": 1
+}
+```
+
+The allowed activities are `read`, `write`, and `wait`. Allowed palettes are `sage`, `slate`, and `ochre`. Keep the figure small (scale 0.15–0.65) and check it against occluding art at the chosen depth. Phone viewports up to 520 px show only the first performer. A paused, hidden or offscreen stage stops the independent motions. Reduced motion holds the figures still. Rehearsal samples the same stroke or page angle when the playhead returns to a given time.
+
+A set can add a feathered light footprint with `"windowLight":{"x":9,"y":54,"width":57,"height":50,"side":"left"}` inside `stage.atmosphere`. The shoe position samples the footprint while walking. Its intensity shifts the lit side of the garment and the direction and strength of the floor shadow. The library entrance and quiet classroom opt in to this effect. Candlelight uses a local pool, sunset uses low side light and overcast market uses a diffuse sky field. The source painting still determines the interior architecture and painted highlights.

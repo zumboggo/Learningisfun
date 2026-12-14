@@ -15,6 +15,7 @@ const SceneBeatsPage = lazy(() => import('@/pages/SceneBeatsPage'));
 const CastGalleryPage = lazy(() => import('@/pages/CastGalleryPage'));
 const ActingAnglesPage=lazy(()=>import('./pages/ActingAnglesPage'));
 const PerformanceStudioPage = lazy(() => import('@/pages/PerformanceStudioPage'));
+const DirectingComparisonPage = lazy(() => import('@/pages/DirectingComparisonPage'));
 const CompareDocumentsPage = lazy(() => import('@/pages/CompareDocumentsPage'));
 const AnimationLabPage = lazy(() => import('@/pages/AnimationLabPage'));
 const PerfectExcusePage = lazy(() => import('./pages/PerfectExcusePage'));
@@ -152,6 +153,9 @@ export default function App() {
           <Route path="/game/animation-lab" element={<Suspense fallback={<p>Loading animation comparison…</p>}><AnimationLabPage/></Suspense>} />
           <Route path="/game/performance-studio" element={<Suspense fallback={<p>Opening rehearsal…</p>}><PerformanceStudioPage/></Suspense>} />
           <Route path="/game/supporting-documents-comparison" element={<Suspense fallback={<p>Opening comparison…</p>}><CompareDocumentsPage/></Suspense>} />
+          <Route path="/game/after-you" element={<Suspense fallback={<p>Opening After You…</p>}><PerfectExcusePage key="after-you" edition="after-you"/></Suspense>} />
+          <Route path="/game/the-empty-chair" element={<Suspense fallback={<p>Opening The Empty Chair…</p>}><PerfectExcusePage key="empty-chair" edition="empty-chair"/></Suspense>} />
+          <Route path="/game/directing-comparison" element={<Suspense fallback={<p>Opening the directing comparison…</p>}><DirectingComparisonPage/></Suspense>} />
           <Route path="/game/the-emergency" element={<Suspense fallback={<p>Opening The Emergency…</p>}><PerfectExcusePage key="emergency" edition="the-emergency"/></Suspense>} />
           <Route path="/game/perfect-excuse" element={<Suspense fallback={<p>Opening Supporting Documents…</p>}><PerfectExcusePage/></Suspense>} />
           <Route path="/game/acting-demo" element={<Suspense fallback={<p>Loading Kevin…</p>}><ActingDemoPage/></Suspense>} />

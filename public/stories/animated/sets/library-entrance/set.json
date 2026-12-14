@@ -1,0 +1,252 @@
+{
+  "name": "Library entrance",
+  "src": "stories/animated/sets/library-entrance/room.webp",
+  "stage": {
+    "marks": {
+      "left_approach": {
+        "x": 14,
+        "y": 91,
+        "scale": 0.81,
+        "depth": 73
+      },
+      "right_approach": {
+        "x": 86,
+        "y": 91,
+        "scale": 0.81,
+        "depth": 73
+      },
+      "left_jamb": {
+        "x": 34,
+        "y": 78,
+        "scale": 0.6,
+        "depth": 55
+      },
+      "right_jamb": {
+        "x": 61,
+        "y": 78,
+        "scale": 0.6,
+        "depth": 55
+      },
+      "handle": {
+        "x": 46.4,
+        "y": 77,
+        "scale": 0.55,
+        "depth": 55
+      },
+      "threshold": {
+        "x": 42,
+        "y": 69,
+        "scale": 0.47,
+        "depth": 30
+      },
+      "inside": {
+        "x": 42,
+        "y": 61,
+        "scale": 0.33,
+        "depth": 9
+      },
+      "left_aside": {
+        "x": 32,
+        "y": 90,
+        "scale": 0.79,
+        "depth": 70
+      },
+      "right_aside": {
+        "x": 70,
+        "y": 90,
+        "scale": 0.79,
+        "depth": 70
+      },
+      "left_exchange": {
+        "x": 44,
+        "y": 84,
+        "scale": 0.68,
+        "depth": 62
+      },
+      "right_exchange": {
+        "x": 55,
+        "y": 84,
+        "scale": 0.68,
+        "depth": 63
+      },
+      "courtesy_near": {
+        "x": 39,
+        "y": 88,
+        "scale": 0.755,
+        "depth": 68
+      },
+      "courtesy_far": {
+        "x": 45,
+        "y": 80,
+        "scale": 0.62,
+        "depth": 57
+      }
+    },
+    "objects": {
+      "door": {
+        "kind": "door",
+        "mark": "handle",
+        "x": 48.2,
+        "y": 46.5,
+        "depth": 22
+      },
+      "stack": {
+        "kind": "book-stack",
+        "mark": "left_approach",
+        "x": 15,
+        "y": 54,
+        "depth": 75
+      },
+      "atlas": {
+        "kind": "book",
+        "mark": "left_approach",
+        "x": 16,
+        "y": 52,
+        "depth": 76,
+        "on": "stack"
+      }
+    },
+    "layers": [
+      {
+        "id": "fixed_leaf",
+        "src": "stories/animated/sets/classroom-morning/door.webp",
+        "x": 50.25,
+        "y": 21.9,
+        "width": 17.55,
+        "height": 46.55,
+        "depth": 22
+      },
+      {
+        "id": "door_leaf",
+        "src": "stories/animated/sets/classroom-morning/door.webp",
+        "x": 32.7,
+        "y": 21.9,
+        "width": 17.55,
+        "height": 46.55,
+        "depth": 23,
+        "mirror": true,
+        "hinge": "left",
+        "when": {
+          "object": "door",
+          "state": "closed"
+        }
+      }
+    ],
+    "navigation": {
+      "links": [
+        [
+          "left_approach",
+          "left_aside"
+        ],
+        [
+          "left_aside",
+          "left_exchange"
+        ],
+        [
+          "left_aside",
+          "left_jamb"
+        ],
+        [
+          "left_jamb",
+          "handle"
+        ],
+        [
+          "left_jamb",
+          "threshold"
+        ],
+        [
+          "handle",
+          "threshold"
+        ],
+        [
+          "threshold",
+          "inside"
+        ],
+        [
+          "handle",
+          "left_exchange"
+        ],
+        [
+          "left_exchange",
+          "right_exchange"
+        ],
+        [
+          "right_exchange",
+          "handle"
+        ],
+        [
+          "right_jamb",
+          "right_exchange"
+        ],
+        [
+          "right_jamb",
+          "right_aside"
+        ],
+        [
+          "right_aside",
+          "right_exchange"
+        ],
+        [
+          "right_approach",
+          "right_aside"
+        ],
+        [
+          "left_exchange",
+          "courtesy_near"
+        ],
+        [
+          "right_exchange",
+          "courtesy_far"
+        ],
+        [
+          "courtesy_near",
+          "left_aside"
+        ],
+        [
+          "courtesy_far",
+          "handle"
+        ]
+      ],
+      "obstacles": [
+        {
+          "x": 4,
+          "y": 55,
+          "width": 23,
+          "height": 14
+        },
+        {
+          "x": 50.7,
+          "y": 65,
+          "width": 17,
+          "height": 4
+        }
+      ],
+      "gates": [
+        {
+          "from": "threshold",
+          "to": "inside",
+          "object": "door"
+        }
+      ]
+    },
+    "atmosphere": {
+      "lighting": "quiet-library",
+      "ambient": [
+        {
+          "recipe": "window-light",
+          "x": 2,
+          "y": 16,
+          "width": 35,
+          "height": 79
+        }
+      ],
+      "windowLight": {
+        "x": 9,
+        "y": 54,
+        "width": 57,
+        "height": 50,
+        "side": "left"
+      }
+    }
+  }
+}

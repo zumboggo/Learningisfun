@@ -1,9 +1,23 @@
 // Native-rig coordinates, independent of React, viewport size and camera framing.
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const ease=(a,b,t)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u);};
-export const CONTACT_MS={offer:1220,withdraw:760,give:2080,write:1740,turn:850};
+export const CONTACT_MS={offer:1220,withdraw:760,give:2080,write:1740,turn:850,pickup:2000,place:2000,return:2000,tuck:2150,examine:1850,slide:2400,operate:2100,catch:1570,unfold:1080,fold:940};
 export function contactPhase(action,elapsed,extended=false){
  const t=clamp(elapsed/CONTACT_MS[action],0,1);
+ if(action==='pickup'){
+  return {reach:ease(.06,.39,t)-ease(.49,.93,t),attached:t>=.44,phase:t<.06?'prepare':t<.39?'reach':t<.49?'grip':t<.93?'lift':'held'};
+ }
+ if(['place','return','tuck'].includes(action)){
+  return {reach:ease(.06,.57,t)-ease(.70,.98,t),attached:t<.65,phase:t<.06?'prepare':t<.57?'lower':t<.70?'release':t<.98?'withdraw':'placed'};
+ }
+ if(action==='slide'||action==='operate'){
+  return {reach:ease(.02,.28,t)-ease(.78,.99,t),travel:ease(.32,.76,t),attached:t>=.28&&t<=.78,
+   phase:t<.28?'reach':t<.32?'touch':t<.76?(action==='slide'?'slide':'swing'):t<.78?'release':'withdraw'};
+ }
+ if(action==='examine')return {inspection:ease(.05,.38,t)-ease(.70,.98,t),phase:t<.38?'raise':t<.7?'examine':'lower'};
+ if(action==='catch')return {travel:ease(.08,.54,t),reach:ease(.09,.5,t)-ease(.59,.97,t),attached:t>=.54,
+  phase:t<.08?'slip':t<.54?'fall':t<.59?'catch':t<.97?'recover':'held'};
+ if(action==='unfold'||action==='fold')return {travel:action==='unfold'?ease(.14,.85,t):1-ease(.12,.86,t),phase:t>=1?'settled':action};
  if(action==='turn')return {turn:ease(.05,.93,t),phase:t>=1?'settled':'page-turn'};
  if(action==='write')return {write:ease(.12,.95,t),phase:t>=1?'settled':'writing'};
  if(action==='withdraw'){
@@ -37,6 +51,10 @@ export function activeContactCue(cues,objects){
   if(c.type!=='object'||!Object.hasOwn(CONTACT_MS,c.action))return false;
   const o=objects?.[c.object];
   if(!o)return false;
+  if(c.action==='fold'||c.action==='unfold')return o.holder===c.actor&&o.state===(c.action==='unfold'?'open':'closed');
+  if(['pickup','examine','catch'].includes(c.action))return o.holder===c.actor;
+  if(['place','return','slide','tuck'].includes(c.action))return !o.holder&&o.mark===c.toMark;
+  if(c.action==='operate')return o.state===c.value;
   if(c.action==='turn')return o.holder===c.actor&&o.state==='open'&&!o.inscription;
   if(c.action==='write')return o.holder===c.actor&&o.poised&&o.inscription===c.text;
   if(c.action==='give')return o.holder===c.to&&!o.offeredTo;

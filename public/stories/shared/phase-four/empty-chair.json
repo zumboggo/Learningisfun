@@ -1,0 +1,582 @@
+{
+  "format": 2,
+  "title": "The Empty Chair",
+  "description": "A square of paper is waiting where a friend usually sits.",
+  "notice": "An original classroom story about Kevin, Mei and a sentence that nearly fitted on the page.",
+  "profile": "standalone",
+  "assessmentMode": "none",
+  "quiz": [],
+  "script": "story 2\nlabel yesterday\nscene yesterday\nshow Kevin worried at note_reader\nshow Mei determined at friend_desk\nrest Kevin seated\nrest Mei seated\ncamera two Kevin Mei cut\nI: Yesterday, there were two “verys” in Grandpa's sentence. “The sea was very, very blue.” Mei crossed one out of our caption.\nlook Mei Kevin\nMei: It's one letter over the edge, even if I write small.\nlook Kevin Mei\nKevin: He says it twice.\nlook Mei down\n# acting Mei restrained-frustration subtle\nMei: I know what he said. I measured the box.\nrest Kevin relaxed\nwalk Kevin to room_center\nlook Kevin away\n# acting Kevin instant-regret subtle\nKevin: Fine. Put your name on it, then.\nlabel morning\nscene classroom\nobject door open\nambience none\nshow Kevin neutral at doorway\nlook Kevin at friend_desk\ncamera wide cut\nI: This morning I'm early enough to give her a better answer. Her chair is empty.\nwalk Kevin to note_reader\nlook Kevin at note\ncamera track Kevin over 1.4\nI: There's a square of paper at my desk. Mei folds an extra corner over, so you can get a nail under it.\nrest Kevin seated\nobject note pickup Kevin\n# acting Kevin growing-suspicion subtle\nI: My thumbnail fits.\nobject note open\nobject note examine\ncamera medium Kevin over 1.1\nI: “Keep both verys. I'll make a bigger box. M.”\nobject note closed\nlook Kevin away\n# acting Kevin recover-composure subtle\nI: I fold it on the old line.\nlook Kevin at friend_desk\ncamera wide over 1.6\nI: The clock moves one minute.\nobject note open\nlook Kevin down\n# acting Kevin quiet-disappointment subtle\nI: Under the M she started another word. There's only the dent from her pencil.\nobject notebook open\nobject note tuck notebook\ncamera insert notebook over 0.8\nI: I slip the square into our interview notebook, on the page where Grandpa stops to think.\nrest Kevin relaxed\nlook Kevin at friend_desk\ncamera wide cut\nobject chair slide Kevin to beside_friend\nI: Yesterday I pulled my chair a long way over. One of the legs catches on the same floor tile coming back.\nwalk Kevin to beside_friend\nrest Kevin seated\nlook Kevin at friend_desk\n# acting Kevin reluctant-agreement subtle\nI: There's room for her elbow again.\nend\n",
+  "assets": {
+    "backgrounds": {
+      "classroom": {
+        "name": "The quiet classroom",
+        "src": "stories/animated/sets/classroom-morning/room.webp",
+        "stage": {
+          "marks": {
+            "doorway": {
+              "x": 78.6,
+              "y": 52,
+              "scale": 0.27,
+              "depth": 12
+            },
+            "student_desk_left": {
+              "x": 34,
+              "y": 94,
+              "scale": 0.83,
+              "depth": 53
+            },
+            "teacher_desk": {
+              "x": 29.2,
+              "y": 53.5,
+              "scale": 0.29,
+              "depth": 18
+            },
+            "window": {
+              "x": 15,
+              "y": 62,
+              "scale": 0.43,
+              "depth": 28
+            },
+            "bookshelf": {
+              "x": 92,
+              "y": 60,
+              "scale": 0.39,
+              "depth": 25
+            },
+            "room_center": {
+              "x": 64,
+              "y": 84,
+              "scale": 0.71,
+              "depth": 47
+            },
+            "foreground_left": {
+              "x": 13,
+              "y": 103,
+              "scale": 1.06,
+              "depth": 84
+            },
+            "desk_side": {
+              "x": 47.8,
+              "y": 91,
+              "scale": 0.8,
+              "depth": 52
+            },
+            "note_reader": {
+              "x": 35.8,
+              "y": 90,
+              "scale": 0.77,
+              "depth": 54
+            },
+            "friend_desk": {
+              "x": 64,
+              "y": 89,
+              "scale": 0.76,
+              "depth": 52
+            },
+            "beside_friend": {
+              "x": 53,
+              "y": 91,
+              "scale": 0.8,
+              "depth": 54
+            },
+            "front_aisle": {
+              "x": 49.5,
+              "y": 102,
+              "scale": 0.94,
+              "depth": 75
+            },
+            "rear_aisle": {
+              "x": 49.5,
+              "y": 73,
+              "scale": 0.57,
+              "depth": 35
+            }
+          },
+          "layers": [
+            {
+              "id": "corridor",
+              "src": "stories/animated/sets/classroom-morning/corridor.webp",
+              "x": 74.16,
+              "y": 22.63,
+              "width": 9.09,
+              "height": 28.69,
+              "depth": 2,
+              "parallax": 0.16
+            },
+            {
+              "id": "door_leaf",
+              "src": "stories/animated/sets/classroom-morning/door.webp",
+              "x": 73.95,
+              "y": 22.1,
+              "width": 9.42,
+              "height": 29.7,
+              "depth": 8,
+              "when": {
+                "object": "door",
+                "state": "closed"
+              },
+              "hinge": "right"
+            },
+            {
+              "id": "writing_desk",
+              "src": "stories/animated/sets/classroom-morning/desk.webp",
+              "x": 18.5,
+              "y": 65.5,
+              "width": 31,
+              "height": 33,
+              "depth": 60
+            },
+            {
+              "id": "friend_chair",
+              "src": "stories/animated/sets/classroom-morning/chair.webp",
+              "x": 59.8,
+              "y": 50.3,
+              "width": 9.5,
+              "height": 37.6,
+              "depth": 48
+            },
+            {
+              "id": "friend_desk",
+              "src": "stories/animated/sets/classroom-morning/desk.webp",
+              "x": 51.5,
+              "y": 65.1,
+              "width": 29,
+              "height": 31.5,
+              "depth": 61
+            }
+          ],
+          "objects": {
+            "note": {
+              "kind": "note",
+              "mark": "note_reader",
+              "x": 36.8,
+              "y": 70.25,
+              "depth": 63,
+              "surface": {
+                "angle": -8
+              },
+              "inscription": "Keep both verys. I'll make a bigger box. M"
+            },
+            "notebook": {
+              "kind": "notebook",
+              "mark": "note_reader",
+              "x": 40.1,
+              "y": 71.2,
+              "depth": 62,
+              "surface": {
+                "angle": 4
+              },
+              "state": "open"
+            },
+            "chair": {
+              "kind": "chair",
+              "mark": "note_reader",
+              "x": 34.3,
+              "y": 60,
+              "depth": 50,
+              "surface": {
+                "angle": 0
+              }
+            },
+            "door": {
+              "kind": "door",
+              "mark": "doorway",
+              "x": 78.6,
+              "y": 51.8,
+              "depth": 8
+            }
+          },
+          "navigation": {
+            "links": [
+              [
+                "doorway",
+                "room_center"
+              ],
+              [
+                "room_center",
+                "rear_aisle"
+              ],
+              [
+                "rear_aisle",
+                "desk_side"
+              ],
+              [
+                "desk_side",
+                "note_reader"
+              ],
+              [
+                "note_reader",
+                "student_desk_left"
+              ],
+              [
+                "desk_side",
+                "front_aisle"
+              ],
+              [
+                "front_aisle",
+                "beside_friend"
+              ],
+              [
+                "beside_friend",
+                "friend_desk"
+              ],
+              [
+                "window",
+                "rear_aisle"
+              ],
+              [
+                "bookshelf",
+                "room_center"
+              ],
+              [
+                "teacher_desk",
+                "window"
+              ],
+              [
+                "front_aisle",
+                "foreground_left"
+              ]
+            ],
+            "obstacles": [
+              {
+                "x": 19,
+                "y": 94.8,
+                "width": 23,
+                "height": 3
+              },
+              {
+                "x": 59,
+                "y": 95,
+                "width": 18,
+                "height": 2
+              }
+            ]
+          },
+          "atmosphere": {
+            "lighting": "morning-classroom",
+            "ambient": [
+              {
+                "recipe": "window-light",
+                "x": 2,
+                "y": 10,
+                "width": 36,
+                "height": 80
+              }
+            ],
+            "windowLight": {
+              "x": 5,
+              "y": 58,
+              "width": 67,
+              "height": 47,
+              "side": "left"
+            }
+          }
+        }
+      },
+      "yesterday": {
+        "name": "The quiet classroom",
+        "src": "stories/animated/sets/classroom-morning/room.webp",
+        "stage": {
+          "marks": {
+            "doorway": {
+              "x": 78.6,
+              "y": 52,
+              "scale": 0.27,
+              "depth": 12
+            },
+            "student_desk_left": {
+              "x": 34,
+              "y": 94,
+              "scale": 0.83,
+              "depth": 53
+            },
+            "teacher_desk": {
+              "x": 29.2,
+              "y": 53.5,
+              "scale": 0.29,
+              "depth": 18
+            },
+            "window": {
+              "x": 15,
+              "y": 62,
+              "scale": 0.43,
+              "depth": 28
+            },
+            "bookshelf": {
+              "x": 92,
+              "y": 60,
+              "scale": 0.39,
+              "depth": 25
+            },
+            "room_center": {
+              "x": 64,
+              "y": 84,
+              "scale": 0.71,
+              "depth": 47
+            },
+            "foreground_left": {
+              "x": 13,
+              "y": 103,
+              "scale": 1.06,
+              "depth": 84
+            },
+            "desk_side": {
+              "x": 47.8,
+              "y": 91,
+              "scale": 0.8,
+              "depth": 52
+            },
+            "note_reader": {
+              "x": 35.8,
+              "y": 90,
+              "scale": 0.77,
+              "depth": 54
+            },
+            "friend_desk": {
+              "x": 64,
+              "y": 89,
+              "scale": 0.76,
+              "depth": 52
+            },
+            "beside_friend": {
+              "x": 53,
+              "y": 91,
+              "scale": 0.8,
+              "depth": 54
+            },
+            "front_aisle": {
+              "x": 49.5,
+              "y": 102,
+              "scale": 0.94,
+              "depth": 75
+            },
+            "rear_aisle": {
+              "x": 49.5,
+              "y": 73,
+              "scale": 0.57,
+              "depth": 35
+            }
+          },
+          "layers": [
+            {
+              "id": "corridor",
+              "src": "stories/animated/sets/classroom-morning/corridor.webp",
+              "x": 74.16,
+              "y": 22.63,
+              "width": 9.09,
+              "height": 28.69,
+              "depth": 2,
+              "parallax": 0.16
+            },
+            {
+              "id": "door_leaf",
+              "src": "stories/animated/sets/classroom-morning/door.webp",
+              "x": 73.95,
+              "y": 22.1,
+              "width": 9.42,
+              "height": 29.7,
+              "depth": 8,
+              "when": {
+                "object": "door",
+                "state": "closed"
+              },
+              "hinge": "right"
+            },
+            {
+              "id": "writing_desk",
+              "src": "stories/animated/sets/classroom-morning/desk.webp",
+              "x": 18.5,
+              "y": 65.5,
+              "width": 31,
+              "height": 33,
+              "depth": 60
+            },
+            {
+              "id": "friend_chair",
+              "src": "stories/animated/sets/classroom-morning/chair.webp",
+              "x": 59.8,
+              "y": 50.3,
+              "width": 9.5,
+              "height": 37.6,
+              "depth": 48
+            },
+            {
+              "id": "friend_desk",
+              "src": "stories/animated/sets/classroom-morning/desk.webp",
+              "x": 51.5,
+              "y": 65.1,
+              "width": 29,
+              "height": 31.5,
+              "depth": 61
+            }
+          ],
+          "objects": {
+            "notebook": {
+              "kind": "notebook",
+              "mark": "note_reader",
+              "x": 40.1,
+              "y": 71.2,
+              "depth": 62,
+              "surface": {
+                "angle": 4
+              },
+              "state": "open"
+            },
+            "chair": {
+              "kind": "chair",
+              "mark": "note_reader",
+              "x": 34.3,
+              "y": 60,
+              "depth": 50,
+              "surface": {
+                "angle": 0
+              }
+            },
+            "door": {
+              "kind": "door",
+              "mark": "doorway",
+              "x": 78.6,
+              "y": 51.8,
+              "depth": 8
+            }
+          },
+          "navigation": {
+            "links": [
+              [
+                "doorway",
+                "room_center"
+              ],
+              [
+                "room_center",
+                "rear_aisle"
+              ],
+              [
+                "rear_aisle",
+                "desk_side"
+              ],
+              [
+                "desk_side",
+                "note_reader"
+              ],
+              [
+                "note_reader",
+                "student_desk_left"
+              ],
+              [
+                "desk_side",
+                "front_aisle"
+              ],
+              [
+                "front_aisle",
+                "beside_friend"
+              ],
+              [
+                "beside_friend",
+                "friend_desk"
+              ],
+              [
+                "window",
+                "rear_aisle"
+              ],
+              [
+                "bookshelf",
+                "room_center"
+              ],
+              [
+                "teacher_desk",
+                "window"
+              ],
+              [
+                "front_aisle",
+                "foreground_left"
+              ]
+            ],
+            "obstacles": [
+              {
+                "x": 19,
+                "y": 94.8,
+                "width": 23,
+                "height": 3
+              },
+              {
+                "x": 59,
+                "y": 95,
+                "width": 18,
+                "height": 2
+              }
+            ]
+          },
+          "atmosphere": {
+            "lighting": "bright-afternoon",
+            "ambient": [
+              {
+                "recipe": "window-light",
+                "x": 2,
+                "y": 10,
+                "width": 36,
+                "height": 80
+              }
+            ],
+            "windowLight": {
+              "x": 5,
+              "y": 58,
+              "width": 67,
+              "height": 47,
+              "side": "left"
+            }
+          }
+        }
+      }
+    },
+    "characters": {
+      "Kevin": {
+        "name": "Kevin",
+        "version": 3,
+        "rig": {
+          "version": 2,
+          "preset": "cartoon-v1",
+          "style": "manga",
+          "finish": "polished",
+          "palette": {
+            "skin": "#dca678",
+            "hair": "#222321",
+            "shirt": "#f5f1e8",
+            "trim": "#bd3543"
+          },
+          "appearance": {
+            "age": "teen",
+            "hair": "tousled",
+            "glasses": "none",
+            "outfit": "uniform",
+            "face": "kevin"
+          }
+        },
+        "expressions": {}
+      },
+      "Mei": {
+        "name": "Mei",
+        "version": 6,
+        "rig": {
+          "version": 2,
+          "preset": "cartoon-v1",
+          "style": "manga",
+          "finish": "polished",
+          "palette": {
+            "skin": "#efc6a3",
+            "hair": "#292b31",
+            "shirt": "#bb3d46"
+          },
+          "appearance": {
+            "age": "teen",
+            "hair": "long",
+            "glasses": "none",
+            "outfit": "uniform",
+            "face": "round"
+          }
+        },
+        "expressions": {}
+      }
+    }
+  }
+}

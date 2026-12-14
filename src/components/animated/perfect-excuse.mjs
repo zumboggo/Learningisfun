@@ -28,6 +28,7 @@ export async function loadLocation(set, {readJson, imageUrl}) {
 }
 
 export async function loadExcusePackage(io, edition = 'perfect-excuse') {
+  if(['after-you','empty-chair'].includes(edition))return loadWorldPackage(io,edition);
   const {title, set, background, description, notice} = editions[edition];
   const [script, room, kevin, mei] = await Promise.all([
     io.readText(root+edition+'/episode.story'), loadLocation(set, io),
@@ -37,4 +38,21 @@ export async function loadExcusePackage(io, edition = 'perfect-excuse') {
     format: 2, title, description, notice, profile: 'standalone', assessmentMode: 'none', quiz: [], script,
     assets: {backgrounds: {[background]: room}, characters: {Kevin: kevin, Mei: mei}},
   };
+}
+
+export async function loadWorldPackage(io,id){
+  const ids=['after-you','empty-chair','directing-basic','directing-automatic','directing-refined'];
+  if(!ids.includes(id))throw Error('Unknown world episode');
+  const pack=await io.readJson('stories/shared/phase-four/'+id+'.json');
+  for(const room of Object.values(pack.assets.backgrounds)){
+    for(const art of [room,...(room.stage?.layers||[])]){
+      if(art.src.startsWith('data:image/webp;base64,'))continue;
+      if(!/^stories\/animated\/sets\/[a-z0-9-]+\/[a-zA-Z0-9_.-]+\.webp$/.test(art.src))throw Error('Invalid episode scenery path');
+      art.src=await io.imageUrl(art.src);
+    }
+  }
+  return pack;
+}
+export function offlineEditionPath(edition){
+ return ['after-you','empty-chair'].includes(edition)?'stories/shared/phase-four/'+edition+'.html':'stories/animated/'+edition+'/offline.html';
 }

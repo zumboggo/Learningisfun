@@ -22,6 +22,18 @@ it('plants the stance foot at constant ground speed with fixed-length connected 
   expect(b.leftFootX-a.leftFootX).toBeCloseTo(-9.6);
  }
 });
+it('keeps each shoe planted while a low surface reach shifts the hips',()=>{
+ for(const side of ['left','right'] as const){
+  const standing=legGeometry(side,0);
+  for(const shift of [-28,19]){
+   const lowered=legGeometry(side,144,0,side==='left'?-1:1,0,shift);
+   expect([lowered.fx,lowered.fy]).toEqual([standing.fx,standing.fy]);
+   expect(lowered.x-standing.x).toBe(shift);
+   expect(Math.hypot(lowered.kx-lowered.x,lowered.ky-lowered.y)).toBeCloseTo(109,6);
+   expect(Math.hypot(lowered.fx-lowered.kx,lowered.fy-lowered.ky)).toBeCloseTo(109,6);
+  }
+ }
+});
 it('keeps a planted ankle reachable even when the requested stance is too wide',()=>{
  const g=legGeometry('left',0,60);
  expect(g.fy).toBe(566);

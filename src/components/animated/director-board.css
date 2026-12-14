@@ -28,3 +28,4 @@
 .director-edit>button:nth-last-child(2){background:#22483c;color:white}
 
 .director-studio-link{display:inline-block;margin:.5rem 1rem;color:#225348;text-decoration:underline}
+.director-plan{margin:.75em 0}.director-plan summary{cursor:pointer}.director-plan label{display:inline-flex;align-items:center;gap:.3em;margin:.5em .75em .5em 0}.director-plan ol{max-height:20rem;overflow:auto;margin:.5em 0}.director-plan pre{white-space:pre-wrap}

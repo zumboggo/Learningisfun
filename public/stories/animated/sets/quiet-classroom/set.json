@@ -1,0 +1,264 @@
+{
+  "name": "The quiet classroom",
+  "src": "stories/animated/sets/classroom-morning/room.webp",
+  "stage": {
+    "marks": {
+      "doorway": {
+        "x": 78.6,
+        "y": 52,
+        "scale": 0.27,
+        "depth": 12
+      },
+      "student_desk_left": {
+        "x": 34,
+        "y": 94,
+        "scale": 0.83,
+        "depth": 53
+      },
+      "teacher_desk": {
+        "x": 29.2,
+        "y": 53.5,
+        "scale": 0.29,
+        "depth": 18
+      },
+      "window": {
+        "x": 15,
+        "y": 62,
+        "scale": 0.43,
+        "depth": 28
+      },
+      "bookshelf": {
+        "x": 92,
+        "y": 60,
+        "scale": 0.39,
+        "depth": 25
+      },
+      "room_center": {
+        "x": 64,
+        "y": 84,
+        "scale": 0.71,
+        "depth": 47
+      },
+      "foreground_left": {
+        "x": 13,
+        "y": 103,
+        "scale": 1.06,
+        "depth": 84
+      },
+      "desk_side": {
+        "x": 47.8,
+        "y": 91,
+        "scale": 0.8,
+        "depth": 52
+      },
+      "note_reader": {
+        "x": 35.8,
+        "y": 90,
+        "scale": 0.77,
+        "depth": 54
+      },
+      "friend_desk": {
+        "x": 64,
+        "y": 89,
+        "scale": 0.76,
+        "depth": 52
+      },
+      "beside_friend": {
+        "x": 53,
+        "y": 91,
+        "scale": 0.8,
+        "depth": 54
+      },
+      "front_aisle": {
+        "x": 49.5,
+        "y": 102,
+        "scale": 0.94,
+        "depth": 75
+      },
+      "rear_aisle": {
+        "x": 49.5,
+        "y": 73,
+        "scale": 0.57,
+        "depth": 35
+      }
+    },
+    "layers": [
+      {
+        "id": "corridor",
+        "src": "stories/animated/sets/classroom-morning/corridor.webp",
+        "x": 74.16,
+        "y": 22.63,
+        "width": 9.09,
+        "height": 28.69,
+        "depth": 2,
+        "parallax": 0.16
+      },
+      {
+        "id": "door_leaf",
+        "src": "stories/animated/sets/classroom-morning/door.webp",
+        "x": 73.95,
+        "y": 22.1,
+        "width": 9.42,
+        "height": 29.7,
+        "depth": 8,
+        "when": {
+          "object": "door",
+          "state": "closed"
+        },
+        "hinge": "right"
+      },
+      {
+        "id": "writing_desk",
+        "src": "stories/animated/sets/classroom-morning/desk.webp",
+        "x": 18.5,
+        "y": 65.5,
+        "width": 31,
+        "height": 33,
+        "depth": 60
+      },
+      {
+        "id": "friend_chair",
+        "src": "stories/animated/sets/classroom-morning/chair.webp",
+        "x": 59.8,
+        "y": 50.3,
+        "width": 9.5,
+        "height": 37.6,
+        "depth": 48
+      },
+      {
+        "id": "friend_desk",
+        "src": "stories/animated/sets/classroom-morning/desk.webp",
+        "x": 51.5,
+        "y": 65.1,
+        "width": 29,
+        "height": 31.5,
+        "depth": 61
+      }
+    ],
+    "objects": {
+      "note": {
+        "kind": "note",
+        "mark": "note_reader",
+        "x": 36.8,
+        "y": 70.25,
+        "depth": 63,
+        "surface": {
+          "angle": -8
+        }
+      },
+      "notebook": {
+        "kind": "notebook",
+        "mark": "note_reader",
+        "x": 40.1,
+        "y": 71.2,
+        "depth": 62,
+        "surface": {
+          "angle": 4
+        },
+        "state": "open"
+      },
+      "chair": {
+        "kind": "chair",
+        "mark": "note_reader",
+        "x": 34.3,
+        "y": 60,
+        "depth": 50,
+        "surface": {
+          "angle": 0
+        }
+      },
+      "door": {
+        "kind": "door",
+        "mark": "doorway",
+        "x": 78.6,
+        "y": 51.8,
+        "depth": 8
+      }
+    },
+    "navigation": {
+      "links": [
+        [
+          "doorway",
+          "room_center"
+        ],
+        [
+          "room_center",
+          "rear_aisle"
+        ],
+        [
+          "rear_aisle",
+          "desk_side"
+        ],
+        [
+          "desk_side",
+          "note_reader"
+        ],
+        [
+          "note_reader",
+          "student_desk_left"
+        ],
+        [
+          "desk_side",
+          "front_aisle"
+        ],
+        [
+          "front_aisle",
+          "beside_friend"
+        ],
+        [
+          "beside_friend",
+          "friend_desk"
+        ],
+        [
+          "window",
+          "rear_aisle"
+        ],
+        [
+          "bookshelf",
+          "room_center"
+        ],
+        [
+          "teacher_desk",
+          "window"
+        ],
+        [
+          "front_aisle",
+          "foreground_left"
+        ]
+      ],
+      "obstacles": [
+        {
+          "x": 19,
+          "y": 94.8,
+          "width": 23,
+          "height": 3
+        },
+        {
+          "x": 59,
+          "y": 95,
+          "width": 18,
+          "height": 2
+        }
+      ]
+    },
+    "atmosphere": {
+      "lighting": "morning-classroom",
+      "ambient": [
+        {
+          "recipe": "window-light",
+          "x": 2,
+          "y": 10,
+          "width": 36,
+          "height": 80
+        }
+      ],
+      "windowLight": {
+        "x": 5,
+        "y": 58,
+        "width": 67,
+        "height": 47,
+        "side": "left"
+      }
+    }
+  }
+}

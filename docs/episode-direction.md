@@ -150,3 +150,16 @@ In the studio, expand **Motion strip** during a transfer and choose **Inspect sa
 The [paired editions of Supporting Documents](https://zumboggo.github.io/Learningisfun/#/game/supporting-documents-comparison) preserve the archive's exact lines and choices. [The Emergency](https://zumboggo.github.io/Learningisfun/#/game/the-emergency) is the library contact and listening benchmark.
 
 Named-mark walks ease into and out of travel. The actor's feet and the tracking shot read the same travel progress, including a paused crossing. Use a steady two-shot or a named track when the movement changes the relationship. A desk or chair can hide the foot plant, so also rehearse the approach in a wide shot.
+
+## Directing a scene from intentions
+
+In the teacher storyboard, open **Direct the dialogue**, choose the lead and the scene purpose, and preview the proposed directions beside their reasons. Apply the proposal to the draft and use the existing staging undo if the performance needs a different approach. The public Performance Studio opens without a draft. Opening it from a draft also enables insertion of a compatible rehearsed beat.
+
+For a script with branches, supply its normal package and a small JSON plan. The event's exact dialogue or source line selects the beat. A named role identifies the performer. An object and an action can request a physical operation on the current set. Without event hints the director recognizes a limited vocabulary of English and Mandarin turns, including admissions and apologies. An explicit event resolves an ambiguous line. The output includes the basic, automatic and reviewed scripts, a count of proposed directions, the turning point, individual reasons and warnings. A spoken line, branch or object state that cannot support a proposed direction is grounds to revisit the plan.
+
+```sh
+npm run episode:direct -- --find 'desk pencil' --limit 6
+npm run episode:direct -- public/stories/shared/phase-four/directing-basic.json --plan stories/animated/living-world/spare-page.plan.json --output spare-page.story
+```
+
+The basic demonstration uses compact cast references. For production direction requiring the full rig inventory, use the normal editable episode package with its character assets. To create a fresh linear scene, supply a plan with a cast in `roles` and an ordered `beats` array of `{actor,text}` entries. The director can select a compatible set from the supplied package and choose separate starting marks. Supply `location`, `positions` and `events` when the scene requires precise blocking. The learner receives ordinary compiled Story 2 instructions. [Editable comparison plan](../stories/animated/living-world/spare-page.plan.json) · [Phase 4 evidence and continuation](episode-phase-four.md)

@@ -34,3 +34,6 @@
 .performance-inspection{border-collapse:collapse;margin:.6rem 0;font-size:.85rem;width:100%}
 .performance-inspection caption{text-align:left;font-weight:600;padding:.45rem 0}
 .performance-inspection td,.performance-inspection th{text-align:left;padding:.35rem .3rem;border-bottom:1px solid #b9c5bd}
+.performance-advanced{border-top:1px solid #bdc9bf;margin-top:1.1rem;padding-top:.8rem}.performance-advanced summary{cursor:pointer;color:#274e48;font-weight:600}.performance-advanced label{margin-top:.7rem}.performance-advanced .performance-ambient{display:flex;align-items:center;gap:.5rem}.performance-ambient input{accent-color:#28554b}
+
+.performance-comparison{margin:1rem 0;max-width:640px;border-top:1px solid #abb7a7;padding-top:.8em}.performance-comparison>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:1em}.performance-comparison p{font-size:.85rem;margin:.35em 0}

@@ -36,6 +36,10 @@ export function sampleRenderBeat(beat, {elapsedMs, settled = false}) {
   const t = settled ? CONTACT_MS[cue.action] : elapsedMs;
   const contact = contactPhase(cue.action, t, cue.extended);
   const item = objects[cue.object];
+  if (['pickup','place','return','tuck','catch'].includes(cue.action)) {
+    if (contact.attached) {item.holder=cue.actor;item.hand=cue.hand;delete item.container;}
+    else {delete item.holder;delete item.hand;}
+  }
   if (contact.owner && cue.from && cue.to) {
     const receiving = contact.owner === 'receiver';
     item.holder = receiving ? cue.to : cue.from;

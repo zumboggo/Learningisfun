@@ -1,0 +1,340 @@
+{
+  "format": 2,
+  "title": "After You",
+  "description": "Two volunteers, one library door, and an atlas with somewhere to be.",
+  "notice": "Help Kevin get the returns inside. An original library comedy starring Kevin, Mei and Mr. Hepting.",
+  "profile": "standalone",
+  "assessmentMode": "none",
+  "quiz": [],
+  "script": "story 2\nlabel fines\nscene entrance\nambience hall\nshow Kevin determined at left_approach\nobject stack hold Kevin\nobject atlas hold Kevin\ncamera wide cut\nI: A Year Seven kid dropped the library returns. I said I'd take them. I said this before I got to the atlas.\nshow Mei worried at right_approach\nlook Mei at stack\nwalk Kevin to left_jamb\nwalk Mei to right_jamb\ncamera wide cut\nMei: Kevin. Can you see over those?\nlook Kevin Mei\n# acting Kevin embarrassed-pride subtle\nKevin: I can see your eyebrows. You look concerned.\nlook Mei Kevin\n# acting Mei restrained-frustration subtle\nMei: That's just the top half of concerned.\nwalk Kevin to handle\nlook Kevin at door\nI: I have a perfectly good elbow left. Mei has a date stamp on her thumb. Library duty.\nobject door operate Kevin open\ncamera wide cut\nKevin: After you.\n# acting Mei polite-disbelief\nMei: I'm on doors. That's my whole job.\nchoice first_offer\noption excuse \"Give her a reason to go in.\" -> urgent\noption grand \"Make it a formal invitation.\" -> ceremony\nlabel urgent\nlook Kevin at stack\nKevin: Someone ought to tell the librarian there's an atlas coming.\nlook Mei at atlas\nMei: She'll feel it first.\ngoto lane\nlabel ceremony\n# acting Kevin recover-composure\nKevin: On behalf of the people of Geography, welcome.\nlook Mei at atlas\n# acting Mei deadpan\nMei: Can the people of Geography stand about six inches west?\ngoto lane\nlabel lane\nwalk Kevin to left_exchange\nwalk Mei to handle\ncamera wide cut\nMei: Let me take the door.\nobject door operate Mei open\nlook Mei at door\nI: For a second we are two doorkeepers with no customers.\nwalk Mei to right_exchange\ncamera two Kevin Mei cut\nlook Kevin Mei\nlook Mei Kevin\nMei: There. Now come straight through.\nwalk Kevin to courtesy_near\nwalk Mei to courtesy_far\ncamera wide cut\nI: We both take one very considerate step.\nwalk Kevin to left_exchange\nwalk Mei to right_exchange\n# acting Kevin nervous-smile subtle\n# acting Mei feign-innocence subtle\nI: And one very considerate step back.\nlook Kevin at atlas\nlook Mei at atlas\n# acting Mei growing-suspicion subtle\nMei: Is Europe supposed to be doing that?\nobject atlas catch Mei\ncamera two Kevin Mei cut\nI: The atlas slides. Her hands get there first.\nlook Kevin Mei\nlook Mei at atlas\n# acting Kevin instant-regret\nKevin: Thank you. Please. After you.\n# acting Mei polite-disbelief\nMei: You just thanked me by giving me my problem back.\nchoice concession\noption bargain \"Divide the doorway.\" -> treaty\noption race \"Try counting to three.\" -> count\nlabel treaty\nlook Kevin at door\nKevin: We split the door. Your half goes first.\n# acting Mei deadpan\nMei: Which half of me do you want in the library?\ngoto open_lane\nlabel count\nKevin: On three. One. Two.\nlook Mei Kevin\nMei: Is that three and then go, or do we go on—\n# acting Kevin fading-smile\nKevin: I've lost count.\ngoto open_lane\nlabel open_lane\nwalk Kevin to left_jamb\nwalk Mei to right_jamb\ncamera wide cut\nI: We each leave a person-sized gap. For once it's the same gap.\nshow Hepting neutral at right_approach\nwalk Hepting to threshold\nlook Hepting at door\n# acting Kevin feign-innocence subtle\nHepting: Lovely. Thank you both.\nwalk Hepting to inside\norient Hepting back\ncamera wide cut\nI: His shoes go quiet on the library carpet.\nlook Kevin Mei\nlook Mei Kevin\n# acting Kevin recover-composure subtle\n# acting Mei fading-smile subtle\nI: Our four shoes are still on the tiles.\ncamera two Kevin Mei over 0.7\nMei: Do you think he'll come back for the books?\nend\n",
+  "assets": {
+    "backgrounds": {
+      "entrance": {
+        "name": "Library entrance",
+        "src": "stories/animated/sets/library-entrance/room.webp",
+        "stage": {
+          "marks": {
+            "left_approach": {
+              "x": 14,
+              "y": 91,
+              "scale": 0.81,
+              "depth": 73
+            },
+            "right_approach": {
+              "x": 86,
+              "y": 91,
+              "scale": 0.81,
+              "depth": 73
+            },
+            "left_jamb": {
+              "x": 34,
+              "y": 78,
+              "scale": 0.6,
+              "depth": 55
+            },
+            "right_jamb": {
+              "x": 61,
+              "y": 78,
+              "scale": 0.6,
+              "depth": 55
+            },
+            "handle": {
+              "x": 46.4,
+              "y": 77,
+              "scale": 0.55,
+              "depth": 55
+            },
+            "threshold": {
+              "x": 42,
+              "y": 69,
+              "scale": 0.47,
+              "depth": 30
+            },
+            "inside": {
+              "x": 42,
+              "y": 61,
+              "scale": 0.33,
+              "depth": 9
+            },
+            "left_aside": {
+              "x": 32,
+              "y": 90,
+              "scale": 0.79,
+              "depth": 70
+            },
+            "right_aside": {
+              "x": 70,
+              "y": 90,
+              "scale": 0.79,
+              "depth": 70
+            },
+            "left_exchange": {
+              "x": 44,
+              "y": 84,
+              "scale": 0.68,
+              "depth": 62
+            },
+            "right_exchange": {
+              "x": 55,
+              "y": 84,
+              "scale": 0.68,
+              "depth": 63
+            },
+            "courtesy_near": {
+              "x": 39,
+              "y": 88,
+              "scale": 0.755,
+              "depth": 68
+            },
+            "courtesy_far": {
+              "x": 45,
+              "y": 80,
+              "scale": 0.62,
+              "depth": 57
+            }
+          },
+          "objects": {
+            "door": {
+              "kind": "door",
+              "mark": "handle",
+              "x": 48.2,
+              "y": 46.5,
+              "depth": 22
+            },
+            "stack": {
+              "kind": "book-stack",
+              "mark": "left_approach",
+              "x": 15,
+              "y": 54,
+              "depth": 75
+            },
+            "atlas": {
+              "kind": "book",
+              "mark": "left_approach",
+              "x": 16,
+              "y": 52,
+              "depth": 76,
+              "on": "stack"
+            }
+          },
+          "layers": [
+            {
+              "id": "fixed_leaf",
+              "src": "stories/animated/sets/classroom-morning/door.webp",
+              "x": 50.25,
+              "y": 21.9,
+              "width": 17.55,
+              "height": 46.55,
+              "depth": 22
+            },
+            {
+              "id": "door_leaf",
+              "src": "stories/animated/sets/classroom-morning/door.webp",
+              "x": 32.7,
+              "y": 21.9,
+              "width": 17.55,
+              "height": 46.55,
+              "depth": 23,
+              "mirror": true,
+              "hinge": "left",
+              "when": {
+                "object": "door",
+                "state": "closed"
+              }
+            }
+          ],
+          "navigation": {
+            "links": [
+              [
+                "left_approach",
+                "left_aside"
+              ],
+              [
+                "left_aside",
+                "left_exchange"
+              ],
+              [
+                "left_aside",
+                "left_jamb"
+              ],
+              [
+                "left_jamb",
+                "handle"
+              ],
+              [
+                "left_jamb",
+                "threshold"
+              ],
+              [
+                "handle",
+                "threshold"
+              ],
+              [
+                "threshold",
+                "inside"
+              ],
+              [
+                "handle",
+                "left_exchange"
+              ],
+              [
+                "left_exchange",
+                "right_exchange"
+              ],
+              [
+                "right_exchange",
+                "handle"
+              ],
+              [
+                "right_jamb",
+                "right_exchange"
+              ],
+              [
+                "right_jamb",
+                "right_aside"
+              ],
+              [
+                "right_aside",
+                "right_exchange"
+              ],
+              [
+                "right_approach",
+                "right_aside"
+              ],
+              [
+                "left_exchange",
+                "courtesy_near"
+              ],
+              [
+                "right_exchange",
+                "courtesy_far"
+              ],
+              [
+                "courtesy_near",
+                "left_aside"
+              ],
+              [
+                "courtesy_far",
+                "handle"
+              ]
+            ],
+            "obstacles": [
+              {
+                "x": 4,
+                "y": 55,
+                "width": 23,
+                "height": 14
+              },
+              {
+                "x": 50.7,
+                "y": 65,
+                "width": 17,
+                "height": 4
+              }
+            ],
+            "gates": [
+              {
+                "from": "threshold",
+                "to": "inside",
+                "object": "door"
+              }
+            ]
+          },
+          "atmosphere": {
+            "lighting": "quiet-library",
+            "ambient": [
+              {
+                "recipe": "window-light",
+                "x": 2,
+                "y": 16,
+                "width": 35,
+                "height": 79
+              }
+            ],
+            "windowLight": {
+              "x": 9,
+              "y": 54,
+              "width": 57,
+              "height": 50,
+              "side": "left"
+            }
+          }
+        }
+      }
+    },
+    "characters": {
+      "Kevin": {
+        "name": "Kevin",
+        "version": 3,
+        "rig": {
+          "version": 2,
+          "preset": "cartoon-v1",
+          "style": "manga",
+          "finish": "polished",
+          "palette": {
+            "skin": "#dca678",
+            "hair": "#222321",
+            "shirt": "#f5f1e8",
+            "trim": "#bd3543"
+          },
+          "appearance": {
+            "age": "teen",
+            "hair": "tousled",
+            "glasses": "none",
+            "outfit": "uniform",
+            "face": "kevin"
+          }
+        },
+        "expressions": {}
+      },
+      "Mei": {
+        "name": "Mei",
+        "version": 6,
+        "rig": {
+          "version": 2,
+          "preset": "cartoon-v1",
+          "style": "manga",
+          "finish": "polished",
+          "palette": {
+            "skin": "#efc6a3",
+            "hair": "#292b31",
+            "shirt": "#bb3d46"
+          },
+          "appearance": {
+            "age": "teen",
+            "hair": "long",
+            "glasses": "none",
+            "outfit": "uniform",
+            "face": "round"
+          }
+        },
+        "expressions": {}
+      },
+      "Hepting": {
+        "name": "Mr. Hepting",
+        "version": 7,
+        "rig": {
+          "version": 2,
+          "preset": "cartoon-v1",
+          "style": "manga",
+          "finish": "polished",
+          "palette": {
+            "skin": "#e5b495",
+            "hair": "#514038",
+            "shirt": "#376975",
+            "glasses": "#328fbd",
+            "beard": "#514239"
+          },
+          "appearance": {
+            "age": "adult",
+            "hair": "cropped",
+            "glasses": "round",
+            "outfit": "teacher",
+            "facialHair": "full"
+          }
+        },
+        "expressions": {}
+      }
+    }
+  }
+}

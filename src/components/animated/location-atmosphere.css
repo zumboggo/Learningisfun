@@ -1,0 +1,26 @@
+.location-light,.location-ambient{pointer-events:none;position:absolute}.location-light{inset:0;z-index:101}.location-ambient{z-index:3;overflow:hidden}.location-ambient i{display:block;position:absolute;inset:0;animation-play-state:var(--ambient-play)!important;animation-delay:var(--ambient-delay,0ms)!important}
+.ambient-window-light i{background:linear-gradient(109deg,transparent 12%,rgba(255,237,181,.11) 30%,transparent 42%,rgba(255,248,224,.08) 56%,transparent 72%);animation:location-sun 13s ease-in-out infinite alternate}
+@keyframes location-sun{from{opacity:.18;transform:translateX(-2%)}to{opacity:.8;transform:translateX(4%)}}
+.ambient-rain-pane i{background:repeating-linear-gradient(103deg,transparent 0 15px,rgba(204,225,232,.25) 16px,transparent 17px 31px);background-size:41px 25px;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 84%,transparent);animation:location-rain 1.6s linear infinite}
+@keyframes location-rain{to{transform:translate(-4px,25px)}}
+.ambient-steam i{border-left:2px solid rgba(255,255,246,.45);border-radius:50%;inset:24% 30% 2%;animation:location-steam 3.8s ease-out infinite}
+@keyframes location-steam{0%{opacity:0;transform:translateY(12%) scale(.65)}40%{opacity:.55}100%{opacity:0;transform:translateY(-29%) scale(1.12)}}
+.story-stage[data-lighting] .story-actor::after{content:"";position:absolute;left:15%;right:15%;bottom:.6%;height:2.5%;border-radius:50%;background:radial-gradient(ellipse,rgba(49,38,33,.33),transparent 69%);pointer-events:none;z-index:-1}
+@media(max-width:520px){.location-ambient:nth-of-type(n+4){display:none}}
+@media(prefers-reduced-motion:reduce){.location-ambient{display:none}}
+.location-extra{position:absolute;transform:translate(-50%,-100%);pointer-events:none;overflow:visible;opacity:.93}
+.location-extra .extra-page,.location-extra .extra-writing-hand,.location-extra .extra-head{animation-play-state:var(--extra-play)!important}
+.extra-page{transform-origin:74px 109px;animation:extra-leaf 8.6s ease-in-out var(--extra-delay) infinite}
+@keyframes extra-leaf{0%,62%,82%,100%{transform:skewY(0deg) scaleX(1)}71%{transform:skewY(-14deg) scaleX(.15)}76%{transform:skewY(-4deg) scaleX(.82)}}
+.extra-writing-hand{transform-origin:37px 91px;animation:extra-pencil 5s ease-in-out var(--extra-delay) infinite}
+@keyframes extra-pencil{0%,72%,100%{transform:rotate(0deg)}12%,33%,52%{transform:rotate(2.8deg)}22%,43%{transform:rotate(-1.5deg)}}
+.extra-wait .extra-head{transform-origin:44px 68px;animation:extra-glance 11s ease-in-out var(--extra-delay) infinite}
+@keyframes extra-glance{0%,60%,100%{transform:rotate(0deg)}72%,85%{transform:rotate(-6deg)}}
+@media(max-width:520px){.location-extra[data-extra-index="1"]{display:none}}
+@property --actor-sun{syntax:"<number>";inherits:true;initial-value:0}
+.story-actor[data-window-source] stop[data-window-edge]{stop-color:color-mix(in srgb,var(--surface-pigment),var(--actor-light) calc(var(--actor-sun)*max(0,var(--sun-side))*34%))}
+.story-actor[data-window-source] stop[data-window-edge="right"]{stop-color:color-mix(in srgb,var(--surface-pigment),var(--actor-light) calc(var(--actor-sun)*max(0,calc(0 - var(--sun-side)))*34%))}
+.story-stage[data-lighting] .story-actor[data-window-source]::after{left:7%;right:7%;height:3%;bottom:1.2%;opacity:calc(.42 + var(--actor-sun)*.56);transform:translateX(calc(var(--actor-sun)*14%)) scaleX(calc(.8 + var(--actor-sun)*.55));background:radial-gradient(ellipse,rgba(47,37,29,.55) 3%,rgba(62,47,35,.19) 43%,transparent 72%)}
+.story-stage[data-lighting] .story-actor[data-window-source="right"]::after{transform:translateX(calc(var(--actor-sun)*-14%)) scaleX(calc(.8 + var(--actor-sun)*.55))}
+
+@media(prefers-reduced-motion:reduce){.location-extra *{animation-play-state:paused!important}}

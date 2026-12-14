@@ -1,9 +1,9 @@
 import type {CharacterView} from '../../../functions/learning-content/src/character-builder.js';
 export interface AngleRig {preset?:string;finish?:string;appearance?:Record<string,string>;palette?:Record<string,string>;views?:Partial<Record<'three-quarter'|'profile',CharacterView>>}
 export interface AngleCharacter {name:string;rig:AngleRig}
-export type CharacterOrientation='auto'|'front'|'three-quarter'|'profile';
+export type CharacterOrientation='auto'|'front'|'three-quarter'|'profile'|'back'|'rear-three-quarter';
 export function characterAngle(rig:AngleRig|undefined,orientation:CharacterOrientation='auto',turn=0,occupied=false){
- let angle=orientation==='auto'?(turn?'three-quarter':'front'):orientation;
+ let angle=orientation==='back'||orientation==='rear-three-quarter'?'three-quarter':orientation==='auto'?(turn?'three-quarter':'front'):orientation;
  if(occupied||rig?.preset!=='cartoon-v1')angle='front';
  // Old hybrid packages retain their approved artwork until given matching views.
  if(rig?.finish==='hybrid'&&angle!=='front'&&!rig.views?.[angle])angle='front';

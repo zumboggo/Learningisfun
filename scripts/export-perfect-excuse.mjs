@@ -4,7 +4,8 @@ import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {build} from 'vite';
-import {loadExcusePackage, comparisonScript} from '../src/components/animated/perfect-excuse.mjs';
+import {compactScenery} from './offline-scenery.mjs';
+import {loadExcusePackage, comparisonScript, offlineEditionPath} from '../src/components/animated/perfect-excuse.mjs';
 import {validatePackage} from '../functions/learning-content/src/story-engine.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -14,8 +15,8 @@ if (positionals.length > 1 || values.package && !positionals[0]) {
   throw Error('Use export-perfect-excuse.mjs [OUTPUT.html] or --package OUTPUT.json');
 }
 const edition = values.edition;
-if (!['perfect-excuse','the-emergency'].includes(edition)) throw Error('Unknown demo edition');
-const output = resolve(positionals[0] ?? resolve(root, 'dist/stories/animated/'+edition+'/offline.html'));
+if (!['perfect-excuse','the-emergency','after-you','empty-chair'].includes(edition)) throw Error('Unknown demo edition');
+const output = resolve(positionals[0] ?? resolve(root, 'dist',offlineEditionPath(edition)));
 const pack = await loadExcusePackage({
   readText: path => readFile(publicFile(path), 'utf8'),
   readJson: async path => JSON.parse(await readFile(publicFile(path), 'utf8')),
@@ -45,7 +46,8 @@ async function writeOfflinePlayer() {
         if (id !== entry) return;
         return `import {createRoot} from 'react-dom/client';
           import {ExcusePlayer} from './pages/PerfectExcusePage';
-          const pack=JSON.parse(document.getElementById('episode').textContent);
+          import {expandScenery} from '../scripts/offline-scenery.mjs';
+          const pack=expandScenery(JSON.parse(document.getElementById('episode').textContent));
           createRoot(document.getElementById('root')).render(<ExcusePlayer pack={pack} edition={${JSON.stringify(edition)}}/>);`;
       },
     }],
@@ -57,8 +59,8 @@ async function writeOfflinePlayer() {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
-  <title>${pack.title} · Kevin and Mei</title><style>*{box-sizing:border-box}body{margin:0;font:16px system-ui;background:#172b32}button{font:inherit;color:inherit}h1,h2,p{margin:0}.cinema-back{display:none!important}${css}</style></head>
-  <body><div id="root"></div><script type="application/json" id="episode">${JSON.stringify(pack).replaceAll('<', '\\u003c')}</script><script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
+  <title>${pack.title} · Story 2</title><style>*{box-sizing:border-box}body{margin:0;font:16px system-ui;background:#172b32}button{font:inherit;color:inherit}h1,h2,p{margin:0}.cinema-back{display:none!important}${css}</style></head>
+  <body><div id="root"></div><script type="application/json" id="episode">${JSON.stringify(compactScenery(pack)).replaceAll('<', '\\u003c')}</script><script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
   await mkdir(dirname(output), {recursive:true});
   await writeFile(output, html);
   console.log('Offline episode saved to '+output+' ('+Buffer.byteLength(html)+' bytes)');

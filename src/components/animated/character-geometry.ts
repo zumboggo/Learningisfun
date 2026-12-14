@@ -16,10 +16,10 @@ export const FACE_PATHS:Record<string,string>={
 export function heldPropPose(prop?:string){return prop==='lance'?'lance-hold':['phone','rubber-duck'].includes(prop||'')?'phone-hold':['sword','pool-noodle'].includes(prop||'')?'sword-hold':prop==='bow'?'bow-hold':'relaxed';}
 
 /** Two fixed-length leg segments solve toward a grounded ankle. */
-export function legGeometry(side:'left'|'right',drop:number,footOffset=0,bend=side==='left'?-1:1,footLift=0){
- const x=side==='left'?98:142,fy=566-Math.max(0,Math.min(30,footLift));
- // Lower the hip enough to reach a planted foot, rather than stretching the bones.
- const offset=Math.max(-217,Math.min(217,footOffset)),fx=x+offset;
+export function legGeometry(side:'left'|'right',drop:number,footOffset=0,bend=side==='left'?-1:1,footLift=0,hipOffset=0){
+ const x=(side==='left'?98:142)+hipOffset,fy=566-Math.max(0,Math.min(30,footLift));
+ // The hip may lean toward a surface while the foot stays on its original mark.
+ const offset=Math.max(-217,Math.min(217,footOffset-hipOffset)),fx=x+offset;
  const y=Math.max(348+Math.max(0,drop),fy-Math.sqrt(218*218-offset*offset));
  const dx=fx-x,dy=fy-y,d=Math.max(.001,Math.min(218,Math.hypot(dx,dy))),half=d/2;
  const h=Math.sqrt(Math.max(0,109*109-half*half)),sign=bend<0?-1:1;

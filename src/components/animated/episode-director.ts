@@ -1,5 +1,6 @@
 import type { StoryPackage, StoryState } from '../../../functions/learning-content/src/story-engine.js'
 import * as engine from '../../../functions/learning-content/src/story-engine.js'
+import {walkRoute} from '../../../functions/learning-content/src/stage-world.js'
 import {allowsHeldGesture} from '../../../functions/learning-content/src/cinematic-stage.js'
 import * as acting from '../../../functions/learning-content/src/acting-library.js'
 import {DRAMATIC,dramaticDirections} from '../../../functions/learning-content/src/dramatic-direction.js'
@@ -135,6 +136,37 @@ function inspect(frame:Frame, pack:StoryPackage) {
   for(const cue of cues.filter(c=>c.type==='object' && c.from && c.to)){
     const note=contactNote(frame,pack,cue)
     if(note)notes.push(note)
+  }
+  const location=pack.assets.backgrounds[stage.background||'']?.stage
+  if(location?.navigation){
+    for(const cue of cues){
+      if(cue.type==='blocked-walk')notes.push(cue.actor+' cannot reach '+cue.mark+'. Open the door or choose a connected lane before this beat.')
+      const paths=cue.type==='walk'?[[cue.from,cue.mark]]:cue.type==='object'?[[cue.previousMark,cue.stance],[cue.stance,cue.finalStance]]:[]
+      for(const [from,to] of paths){
+        if(from&&to&&from!==to&&!walkRoute(location,from,to,[],stage.objects).length)
+          notes.push('No authored walking lane from '+from+' to '+to+'. Connect the set or change the blocking.')
+      }
+      if(cue.type==='walk'){
+        const other=Object.entries(actors).find(([id,a])=>id!==cue.actor&&a.mark===cue.mark)
+        if(other)notes.push(cue.actor+' finishes the walk on '+other[0]+'’s mark.')
+      }
+    }
+  }
+  for(const cue of cues.filter(c=>c.type==='object'&&['pickup','return','place','slide','tuck','operate','catch'].includes(c.action))){
+    const def=location?.objects?.[cue.object]
+    if(!def)continue
+    const layer=location.layers?.find((l:{hinge?:string;when?:{object:string}})=>l.hinge&&l.when?.object===cue.object)
+    if(cue.action==='operate'&&layer?.depth>location.marks[cue.finalStance]?.depth)
+      notes.push('Rehearse the handle with the leaf in front of the actor. Check the hand is visible.')
+    if(cue.stance!==cue.previousMark&&cue.stance)
+      notes.push(cue.actor+' moves to '+cue.stance+' before contact. Check the approach at quarter speed.')
+    if(cues.some(c=>c!==cue&&c.type==='object'&&c.object===cue.object&&c.line>cue.line))
+      notes.push('A later object direction supersedes '+cue.action+' before a readable beat.')
+  }
+  if(frame.incoming&&location?.atmosphere){
+    const before=pack.assets.backgrounds[frame.incoming.state.stage.background||'']?.stage?.atmosphere
+    if(before&&before.lighting!==location.atmosphere.lighting&&frame.incoming.state.stage.background!==stage.background)
+      notes.push('Location lighting changes from '+before.lighting+' to '+location.atmosphere.lighting+'. Check the cut on the face.')
   }
   const performance=n.type==='act'||cues.some(c=>c.type==='perform')
   if (performance && !['wide','action','auto'].includes(frame.shot))
@@ -320,11 +352,29 @@ export function directPerformance(pack:StoryPackage,frame:Frame,lead:string,part
   const groups=new Set<string>()
   for(const alternative of review.frames.filter(f=>f.line===frame.line)){
     if(alternative.current.type!=='say')throw Error('Choose a dialogue or narration line.')
-    const [kind,id,action]=key.split(':')
+    const [kind,id,action,parameter,hand]=key.split(':')
     if(kind==='object'){
       const item=alternative.state.stage.objects?.[id]
+      const set=pack.assets.backgrounds[alternative.state.stage.background||'']?.stage,def=set?.objects?.[id]
+      if(!item||!def||!alternative.state.stage.actors[lead])throw Error('Choose an onstage actor and object on every path.')
+      if(action==='pickup'||action==='slide'||action==='operate'){
+        if(item.holder)throw Error('This action begins with the object in the set.')
+        if(action==='pickup'){
+          if(parameter&&!['left','right'].includes(parameter))throw Error('Choose a supported hand.')
+          groups.add('object '+id+' pickup '+lead+(parameter?' '+parameter:''))
+        }
+        else if(action==='slide'){
+          if(!parameter||!Object.hasOwn(set.marks,parameter))throw Error('Choose a slide destination in this set.')
+          groups.add('object '+id+' slide '+lead+' to '+parameter)
+        }else{
+          if(!['open','closed'].includes(parameter))throw Error('Choose an open or closed door state.')
+          if(hand&&!['left','right'].includes(hand))throw Error('Choose a supported hand.')
+          groups.add('object '+id+' operate '+lead+' '+parameter+(hand?' '+hand:''))
+        }
+        continue
+      }
       if(!item || item.holder!==lead || !alternative.state.stage.actors[lead])throw Error('The lead must hold this object on every path.')
-      if(['poised','turn','write'].includes(action)){
+      if(['poised','turn','write','examine','return'].includes(action)){
         if(action==='write' && !/^[^"\r\n]{1,42}$/.test(inscription.trim()))throw Error('Enter up to 42 characters for the page, without quotation marks or line breaks.')
         groups.add('object '+id+' '+action+(action==='write'?' "'+inscription.trim()+'"':''))
         continue
