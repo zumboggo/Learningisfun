@@ -33,3 +33,33 @@ This implementation uses project-owned code and artwork. No external sample code
 The reference production is *Supporting Documents*. Its directed and plain cuts share the same script and choice history. A local Chromium review exercised the classroom crossing, reverse shots, a long reading hold, pause during a crossing, rapid advance, seated writing and a reload on the notebook insert. The independent review led to a closer approach for Mei, a visible chair, a lower notebook placement and a fix for pausing locomotion. Both cuts completed offline with external networking disabled. A separate rehearsal exercised the three location packs. Phone and tablet coverage used emulated viewports.
 
 The first follow-up should be one exchange at the desk. Author a reachable grip point on each actor and a placement point on the desk. Animate approach, contact, ownership change and release, then sample the two hands and prop at intermediate frames on different rigs. The current give and put cues change logical ownership or placement on a cut. The door has open/closed state and a registered image layer. The rig has no general hand-to-handle solver. Wider turns still rely on authored angle art and a foreground shoulder silhouette. Profile representative Android and iOS hardware before expanding ambient crowds or adding another renderer.
+
+## Expressive acting and contact compatibility
+
+| Feature | Classroom and self-contained HTML | Chunky Chinese phone | Pebble | Experimental renderer |
+| --- | --- | --- | --- | --- |
+| Branch, line, object holder and settled state | Native Story 2 state | Same pinned reducer beneath reading pages | Adapt to watch labels and compact scenes | Read a host snapshot |
+| Nuanced facial direction and within-line transitions | Cartoon rigs, character profile or neutral fallback | Shared cartoon stage on animation reveals | Select an available expression per scene | Requires a rig with matching controls |
+| Offer, withdrawal, shared grip and release | Layered set, two reachable cartoon rigs | Shared stage with the same requirements | Author distinct held-object poses | Must demonstrate ownership across seeks |
+| Writing on a page | Open notebook and pencil with one writer | Shared stage on visual reveals | Reveal the words in watch text | Requires an object anchor and text surface |
+| Reader controls and accessibility | Host owns progress, pause and motion setting | Phone owns interlinear, speech, reveals and progress | Watch owns input and playback | Host owns navigation and reading |
+| Director, strip and comparison | Teacher storyboard, public rehearsal and archived comparison | Destination-aware command-line board and catalogue | Verify separately in watch tools | See experiment plan |
+
+A legacy illustrated sprite can retain its published pose and dialogue. A performance that depends on seeing contact needs a compatible rig or an explicitly authored fallback. For a source-led series, preserve its existing cast designs and character-specific choices. The studio uses temporary matched rehearsal marks. A production episode uses its real marks and furniture.
+
+The [renderer experiment](episode-renderer-experiment.md) defines the exchange, timing, independent variables and evidence for a future Rive or animeStudio trial.
+
+### Phase 3 benchmark
+
+The review compared the exact archived standalone with the revised *Supporting Documents* in Chromium at 1440 × 900, 1024 × 768 and 390 × 844. Three fresh browser contexts per viewport loaded local files with networking disabled. Heap measurements used the same story beat after forced collection. The walking sample measured requestAnimationFrame intervals. These are emulated viewports on a desktop machine.
+
+| Observation | Phase 2 | Phase 3 |
+| --- | ---: | ---: |
+| Standalone HTML bytes | 1,373,086 | 1,404,321 |
+| Median milliseconds to Accept, desktop / tablet / phone | 78.6 / 63.8 / 68.6 | 66.0 / 69.7 / 71.1 |
+| 95th-percentile frame interval during the crossing | 17.6 ms | 16.8 ms |
+| Retained JavaScript heap at the comparison beat | 5.56–5.57 MiB | 5.91–5.92 MiB |
+
+Across those short crossing samples there were zero intervals over 50 ms. The revised library benchmark occupied 1,362,918 bytes. Object-count and transformed wrist-to-grip measurements covered both benchmark transfers. Each had one object throughout the measured transfer and the largest sampled shared-grip gap was under 0.1 CSS pixel. The visual review separately caught desk occlusion that those measurements could not detect. Rehearsal now shows both wrists and the inscription on the classroom tabletop. The regression suites compare the archive's reader routes and exercise an interrupted offer, an ordinary give, a turned page and restored ownership.
+
+A table pickup or put-down still resolves at the readable boundary. Door handles, chair pulling and full-body collision need authored contact targets and environmental constraints. For the next increment, rehearse one continuous pickup from a surface through a supported wrist, then return the object to its original spot. Profile that identical exchange on physical phones before considering a renderer change.

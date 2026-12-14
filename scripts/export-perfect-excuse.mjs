@@ -9,17 +9,19 @@ import {validatePackage} from '../functions/learning-content/src/story-engine.js
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const publicFile = path => resolve(root, 'public', path);
-const {values, positionals} = parseArgs({options: {package: {type: 'boolean'}}, allowPositionals: true});
+const {values, positionals} = parseArgs({options: {edition: {type:'string',default:'perfect-excuse'}, package: {type: 'boolean'}}, allowPositionals: true});
 if (positionals.length > 1 || values.package && !positionals[0]) {
   throw Error('Use export-perfect-excuse.mjs [OUTPUT.html] or --package OUTPUT.json');
 }
-const output = resolve(positionals[0] ?? resolve(root, 'dist/stories/animated/perfect-excuse/offline.html'));
+const edition = values.edition;
+if (!['perfect-excuse','the-emergency'].includes(edition)) throw Error('Unknown demo edition');
+const output = resolve(positionals[0] ?? resolve(root, 'dist/stories/animated/'+edition+'/offline.html'));
 const pack = await loadExcusePackage({
   readText: path => readFile(publicFile(path), 'utf8'),
   readJson: async path => JSON.parse(await readFile(publicFile(path), 'utf8')),
   imageUrl: async path => 'data:image/webp;base64,'+await readFile(publicFile(path), 'base64'),
-});
-for (const script of [pack.script, comparisonScript(pack.script)]) {
+}, edition);
+for (const script of edition === 'perfect-excuse' ? [pack.script, comparisonScript(pack.script)] : [pack.script]) {
   const {errors} = validatePackage({...pack, script});
   if (errors.length) throw Error(JSON.stringify(errors));
 }
@@ -44,7 +46,7 @@ async function writeOfflinePlayer() {
         return `import {createRoot} from 'react-dom/client';
           import {ExcusePlayer} from './pages/PerfectExcusePage';
           const pack=JSON.parse(document.getElementById('episode').textContent);
-          createRoot(document.getElementById('root')).render(<ExcusePlayer pack={pack}/>);`;
+          createRoot(document.getElementById('root')).render(<ExcusePlayer pack={pack} edition={${JSON.stringify(edition)}}/>);`;
       },
     }],
     build: {write: false, minify: true, lib: {entry, formats: ['iife'], name: 'SupportingDocuments'}},
@@ -55,7 +57,7 @@ async function writeOfflinePlayer() {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
-  <title>Supporting Documents · Kevin and Mei</title><style>*{box-sizing:border-box}body{margin:0;font:16px system-ui;background:#172b32}button{font:inherit;color:inherit}h1,h2,p{margin:0}.cinema-back{display:none!important}${css}</style></head>
+  <title>${pack.title} · Kevin and Mei</title><style>*{box-sizing:border-box}body{margin:0;font:16px system-ui;background:#172b32}button{font:inherit;color:inherit}h1,h2,p{margin:0}.cinema-back{display:none!important}${css}</style></head>
   <body><div id="root"></div><script type="application/json" id="episode">${JSON.stringify(pack).replaceAll('<', '\\u003c')}</script><script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
   await mkdir(dirname(output), {recursive:true});
   await writeFile(output, html);

@@ -110,6 +110,13 @@
         "x": 34.7,
         "y": 72.1,
         "depth": 62
+      },
+      "pencil": {
+        "kind": "pencil",
+        "mark": "student_desk_left",
+        "x": 39,
+        "y": 71.5,
+        "depth": 62
       }
     }
   }

@@ -112,3 +112,41 @@ Use `place A at MARK` for a cut, `walk A to MARK` for the crossing and `look A a
 Place the camera cue immediately before a readable beat. Continue remains available during movement. Inspect the approach and recovery, the owner's wrist, object visibility, and the next route join with the actual cast. Door state, a transfer of ownership, and an actor's gesture are distinct instructions. Select the shot and timing that make the action visible. Use hand-authored marks within reach for contact. Furniture and props do not supply a general collision or physics solver.
 
 Play the [Kevin and Mei comparison](https://zumboggo.github.io/Learningisfun/#/game/perfect-excuse). The shared renderer boundary, adapter design and references for the next phase are in [the architecture notes](episode-animation-architecture.md).
+
+## Direct a thought or a physical exchange
+
+In the [performance studio](https://zumboggo.github.io/Learningisfun/#/game/performance-studio), choose the cast, set and performance. Scrub through the moment before contact, shared grip and release. Switch to another character and inspect the six-frame strip. On the teacher storyboard choose **Direct this line** to preview a dramatic intention, facial performance or compatible object cue against the actual draft. From the line editor, **Choose in performance studio** opens a linked rehearsal. **Use this beat in draft** sends only the selected cue and intensity back to the open editor. Review the preview with the draft’s own cast, then apply it. Applying the preview preserves the readable line. The editor evaluates all reachable versions of that line and checks the resulting script. Restore the gaze or camera explicitly on the beat where attention shifts.
+
+A facial marker immediately precedes the line it animates. Adjacent markers can give the speaker and listener different thoughts. The optional intensity is `subtle`, `normal` or `strong`. Each performance resolves to timed brow, lid, pupil, mouth, cheek and head targets on the existing rig. The catalogue includes the artists' thought labels and times. Kevin, Mei and Mr. Hepting have performance profiles separate from their drawings. Use the neutral profile and explicit, source-faithful direction for other casts.
+
+```story
+look Kevin Mei
+# acting Kevin nervous-smile
+# acting Mei polite-disbelief subtle
+Kevin: I had exactly the right answer a moment ago.
+```
+
+Object continuity belongs to the scene state. A pencil can share an actor's hands with one book or notebook. An offer leaves the giver holding the object until a give. Withdrawing cancels the offer. Keep a readable line after each change that must be visible. Place both actors at reachable marks on the same side of obstructing furniture. For a writing reveal, seat the writer with a pencil and open notebook. The text in the following cue is the actual text drawn on the page.
+
+```story
+object pencil hold Mei
+I: Her thumb rests on the pencil.
+object pencil offer Kevin
+I: His hand opens.
+object pencil withdraw
+Mei: What kind of emergency?
+object pencil give Kevin
+I: This time she lets go.
+object notebook hold Kevin
+object notebook open
+object notebook poised
+I: The point touches the page.
+object notebook write "Buy a pencil."
+I: He has written himself a reminder.
+```
+
+In the studio, expand **Motion strip** during a transfer and choose **Inspect sampled grips**. Each row reports the visual holder, visible object count and any shared-contact gap in CSS pixels. Use the inscription field when directing a writing beat. The script reviewer flags unreachable contact estimates, missing rigs, repeated cuts, consecutive identical reactions and divergent staging at branch joins. A wide estimate alone cannot establish actual contact. Inspect the wrist against the object, near and far hands, seat or desk occlusion and the end of the stroke on the real destination. Play once with captions hidden. Compare representative frames at the same timestamp and replay after a revision. Leave reading time, bookmarks and accessibility controls with the host.
+
+The [paired editions of Supporting Documents](https://zumboggo.github.io/Learningisfun/#/game/supporting-documents-comparison) preserve the archive's exact lines and choices. [The Emergency](https://zumboggo.github.io/Learningisfun/#/game/the-emergency) is the library contact and listening benchmark.
+
+Named-mark walks ease into and out of travel. The actor's feet and the tracking shot read the same travel progress, including a paused crossing. Use a steady two-shot or a named track when the movement changes the relationship. A desk or chair can hide the foot plant, so also rehearse the approach in a wide shot.

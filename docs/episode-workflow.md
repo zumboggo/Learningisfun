@@ -27,3 +27,7 @@ Commit task changes first, preserving unrelated work. Run `npm run episode:publi
 For persistent git transport failure, `python3 scripts/push-production-fallback.py` is an explicit fallback using the existing credential helper. It verifies exact local blob/tree/commit hashes and performs a non-forced fast-forward ref update; it stops if production moved. Then inspect the existing Pages run and run `npm run episode:verify`. Never print or store credentials.
 
 Static deployment verification does not establish authenticated saves. Validate backend class/release access and independent writing operations with automated tests and authorized live reads. No student work should be read for deployment checks.
+
+## Rehearse expressive acting and contact
+
+For significant emotional turns and object exchanges, consult the destination's current cue catalogue and the Phase 3 section in `docs/episode-direction.md`. Use character-specific thoughts and restrained listeners. Rehearse real contact across approach, shared grip, release and settled ownership. Use the performance studio and motion strip, then inspect the actual draft with the intended cast, camera and furniture on phone and wide screens. Recheck after revision. Preserve existing reader steps, canonical cast artwork, accessibility and saved choices. Record any destination fallback in the episode's review.

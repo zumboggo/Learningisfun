@@ -14,6 +14,8 @@ const StoryPreviewPage = lazy(() => import('@/pages/StoryPreviewPage'));
 const SceneBeatsPage = lazy(() => import('@/pages/SceneBeatsPage'));
 const CastGalleryPage = lazy(() => import('@/pages/CastGalleryPage'));
 const ActingAnglesPage=lazy(()=>import('./pages/ActingAnglesPage'));
+const PerformanceStudioPage = lazy(() => import('@/pages/PerformanceStudioPage'));
+const CompareDocumentsPage = lazy(() => import('@/pages/CompareDocumentsPage'));
 const AnimationLabPage = lazy(() => import('@/pages/AnimationLabPage'));
 const PerfectExcusePage = lazy(() => import('./pages/PerfectExcusePage'));
 const ActingDemoPage = lazy(() => import('@/pages/ActingDemoPage'));
@@ -148,6 +150,9 @@ export default function App() {
           <Route path="/game/cast" element={<Suspense fallback={<p>Loading the cast…</p>}><CastGalleryPage/></Suspense>} />
           <Route path="/game/acting-angles" element={<Suspense fallback={<p>Loading rehearsal…</p>}><ActingAnglesPage/></Suspense>} />
           <Route path="/game/animation-lab" element={<Suspense fallback={<p>Loading animation comparison…</p>}><AnimationLabPage/></Suspense>} />
+          <Route path="/game/performance-studio" element={<Suspense fallback={<p>Opening rehearsal…</p>}><PerformanceStudioPage/></Suspense>} />
+          <Route path="/game/supporting-documents-comparison" element={<Suspense fallback={<p>Opening comparison…</p>}><CompareDocumentsPage/></Suspense>} />
+          <Route path="/game/the-emergency" element={<Suspense fallback={<p>Opening The Emergency…</p>}><PerfectExcusePage key="emergency" edition="the-emergency"/></Suspense>} />
           <Route path="/game/perfect-excuse" element={<Suspense fallback={<p>Opening Supporting Documents…</p>}><PerfectExcusePage/></Suspense>} />
           <Route path="/game/acting-demo" element={<Suspense fallback={<p>Loading Kevin…</p>}><ActingDemoPage/></Suspense>} />
           <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />

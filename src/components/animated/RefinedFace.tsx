@@ -1,13 +1,16 @@
+import {browTransform,eyelidTransform,PerformanceMouth} from './FacialPerformance';
+import type {FacePose} from '../../../functions/learning-content/src/facial-performance.js';
 /** Option-B portrait geometry. Expression layers share the parent's finite motion controller. */
-type Props={turn?:number;gazeX?:number;gazeY?:number;face:string;hairStyle:string;skin:string;hair:string;skinBase:string;hairBase:string;id:string;emotion:string;blink:boolean;mouth:number;startled:boolean;laughing:boolean;firm:boolean;worried:boolean;reduced:boolean;tilt:number};
+type Props={facePose?:FacePose;turn?:number;gazeX?:number;gazeY?:number;face:string;hairStyle:string;skin:string;hair:string;skinBase:string;hairBase:string;id:string;emotion:string;blink:boolean;mouth:number;startled:boolean;laughing:boolean;firm:boolean;worried:boolean;reduced:boolean;tilt:number};
 const tone=(hex:string,t:number)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-Math.abs(t))+(t<0?0:255)*Math.abs(t)).toString(16).padStart(2,'0')).join('');
-export default function RefinedFace({gazeX=0,gazeY=0,turn=0,face,hairStyle,skin,hair,skinBase,hairBase,id,emotion,blink,mouth,startled,laughing,firm,worried,reduced,tilt}:Props){
+export default function RefinedFace({facePose,gazeX=0,gazeY=0,turn=0,face,hairStyle,skin,hair,skinBase,hairBase,id,emotion,blink,mouth,startled,laughing,firm,worried,reduced,tilt}:Props){
  const gazeStyle={transform:`translate(${gazeX}px, ${gazeY}px)`,transition:reduced?'none':'transform 240ms ease-out'};
  const featureStyle={transform:`translateX(${turn*6}px)`,transition:reduced?'none':'transform 280ms ease-out'};
  const soft=face==='spirited',pony=hairStyle==='ponytail',warm=['happy','relieved'].includes(emotion),eager=['excited','proud'].includes(emotion),smile=warm||eager||laughing;
  const ink=tone(hairBase,-.28),shadow=tone(skinBase,-.25),light=tone(skinBase,.32);
  const outline=soft?'M 82 89 Q 118 62 157 88 L 155 123 Q 153 139 144 149 L 129 166 Q 120 174 111 168 L 96 154 Q 85 143 83 126 Z':'M 82 87 Q 120 63 158 88 Q 159 106 155 121 Q 151 137 145 148 Q 138 160 129 168 Q 121 174 111 168 Q 102 163 97 155 Q 89 144 85 122 Z';
  const eye=(x:number)=>startled?`M ${x-10} 121 Q ${x} 107 ${x+10} 120 Q ${x} 136 ${x-10} 121 Z`:firm?`M ${x-10} 119 Q ${x} 117 ${x+10} 121 Q ${x} 130 ${x-10} 119 Z`:warm?`M ${x-10} 121 Q ${x} 113 ${x+10} 120 Q ${x} 127 ${x-10} 121 Z`:`M ${x-10} 121 Q ${x} ${soft?111:113} ${x+10} 120 Q ${x} ${soft?133:130} ${x-10} 121 Z`;
+ const brows=startled?'M 92 105 Q 101 98 111 104 M 130 104 Q 140 98 149 105':worried?'M 92 111 Q 103 111 111 105 M 130 105 Q 139 111 149 111':firm?'M 92 107 Q 102 107 111 112 M 130 112 Q 140 107 149 107':warm?'M 92 110 Q 102 105 111 109 M 130 109 Q 139 105 149 109':eager?'M 92 107 Q 101 101 111 106 M 130 108 Q 140 103 149 107':'M 92 110 Q 102 104 111 109 M 130 110 Q 140 106 149 108';
  return <g data-refined-face={face} data-expression={warm?'family-warmth':eager?'reward':emotion} strokeLinejoin="round" strokeLinecap="round">
  <defs><clipPath id={`${id}-face-clip`}><path d={outline}/></clipPath>{[102,138].map(x=><clipPath key={x} id={`${id}-eye-${x}`}><path d={eye(x)}/></clipPath>)}</defs>
  {pony&&<g data-ponytail="true" transform={`rotate(${-5+tilt*.15} 156 118)`} style={{transition:reduced?'none':'transform 160ms ease-out'}}><path d="M 149 103 Q 177 107 174 140 Q 169 163 184 191 L 174 187 L 180 203 Q 153 194 150 177 Q 143 156 149 138 Z" fill={hair} stroke={ink} strokeWidth="1.5"/><path d="M 162 125 Q 172 155 163 173 L 173 190 M 155 136 Q 153 160 160 178" fill="none" stroke={tone(hairBase,.16)} strokeWidth="1.4"/><path d="M 153 117 L 168 122" stroke="#695344" strokeWidth="4"/></g>}
@@ -25,19 +28,19 @@ export default function RefinedFace({gazeX=0,gazeY=0,turn=0,face,hairStyle,skin,
  <path d="M 81 90 Q 120 73 158 87 L 151 106 L 144 94 L 129 109 L 132 94 L 113 111 L 116 94 L 97 109 L 100 92 L 85 113 Z" fill={shadow} opacity=".22"/>
  </g>
  <g style={featureStyle} data-feature="brows" fill="none" stroke={ink} strokeWidth={soft?2:2.8}>
- <path d={startled?'M 92 105 Q 101 98 111 104 M 130 104 Q 140 98 149 105':worried?'M 92 111 Q 103 111 111 105 M 130 105 Q 139 111 149 111':firm?'M 92 107 Q 102 107 111 112 M 130 112 Q 140 107 149 107':warm?'M 92 110 Q 102 105 111 109 M 130 109 Q 139 105 149 109':eager?'M 92 107 Q 101 101 111 106 M 130 108 Q 140 103 149 107':'M 92 110 Q 102 104 111 109 M 130 110 Q 140 106 149 108'}/>
+ <g>{brows.split(' M ').map((path,i)=><path key={i} transform={browTransform(i?138:102,110,i?'right':'left',facePose)} d={i?'M '+path:path}/>)}</g>
  </g>
  {[102,138].map(x=><g key={x} data-feature="eye" style={{transform:`translateX(${turn*6}px) scaleX(${(x<120)===(turn>0)?1-Math.abs(turn)*.24:1})`,transformOrigin:`${x}px 122px`,transition:reduced?'none':'transform 280ms ease-out'}}>
- {blink||laughing?<path d={`M ${x-9} 122 Q ${x} ${smile?115:127} ${x+9} 121`} fill="none" stroke={ink} strokeWidth="1.8"/>:<>
+ <g transform={eyelidTransform(x,121,facePose)}>{blink||!facePose&&laughing?<path d={`M ${x-9} 122 Q ${x} ${smile?115:127} ${x+9} 121`} fill="none" stroke={ink} strokeWidth="1.8"/>:<>
  <path d={eye(x)} fill="#f8eee1" stroke={ink} strokeWidth="1.15"/>
  <g clipPath={`url(#${id}-eye-${x})`}><ellipse style={gazeStyle} data-gaze-pupil="true" cx={x+1} cy="121" rx={soft?4.5:4} ry={startled?6:5} fill="#71503a"/><ellipse style={gazeStyle} data-gaze-pupil="true" cx={x+1} cy="121" rx="2.3" ry="3.8" fill={ink}/><circle style={gazeStyle} data-gaze-pupil="true" cx={x-.5} cy="119" r="1.2" fill="#fff9ee"/><path d={`M ${x-10} 116 Q ${x} 111 ${x+10} 117`} fill="none" stroke={ink} strokeWidth="5" opacity=".25"/></g>
  <path d={`M ${x-10} ${firm?119:121} Q ${x} ${firm?117:warm?113:soft?111:113} ${x+10} 120`} fill="none" stroke={ink} strokeWidth={soft?2:1.8}/>
- </>}
+ </>}</g>
  <path d={`M ${x-7} ${warm?129:132} Q ${x} ${warm?127:134} ${x+7} ${warm?129:131}`} fill="none" stroke={shadow} strokeWidth=".9" opacity={soft?.4:.7}/>
  </g>)}
  <g style={featureStyle}><path d="M 117 135 Q 120 137 124 134 M 115 137 L 113 136" fill="none" stroke={tone(skinBase,-.4)} strokeWidth="1"/>
  <g transform={soft?"translate(120 148) scale(.85) translate(-120 -148)":undefined} data-mouth={mouth} data-smile={smile?'broad':'none'} stroke={tone(skinBase,-.56)} strokeWidth="1.2">
- {laughing?<><path d="M 106 145 Q 120 151 134 144 Q 133 163 120 164 Q 108 161 106 145 Z" fill="#70463f"/><path d="M 109 147 Q 121 152 131 146 L 130 151 Q 120 156 110 151 Z" fill="#fff3dc" stroke="none"/></>:smile?<>
+ {facePose?<PerformanceMouth x={120} y={148} voice={mouth} face={facePose}/>:laughing?<><path d="M 106 145 Q 120 151 134 144 Q 133 163 120 164 Q 108 161 106 145 Z" fill="#70463f"/><path d="M 109 147 Q 121 152 131 146 L 130 151 Q 120 156 110 151 Z" fill="#fff3dc" stroke="none"/></>:smile?<>
  <path d={mouth?'M 106 146 Q 120 152 134 143 Q 133 161 120 162 Q 109 158 106 146 Z':'M 106 146 Q 120 151 134 143 Q 131 155 120 157 Q 110 155 106 146 Z'} fill="#795047"/>
  <path d="M 109 148 Q 121 152 131 146 L 129 150 Q 120 155 111 151 Z" fill="#fff2dc" stroke="none"/>
  <path d="M 113 160 Q 121 162 128 158" fill="none" stroke={light} strokeWidth="1.4"/>

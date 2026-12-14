@@ -1,0 +1,106 @@
+// These controls are displacements from the actor's own neutral drawing.
+// Eyes (look, lift) are relative to the conversation partner. Positive lift looks up.
+// A stage is a destination, including its moving hold. Clocks stop at the last one.
+const stage = (at, thought, pose) => ({at, thought, pose});
+const clip = (label, category, description, ...stages) => ({label, category, description, stages});
+export const INTENTIONS = {
+ 'nervous-smile': clip('Conceal nervousness','Covering up','The smile gets there first. The eyes check for a verdict.',
+   stage(270,'Offer the smile',{smile:.72,asym:.2,chin:.18}),stage(680,'Check their face',{smile:.65,left:.65,lids:.25,look:1,lean:.35}),stage(1160,'Stop showing teeth',{smile:.4,asym:.6,right:.28,cheek:.45,chin:-.35})),
+ 'pretend-understanding': clip('Pretend to understand','Covering up','A quick nod buys time while the eyes search for a clue.',
+   stage(300,'Agree too soon',{smile:.55,left:.75,right:.7,chin:.55}),stage(670,'Nod',{smile:.4,chin:-.8}),stage(1120,'Search for context',{left:.5,right:-.2,look:-.8,lift:-.4,smile:.22})),
+ 'suppress-laugh': clip('Try not to laugh','Listening','One cheek betrays the laugh before the lips press together.',
+   stage(390,'Catch the joke',{look:1,right:.5,asym:.15}),stage(820,'The smile escapes',{smile:.8,asym:.78,cheek:.9,lids:-.45,tilt:.4}),stage(1410,'Press it back',{smile:.12,asym:.65,cheek:.82,lids:-.32,chin:-.5})),
+ 'polite-disbelief': clip('Polite disbelief','Listening','Keep a civil smile while one brow asks the real question.',
+   stage(440,'Hear them out',{smile:.3,look:1}),stage(1050,'Let one brow rise',{smile:.24,left:1,right:-.36,lids:-.28,tilt:-.45}),stage(1530,'Wait for evidence',{left:.95,right:-.4,lids:-.33,asym:.22,lean:-.4})),
+ 'restrained-frustration': clip('Contain frustration','Covering up','An impulse to object settles into a tight jaw.',
+   stage(300,'Almost speak',{open:.38,left:-.65,right:-.48,lean:.3}),stage(730,'Swallow it',{smile:-.32,asym:-.25,left:-.85,right:-.69,lids:-.42,cheek:.55}),stage(1250,'Choose restraint',{look:-.55,smile:-.55,left:-.95,right:-.76,lids:-.32,cheek:.55,chin:.2})),
+ 'reluctant-agreement': clip('Reluctantly agree','Changing course','Look aside, concede a small nod, then meet their eye again.',
+   stage(520,'Weigh the cost',{look:-1,lids:-.33,smile:-.35,tilt:-.5}),stage(1060,'Give the nod',{chin:-.9,left:.2,asym:-.38}),stage(1650,'Own the answer',{look:1,chin:-.5,right:.46,smile:.14,asym:-.72,tilt:.25})),
+ 'growing-suspicion': clip('Notice something suspicious','Listening','The head stills as the eyes narrow and track the other person.',
+   stage(430,'Notice the change',{look:1,lids:.2,right:.38}),stage(980,'Study them',{look:1,lids:-.35,left:-.28,right:.58,lean:.4}),stage(1770,'Test the story',{look:1,lids:-.67,left:-.65,right:.85,tilt:.56,smile:-.25})),
+ 'sudden-realization': clip('Realize a mistake','Changing course','The eyes arrive at the answer before the jaw drops.',
+   stage(290,'Search',{look:-.58,lift:.55,lids:-.28,left:-.35}),stage(510,'It clicks',{left:.95,right:.95,lids:.9,chin:.5,look:1}),stage(840,'Catch breath',{left:.8,right:.74,lids:.7,open:.92,lean:-.62}),stage(1450,'Recognize the cost',{left:.82,right:.73,lids:.38,open:.53,smile:-.1,chin:-.5})),
+ 'embarrassed-pride': clip('Be proud despite embarrassment','Covering up','Lift the chin, catch someone watching, then hide the grin.',
+   stage(450,'Take credit',{chin:.8,smile:.88,cheek:.5}),stage(790,'Catch their eye',{look:1,left:.8,right:.48,smile:.5}),stage(1390,'Look down, still pleased',{lift:-.9,chin:-.6,smile:.55,asym:.65,cheek:.9})),
+ 'forced-enthusiasm': clip('Force enthusiasm','Covering up','A broad public grin stays in place a little too long as the eyes lose conviction.',
+   stage(320,'Perform delight',{left:1,right:.9,smile:1,open:.5,chin:.75}),stage(870,'Hold the grin',{left:.72,right:.72,smile:1,open:.28}),stage(1550,'The eyes give up',{lids:-.29,smile:.94,open:.52,asym:.65,left:.68,right:-.34,cheek:.2,lean:-.32})),
+ 'genuine-delight': clip('Receive good news','Changing course','Recognition opens into a smile that reaches both cheeks.',
+   stage(300,'Really?',{left:.7,right:.7,lids:.62,open:.32}),stage(690,'Enjoy the news',{smile:1,open:.75,cheek:1,lids:-.28,lean:.64,chin:.55}),stage(1460,'Share it',{smile:.92,cheek:.86,lids:-.37,look:1,tilt:.25})),
+ 'quiet-disappointment': clip('Hide disappointment','Listening','A small intake of breath subsides into a lowered gaze.',
+   stage(320,'Take it in',{left:.48,right:.5,open:.28}),stage(860,'Look down',{lift:-1,smile:-.55,chin:-.6,lean:-.42}),stage(1430,'Compose the face',{lift:-.66,smile:-.36,lids:-.37,left:.32,right:.3,chin:-.55})),
+ 'fading-smile': clip('Let a smile disappear','Changing course','Hold the old smile through the bad news, then release it slowly.',
+   stage(240,'Still smiling',{smile:1,cheek:.88,lids:-.22}),stage(690,'Understand',{smile:.75,cheek:.4,left:.58,right:.62,lids:.48}),stage(1600,'Let it go',{smile:-.35,chin:-.38,lids:-.22,lean:-.35})),
+ 'feign-innocence': clip('Attempt innocence','Covering up','Eyes dart aside before a conspicuously open, innocent stare.',
+   stage(230,'Check the evidence',{look:-1,lift:-.5,lids:-.45}),stage(640,'Who, me?',{look:1,left:.95,right:.8,lids:.85,smile:.2,chin:.63}),stage(1220,'Hold eye contact',{look:1,left:.62,right:.68,lids:.68,smile:.34,asym:.28})),
+ 'instant-regret': clip('Regret saying it','Changing course','An open mouth stops short. The speaker pulls back from their own words.',
+   stage(320,'Say it',{open:.65,smile:.45,lean:.42}),stage(570,'Hear it',{open:.4,left:.85,right:.91,lids:.77}),stage(1100,'Wish it back',{open:0,smile:-.6,look:-.9,lift:-.78,chin:-.75,lean:-.8})),
+ 'deadpan': clip('Wait, deadpan','Listening','A held level gaze, one deliberate blink, then precisely the same look.',
+   stage(260,'Wait',{lids:-.4,look:1,lean:-.15}),stage(760,'Hold',{lids:-.4,look:1,lean:-.15}),stage(848,'Blink',{lids:-1,look:1,lean:-.15}),stage(1010,'Wait again',{lids:-.4,look:1,lean:-.15})),
+ 'try-to-interrupt': clip('Prepare to interrupt','Listening','Lean in and part the lips. Decide to let the speaker finish.',
+   stage(430,'Form a reply',{left:.64,right:.38,open:.25,look:1}),stage(850,'Draw breath',{lean:.95,open:.6,chin:.45}),stage(1430,'Yield the floor',{lean:.2,smile:.1,left:.35,chin:-.3})),
+ 'lean-in': clip('Listen more closely','Listening','Follow the speaker, then bring the head and upper body closer.',
+   stage(360,'Attend',{look:1,left:.5,right:.46}),stage(960,'Draw closer',{look:1,lean:.9,tilt:.34,lids:.35,open:.15}),stage(1490,'Stay with them',{look:1,lean:.67,tilt:.24,smile:.21})),
+ 'search-memory': clip('Search for a lost thought','Thinking','Start confident, doubt, scan up and away, then return empty-handed.',
+   stage(300,'I have it',{chin:.68,smile:.68}),stage(670,'Where did it go?',{right:.84,left:-.22,smile:.1,lids:.25}),stage(1070,'Check the page',{lift:-1,look:-.5,chin:-.65}),stage(1600,'Search the ceiling',{lift:1,look:-.7,lids:.78,chin:.9,open:.43}),stage(2280,'Come up empty',{look:1,left:.6,right:.34,asym:-.42,smile:-.4,chin:-.5,lean:-.45})),
+ 'look-to-ceiling': clip('Search the ceiling','Thinking','The eyes find a high point. The chin follows; the thought never arrives.',
+   stage(270,'Eyes up',{lift:1,look:-.35,lids:.82,left:.57,right:.39}),stage(680,'Follow with the chin',{lift:1,look:-.32,lids:.85,chin:1,open:.39,left:.68,right:.32}),stage(1540,'Wait for the idea',{lift:1,look:-.28,chin:.86,lids:.73,open:.26,left:.56,right:.36})),
+ 'recover-composure': clip('Recover composure','Changing course','Look down, take a measured breath, and manage a smaller, honest smile.',
+   stage(420,'Look down',{lift:-.9,left:.45,right:.39,smile:-.38,chin:-.65}),stage(910,'Collect yourself',{lids:-.78,open:.12,chin:.25}),stage(1530,'Try again',{look:1,smile:.48,cheek:.38,chin:.29})),
+};
+
+// Controls are bounded. Profiles affect the delivery of an intention, never the art.
+export const PERFORMANCE_PROFILES = {
+ neutral:{label:'Balanced',tempo:1,amplitude:1,brow:1,lean:1,asymmetry:0,voice:1,gesture:1,posture:0,listener:'lean-in'},
+ kevin:{label:'Kevin',tempo:.88,amplitude:1.12,brow:1.07,lean:1.25,asymmetry:.15,voice:.9,gesture:1.12,posture:1.3,listener:'try-to-interrupt'},
+ mei:{label:'Mei',tempo:1.14,amplitude:.89,brow:1.29,lean:.68,asymmetry:.22,voice:1.08,gesture:.85,posture:-.65,listener:'polite-disbelief'},
+ hepting:{label:'Mr. Hepting',tempo:1.09,amplitude:1.02,brow:1.03,lean:1.13,asymmetry:.03,voice:1.12,gesture:1.03,posture:.55,listener:'lean-in'},
+};
+export const FACE_REST = {left:0,right:0,lids:0,look:0,lift:0,smile:0,open:0,asym:0,cheek:0,tilt:0,chin:0,lean:0};
+const strength={subtle:.62,normal:1,strong:1.19};
+const clamp=(n,min=-1,max=1)=>Math.max(min,Math.min(max,n));
+export function actingDirection(actor,intention,intensity='normal'){
+ if(!/^[A-Za-z][A-Za-z0-9_-]*$/.test(actor)||!Object.hasOwn(INTENTIONS,intention)||!Object.hasOwn(strength,intensity))return '';
+ return '# acting '+actor+' '+intention+(intensity==='normal'?'':' '+intensity);
+}
+export function actingAt(lines,node){
+ const result=Object.create(null);
+ if(!node||!['say','narrate'].includes(node.type))return result;
+ for(let i=node.line-2;i>=0;i--){
+  const line=lines[i]?.trim();
+  if(!line)continue;
+  if(!line.startsWith('#'))break;
+  const match=/^#\s+acting\s+([A-Za-z][\w-]*)\s+([a-z-]+)(?:\s+(normal|strong|subtle))?$/.exec(line);
+  if(match&&Object.hasOwn(INTENTIONS,match[2])&&!result[match[1]])result[match[1]]={intention:match[2],intensity:match[3]||'normal'};
+ }
+ return result;
+}
+export function sampleIntention(cue,elapsed,profile=PERFORMANCE_PROFILES.neutral){
+ const clip=INTENTIONS[cue?.intention];
+ if(!clip||!Array.isArray(clip.stages))return {...FACE_REST};
+ const ms=Math.max(0,elapsed)/profile.tempo;
+ let previous={at:0,pose:FACE_REST};
+ const next=clip.stages.find(stage=>{if(stage.at>=ms)return true;previous=stage;return false})||previous;
+ const fraction=next.at===previous.at?1:clamp((ms-previous.at)/(next.at-previous.at),0,1);
+ const t=fraction*fraction*(3-2*fraction),gain=strength[cue.intensity]||1;
+ const pose={};
+ for(const key of Object.keys(FACE_REST)){
+  const start=previous.pose[key]||0,end=next.pose[key]||0;
+  const amount=key==='lean'?profile.lean:key==='left'||key==='right'?profile.brow:profile.amplitude;
+  const value=t>=1-Number.EPSILON?end:t===0?start:start+(end-start)*t;
+  pose[key]=clamp(value*gain*amount);
+ }
+ // A deliberate blink closes fully even during a restrained performance.
+ if(cue.intention==='deadpan'&&ms>760&&ms<1010){
+  const envelope=ms<=848?(ms-760)/88:(1010-ms)/162;
+  pose.lids=Math.min(pose.lids,-.4-.6*envelope);
+ }
+ pose.asym=clamp(pose.asym+profile.asymmetry*pose.smile);
+ return pose;
+}
+
+// Respond to an authored change in tone. Ordinary dialogue leaves the listener still.
+// The director may override this suggestion per actor and beat with an acting marker.
+export function suggestListening(emotion,profile=PERFORMANCE_PROFILES.neutral){
+ const response={excited:profile.listener,shocked:'lean-in',embarrassed:'quiet-disappointment',pleading:'reluctant-agreement',proud:profile.listener,scared:'lean-in'}[emotion];
+ return response?{intention:response,intensity:'subtle'}:undefined;
+}

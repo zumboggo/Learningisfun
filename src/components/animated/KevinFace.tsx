@@ -1,9 +1,11 @@
+import {browTransform,eyelidTransform,PerformanceMouth} from './FacialPerformance';
+import type {FacePose} from '../../../functions/learning-content/src/facial-performance.js';
 import {useId} from 'react';
 import {kevinPaint} from './kevin-art';
 /** Option A's painted warmth in SVG. Motion is supplied entirely by CartoonActor. */
-type Props={skin:string;hair:string;emotion:string;blink:boolean;mouth:number;startled:boolean;firm:boolean;worried:boolean;gazeX:number;gazeY:number};
-export default function KevinFace({skin,hair,emotion,blink,mouth,startled,firm,worried,gazeX,gazeY}:Props){
- const id=useId().replace(/:/g,''),smile=['happy','relieved','laughing','excited','proud'].includes(emotion),closed=blink||emotion==='laughing';
+type Props={facePose?:FacePose;skin:string;hair:string;emotion:string;blink:boolean;mouth:number;startled:boolean;firm:boolean;worried:boolean;gazeX:number;gazeY:number};
+export default function KevinFace({facePose,skin,hair,emotion,blink,mouth,startled,firm,worried,gazeX,gazeY}:Props){
+ const id=useId().replace(/:/g,''),smile=['happy','relieved','laughing','excited','proud'].includes(emotion),closed=blink||!facePose&&emotion==='laughing';
  const outline='M 87 91 Q 120 73 153 92 C 158 111 153 142 146 155 Q 135 172 123 178 Q 119 181 113 177 C 99 170 91 158 87 145 Q 81 120 87 91 Z';
  const hairOutline='M 84 134 Q 73 125 77 111 Q 67 98 77 83 Q 68 83 68 76 Q 82 81 91 67 Q 84 67 82 62 Q 95 66 105 57 Q 111 51 112 48 Q 113 57 120 57 Q 139 48 151 62 Q 162 58 171 69 Q 160 65 160 74 Q 176 84 169 103 Q 172 118 158 132 L 155 116 Q 156 104 148 94 Q 145 112 135 122 Q 138 104 131 92 Q 125 114 110 122 Q 119 106 116 93 Q 103 113 94 123 L 91 143 Q 86 141 84 134 Z';
  return <g data-kevin-face="option-a" stroke="#49382e" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round">
@@ -23,19 +25,19 @@ export default function KevinFace({skin,hair,emotion,blink,mouth,startled,firm,w
   <path d="M 112 148 Q 119 151 126 146 Q 120 157 112 148 M 108 166 Q 120 171 133 165 Q 122 175 108 166" fill="#ffe2bc" opacity=".38"/>
  </g>
  {[102,140].map((x,i)=><g key={x} data-kevin-eyes={closed?'closed':'open'}>
-  <path d={worried?`M ${x-9} 119 Q ${x} 118 ${x+9} ${i?122:114}`:firm?`M ${x-9} ${i?120:116} Q ${x} 117 ${x+9} ${i?116:120}`:startled?`M ${x-9} 114 Q ${x} 108 ${x+9} 114`:`M ${x-9} 118 Q ${x} 113 ${x+9} 117`} fill="none" stroke={hair} strokeWidth="2.8"/>
-  {closed?<path d={`M ${x-9} 130 Q ${x} ${smile?123:134} ${x+9} 130`} fill="none" strokeWidth="1.8"/>:<>
+  <path transform={browTransform(x,118,i?'right':'left',facePose)} d={worried?`M ${x-9} 119 Q ${x} 118 ${x+9} ${i?122:114}`:firm?`M ${x-9} ${i?120:116} Q ${x} 117 ${x+9} ${i?116:120}`:startled?`M ${x-9} 114 Q ${x} 108 ${x+9} 114`:`M ${x-9} 118 Q ${x} 113 ${x+9} 117`} fill="none" stroke={hair} strokeWidth="2.8"/>
+  <g transform={eyelidTransform(x,130,facePose)}>{closed?<path d={`M ${x-9} 130 Q ${x} ${smile?123:134} ${x+9} 130`} fill="none" strokeWidth="1.8"/>:<>
    <path d={`M ${x-9} 130 Q ${x} ${startled?115:firm?124:120} ${x+9} 130 Q ${x} ${startled?142:firm?134:137} ${x-9} 130 Z`} fill="#fff7e9" strokeWidth="1"/>
-   <ellipse cx={x+Math.max(-2,Math.min(2,gazeX))} cy={130+Math.max(-1,Math.min(1,gazeY))} rx="3.6" ry={firm?2.2:4.1} fill="#70503b" stroke="none"/>
-   <ellipse cx={x+Math.max(-2,Math.min(2,gazeX))} cy={130+Math.max(-1,Math.min(1,gazeY))} rx="1.8" ry={firm?2:3.4} fill="#242725" stroke="none"/>
-   <circle cx={x-1+Math.max(-2,Math.min(2,gazeX))} cy="128.5" r="1" fill="#fff8e9" stroke="none"/>
+   <ellipse cx={x+Math.max(facePose?-3:-2,Math.min(facePose?3:2,gazeX))} cy={130+Math.max(facePose?-3:-1,Math.min(facePose?2.5:1,gazeY))} rx="3.6" ry={firm?2.2:4.1} fill="#70503b" stroke="none"/>
+   <ellipse cx={x+Math.max(facePose?-3:-2,Math.min(facePose?3:2,gazeX))} cy={130+Math.max(facePose?-3:-1,Math.min(facePose?2.5:1,gazeY))} rx="1.8" ry={firm?2:3.4} fill="#242725" stroke="none"/>
+   <circle cx={x-1+Math.max(facePose?-3:-2,Math.min(facePose?3:2,gazeX))} cy={128.5+Math.max(facePose?-3:-1,Math.min(facePose?2.5:1,gazeY))} r="1" fill="#fff8e9" stroke="none"/>
    <path d={`M ${x-8} 130 Q ${x} ${startled?115:firm?124:120} ${x+8} 130`} fill="none" strokeWidth="1.6"/>
-  </>}
+  </>}</g>
  </g>)}
  <path d="M 119 131 Q 118 139 116 143 Q 119 147 124 144" stroke="#b67b55" strokeWidth="1.1" fill="none"/>
  <path d="M 121 134 L 122 140" stroke="#ffe1b9" strokeWidth="1.5" fill="none" opacity=".7"/>
  <g data-mouth={mouth} data-smile={smile?'broad':'none'} stroke="#87533e" strokeWidth="1.2">
-  {startled||mouth===2?<path d="M 116 153 Q 123 149 128 155 Q 130 165 122 166 Q 115 165 116 153 Z" fill="#643e34"/>:mouth||smile?<><path d={smile?'M 108 154 Q 121 160 136 152 Q 132 167 121 167 Q 112 165 108 154 Z':'M 112 155 Q 122 151 132 155 Q 131 163 122 163 Q 114 162 112 155 Z'} fill="#643e34"/><path d="M 111 155 Q 122 159 133 154 L 131 158 Q 120 162 114 158 Z" fill="#fff7e9" stroke="none"/></>:<path d={worried?'M 111 160 Q 122 153 133 160':firm?'M 111 158 Q 122 157 133 158':'M 109 155 Q 122 162 135 154'} fill="none"/>}
+  {facePose?<PerformanceMouth x={122} y={156} width={11} voice={mouth} face={facePose}/>:startled||mouth===2?<path d="M 116 153 Q 123 149 128 155 Q 130 165 122 166 Q 115 165 116 153 Z" fill="#643e34"/>:mouth||smile?<><path d={smile?'M 108 154 Q 121 160 136 152 Q 132 167 121 167 Q 112 165 108 154 Z':'M 112 155 Q 122 151 132 155 Q 131 163 122 163 Q 114 162 112 155 Z'} fill="#643e34"/><path d="M 111 155 Q 122 159 133 154 L 131 158 Q 120 162 114 158 Z" fill="#fff7e9" stroke="none"/></>:<path d={worried?'M 111 160 Q 122 153 133 160':firm?'M 111 158 Q 122 157 133 158':'M 109 155 Q 122 162 135 154'} fill="none"/>}
  </g>
  <path d="M 115 168 Q 122 171 129 167" stroke="#b77c59" strokeWidth=".7" opacity=".55" fill="none"/>
  <path d={hairOutline} fill={`url(#${id}-hair)`} stroke="#292b27"/>

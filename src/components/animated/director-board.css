@@ -26,3 +26,5 @@
 .director-edit pre{padding:12px;border-left:3px solid #55846e;background:#f5f8f5;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 .director-edit>button{margin:10px 8px 0 0}
 .director-edit>button:nth-last-child(2){background:#22483c;color:white}
+
+.director-studio-link{display:inline-block;margin:.5rem 1rem;color:#225348;text-decoration:underline}

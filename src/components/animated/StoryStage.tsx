@@ -1,16 +1,20 @@
+import {actingAt} from '../../../functions/learning-content/src/facial-performance.js';
+import {ContactStage} from './physical-contact';
 import {Scenery,Shoulder,cinematicFrame,fitStageWindow,objectLocation,placementStyle,useMarkWalk} from './cinematic-stage';
 import {allowsHeldGesture,stageX,type StageSet} from '../../../functions/learning-content/src/cinematic-stage.js';
 import {WALK_PERIOD} from './activity-motion';
 import {ACTING_PROFILES} from './acting-motion';
 import ActivityRunner from './ActivityRunner';
 import {actorBounds,fitCamera,unionBoxes} from './camera-framing';
-import {useCallback,useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react';
 import type {StoryPackage,StoryState} from '../../../functions/learning-content/src/story-engine.js';
 import PuppetActor from './PuppetActor';
 import MountedActor from './MountedActor';
 import {armGeometry} from './character-geometry';
 import {ACTIONS,POSES,everydayAt} from '../../../functions/learning-content/src/acting-library.js';
-export default function StoryStage({pack,state,current,speaking,reduced,responses={},motionPaused,onMotionPause,hideMotionControl=false,actingStyle='polished'}:{pack:StoryPackage;state:StoryState;current:any;speaking:boolean;reduced:boolean;responses?:Record<string,string>;motionPaused?:boolean;onMotionPause?:(paused:boolean)=>void;hideMotionControl?:boolean;actingStyle?:'classic'|'polished'}){
+export default function StoryStage({pack,state,current,speaking,reduced,responses={},motionPaused,onMotionPause,hideMotionControl=false,actingStyle='polished',rehearsalMs}:{rehearsalMs?:number;pack:StoryPackage;state:StoryState;current:any;speaking:boolean;reduced:boolean;responses?:Record<string,string>;motionPaused?:boolean;onMotionPause?:(paused:boolean)=>void;hideMotionControl?:boolean;actingStyle?:'classic'|'polished'}){
+ const markedLines=useMemo(()=>pack.script.includes('# acting ')?pack.script.split(/\r?\n/):[],[pack.script]);
+ const directions=actingStyle==='polished'&&markedLines.length?actingAt(markedLines,current):{};
  const [activityResponses,setActivityResponses]=useState<Record<string,Record<string,string>>>({});
  const onActivityResponse=useCallback((actor:string,value:Record<string,string>)=>setActivityResponses(old=>({...old,[actor]:value})),[]);
  const [localPaused,setLocalPaused]=useState(false),[hidden,setHidden]=useState(()=>typeof document!=='undefined'&&document.hidden);
@@ -102,6 +106,7 @@ export default function StoryStage({pack,state,current,speaking,reduced,response
     {activeEntries.map(([id,a])=><ActivityRunner key={id} root={stageRef} actor={id} activity={a.activity!} enabled={enabled(id)} onResponse={onActivityResponse}/>)}
     {!reduced&&['dust','rain'].includes(state.stage.environment||'')&&<div style={set?{zIndex:101}:undefined} className={`story-environment environment-${state.stage.environment}`} aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{left:`${(i*37+11)%100}%`,top:`${(i*23)%100}%`,animationDelay:`-${i*.71}s`,animationDuration:`${state.stage.environment==='rain'?1.4+(i%3)*.3:12+(i%5)*2}s`}}/>)}</div>}
 
+    <ContactStage world={worldRef} set={set} state={state} paused={paused||hidden||current?.type==='choice'} reduced={reduced} rehearsalMs={rehearsalMs}>
     {actors.map(([id,a])=>{const c=pack.assets.characters[id],asset=c.expressions[a.expression]||c.expressions.neutral;
      const target=a.gaze&&!['auto','away','down','front'].includes(a.gaze)?a.gaze:(performance?.actor===id?performance.targetActor:speaker&&speaker!==id?speaker:actors.find(([other])=>other!==id)?.[0]);
      const targetActor=state.stage.actors[target||''],point=a.gazeMark||'',mark=set?.marks[a.mark??''];
@@ -118,9 +123,9 @@ export default function StoryStage({pack,state,current,speaking,reduced,response
      const turn=occupied?0:Math.max(-1,Math.min(1,gazeX/2.5));
      const listening=!!speaker&&speaker!==id&&!occupied&&a.gaze!=='front'&&a.gaze!=='away'&&a.gaze!=='down';
      return <div data-mark={a.mark} data-actor={id} data-rest={a.rest} data-expression={a.expression} data-gaze={a.gaze||'auto'} data-impact={c.impact} style={{zIndex:performance?.actor===id?2:undefined,...(mark?placementStyle(mark):{}),...(resolved==='shoulder'&&camera?.actor===id?{visibility:'hidden'}:{})}} key={id} className={`story-actor position-${a.position} ${c.rig?'has-rig':''} ${performance?.action==='mounted-charge'&&performance.actor===id?'is-mounted':''}`}>
-     <div className="story-facing" style={{transform:`scaleX(${a.facing})`}}>{performance?.action==='mounted-charge'&&performance.actor===id?<MountedActor character={c} emotion={a.expression} reduced={reduced} active={!!responses[id]} performanceKey={state.cursor}/>:c.rig?<PuppetActor actingStyle={actingStyle} orientation={occupied?'front':a.orientation} turn={turn} listening={listening} idlePaused={paused||hidden||state.ended} activity={walks[id]||a.activity} activityPaused={!enabled(id)} gazeX={gazeX} gazeY={gazeY} character={c} actorId={id} performanceKey={training&&(id===training[0]||id===training[1].activity?.targetActor)?0:state.cursor} emotion={a.expression} talking={speaking&&id===speaker} gesture={id===speaker?current.gesture:undefined} rest={a.rest} prop={held||a.prop} response={allResponses[id]||current?.beatResponses?.[id]||(reduced&&current?.type==='act'?(id===current.actor?ACTIONS[current.action]?.actor:id===current.targetActor?ACTIONS[current.action]?.target:undefined):undefined)} reduced={reduced}/>:<img src={asset?.src} alt={`${c.name} — ${a.expression}`} onError={e=>{e.currentTarget.style.opacity='0';}}/>}</div>
+     <div className="story-facing" style={{transform:`scaleX(${a.facing})`}}>{performance?.action==='mounted-charge'&&performance.actor===id?<MountedActor character={c} emotion={a.expression} reduced={reduced} active={!!responses[id]} performanceKey={state.cursor}/>:c.rig?<PuppetActor facialDirection={directions[id]} listenerTone={actors.length===2&&listening?current?.emotion:undefined} rehearsalMs={rehearsalMs} actingStyle={actingStyle} orientation={occupied?'front':a.orientation} turn={turn} listening={listening} idlePaused={paused||hidden||state.ended} activity={walks[id]||a.activity} activityPaused={!enabled(id)} gazeX={gazeX} gazeY={gazeY} character={c} actorId={id} performanceKey={training&&(id===training[0]||id===training[1].activity?.targetActor)?0:state.cursor} emotion={a.expression} talking={speaking&&id===speaker} gesture={id===speaker?current.gesture:undefined} rest={a.rest} prop={held||a.prop} response={allResponses[id]||current?.beatResponses?.[id]||(reduced&&current?.type==='act'?(id===current.actor?ACTIONS[current.action]?.actor:id===current.targetActor?ACTIONS[current.action]?.target:undefined):undefined)} reduced={reduced}/>:<img src={asset?.src} alt={`${c.name} — ${a.expression}`} onError={e=>{e.currentTarget.style.opacity='0';}}/>}</div>
      {!modern&&<span>{c.name}</span>}
-    </div>;})}
+    </div>;})}</ContactStage>
     {performance&&['shoot-arrow','magic-beam'].includes(performance.action)&&<Projectile key={`${state.cursor}-${!!responses[performance.actor]}`} state={state} current={performance} reduced={reduced} active={!!responses[performance.actor]}/>}
    </div>
   </div>

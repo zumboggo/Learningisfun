@@ -21,6 +21,11 @@ async function run(){
   const [runtime,acting,beats]=await Promise.all([load('story-engine'),load('acting-library'),load('scene-beats')])
   if(values.catalogue){
     const result=catalogue(acting,beats.SCENE_BEATS)
+    const face=await load('facial-performance').catch(e=>{if(e.code!=='ERR_MODULE_NOT_FOUND')throw e})
+    const drama=await load('dramatic-direction').catch(e=>{if(e.code!=='ERR_MODULE_NOT_FOUND')throw e})
+    result.facialPerformances=face?.INTENTIONS||{}
+    result.performanceProfiles=face?.PERFORMANCE_PROFILES||{}
+    result.dramaticIntentions=drama?.DRAMATIC||{}
     const setsPath=resolve(values.chunky || root,'public/stories/animated/sets')
     const folders=await readdir(setsPath,{withFileTypes:true}).catch(e=>{if(e.code==='ENOENT')return [];throw e})
     if(folders.length){

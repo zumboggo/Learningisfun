@@ -11,6 +11,14 @@ export function useWalkClock(active:boolean){
  },[active]);return time;
 }
 export const WALK_PERIOD:Record<string,number>={slow:1800,steady:1400,brisk:1050};
+// The feet and moving set mark share the browser animation's paused clock.
+export type MarkTravel={animation:Animation;distanceMs:number;duration:number}
+export function travelProgress(time:number,duration:number){
+ const t=Math.max(0,Math.min(1,time/duration)),ramp=Math.min(.22,220/duration);
+ if(t<ramp)return t*t/(2*ramp*(1-ramp));
+ if(t>1-ramp)return 1-(1-t)**2/(2*ramp*(1-ramp));
+ return (t-ramp/2)/(1-ramp);
+}
 /** Swing occupies half a stride; stance moves backwards at constant ground speed. */
 export function walkingPose(ms:number,pace:string){
  const period=WALK_PERIOD[pace]||WALK_PERIOD.steady,phase=((ms/period)%1+1)%1;

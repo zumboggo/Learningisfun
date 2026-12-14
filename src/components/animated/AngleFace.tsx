@@ -1,3 +1,5 @@
+import {browTransform,eyelidTransform,PerformanceMouth} from './FacialPerformance';
+import type {FacePose} from '../../../functions/learning-content/src/facial-performance.js';
 import type {AngleCharacter} from './character-angles';
 import {useId,useState} from 'react';
 import {kevinAngles} from './kevin-art';
@@ -9,7 +11,7 @@ export interface VectorAngleDesign {
  nearEye:[number,number]; farEye?:[number,number]; mouth:[number,number]; smile?:boolean;
 }
 /** Angle-specific silhouettes and facial anchors. All coordinates use the shared 240×600 rig. */
-export default function AngleFace({character,angle,direction=1,emotion,blink,mouth,gazeX=0,gazeY=0,design:vectorDesign,laughing=false,startled,firm:firmOverride,worried:worriedOverride}:{laughing?:boolean;startled?:boolean;firm?:boolean;worried?:boolean;character:AngleCharacter;angle:'front'|'three-quarter'|'profile';direction?:number;emotion:string;blink:boolean;mouth:number;gazeX?:number;gazeY?:number;design?:VectorAngleDesign}){
+export default function AngleFace({facePose,character,angle,direction=1,emotion,blink,mouth,gazeX=0,gazeY=0,design:vectorDesign,laughing=false,startled,firm:firmOverride,worried:worriedOverride}:{facePose?:FacePose;laughing?:boolean;startled?:boolean;firm?:boolean;worried?:boolean;character:AngleCharacter;angle:'front'|'three-quarter'|'profile';direction?:number;emotion:string;blink:boolean;mouth:number;gazeX?:number;gazeY?:number;design?:VectorAngleDesign}){
  const [failed,setFailed]=useState('');const artwork=angle==='front'?undefined:character.rig.views?.[angle],image=artwork&&failed!==artwork.src?artwork:null;
  const design=image?undefined:vectorDesign||(character.rig.appearance?.face==='kevin'&&angle!=='front'?kevinAngles[angle]:undefined);
  const paintId=useId().replace(/:/g,''),paint=design?.paint;
@@ -19,10 +21,26 @@ export default function AngleFace({character,angle,direction=1,emotion,blink,mou
  const near=design?.nearEye||image?.anchors.nearEye||(profile?[143,119]:[126,119]),far=design?.farEye||image?.anchors.farEye||[151,117],lips=design?.mouth||image?.anchors.mouth||(profile?[153,148]:[139,150]);
  const happy=laughing||['happy','relieved','proud','excited','laughing'].includes(emotion),worried=worriedOverride??['worried','sad','embarrassed','disappointed','pleading'].includes(emotion),firm=firmOverride??['angry','determined','skeptical'].includes(emotion),shock=startled??['shocked','surprised','scared'].includes(emotion);
  const outline=design?.outline||(profile?'M 100 80 Q 134 64 150 86 L 151 106 L 157 119 L 170 132 Q 173 136 161 138 L 158 147 Q 166 150 156 154 L 154 163 Q 148 177 124 174 L 108 159 Q 91 151 91 130 Z':soft?'M 89 87 Q 121 65 153 83 Q 165 100 159 118 L 164 134 Q 161 158 142 171 Q 131 181 116 171 Q 88 159 85 132 Z':'M 89 86 Q 121 65 151 82 Q 164 96 159 119 Q 162 127 165 135 Q 163 145 156 154 Q 147 166 138 173 Q 129 179 117 169 Q 105 161 97 152 Q 85 138 87 116 Z');
- const eye=(xy:number[],farEye=false)=>{const [x,y]=xy,w=farEye&&angle!=='front'?5:8;return <g key={farEye?'far':'near'} data-angle-eye={farEye?'far':'near'}>
- <path d={worried?`M ${x-w} ${y-12} Q ${x} ${y-9} ${x+w} ${y-15}`:firm?`M ${x-w} ${y-13} L ${x+w} ${y-9}`:shock?`M ${x-w} ${y-16} Q ${x} ${y-20} ${x+w} ${y-15}`:`M ${x-w} ${y-11} Q ${x} ${y-15} ${x+w} ${y-11}`} fill="none" stroke={hair} strokeWidth={kevin?2.6:2}/>
- {blink||laughing||emotion==='laughing'?<path d={`M ${x-w} ${y} Q ${x} ${y+4} ${x+w} ${y}`} fill="none" stroke={ink} strokeWidth="1.8"/>:<><path d={`M ${x-w} ${y} Q ${x} ${y-(shock?10:firm?3:6)} ${x+w} ${y} Q ${x} ${y+(shock?9:firm?3:5)} ${x-w} ${y}`} fill="#fff7e8" stroke={ink} strokeWidth="1.2"/><ellipse cx={x+Math.max(-1.4,Math.min(1.4,gazeX*direction))} cy={y+Math.min(1.5,gazeY)} rx={farEye&&angle!=='front'?1.8:2.7} ry={firm?2:3.5} fill={design?.iris||ink}/><>{design&&<ellipse cx={x+Math.max(-1.4,Math.min(1.4,gazeX*direction))} cy={y+Math.min(1.5,gazeY)} rx={farEye&&angle!=='front'?1:1.3} ry={firm?1.8:3} fill={ink}/>}</><circle cx={x-.7} cy={y-1.4} r=".8" fill="white"/></>}
- </g>};
+ const eye=(xy:number[],farEye=false)=>{
+  const [x,y]=xy,w=farEye&&angle!=='front'?5:8;
+  const horizontalRange=facePose?(farEye?1.7:3.3):1.4;
+  const dx=Math.max(-horizontalRange,Math.min(horizontalRange,gazeX*direction));
+  const dy=facePose?Math.max(-3,Math.min(2.6,gazeY*1.28)):Math.min(1.5,gazeY);
+  const path=`M ${x-w} ${y} Q ${x} ${y-(shock?10:firm?3:6)} ${x+w} ${y} Q ${x} ${y+(shock?9:firm?3:5)} ${x-w} ${y}`;
+  const clip=paintId+(farEye?'-iris-far':'-iris-near');
+  return <g key={farEye?'far':'near'} data-angle-eye={farEye?'far':'near'}>
+   <path transform={browTransform(x,y-11,farEye?'right':'left',facePose)} d={worried?`M ${x-w} ${y-12} Q ${x} ${y-9} ${x+w} ${y-15}`:firm?`M ${x-w} ${y-13} L ${x+w} ${y-9}`:shock?`M ${x-w} ${y-16} Q ${x} ${y-20} ${x+w} ${y-15}`:`M ${x-w} ${y-11} Q ${x} ${y-15} ${x+w} ${y-11}`} fill="none" stroke={hair} strokeWidth={kevin?2.6:2}/>
+   <g transform={eyelidTransform(x,y,facePose)}>{blink||!facePose&&(laughing||emotion==='laughing')?<path d={`M ${x-w} ${y} Q ${x} ${y+4} ${x+w} ${y}`} fill="none" stroke={ink} strokeWidth="1.8"/>:<>
+    <path d={path} fill="#fff7e8" stroke={ink} strokeWidth="1.2"/>
+    {facePose&&<defs><clipPath id={clip}><path d={path}/></clipPath></defs>}
+    <g clipPath={facePose?`url(#${clip})`:undefined}>
+     <ellipse cx={x+dx} cy={y+dy} rx={farEye&&angle!=='front'?1.8:2.7} ry={firm?2:3.5} fill={design?.iris||ink}/>
+     {design&&<ellipse cx={x+dx} cy={y+dy} rx={farEye&&angle!=='front'?1:1.3} ry={firm?1.8:3} fill={ink}/>}
+     <circle cx={x-.7+(facePose?dx:0)} cy={y-1.4+(facePose?dy:0)} r=".8" fill="white"/>
+    </g>
+   </>}</g>
+  </g>;
+ };
  return <g className="puppet-face" data-vector-design={design?.id} data-kevin-face={kevin?'option-a-angle':undefined} data-angle-face={angle} transform={direction<0?'translate(240 0) scale(-1 1)':undefined} strokeLinejoin="round" strokeLinecap="round">
  {paint&&<defs><radialGradient id={`${paintId}-skin`} cx="35%" cy="35%" r="75%"><stop stopColor={paint.skinLight}/><stop offset=".55" stopColor={design!.skin}/><stop offset="1" stopColor={paint.skinShade}/></radialGradient><linearGradient id={`${paintId}-hair`} x1="0" y1="0" x2=".7" y2="1"><stop stopColor={paint.hairLight}/><stop offset=".45" stopColor={design!.hair}/><stop offset="1" stopColor={paint.hairShade}/></linearGradient></defs>}
  {image?<image href={image.src} x={image.frame[0]} y={image.frame[1]} width={image.frame[2]} height={image.frame[3]} preserveAspectRatio="none" onError={()=>setFailed(image.src)} data-angle-artwork={angle}/>:<>
@@ -42,7 +60,7 @@ export default function AngleFace({character,angle,direction=1,emotion,blink,mou
  {!profile&&!image&&!design&&<path d="M 146 124 L 150 136 L 141 138" fill="none" stroke="#a8775d" strokeWidth="1.4"/>}
  {elder&&<path d={`M ${near[0]-12} ${near[1]+10} l 5 2 M 116 95 Q 130 90 143 94 M 119 99 L 140 98`} fill="none" stroke="#a8775d" strokeWidth=".9"/>}
  <g transform={`translate(${lips[0]} ${lips[1]}) scale(${profile?.65:1} 1)`} data-mouth={mouth} stroke="#734b41" strokeWidth="1.4">
- {mouth||shock?<path d={mouth===2||shock?'M -4 -4 Q 4 -6 5 0 Q 5 8 0 8 Q -5 7 -4 -4':'M -9 -2 Q 0 1 9 -3 Q 7 8 0 8 Q -8 7 -9 -2'} fill="#633e35"/>:(happy||design?.smile&&!firm&&!worried)?<><path d="M -10 -2 Q 0 3 10 -3 Q 7 9 0 9 Q -8 7 -10 -2" fill="#633e35"/><path d="M -7 0 Q 0 3 7 -1 L 5 3 Q 0 6 -5 3" fill="#fff8e8" stroke="none"/></>:<path d={worried?'M -8 3 Q 0 -2 8 3':firm?'M -8 0 L 8 0':'M -8 0 Q 0 3 8 -1'} fill="none"/>}
+ {facePose?<PerformanceMouth face={facePose} voice={mouth}/>:mouth||shock?<path d={mouth===2||shock?'M -4 -4 Q 4 -6 5 0 Q 5 8 0 8 Q -5 7 -4 -4':'M -9 -2 Q 0 1 9 -3 Q 7 8 0 8 Q -8 7 -9 -2'} fill="#633e35"/>:(happy||design?.smile&&!firm&&!worried)?<><path d="M -10 -2 Q 0 3 10 -3 Q 7 9 0 9 Q -8 7 -10 -2" fill="#633e35"/><path d="M -7 0 Q 0 3 7 -1 L 5 3 Q 0 6 -5 3" fill="#fff8e8" stroke="none"/></>:<path d={worried?'M -8 3 Q 0 -2 8 3':firm?'M -8 0 L 8 0':'M -8 0 Q 0 3 8 -1'} fill="none"/>}
  </g>
  </g>;
 }

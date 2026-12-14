@@ -1,0 +1,36 @@
+.performance-studio{background:#eff0e8;color:#162e30;min-height:100dvh;padding:clamp(18px,3.3vw,58px);font:16px/1.45 "DM Sans",system-ui,sans-serif}
+.performance-studio header{display:flex;align-items:flex-end;justify-content:space-between;gap:1.4rem;max-width:1480px;margin:auto auto 1.5rem;border-bottom:1px solid #a5b0a8;padding-bottom:1.2rem}
+.performance-studio header a{font-size:.88rem;color:#274e50;text-decoration:underline;text-underline-offset:3px}
+.performance-studio header h1{font:clamp(2.3rem,5vw,4.7rem)/1.05 Georgia,serif;letter-spacing:-.045em;margin:.45rem 0 0}
+.performance-studio nav{display:flex;gap:1.1rem;flex-wrap:wrap}
+.performance-workbench{max-width:1480px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,300px);gap:clamp(18px,2.5vw,42px);align-items:start}
+.performance-workbench h2{font:1.45rem/1.2 Georgia,serif;margin:0 0 .8rem}
+.performance-workbench aside{background:#fbfbf6;padding:1.15rem;border:1px solid #c7cec4;border-top:4px solid #426669;border-radius:3px}
+.performance-workbench aside h2:not(:first-child){margin-top:1.3rem}
+.performance-studio label{display:grid;gap:4px;color:#334b46;font-size:.88rem}
+.performance-workbench aside>label,.performance-pair{margin-top:.7rem}
+.performance-studio select,.performance-studio input[type=search]{height:42px;border:1px solid #a3b1a7;border-radius:4px;background:white;color:#163d39;padding:0 .55rem;font:inherit;width:100%;min-width:0}
+.performance-pair,.performance-frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.performance-monitor.animated-story{background:#162c30;border-radius:6px;max-width:none;min-width:0;margin:0;box-shadow:none}
+.performance-monitor .story-stage{height:auto!important;min-height:0;aspect-ratio:16/9}
+.performance-transport{margin:.7rem 0;padding:.65rem 0;display:grid;grid-template-columns:auto minmax(5rem,1fr);gap:1.2rem;align-items:end}
+.performance-transport>div,.performance-beats{display:flex;align-items:flex-end;flex-wrap:wrap;gap:.5rem}
+.performance-transport>label{position:relative;padding-bottom:.45rem}
+.performance-transport output{position:absolute;right:0;font-variant-numeric:tabular-nums}
+.performance-transport input{width:100%;accent-color:#28534d}
+.performance-studio button{font:inherit;background:#f8faf4;border:1px solid #9aada0;border-radius:5px;color:#1a3f38;padding:.45rem .8rem;min-height:40px}
+.performance-transport button:first-child,.performance-beats button[aria-pressed=true]{background:#244c45;color:white}
+.performance-studio button:disabled{opacity:.55}
+.performance-caption{font:1.12rem/1.45 Georgia,serif;margin:.25rem 0 .8rem}
+.performance-view details{border-top:1px solid #aeb9af;padding:.8rem 0;margin-top:.6rem}
+.performance-view summary{font-weight:600;cursor:pointer}
+.performance-view pre{white-space:pre-wrap;background:#223639;color:#edf4e3;padding:1rem;border-radius:6px;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace}
+.performance-frames{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:.6rem}
+.performance-frames figure{margin:0}
+.performance-frames button{font-size:.8rem;margin:.3rem 0;min-height:32px}
+@media(max-width:790px){.performance-studio header{align-items:start;flex-direction:column}.performance-workbench{grid-template-columns:1fr}.performance-workbench aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem 1rem}.performance-workbench aside h2,.performance-workbench aside>h2:not(:first-child){grid-column:1/-1;margin:.3rem 0}.performance-workbench aside>label,.performance-pair{margin:0}.performance-pair{grid-column:1/-1}.performance-frames{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.performance-transport{grid-template-columns:1fr;gap:.7rem}.performance-studio nav{gap:.5rem 1rem}.performance-monitor .story-stage{aspect-ratio:390/270}}
+
+.performance-inspection{border-collapse:collapse;margin:.6rem 0;font-size:.85rem;width:100%}
+.performance-inspection caption{text-align:left;font-weight:600;padding:.45rem 0}
+.performance-inspection td,.performance-inspection th{text-align:left;padding:.35rem .3rem;border-bottom:1px solid #b9c5bd}

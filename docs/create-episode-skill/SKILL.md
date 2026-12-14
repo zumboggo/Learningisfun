@@ -81,3 +81,7 @@ Every new Ethics episode uses the learner’s own first-person, solo journey and
 ## Ethics reflection questions
 
 For Ethics classroom episodes only, follow [the Ethics reflection guidance](references/ethics-and-leadership.md): two fixed questions and three episode-specific dropdown options for the third. Author and register the options for every new Ethics episode; preserve question sets attached to existing answers. Other classes keep their own formats.
+
+## Rehearse expressive acting and contact
+
+For significant emotional turns and object exchanges, consult the destination's current cue catalogue and the Phase 3 section in `docs/episode-direction.md`. Use character-specific thoughts and restrained listeners. Rehearse real contact across approach, shared grip, release and settled ownership. Use the performance studio and motion strip, then inspect the actual draft with the intended cast, camera and furniture on phone and wide screens. Recheck after revision. Preserve existing reader steps, canonical cast artwork, accessibility and saved choices. Record any destination fallback in the episode's review.

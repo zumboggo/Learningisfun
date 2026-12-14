@@ -1,7 +1,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react'
 import type {StoryPackage} from '../../../functions/learning-content/src/story-engine.js'
 import {ACTIONS,everydayAt} from '../../../functions/learning-content/src/acting-library.js'
-import {reviewEpisode, directLines, catalogue, type Frame} from './episode-director'
+import {reviewEpisode, directLines, directPerformance, performanceCatalogue, catalogue, type Frame} from './episode-director'
 import {playSceneMotion} from './scene-motion'
 import StoryStage from './StoryStage'
 import './story-player.css'
@@ -13,6 +13,8 @@ function Shot({pack,frame,onJump,onStage}:Props&{frame:Frame,onStage?:()=>void})
   const [phase,setPhase]=useState<'still'|'setup'|'playing'>('still')
   const playing=phase==='playing'
   const setup=phase==='setup'?frame.incoming:undefined
+  // Each rehearsal starts its local history at the incoming frame and advances once.
+  const entryState=useMemo(()=>frame.incoming?{...frame.incoming.state,history:[]}:undefined,[frame.incoming])
   useEffect(()=>{
     if(phase!=='setup')return
     const timer=requestAnimationFrame(()=>setPhase('playing'))
@@ -49,7 +51,7 @@ function Shot({pack,frame,onJump,onStage}:Props&{frame:Frame,onStage?:()=>void})
       {!reduced&&<button type="button" onClick={()=>{setResponses({});setPhase(phase==='still'?'setup':'still')}}>{phase==='still'?'Rehearse':'Stop'}</button>}
     </header>
     <div ref={root} className="animated-story story-modern director-screen">
-      <StoryStage key={phase==='still'?'still':'rehearsal'} pack={pack} state={setup?.state || state} current={setup?.current || current}
+      <StoryStage key={phase==='still'?'still':'rehearsal'} pack={pack} state={setup&&entryState?entryState:state} current={setup?.current || current}
         reduced={!playing} speaking={playing&&current.type==='say'&&current.actor!=='I'}
         hideMotionControl responses={phase==='still'?poses:responses}/>
     </div>
@@ -73,28 +75,64 @@ function StageEditor({pack,frame,onApply,onClose}:{pack:StoryPackage,frame:Frame
   const [lead,setLead]=useState(ids.includes(frame.current.actor)?frame.current.actor:ids[0])
   const [partner,setPartner]=useState(ids.find(id=>id!==lead)||'')
   const [cue,setCue]=useState('raise-hand')
+  const [studioId]=useState(()=>typeof BroadcastChannel==='function' && typeof crypto.randomUUID==='function'?crypto.randomUUID():'')
+  const [studioNotice,setStudioNotice]=useState('')
+  const [inscription,setInscription]=useState('')
+  useEffect(()=>{
+    if(!studioId)return
+    const channel=new BroadcastChannel('episode-rehearsal-'+studioId)
+    channel.onmessage=({data})=>{
+      if(typeof data?.key!=='string')return
+      const k=data.key
+      if(!(k.startsWith('face:')&&Object.hasOwn(performanceCatalogue.faces,k.slice(5))||Object.hasOwn(performanceCatalogue.dramatic,k)||Object.hasOwn(cues.everyday,k)||
+        /^object:[A-Za-z][\w-]*:(offer|withdraw|give|poised|write|turn)$/.test(k)))return
+      setCue(k);setPlaying(false)
+      if(['normal','subtle','strong'].includes(data.intensity))setIntensity(data.intensity)
+      setStudioNotice('Studio selection received. Review it with this line’s cast before applying.')
+    }
+    return ()=>channel.close()
+  },[studioId])
   const [playing,setPlaying]=useState(false)
   const cues=useMemo(()=>catalogue(),[])
-  const pair=Object.hasOwn(cues.sequences,cue)
+  const advanced=cue.startsWith('face:')||Object.hasOwn(performanceCatalogue.dramatic,cue)||cue.startsWith('object:')
+  const pair=Object.hasOwn(cues.sequences,cue)||advanced
+  const [intensity,setIntensity]=useState<'normal'|'subtle'|'strong'>('normal')
+  const held=Object.entries(frame.state.stage.objects||{}).filter(([,o])=>o.holder===lead)
+  const objectOptions=held.flatMap(([id,o])=>{
+    const definition=pack.assets.backgrounds[frame.state.stage.background||'']?.stage?.objects?.[id]
+    const actions=o.offeredTo?['give','withdraw']:['offer','give']
+    if(o.state==='open' && ['notebook','book'].includes(definition?.kind))actions.push('turn')
+    if(o.state==='open' && definition?.kind==='notebook')actions.push('poised','write')
+    return actions.map(action=>({key:'object:'+id+':'+action,label:action+' '+id}))
+  })
   const next=useMemo(()=>{
     try {
-      const change=directLines(pack,frame,lead,partner,cue)
+      const change=advanced?directPerformance(pack,frame,lead,partner,cue.startsWith('face:')?cue.slice(5):cue,intensity,inscription):directLines(pack,frame,lead,partner,cue)
       const candidate={...pack,script:change.script}
       const count=change.groups.reduce((n,g)=>n+g.split('\n').length+1,0)
       const shots=reviewEpisode(candidate).frames.filter(f=>f.line>=frame.line&&f.line<frame.line+count&&f.route===frame.route&&f.seed===frame.seed)
       return {change,candidate,shots}
     }catch(error){return {error:(error as Error).message}}
-  },[pack,frame,lead,partner,cue])
+  },[pack,frame,lead,partner,cue,intensity,advanced,inscription])
   return <section className="director-edit" aria-label="Stage selected lines">
     <h3>Direct line {frame.line}</h3>
+    {studioId&&<a href={'#/game/performance-studio?draft='+studioId} target="_blank" rel="noopener noreferrer">Choose in performance studio ↗</a>}
+    {studioNotice&&<p role="status">{studioNotice}</p>}
     <div className="director-controls">
       <label>Performance<select value={cue} onChange={e=>{setPlaying(false);setCue(e.target.value)}}>
+        <optgroup label="Dramatic direction">{Object.entries(performanceCatalogue.dramatic).map(([key,r])=><option key={key} value={key}>{r.label}</option>)}</optgroup>
+        <optgroup label="Facial acting and listening">{Object.entries(performanceCatalogue.faces).map(([key,r])=><option key={key} value={'face:'+key}>{r.label}</option>)}</optgroup>
+        {objectOptions.length>0&&<optgroup label="Object contact">{objectOptions.map(o=><option key={o.key} value={o.key}>{o.label}</option>)}</optgroup>}
+        {cue.startsWith('object:')&&!objectOptions.some(o=>o.key===cue)&&<option value={cue}>{cue.split(':').slice(1).join(' · ')} (studio)</option>}
         <optgroup label="Everyday gestures">{Object.keys(cues.everyday).map(k=><option key={k} value={k}>{k.replaceAll('-',' ')}</option>)}</optgroup>
         <optgroup label="Four-line sequences">{Object.keys(cues.sequences).map(k=><option key={k}>{k}</option>)}</optgroup>
       </select></label>
       <label>Lead<select value={lead} onChange={e=>{setLead(e.target.value);if(e.target.value===partner)setPartner(lead)}}>{ids.map(id=><option key={id}>{id}</option>)}</select></label>
-      {pair&&<label>Partner<select value={partner} onChange={e=>setPartner(e.target.value)}>{ids.filter(id=>id!==lead).map(id=><option key={id}>{id}</option>)}</select></label>}
+      {advanced&&!cue.startsWith('object:')&&<label>Intensity<select value={intensity} onChange={e=>setIntensity(e.target.value as typeof intensity)}>
+        {['subtle','normal','strong'].map(v=><option key={v}>{v}</option>)}</select></label>}
+      {pair&&ids.length>1&&<label>Partner<select value={partner} onChange={e=>setPartner(e.target.value)}>{ids.filter(id=>id!==lead).map(id=><option key={id}>{id}</option>)}</select></label>}
     </div>
+    {cue.endsWith(':write')&&<label>Words on the page<input maxLength={42} value={inscription} onChange={e=>setInscription(e.target.value)}/></label>}
     <p>{cues.everyday[cue]?.description}</p>
     {next.error?<p role="alert">{next.error}</p>:<>
       <pre>{next.change?.preview}</pre>
@@ -159,6 +197,7 @@ export default function DirectorBoard(props:Props){
   const [open,setOpen]=useState(!!props.expanded)
   return <section className="director-board" aria-label="Directing review">
     <button type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>Storyboard &amp; continuity {open?'−':'+'}</button>
+    {props.onApply&&<a className="director-studio-link" href="#/game/performance-studio" target="_blank" rel="noopener noreferrer">Open performance studio ↗</a>}
     {open&&<Sheet {...props}/>}
   </section>
 }

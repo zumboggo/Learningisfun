@@ -1,4 +1,6 @@
 import {atomic,readRecord,writeRecord,fail} from './teacher-workspace.js';
+import {INTENTIONS} from './facial-performance.js';
+import {DRAMATIC} from './dramatic-direction.js';
 import {imageCatalog} from './image-models.js';
 import {characterRecipesAction} from './character-ai.js';
 import {backgroundAction} from './episode-background.js';
@@ -34,9 +36,12 @@ function performanceGuidance(backgrounds) {
  const instructions = [
   'Write, block, act and frame in separate passes. Give the lead a task and show the response on the affected listener.',
   'For an everyday gesture on a free cartoon-v1 actor, insert two consecutive lines before the dialogue: "# gesture KEY" then "react ACTOR FALLBACK".',
+  'For a specific thought, put # acting ACTOR INTENTION [subtle|normal|strong] directly above the spoken or narrated line. Stack markers to direct a listener during speech. Use only these intentions: '+Object.keys(INTENTIONS).join(' ')+'.',
+  'At a dramatic turn choose an authored combination: '+Object.values(DRAMATIC).map(d=>d.label+' = '+d.face+(d.listener?' with listener '+d.listener:'')).join('. ')+'. Keep most listeners still.',
   'Choose a fitting key and its exact fallback from '+gestures+'. Let quiet beats stay still.'
  ];
  if(backgrounds.some(background => background.marks?.length)) instructions.push(
+  'For two nearby cartoon actors and an available portable object: object ID hold GIVER; object ID offer RECEIVER; object ID withdraw; object ID give RECEIVER. Put a readable beat between phases. The offer preserves ownership. Writing needs the same actor holding an open notebook and a pencil. object NOTEBOOK poised freezes the pencil, then object NOTEBOOK write "short text" reveals writing on a later beat.',
   'Use the marks and objects listed for the CURRENT background. For example, show ACTOR neutral at MARK, walk ACTOR to MARK, look ACTOR at MARK. For a conversation use camera shoulder ACTOR OTHER, then reverse their order for the reply. Use camera insert OBJECT when the object changes the story. Keep each camera cue before a readable line.'
  );
  return instructions.join('\n');

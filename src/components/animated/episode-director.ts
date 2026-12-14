@@ -2,7 +2,11 @@ import type { StoryPackage, StoryState } from '../../../functions/learning-conte
 import * as engine from '../../../functions/learning-content/src/story-engine.js'
 import {allowsHeldGesture} from '../../../functions/learning-content/src/cinematic-stage.js'
 import * as acting from '../../../functions/learning-content/src/acting-library.js'
+import {DRAMATIC,dramaticDirections} from '../../../functions/learning-content/src/dramatic-direction.js'
+import {INTENTIONS,actingAt,type Intensity} from '../../../functions/learning-content/src/facial-performance.js'
 import { SCENE_BEATS } from '../../../functions/learning-content/src/scene-beats.js'
+
+export const performanceCatalogue={faces:INTENTIONS,dramatic:DRAMATIC}
 
 export const passes = [
   'Write the desire, obstacle, choice and payoff. Keep established dialogue, facts and branches on a staging revision.',
@@ -101,10 +105,37 @@ function canGesture(pack:StoryPackage, state:StoryState, actor:string, gestureKe
   return allowsHeldGesture(item.state+'-'+kind,gestureKey)
 }
 
+function contactNote(frame:Frame,pack:StoryPackage,cue:any){
+  const {stage}=frame.state, set=pack.assets.backgrounds[stage.background || '']?.stage
+  const a=stage.actors[cue.from],b=stage.actors[cue.to]
+  const ma=set?.marks?.[a?.mark || ''],mb=set?.marks?.[b?.mark || '']
+  if(!a || !b || !ma || !mb)return 'Rehearse contact with two actors on named marks.'
+  if([cue.from,cue.to].some(id=>pack.assets.characters[id]?.rig?.preset!=='cartoon-v1'))
+    return 'Full hand contact needs two cartoon rigs. Check the destination fallback.'
+  // Native 16:9 set space, 600-unit rigs. The most generous reach includes the shoulder offset.
+  const separation=Math.hypot((ma.x-mb.x)*16/9,(ma.y-mb.y)-(ma.scale-mb.scale)*64+
+    (a.rest==='seated'?ma.scale*15:0)-(b.rest==='seated'?mb.scale*15:0))
+  if(separation>(ma.scale+mb.scale)*100*(113+44)/600)
+    return 'Hands cannot meet at these marks. Move the actors closer and rehearse the exchange.'
+}
+
 function inspect(frame:Frame, pack:StoryPackage) {
   const {current:n,state:{stage,cues=[]},notes}=frame
   const {actors,camera}=stage
   const seen=new Set<string>()
+  if(frame.incoming){
+    const prior=frame.incoming.state
+    if(cues.some(c=>c.type==='camera') && JSON.stringify(stage.camera)===JSON.stringify(prior.stage.camera))
+      notes.push('This cut repeats the preceding composition. Keep it only if it changes the timing.')
+    for(const cue of cues.filter(c=>c.type==='react')){
+      if(prior.cues?.some(c=>c.type==='react' && c.actor===cue.actor && c.action===cue.action))
+        notes.push(cue.actor+' repeats the same reaction on consecutive beats.')
+    }
+  }
+  for(const cue of cues.filter(c=>c.type==='object' && c.from && c.to)){
+    const note=contactNote(frame,pack,cue)
+    if(note)notes.push(note)
+  }
   const performance=n.type==='act'||cues.some(c=>c.type==='perform')
   if (performance && !['wide','action','auto'].includes(frame.shot))
     notes.push('The performance widens this shot. Put the close reaction on the following line.')
@@ -184,7 +215,8 @@ export function reviewEpisode(pack:StoryPackage, runtime = engine, limit=12000, 
   const queue:{state:StoryState,route:string,seed:number,previous?:StoryState}[]=[]
   function enqueue(state:StoryState,route:string,seed:number,previous?:StoryState){
     if(state.ended) return
-    state.history=[]
+    // Keep one real incoming step for the storyboard rehearsal clock.
+    state.history=state.history.slice(-1)
     state.events=[]
     const relevant=[...future(state.cursor)].map(v=>v==='@seed'?seed:state.variables[v])
     const key=JSON.stringify([state.cursor,relevant,state.stage,state.cues])
@@ -278,4 +310,47 @@ export function directLines(pack:StoryPackage,frame:Frame,lead:string,partner:st
   const check=engine.compileStory(script,pack.assets)
   if(check.errors.length)throw Error(check.errors[0].message)
   return {script,preview:directed.join('\n'),groups}
+}
+
+// Stage one existing line against every branch that can reach it.
+export function directPerformance(pack:StoryPackage,frame:Frame,lead:string,partner:string,key:string,intensity:Intensity='normal',inscription=''){
+  const review=reviewEpisode(pack)
+  if(review.truncated || review.errors.length)throw Error('Resolve the script review before applying this performance.')
+  const lines=pack.script.split('\n')
+  const groups=new Set<string>()
+  for(const alternative of review.frames.filter(f=>f.line===frame.line)){
+    if(alternative.current.type!=='say')throw Error('Choose a dialogue or narration line.')
+    const [kind,id,action]=key.split(':')
+    if(kind==='object'){
+      const item=alternative.state.stage.objects?.[id]
+      if(!item || item.holder!==lead || !alternative.state.stage.actors[lead])throw Error('The lead must hold this object on every path.')
+      if(['poised','turn','write'].includes(action)){
+        if(action==='write' && !/^[^"\r\n]{1,42}$/.test(inscription.trim()))throw Error('Enter up to 42 characters for the page, without quotation marks or line breaks.')
+        groups.add('object '+id+' '+action+(action==='write'?' "'+inscription.trim()+'"':''))
+        continue
+      }
+      if(!['offer','give','withdraw'].includes(action))throw Error('Choose a supported object action.')
+      if(action!=='withdraw' && (!partner || partner===lead || !alternative.state.stage.actors[partner]))throw Error('Stage a different receiver on every path.')
+      const target=action==='withdraw'?item.offeredTo:partner
+      if(!target)throw Error('Stage the offer before the withdrawal.')
+      const warning=contactNote(alternative,pack,{from:lead,to:target})
+      if(warning)throw Error(warning)
+      groups.add('object '+id+' '+action+(action==='withdraw'?'':' '+partner))
+    }else{
+      const explicit=actingAt(lines,alternative.current)
+      if(explicit[lead] || (DRAMATIC[key]?.listener && explicit[partner]))throw Error('This actor already has explicit facial direction on this line.')
+      groups.add(dramaticDirections({pack,state:alternative.state,previous:alternative.incoming?.state,lead,partner,key,intensity}))
+    }
+  }
+  if(groups.size!==1)throw Error('Branch-specific staging needs a direction on each incoming path.')
+  const directions=[...groups][0]
+  const dialogue=lines[frame.line-1]
+  // Keep prior facial markers attached to their dialogue after adding camera or body cues.
+  let index=frame.line-1
+  while(index>0 && /^# acting /.test(lines[index-1].trim()))index--
+  lines.splice(index,0,directions)
+  const script=lines.join('\n')
+  const result=engine.compileStory(script,pack.assets)
+  if(result.errors.length)throw Error(result.errors[0].message)
+  return {script,groups:[directions],preview:directions+'\n'+dialogue}
 }

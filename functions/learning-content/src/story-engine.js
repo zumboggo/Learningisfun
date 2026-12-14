@@ -1,4 +1,4 @@
-import {initialStageObjects,STAGE_CAMERAS,stageErrors,stageX} from './cinematic-stage.js';
+import {initialStageObjects,STAGE_CAMERAS,OBJECT_RIGS,nearHand,stageErrors,stageX} from './cinematic-stage.js';
 import {SCENE_BEATS,expandSceneBeat} from './scene-beats.js';
 import {PROPS,ACTIONS,EMOTIONS,RESTS,TALKS,RESPONSES,CAMERAS,MOVES,EFFECTS,validateRig} from './acting-library.js';
 /** Story 1/2: deliberately small, data-only language shared by browser and server. */
@@ -37,9 +37,12 @@ export function compileStory(source,assets={}) {
    if(!assets.characters?.[m[2]]||m[3]!== (m[1]==='walk'?'to':'at'))error(line,'Use walk Actor to mark, place Actor at mark, or look Actor at mark');
    add({type:m[1]==='look'?'lookAt':m[1],actor:m[2],mark:m[4]},line);continue;
   }
-  if(version===2&&(m=s.match(new RegExp(`^object (${id}) (hold|give|put|open|closed)(?: (${id}))?$`)))){
+  if(version===2&&(m=s.match(new RegExp(`^object (${id}) write "([^"]{1,42})"$`)))){
+   add({type:'object',object:m[1],action:'write',text:m[2]},line);continue;
+  }
+  if(version===2&&(m=s.match(new RegExp(`^object (${id}) (hold|give|offer|withdraw|put|open|closed|poised|turn)(?: (${id}))?$`)))){
    const [,object,action,target]=m;
-   if(['hold','give','put'].includes(action)!==!!target)error(line,'Use hold/give Actor, put mark, or open/closed');
+   if(['hold','give','offer','put'].includes(action)!==!!target)error(line,'Use hold/give/offer Actor, put mark, or a standalone object state');
    add({type:'object',object,action,...(action==='put'?{mark:target}:target?{actor:target}:{})},line);continue;
   }
   if(version===2&&(m=s.match(new RegExp(`^beat (${id}) (${id}) (${id}) "([^"\\n]+)"$`)))){
@@ -143,22 +146,38 @@ export function compileStory(source,assets={}) {
   const incoming=nodes.map(()=>[]);nodes.forEach((_,i)=>edges(i).forEach(j=>incoming[j].push(i)));
   const cache=new Map();
   const after=i=>{if(cache.has(i))return cache.get(i);const parents=incoming[i].map(after);let visible=parents.length?new Map([...parents[0]].filter(([a,pos])=>parents.every(p=>p.get(a)===pos))):new Map();const n=nodes[i];
-   for(const p of parents)for(const [key,holder] of p)if(key.startsWith('@object:')&&parents.some(other=>other.get(key)!==holder))visible.set(key,'@uncertain');
+   for(const p of parents)for(const [key,holder] of p)if((key.startsWith('@object:')||key.startsWith('@state:'))&&parents.some(other=>other.get(key)!==holder))visible.set(key,'@uncertain');
    if(staged(n)){for(const a of [n.actor,n.targetActor,n.otherActor,n.type==='look'&&!['auto','front','away','down'].includes(n.value)?n.value:null].filter(Boolean))if(!visible.has(a))error(n.line,'Show '+a+' in a distinct position on every path before this action');}
    const set=sets[visible.get('@background')],obj=set?.objects?.[n.object];
    if(n.mark&&!Object.hasOwn(set?.marks??{},n.mark)&&!(n.type==='lookAt'&&Object.hasOwn(set?.objects??{},n.mark)))error(n.line,'Unknown mark on this path: '+n.mark);
    if(n.object&&!Object.hasOwn(set?.objects??{},n.object))error(n.line,'Unknown object on this path: '+n.object);
    if(n.type==='object'&&obj){
     const key='@object:'+n.object,holder=visible.get(key);
-    if(['hold','give','put'].includes(n.action)&&obj.kind==='door')error(n.line,'A door stays attached to its mark');
-    if(n.action==='hold'||n.action==='give'){
+    const rig=OBJECT_RIGS[obj.kind],offerKey='@offer:'+n.object;
+    const occupied=who=>[...visible].filter(([name,id])=>name.startsWith('@object:')&&id===who&&name!==key).map(([name])=>set.objects[name.slice(8)]?.kind);
+    if(['hold','give','put','offer','withdraw'].includes(n.action)&&!rig.portable)error(n.line,'A door stays attached to its mark');
+    if(['hold','give','offer'].includes(n.action)){
      if([...visible].some(([k,v])=>k.startsWith('@object:')&&v==='@uncertain'))error(n.line,'Resolve object ownership on every path before this interaction');
      if(assets.characters?.[n.actor]?.rig?.preset!=='cartoon-v1')error(n.line,'Holding an object requires a cartoon-v1 actor');
-     if(n.action==='give'&&(!holder||!visible.has(holder)||holder===n.actor))error(n.line,'A handoff needs a staged holder and a different recipient on every path');
+     if(n.action!=='hold'&&(!holder||!visible.has(holder)||holder===n.actor))error(n.line,'A handoff needs a staged holder and a different recipient on every path');
      if(n.action==='hold'&&holder)error(n.line,'Put the object down or give it to the new holder');
-     if([...visible].some(([name,who])=>name!==key&&name.startsWith('@object:')&&who===n.actor))error(n.line,'Put the other object down first');
-     visible.set(key,n.actor);
-    }else if(n.action==='put')visible.delete(key);
+     if(occupied(n.actor).some(kind=>kind&&OBJECT_RIGS[kind].slot===rig.slot))error(n.line,'Put the other object down first');
+     if(n.action==='offer')visible.set(offerKey,n.actor);
+     else{visible.set(key,n.actor);visible.delete(offerKey);}
+    }else if(n.action==='withdraw'){
+     if(!holder||!visible.has(holder)||!visible.has(visible.get(offerKey)))error(n.line,'Withdraw requires a staged holder and an active offer on every path');
+     visible.delete(offerKey);
+    }else if(n.action==='put'){visible.delete(key);visible.delete(offerKey);}
+    else if(n.action==='open'||n.action==='closed'){
+     if(obj.kind==='pencil')error(n.line,'A pencil has no open or closed state');
+     visible.set('@state:'+n.object,n.action);
+    }else if(n.action==='turn'){
+     if(!['notebook','book'].includes(obj.kind)||!visible.has(holder)||(visible.get('@state:'+n.object)??obj.state??'closed')!=='open')
+      error(n.line,'Turn a page in a held, open book or notebook');
+    }else if(n.action==='write'||n.action==='poised'){
+     if(obj.kind!=='notebook'||!holder||!visible.has(holder)||!occupied(holder).includes('pencil')||(visible.get('@state:'+n.object)??obj.state??'closed')!=='open')
+      error(n.line,'Writing requires a staged actor holding an open notebook and pencil on every path');
+    }
    }
    if(n.type==='scroll'&&n.actor&&assets.backgrounds?.[visible.get('@background')]?.loop!=='mirror')error(n.line,'Scrolling requires the current background to declare loop: mirror');
    if(n.type==='ensemble')visible=new Map([...visible].filter(([a])=>a.startsWith('@')||n.actors.includes(a)));
@@ -194,9 +213,39 @@ export function settleStory(story,state){const s=structuredClone(state);s.cues=[
  if(n.type==='lookAt'){s.stage.actors[n.actor].gazeMark=n.mark;delete s.stage.actors[n.actor].gaze;}
  if(n.type==='object'){
   const item=s.stage.objects[n.object];
+  const set=story.sets[s.stage.background],actors=s.stage.actors;
+  const availableHand=(who,other)=>{
+   const occupied=Object.entries(s.stage.objects).find(([id,o])=>id!==n.object&&o.holder===who);
+   if(occupied)return occupied[1].hand==='left'?'right':'left';
+   return other?nearHand(actors[who],other,set):'right';
+  };
+  if(['offer','withdraw','give'].includes(n.action)){
+   const from=item.holder,to=n.actor??item.offeredTo;
+   const giver=actors[from],receiver=actors[to];
+   if(giver&&receiver){
+    const giverHand=item.hand??nearHand(giver,receiver,set),receiverHand=availableHand(to,giver);
+    s.cues.push({...n,from,to,giverHand,receiverHand,reverseGrip:item.reverseGrip===true,extended:item.offeredTo===to});
+    item.hand=n.action==='give'?receiverHand:giverHand;
+    if(n.action==='give')item.reverseGrip=!item.reverseGrip;
+   }
+   if(n.action==='offer')item.offeredTo=to;
+   else delete item.offeredTo;
+  }
+  if(n.action==='hold'){
+   const holder=actors[n.actor],other=Object.values(actors).find(a=>a!==holder);
+   item.hand=availableHand(n.actor,other);
+  }
   if(n.action==='hold'||n.action==='give')item.holder=n.actor;
-  else if(n.action==='put'){item.mark=n.mark;delete item.holder;}
-  else item.state=n.action;
+  else if(n.action==='put'){
+   item.mark=n.mark;delete item.holder;delete item.hand;delete item.reverseGrip;delete item.offeredTo;delete item.poised;
+  }else if(n.action==='open'||n.action==='closed'){item.state=n.action;delete item.poised;}
+  else if(n.action==='turn'){
+   s.cues.push({...n,actor:item.holder,previousInk:item.inscription??''});
+   delete item.inscription;
+  }else if(n.action==='poised'||n.action==='write'){
+   item.poised=true;
+   if(n.action==='write'){item.inscription=n.text;s.cues.push({...n,actor:item.holder});}
+  }
  }
  if(n.type==='activity'){
   const a=s.stage.actors[n.actor];

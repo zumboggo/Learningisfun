@@ -1,6 +1,7 @@
 import {useLayoutEffect,useRef,useState,type CSSProperties,type RefObject} from 'react';
 import type {StoryActivity,StoryState} from '../../../functions/learning-content/src/story-engine.js';
 import {MARK_MOTION_ID,type StageMark,type StageSet} from '../../../functions/learning-content/src/cinematic-stage.js';
+import {travelProgress,type MarkTravel} from './activity-motion';
 import {actorBounds,fitCamera,unionBoxes,type Framing,type Box} from './camera-framing';
 
 export function placementStyle(mark:StageMark):CSSProperties {
@@ -33,11 +34,12 @@ export function Scenery({set,state,frame,duration,still}:{set:StageSet;state:Sto
   {Object.entries(state.stage.objects??{}).map(([id,item])=>{
    const obj=set.objects?.[id],p=objectLocation(set,id,state);
    if(!obj||!p||item.holder||obj.kind==='door')return null;
-   return <svg key={id} data-stage-object={id} data-state={item.state} role="img" aria-label={item.state+' '+obj.kind} viewBox="0 0 100 48"
+   return <svg key={id} data-stage-object={id} data-state={item.state} role="img" aria-label={obj.kind==='pencil'?'pencil':item.state+' '+obj.kind} viewBox="0 0 100 48"
     style={{position:'absolute',pointerEvents:'none',width:p.scale*16+'cqh',height:p.scale*7.68+'cqh',left:p.x+'%',top:p.y+'%',zIndex:p.depth,transform:'translate(-50%,-100%)'}}>
-    {item.state==='open'?<><path d="M2 9Q24 2 50 11Q76 2 98 9L88 42Q67 37 50 47Q30 37 9 42Z" fill="#315a60" stroke="#243c43" strokeWidth="2"/>
+    {obj.kind==='pencil'?<g transform="translate(13 32) rotate(-12)"><path d="M1 -3h65l10 3-10 3H1Z" fill="#edba46" stroke="#554536" strokeWidth="1.5"/><path d="M65 -3 76 0 65 3Z" fill="#dcc09b"/><path d="m72 -1.3 4 1.3-4 1.2" fill="#393635"/><path d="M1 -3h6v6H1Z" fill="#d08780"/></g>:item.state==='open'?<><path d="M2 9Q24 2 50 11Q76 2 98 9L88 42Q67 37 50 47Q30 37 9 42Z" fill="#315a60" stroke="#243c43" strokeWidth="2"/>
     <path d="M5 6Q28 0 50 9Q71 0 95 6L86 38Q66 34 50 43Q31 34 11 38Z" fill="#fff2d0"/><path d="M50 9v34M16 15q14-3 25 2m-23 6q10-2 22 2m18-8q12-4 24-3m-23 11q9-4 19-3" fill="none" stroke="#9a8f78" strokeWidth="2"/></>:
     <><path d="M4 19 68 5 96 26 32 44Z" fill="#f6e5c8" stroke="#354655" strokeWidth="3"/><path d="M4 14 68 1 96 22 32 38Z" fill={obj.kind==='book'?'#316766':'#536d80'} stroke="#354655" strokeWidth="2"/><path d="m15 14 27 21" stroke="#d7ad66" strokeWidth="3"/></>}
+    {obj.kind==='notebook'&&item.state==='open'&&item.inscription&&<text x="50" y="27" textAnchor="middle" fontSize="7" fill="#253e46" fontFamily="Georgia,serif" fontStyle="italic">{item.inscription}</text>}
    </svg>;
   })}
  </>;
@@ -47,13 +49,13 @@ export function Scenery({set,state,frame,duration,still}:{set:StageSet;state:Sto
 // On fresh mount or resume show the saved mark. A fresh readable step always wins.
 export function useMarkWalk(world:RefObject<HTMLDivElement|null>,set:StageSet|undefined,state:StoryState,suspended:boolean,reduced:boolean){
  const last=useRef<StoryState|undefined>(undefined),animations=useRef<Animation[]>([]);
- const [walking,setWalking]=useState<Record<string,StoryActivity>>({});
+ const [walking,setWalking]=useState<Record<string,StoryActivity & {travel?:MarkTravel}>>({});
  const isSuspended=useRef(suspended);isSuspended.current=suspended;
  useLayoutEffect(()=>{
   const previous=last.current;last.current=state;
   const el=world.current,jobs:Animation[]=[];
   if(!el||!set||!previous||state.history.length<=previous.history.length||previous.stage.background!==state.stage.background||isSuspended.current){setWalking({});return;}
-  const active:Record<string,StoryActivity>={};
+  const active:Record<string,StoryActivity & {travel?:MarkTravel}>={};
   const cues=(state.cues??[]).filter(n=>n.type==='walk');
   for(const [id,a] of Object.entries(state.stage.actors)){
    if(!cues.some(n=>n.actor===id))continue;
@@ -64,10 +66,12 @@ export function useMarkWalk(world:RefObject<HTMLDivElement|null>,set:StageSet|un
    const change=to.scale/from.scale;
    const averageScale=change===1?from.scale:(to.scale-from.scale)/Math.log(change);
    const stridePixels=96*el.clientHeight*averageScale/600;
-   const duration=Math.max(460,1050*Math.hypot(dx,dy*.7)/Math.max(1,stridePixels));
+   const distanceMs=1050*Math.hypot(dx,dy*.7)/Math.max(1,stridePixels);
+   const duration=Math.max(460,distanceMs+Math.min(220,distanceMs*.22));
    // Constant walking cadence projects to a larger screen stride nearer the lens.
-   const steps=Array.from({length:9},(_,i)=>{
-    const t=i/8,progress=change===1?t:(change**t-1)/(change-1);
+   const steps=Array.from({length:33},(_,i)=>{
+    const t=i/32,travel=travelProgress(t*duration,duration);
+    const progress=change===1?travel:(change**travel-1)/(change-1);
     return {t,back:1-progress};
    });
    const anim=actor.animate(steps.map(({t,back})=>({offset:t,
@@ -86,7 +90,7 @@ export function useMarkWalk(world:RefObject<HTMLDivElement|null>,set:StageSet|un
     });
     jobs.push(el.parentElement.animate(keys,{duration,easing:'linear'}));
    }
-   jobs.push(anim);active[id]={kind:'walk',pace:'brisk',direction:dx>0?'left':'right',paused:false};
+   jobs.push(anim);active[id]={kind:'walk',pace:'brisk',direction:dx>0?'left':'right',paused:false,travel:{animation:anim,distanceMs,duration}};
    anim.onfinish=()=>setWalking(old=>{const next={...old};delete next[id];return next;});
   }
   for(const job of jobs)job.id=MARK_MOTION_ID;
@@ -135,7 +139,7 @@ export function cinematicFrame(shot:string,world:HTMLElement,set:StageSet|undefi
   const hand=item?.holder&&actor(item.holder);
   if(hand){
    // Match the study grip in the 240×600 rig view box, including the seated body drop.
-   const height=hand.offsetHeight,y=hand.offsetTop+height*(hand.dataset.rest==='seated'?.61:.44);
+   const height=hand.offsetHeight,y=hand.offsetTop+height*((hand.dataset.rest==='seated'?.175:0)+(item?.poised ? .53 : .44));
    subject={x:hand.offsetLeft+hand.offsetWidth/2-height*.115,y:y-height*.08,width:height*.23,height:height*.18};
   }else if(p)subject={x:w*p.x/100-h*.16,y:h*p.y/100-h*.14,width:h*.32,height:h*.23};
   max=5.2;

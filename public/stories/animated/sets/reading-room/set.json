@@ -32,6 +32,36 @@
         "y": 102,
         "scale": 1.02,
         "depth": 82
+      },
+      "reader": {
+        "x": 66,
+        "y": 84,
+        "scale": 0.8,
+        "depth": 52
+      },
+      "table_end": {
+        "x": 53,
+        "y": 94,
+        "scale": 0.8,
+        "depth": 59
+      },
+      "writer": {
+        "x": 55,
+        "y": 86.5,
+        "scale": 0.8,
+        "depth": 51
+      },
+      "aisle": {
+        "x": 14,
+        "y": 76,
+        "scale": 0.61,
+        "depth": 38
+      },
+      "ceiling": {
+        "x": 50,
+        "y": 9,
+        "scale": 0.48,
+        "depth": 15
       }
     },
     "layers": [
@@ -61,6 +91,20 @@
         "x": 63,
         "y": 69.6,
         "depth": 64
+      },
+      "pencil": {
+        "kind": "pencil",
+        "mark": "reader",
+        "x": 68,
+        "y": 65,
+        "depth": 66
+      },
+      "notebook": {
+        "kind": "notebook",
+        "mark": "writer",
+        "x": 54,
+        "y": 66,
+        "depth": 66
       }
     }
   }
