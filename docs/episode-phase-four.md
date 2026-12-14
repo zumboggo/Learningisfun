@@ -30,6 +30,28 @@ The reviewer played both stories at desktop, tablet and phone sizes, replayed th
 
 In the first Studio staging, the partner stood between the audience and the pickup. Moving the partner exposed a second defect. A standing actor missed the low pencil by 14.4 CSS pixels at the grip and release on the default Studio stage. The actor now bends at the knees and keeps both soles planted. The corresponding samples measured 0.01 CSS pixel. The picture-only setting now survives reloading the story and hides the echoed line on choices.
 
+## Offline playback measurements
+
+Three fresh Chromium processes per edition and viewport ran with networking disabled. The viewports were 1280 × 720, 1024 × 768 and 390 × 844, in desktop / tablet / phone order. The reader was accepted automatically; readiness was measured at the second animation frame after the stage appeared. The tester restored a real bookmark, advanced through the reader, then sampled animation frames for 2.2 seconds and collected garbage before measuring JavaScript heap. Each desktop scene was held for another ten seconds to check the line, actor marks and object ownership. This measures a local cold file launch, not internet delivery time or total device memory. All 45 runs requested zero network resources. No physical iPhone or Android handset was available.
+
+| Offline reader | File bytes | Median first frame, ms | Median run p95 interval, ms | Median retained JS heap, MiB | Intervals over 50 ms, all nine runs |
+| --- | ---: | --- | --- | --- | ---: |
+| The Emergency · Phase 3 | 1,362,942 | 76 / 76 / 76 | 17.1 / 17.3 / 18.0 | 5.74 / 5.74 / 5.73 | 1 |
+| The Emergency · Phase 4 | 1,407,456 | 92 / 76 / 84 | 17.0 / 17.1 / 17.6 | 5.88 / 5.88 / 5.88 | 0 |
+| After You · window moving | 1,014,691 | 76 / 79 / 90 | 17.3 / 17.3 / 17.5 | 5.63 / 5.64 / 5.64 | 0 |
+| After You · window still | 1,014,630 | 67 / 68 / 69 | 17.5 / 17.4 / 17.5 | 5.63 / 5.64 / 5.64 | 0 |
+| The Empty Chair | 1,141,704 | 85 / 75 / 74 | 17.3 / 17.2 / 17.1 | 5.54 / 5.54 / 5.54 | 0 |
+
+The Phase 3 row uses the actual previously deployed Emergency HTML downloaded before this release. The two After You rows use the same three-actor beat and differ only in the window animation. File sizes are uncompressed standalone HTML; the hosted reader caches separate scenery files, and the motion studies load only when opened. The earlier Phase 3 native pencil trial measured 73 / 71 ms to readiness and 17.4 / 17.5 ms p95 on desktop / phone, using a different fixture. Use the paired Emergency rows for the closer comparison. Each raw run records sample count, worst interval, JavaScript heap, backing storage and the measured file’s SHA-256. [Raw measurements](../experiments/living-world/browser-results.json) · [Reproduction harness](../experiments/living-world/measure.mjs) · [Phase 3 renderer measurements](episode-renderer-results.md)
+
+To repeat, export the three releases with `node scripts/export-perfect-excuse.mjs --edition ID DIRECTORY/ID.html` for `the-emergency`, `after-you` and `empty-chair`. Run `node experiments/living-world/measure.mjs DIRECTORY results.json`. Set `PLAYWRIGHT_MODULE` to an existing Playwright installation and optionally `PHASE3_READER` to a saved copy of the earlier Emergency release.
+
+## Destination checks
+
+The canonical front-end suite passed all 1,366 tests with two workers. The story checks replayed all four routes in the comedy, the quiet scene and both choices in all three directing editions. At the independent review's three stage sizes, all 54 sampled pencil frames cleared inspection. At desktop and phone sizes the Studio retained its scrub position, pinned pose and quarter-speed setting across a recast, including with reduced motion enabled.
+
+Chunky Chinese synchronized 53 shared files and 16 scenery entries from the canonical runtime. Its 554 unit tests and 26 desktop/mobile browser cases covered imported surface directions, earlier episodes, Mandarin audio timing, interlinear reveals, interrupted downloads, offline resume and existing bookmarks. The Learning Content function accepted the new compiler release. [Canonical runtime](https://github.com/zumboggo/Learningisfun/commit/3ee002b81d1903b0e4140574658e042a9455c9f2) · [Chunky Chinese adapter](https://github.com/zumboggo/ChunkyChinese/commit/bcd938f7e450e8de82ee0d7dfc0c5e6f94a04500)
+
 ## Where the system still needs work
 
 The navigation graph uses authored lanes and a soft penalty for people. Continuous actor-to-actor collision, arbitrary moving furniture and the full mechanics of rising from a pulled chair remain open. Door operation follows the handle during the swing; the open leaf can stay in place after release. Loose objects use authored timelines. Cloth, independent finger articulation, full interactive drawers and bags, and arbitrary free-form physics need separate work. The writing on small objects is easiest to read in an insert. Source-specific Mandarin and historical rigs need their own approved rear artwork.

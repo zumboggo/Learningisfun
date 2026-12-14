@@ -7,7 +7,7 @@ import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {compileStory,advanceStory,settleStory,initialStoryState} from '../../functions/learning-content/src/story-engine.js';
-import {expandScenery} from '../../scripts/offline-scenery.mjs';
+import {compactScenery,expandScenery} from '../../scripts/offline-scenery.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const [folder,output]=process.argv.slice(2);
 if(!folder||!output)throw Error('Use measure.mjs DIRECTORY_WITH_OFFLINE_EDITIONS OUTPUT.json');
@@ -31,11 +31,12 @@ try{
   if(id==='the-emergency'&&process.env.PHASE3_READER)versions.unshift({name:'phase 3 release',file:resolve(process.env.PHASE3_READER)});
   if(id==='after-you'){
    const still=structuredClone(pack);for(const bg of Object.values(still.assets.backgrounds))if(bg.stage?.atmosphere)bg.stage.atmosphere.ambient=[];
-   const copy=join(temp,'without-ambient.html');await writeFile(copy,html.replace(match[0],()=>'<script type="application/json" id="episode">'+JSON.stringify(still).replaceAll('<','\\u003c')+'</script>'));
+   const copy=join(temp,'without-ambient.html');await writeFile(copy,html.replace(match[0],()=>'<script type="application/json" id="episode">'+JSON.stringify(compactScenery(still)).replaceAll('<','\\u003c')+'</script>'));
    versions.push({name:'ambient off',file:copy});
   }
   for(const version of versions)for(const [viewport,[width,height]] of Object.entries(sizes)){
    if(process.env.PHASE4_ONLY==='baseline'&&version.name!=='phase 3 release')continue;
+   if(process.env.PHASE4_ONLY==='ambient-off'&&version.name!=='ambient off')continue;
    const bytes=await readFile(version.file),sha256=createHash('sha256').update(bytes).digest('hex');
    for(let run=1;run<=repeats;run++){
     const b=await chromium.launch({args:['--enable-precise-memory-info']});

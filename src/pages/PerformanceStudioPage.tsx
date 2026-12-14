@@ -24,16 +24,16 @@ function Selection({label,value,items,onChange}:{label:string;value:string;items
 }
 
 type Pose={take:Rehearsal;step:number;ms:number;name:string};
-type Playhead={key:string;step:number;ms:number;playing:boolean};
+type Playhead={key:string;step:number;ms:number;playing:boolean;speed:number};
 function Playback({take,reduced,sendCue,performanceKey,cursor,pin,poseName}:{take:Rehearsal;reduced:boolean;performanceKey:string;cursor:RefObject<Playhead|null>;pin:(pose:Pose)=>void;poseName:string;sendCue?:(cue:string)=>void}) {
   const prior=cursor.current?.key===performanceKey?cursor.current:null;
-  const [step,setStep]=useState(Math.min(prior?.step||0,take.steps.length-1)),[ms,setMs]=useState(reduced?2400:prior?.ms||0);
-  const [speed,setSpeed]=useState(1),[playing,setPlaying]=useState(!reduced&&(prior?.playing??true)),[strip,setStrip]=useState(false);
+  const [step,setStep]=useState(Math.min(prior?.step||0,take.steps.length-1)),[ms,setMs]=useState(prior?.ms??(reduced?2400:0));
+  const [speed,setSpeed]=useState(prior?.speed??1),[playing,setPlaying]=useState(!reduced&&(prior?.playing??true)),[strip,setStrip]=useState(false);
   const end=2400, beat=take.steps[step];
   const samples=useRef<HTMLDivElement>(null);
   const [inspection,setInspection]=useState<{step:number;rows:ReturnType<typeof inspectRenderedContact>[]}>();
   const contact=beat.state.cues?.find(c=>c.type==='object');
-  useEffect(()=>{cursor.current={key:performanceKey,step,ms,playing};},[cursor,performanceKey,step,ms,playing]);
+  useEffect(()=>{cursor.current={key:performanceKey,step,ms,playing,speed};},[cursor,performanceKey,step,ms,playing,speed]);
   const sampleTimes=[0,450,950,1280,1780,2250];
   useEffect(()=>{
     if(!playing || reduced)return;
