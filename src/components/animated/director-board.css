@@ -19,3 +19,10 @@
 .director-caption details{font-size:12px;color:#47605a}
 .director-board ol{list-style:decimal;padding-left:24px}
 .director-board code{white-space:pre-wrap}
+.director-edit{padding:16px;background:#fff;border-radius:12px;border:1px solid #abc7b6;margin:12px 0}
+.director-edit h3{font-weight:650;font-size:18px}
+.director-edit label{max-width:100%;font-weight:600}
+.director-edit select{display:block;max-width:100%;padding:8px;border-radius:7px;border:1px solid #9fbdad;background:white}
+.director-edit pre{padding:12px;border-left:3px solid #55846e;background:#f5f8f5;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.director-edit>button{margin:10px 8px 0 0}
+.director-edit>button:nth-last-child(2){background:#22483c;color:white}

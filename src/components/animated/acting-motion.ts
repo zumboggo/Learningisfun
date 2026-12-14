@@ -1,3 +1,4 @@
+import {EVERYDAY} from '../../../functions/learning-content/src/acting-library.js';
 import {useLayoutEffect,useRef,useState} from 'react';
 /** Shared finite performances. Timings are milliseconds; no character-specific timers. */
 export const ACTING_PROFILES:Record<string,{prepare:number;rise:number;hold:number;recover:number;anticipation:number;weight:number;headLead:number}>={
@@ -16,7 +17,7 @@ export const ACTING_PROFILES:Record<string,{prepare:number;rise:number;hold:numb
 };
 const standard={prepare:180,rise:470,hold:500,recover:750,anticipation:.08,weight:0,headLead:0};
 const smooth=(n:number)=>{n=Math.max(0,Math.min(1,n));return n*n*(3-2*n)};
-export function performanceDuration(cue:string){const p=ACTING_PROFILES[cue]||standard;return p.prepare+p.rise+p.hold+p.recover+Math.max(180,p.headLead+130);}
+export function performanceDuration(cue:string){if(Object.hasOwn(EVERYDAY,cue))cue=EVERYDAY[cue].fallback;const p=ACTING_PROFILES[cue]||standard;return p.prepare+p.rise+p.hold+p.recover+Math.max(180,p.headLead+130);}
 export function performanceEnvelope(cue:string,ms:number){const p=ACTING_PROFILES[cue]||standard;
  if(ms<=0)return 0;
  if(ms<p.prepare)return -p.anticipation*smooth(ms/p.prepare);
@@ -25,6 +26,17 @@ export function performanceEnvelope(cue:string,ms:number){const p=ACTING_PROFILE
  return 1-smooth((ms-p.hold)/p.recover);
 }
 export function performancePose(cue:string,elapsed:number,from:Record<string,number>,rest:Record<string,number>,target:Record<string,number>,seed:number,classic=false){
+ if(Object.hasOwn(EVERYDAY,cue)){
+  const clip=EVERYDAY[cue]
+  const phase=Math.max(0,Math.min(1,elapsed/performanceDuration(cue)))
+  let start=0,prior=from
+  for(const [at,changes] of clip.accents){
+   const next={...target,...changes}
+   if(phase<=at)return blendPose(prior,next,(phase-start)/(at-start))
+   start=at;prior=next
+  }
+  return blendPose(prior,rest,(phase-start)/(1-start))
+ }
  const p=classic?standard:ACTING_PROFILES[cue]||standard;
  const tempo=classic?1:.96+(seed%9)*.01,t=elapsed/tempo,entry=smooth(t/420),envelope=(ms:number)=>performanceEnvelope(classic?'':cue,Math.max(0,ms));
  const keys=new Set([...Object.keys(from),...Object.keys(rest),...Object.keys(target),'torso','head']);

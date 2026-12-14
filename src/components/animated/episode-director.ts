@@ -11,6 +11,7 @@ export const passes = [
 ]
 
 // Each group precedes an existing readable line, without adding a new saved step.
+const gesture=(id:string,key:string)=>acting.everydayCommand?.(id,key)??'# gesture '+key
 export const sequences = {
   'A joke falls flat': [
     'camera two A B cut', 'camera listener B cut\nexpress B skeptical',
@@ -24,23 +25,62 @@ export const sequences = {
     'camera two A B cut', 'look A B\nreact A recoil',
     'camera medium B cut', 'look A auto\ncamera two A B cut',
   ],
+  'A reluctant volunteer': [
+    'camera two A B cut\nlook A down', 'look A B\ncamera medium A cut\n'+gesture('A','raise-hand'),
+    'camera listener B cut\nexpress B relieved', 'look A auto\ncamera two A B cut',
+  ],
+  'A clue in the book': [
+    'camera medium A cut\n'+gesture('A','read-book'), 'camera close A cut\n'+gesture('A','double-take'),
+    'camera two A B cut\nlook B auto', 'look B auto\n'+gesture('B','lean-in'),
+  ],
+  'A question interrupts the notes': [
+    'camera medium A cut\n'+gesture('A','take-notes'), 'camera two A B cut\n'+gesture('B','raise-hand'),
+    'camera listener A cut\nlook A B', 'look A auto\ncamera two A B cut',
+  ],
+  'A secret nearly slips out': [
+    'camera two A B cut\n'+gesture('A','lean-in'), 'camera listener B cut\n'+gesture('B','stifle-laugh'),
+    'camera close A cut\nexpress A skeptical', 'camera two A B cut\nlook B A',
+  ],
+  'The awkward wait': [
+    'camera two A B cut\n'+gesture('A','fidget'), 'camera medium B cut\n'+gesture('B','check-time'),
+    'camera listener A cut\n'+gesture('A','rub-neck'), 'camera two A B cut',
+  ],
+  'An idea takes shape': [
+    'camera medium A cut\n'+gesture('A','think'), 'camera close A over 0.5\nexpress A excited',
+    'camera two A B cut\nreact A point', 'camera listener B cut\nreact B nod',
+  ],
+  'A sincere thank you': [
+    'camera two A B cut', 'camera medium A cut\n'+gesture('A','hand-on-heart'),
+    'camera listener B cut\nexpress B relieved', 'camera two A B cut\nreact B nod',
+  ],
+  'The room approves': [
+    'camera medium A cut\nreact A bow', 'camera two A B cut\n'+gesture('B','applaud'),
+    'camera close A cut\nexpress A relieved', 'camera two A B cut',
+  ],
 }
 
 // The existing studio sends this optional direction through the 1,500-character brief.
 // Keep teacher instructions, private source text and conversation history separate.
 export function directingBrief(lib = acting, beats = SCENE_BEATS) {
   const actions = (paired:boolean) => Object.keys(lib.ACTIONS).filter(k => lib.ACTIONS[k].paired === paired).join(' ')
-  return [...passes,
-    'Use only compatible cues. Stage distinct actors first. For rigs, react A RESPONSE plays beneath the next line. move A MOVE. prop A PROP requires cartoon-v1.',
-    'perform A SOLO repeat 1 steady or perform A PAIR B repeat 1 steady under a line. act A SOLO "Caption" adds a step. Keep actions wide.',
+  return [
+    'Plan four passes silently. Write desire, obstacle, choice, payoff. Block a task and interruption. Act with individual habits and visible listener reactions. Frame the turn, hold the aftermath until Continue, then widen. Check props and gaze at joins.',
+    'Stage actors first. react A RESPONSE plays under the next line. perform A SOLO repeat 1 steady or perform A PAIR B repeat 1 steady. Keep action wide.',
     'Solo '+actions(false), 'Pairs '+actions(true),
-    'beat PRESET A B "Caption" resets the stage to a wide pair. '+Object.keys(beats).join(' '),
-    'Moves '+lib.MOVES.join(' '), 'Props '+lib.PROPS.join(' '),
+    'beat PRESET A B "Caption" resets to a wide pair. '+Object.keys(beats).join(' '),
+    'For a free cartoon-v1 actor, use two consecutive script lines "# gesture KEY" and "react A FALLBACK" before dialogue. KEY=FALLBACK pairs:',
+    ...Object.entries(lib.EVERYDAY||{}).map(([key,c])=>key+'='+c.fallback),
+    'Use sparingly. Preserve dialogue and branches on direction-only revisions.',
   ].join('\n')
 }
 
 export function catalogue(lib = acting, beats = SCENE_BEATS) {
-  return {passes, sequences, emotions:lib.EMOTIONS, rests:lib.RESTS, talk:lib.TALKS,
+  // A destination may still have a pinned library with only the base reactions.
+  const everyday=lib.EVERYDAY||{}
+  const compatible=Object.fromEntries(Object.entries(sequences).filter(([,steps])=>steps.every(step=>
+    [...step.matchAll(/^# gesture ([a-z-]+)$/gm)].every(([,key])=>Object.hasOwn(everyday,key))
+  )))
+  return {passes, sequences:compatible, everyday, emotions:lib.EMOTIONS, rests:lib.RESTS, talk:lib.TALKS,
     reactions:lib.RESPONSES, moves:lib.MOVES, props:lib.PROPS, shots:lib.CAMERAS,
     effects:lib.EFFECTS, actions:lib.ACTIONS, descriptions:lib.ACTING_DESCRIPTIONS,
     automatic:lib.AUTO_ACTING, poses:Object.keys(lib.POSES), beats}
@@ -107,6 +147,7 @@ export function reviewEpisode(pack:StoryPackage, runtime = engine, limit=12000):
   }
   const {story,errors}=runtime.compileStory(pack.script,pack.assets)
   if(errors.length || !story) return {...result,errors}
+  const sourceLines=pack.script.split('\n')
   const labels:string[]=[]
   let label=''
   for(const node of story.nodes){
@@ -151,6 +192,17 @@ export function reviewEpisode(pack:StoryPackage, runtime = engine, limit=12000):
     const n=story.nodes[state.cursor]
     const frame:Frame={line:n.line,label:labels[state.cursor],route,seed,state,current:n,notes:[],shot:state.stage.camera?.shot||'auto'}
     inspect(frame,pack)
+    for(const cue of state.cues||[]){
+      if(cue.type!=='react')continue
+      const marker=sourceLines[cue.line-2]?.trim()||''
+      if(!marker.startsWith('# gesture '))continue
+      const key=acting.everydayAt?.(sourceLines,cue)
+      const actor=state.stage.actors[cue.actor]
+      if(!key)frame.notes.push('Check the gesture and its fallback at line '+cue.line+'.')
+      else if(!actor||actor.activity||actor.prop&&actor.prop!=='none'||actor.rest&&['lying','reclining'].includes(actor.rest)||
+        pack.assets.characters[cue.actor]?.rig?.preset!=='cartoon-v1')
+        frame.notes.push('The '+key+' gesture needs a free cartoon actor. Check '+cue.actor+' on this path.')
+    }
     const other=arrivals.get(state.cursor)
     if(!other){
       arrivals.set(state.cursor,frame)
@@ -181,4 +233,36 @@ export function reviewEpisode(pack:StoryPackage, runtime = engine, limit=12000):
   }
   result.frames=[...views.values()].sort((a,b)=>a.line-b.line)
   return result
+}
+
+// Insert directions only. Preserve all text and existing step identities. A sequence
+// may span plain consecutive dialogue, never a branch boundary or another setup.
+export function directLines(pack:StoryPackage,frame:Frame,lead:string,partner:string,key:string){
+  const pair=Object.hasOwn(sequences,key)
+  if(!Object.hasOwn(frame.state.stage.actors,lead)||pair&&
+    (!Object.hasOwn(frame.state.stage.actors,partner)||lead===partner))throw Error('Choose the actors on this stage.')
+  const ids=pair?[lead,partner]:[lead]
+  const groups=pair?sequences[key as keyof typeof sequences].map(step=>step.replace(/\b(A|B)\b/g,m=>m==='A'?lead:partner)):
+    [gesture(lead,key)]
+  const lines=pack.script.split('\n')
+  const start=frame.line-1
+  const original=lines.slice(start,start+groups.length)
+  if(original.length!==groups.length||original.some(line=>!/^\s*[A-Za-z][\w-]*(?: \[[^\]]+\])?: /.test(line)))
+    throw Error('Choose '+groups.length+' uninterrupted dialogue or narration lines. A scene, choice or cue is in the way.')
+  const review=reviewEpisode(pack)
+  if(review.truncated)throw Error('Review the remaining paths before editing this script manually.')
+  const variants=review.frames.filter(f=>f.line>=frame.line&&f.line<frame.line+groups.length)
+  if(!variants.length||variants.some(f=>ids.some(id=>{
+    const actor=f.state.stage.actors[id]
+    return !actor || actor.activity || actor.prop&&actor.prop!=='none' ||
+      actor.rest&&['lying','reclining'].includes(actor.rest) ||
+      pack.assets.characters[id]?.rig?.preset!=='cartoon-v1' ||
+      f.state.cues?.some(c=>['react','perform'].includes(c.type)&&(c.actor===id||c.targetActor===id))
+  })))throw Error('Use free, staged cartoon actors on every path. Finish earlier actions first.')
+  const directed=groups.map((step,i)=>step+'\n'+original[i])
+  lines.splice(start,groups.length,...directed)
+  const script=lines.join('\n')
+  const check=engine.compileStory(script,pack.assets)
+  if(check.errors.length)throw Error(check.errors[0].message)
+  return {script,preview:directed.join('\n'),groups}
 }

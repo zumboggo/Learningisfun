@@ -155,3 +155,55 @@ export function validateRig(rig){
 
 /** Decoded payload plus metadata; shared so studio and backend enforce the same budget. */
 export function packageContentBytes(pack){const copy=structuredClone(pack);let bytes=0;for(const a of packageAssetEntries(copy)){const data=String(a.src||'').split(',')[1]||'';bytes+=Math.floor(data.length*3/4)-(data.endsWith('==')?2:data.endsWith('=')?1:0);a.src='';}return bytes+new TextEncoder().encode(JSON.stringify(copy)).length;}
+
+// Normalized phase, peak pose and timed accents. Each motion travels through a
+// compatible reaction, so earlier Story 2 readers still perform the fallback.
+export const EVERYDAY = {
+ 'raise-hand':{fallback:'wave',description:'Volunteer, hesitate briefly and reach a little higher.',
+  pose:{rightUpperArm:-126,rightForearm:-56,rightHand:3,head:-8,torso:-4},
+  accents:[[.16,{rightUpperArm:-39,rightForearm:-68,head:5}],[.34,{rightUpperArm:-108,rightForearm:-65}],[.57,{}],[.7,{rightUpperArm:-142,rightForearm:-37,head:-12}]]},
+ 'think':{fallback:'sigh',description:'Rest fingers at the chin, then tip the head as an idea forms.',
+  pose:{head:11,torso:4,rightUpperArm:56,rightForearm:141,rightHand:-8,leftUpperArm:-20,leftForearm:-91},
+  accents:[[.2,{rightUpperArm:15,rightForearm:95,head:5}],[.38,{}],[.68,{head:-4,rightUpperArm:54}]]},
+ 'double-take':{fallback:'recoil',description:'Notice something, almost dismiss it, then look again.',
+  pose:{head:-19,torso:-10,leftUpperArm:11,rightUpperArm:-18,rightForearm:-26},
+  accents:[[.13,{head:-12,torso:-5}],[.28,{head:6,torso:2,rightUpperArm:-5,rightForearm:0}],[.44,{}],[.64,{head:-13,torso:-6}]]},
+ 'lean-in':{fallback:'reach',description:'Incline toward the other person to catch a quiet reply.',
+  pose:{head:-5,torso:16,leftUpperArm:8,rightUpperArm:6,rightForearm:10},
+  accents:[[.12,{head:6,torso:-2}],[.4,{}],[.72,{head:2,torso:13}]]},
+ 'stifle-laugh':{fallback:'laugh',description:'Cover a smile as two small chuckles escape.',
+  pose:{head:6,torso:6,rightUpperArm:81,rightForearm:117,rightHand:-9,leftUpperArm:-8,leftForearm:-78},
+  accents:[[.26,{}],[.36,{head:10,torso:9}],[.46,{}],[.56,{head:12,torso:11}],[.72,{}]]},
+ 'fidget':{fallback:'shrug',description:'Bring the hands together and nervously wring them.',
+  pose:{leftUpperArm:20,leftForearm:-101,rightUpperArm:-20,rightForearm:101,leftHand:25,rightHand:-25,head:12},
+  accents:[[.26,{}],[.39,{rightUpperArm:-15,leftUpperArm:25}],[.53,{rightUpperArm:-25,leftUpperArm:15}],[.67,{}]]},
+ 'check-time':{fallback:'point',description:'Raise a wrist, glance down, then look back up.',
+  pose:{leftUpperArm:12,leftForearm:-132,leftHand:20,rightUpperArm:-21,rightForearm:131,rightHand:4,head:19,torso:7,watch:1},
+  accents:[[.22,{rightUpperArm:-12,rightForearm:28,head:5}],[.4,{}],[.62,{}],[.73,{head:-3,rightForearm:96,watch:0}]]},
+ 'applaud':{fallback:'cheer',description:'Clap twice at chest height, then let both arms drop.',
+  pose:{leftUpperArm:21,rightUpperArm:-21,leftForearm:-131,rightForearm:131,leftHand:-56,rightHand:56,head:-5},
+  accents:[[.2,{leftUpperArm:49,rightUpperArm:-49}],[.32,{}],[.45,{leftUpperArm:44,rightUpperArm:-44}],[.56,{}],[.72,{leftUpperArm:40,rightUpperArm:-40}]]},
+ 'hand-on-heart':{fallback:'bow',description:'Place a hand over the heart with a small sincere nod.',
+  pose:{rightUpperArm:-13,rightForearm:138,rightHand:25,head:9,torso:6},
+  accents:[[.29,{head:-4,torso:0}],[.49,{}],[.67,{head:3,torso:3}]]},
+ 'rub-neck':{fallback:'sigh',description:'Touch the side of the neck and tilt the head in embarrassment.',
+  pose:{rightUpperArm:57,rightForearm:151,rightHand:-7,head:-14,torso:4},
+  accents:[[.26,{}],[.4,{rightUpperArm:53,head:-18}],[.51,{}],[.65,{rightUpperArm:54,head:-11}]]},
+ 'read-book':{fallback:'reach',description:'Lift an open book, scan the page, then lower it.',
+  pose:{leftUpperArm:66,leftForearm:-140,rightUpperArm:-66,rightForearm:140,head:14,torso:5,paper:1},
+  accents:[[.14,{head:3,paper:0,leftForearm:-80,rightForearm:80}],[.32,{}],[.7,{head:19}],[.86,{paper:0,leftForearm:-80,rightForearm:80}]]},
+ 'take-notes':{fallback:'point',description:'Steady a notebook, make two short pencil strokes, then pause.',
+  pose:{leftUpperArm:42,leftForearm:-130,rightUpperArm:-42,rightForearm:130,head:17,torso:7,paper:1},
+  accents:[[.13,{paper:0,leftForearm:-77,rightForearm:77}],[.29,{}],[.38,{rightUpperArm:-50}],[.47,{rightUpperArm:-40,rightForearm:125}],[.57,{rightUpperArm:-49,rightForearm:126}],[.71,{}],[.85,{paper:0,leftForearm:-77,rightForearm:77}]]},
+}
+for(const [key,clip] of Object.entries(EVERYDAY))POSES[key]=clip.pose
+
+export function everydayCommand(actor,key){
+ if(!Object.hasOwn(EVERYDAY,key)||!/^[A-Za-z][A-Za-z0-9_-]*$/.test(actor))throw Error('Choose an everyday gesture and a staged actor.')
+ return '# gesture '+key+'\nreact '+actor+' '+EVERYDAY[key].fallback
+}
+export function everydayAt(lines,cue){
+ if(cue.type!=='react')return
+ const key=/^# gesture ([a-z-]+)$/.exec(lines[cue.line-2]?.trim()||'')?.[1]
+ if(key&&Object.hasOwn(EVERYDAY,key)&&EVERYDAY[key].fallback===cue.action)return key
+}

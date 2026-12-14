@@ -7,7 +7,7 @@ import type {StoryPackage,StoryState} from '../../../functions/learning-content/
 import PuppetActor from './PuppetActor';
 import MountedActor from './MountedActor';
 import {armGeometry} from './character-geometry';
-import {ACTIONS,POSES} from '../../../functions/learning-content/src/acting-library.js';
+import {ACTIONS,POSES,everydayAt} from '../../../functions/learning-content/src/acting-library.js';
 export default function StoryStage({pack,state,current,speaking,reduced,responses={},motionPaused,onMotionPause,hideMotionControl=false,actingStyle='polished'}:{pack:StoryPackage;state:StoryState;current:any;speaking:boolean;reduced:boolean;responses?:Record<string,string>;motionPaused?:boolean;onMotionPause?:(paused:boolean)=>void;hideMotionControl?:boolean;actingStyle?:'classic'|'polished'}){
  const [activityResponses,setActivityResponses]=useState<Record<string,Record<string,string>>>({});
  const onActivityResponse=useCallback((actor:string,value:Record<string,string>)=>setActivityResponses(old=>({...old,[actor]:value})),[]);
@@ -21,6 +21,17 @@ export default function StoryStage({pack,state,current,speaking,reduced,response
  const activeEntries=Object.entries(state.stage.actors).filter(([,a])=>a.activity);
  const continuous=Object.assign({},...Object.entries(activityResponses).filter(([id])=>enabled(id)&&state.stage.actors[id]?.activity?.kind==='train').map(([,r])=>r));
  const allResponses={...continuous,...responses};
+ // A cue's source line identifies an optional enhanced performance. Older
+ // hosts and actors with full hands keep the ordinary Story 2 reaction.
+ if(pack.script.includes('# gesture ')){
+  const lines=pack.script.split('\n');
+  for(const cue of state.cues||[]){
+   const key=everydayAt(lines,cue),a=state.stage.actors[cue.actor];
+   if(!key||!a||pack.assets.characters[cue.actor]?.rig?.preset!=='cartoon-v1')continue;
+   if(a.activity||a.prop&&a.prop!=='none'||a.rest&&['lying','reclining'].includes(a.rest))continue;
+   if(allResponses[cue.actor]===cue.action||reduced&&!paused&&!state.ended)allResponses[cue.actor]=key;
+  }
+ }
  const training=activeEntries.find(([id,a])=>a.activity?.kind==='train'&&enabled(id));
  const walker=state.stage.scroll?state.stage.actors[state.stage.scroll]:undefined;
  const scrolling=walker?.activity?.kind==='walk'&&pack.assets.backgrounds[state.stage.background||'']?.loop==='mirror';

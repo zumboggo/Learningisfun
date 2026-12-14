@@ -8,4 +8,4 @@ The existing Appwrite deployment environment is stored privately at `~/.config/l
 
 # Shared episode direction
 
-For every new or revised Story 2 episode, including classroom, standalone and Mandarin work, follow [the shared directing workflow](docs/episode-direction.md) alongside the destination guide. Use the live cue catalogue, separate writing, blocking, acting and framing passes, and review the draft with `npm run episode:direct`. Keep private storyboards outside published assets. Preserve released packages and saved attempts.
+For every new or revised Story 2 episode, including classroom, standalone and Mandarin work, start with [the current project create-episode skill](.agents/skills/create-episode/SKILL.md) and follow [the shared directing workflow](docs/episode-direction.md) alongside the destination guide. Use the live cue catalogue, separate writing, blocking, acting and framing passes, and review the draft with `npm run episode:direct`. Keep private storyboards outside published assets. Preserve released packages and saved attempts.

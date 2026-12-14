@@ -28,6 +28,27 @@ camera two Kevin Nia cut
 Nia [neutral]: Ah. Sorry. What was the diagram about?
 ```
 
+## Direct everyday gestures and four-line sequences
+
+In **Edit** or **Review & preview**, expand **Storyboard & continuity** and choose **Direct this line** on a spoken line or narration. Select a gesture or a four-line sequence. Choose the lead and, for a sequence, the partner. **Preview staging** shows the resulting shots. **Rehearse** plays an individual performance. **Apply to draft** adds directions to the script, and **Undo staging** restores the immediately preceding script while it is still unchanged. Save through the regular draft controls.
+
+A sequence requires four uninterrupted lines with both actors already staged. Choose free cartoon actors. Existing scene changes, choices or other cues between the four lines require manual staging. Review downstream camera, gaze and expression changes through the next join. A spoken emotion can override an expression on that same speaker. Prefer directing the listener.
+
+For inline scripts, take each key and its exact fallback from the destination catalogue's `everyday` object. The optional marker must immediately precede the regular reaction. The marker adds no step. Older readers play the ordinary reaction. Use it only on compatible actors outside conflicting activities, props and recumbent poses.
+
+```story
+camera medium Kevin cut
+# gesture take-notes
+react Kevin point
+I: I add a question mark. Then another.
+camera two Kevin Mei cut
+# gesture raise-hand
+react Mei wave
+Mei [curious]: Are you writing the answers or interviewing the paper?
+```
+
+Use a medium or wider shot for hand gestures, especially the book and notebook. The illustrated objects accompany their gesture only. Do not describe a persistent handoff. For a new draft run the catalogue again when changing hosts. A pinned host may offer fewer performances.
+
 ## Rehearse the actual draft
 
 From the Learning is Fun checkout with Node 24 and dependencies installed, run the director against the assembled package. For a draft, add `--script path/to/draft.story` to use the package's cast and scenery without editing it. Choose a new private HTML filename each time.

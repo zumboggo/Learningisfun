@@ -27,7 +27,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc -b
-      - run: npx vitest run src/test/episode-director.test.tsx src/test/episode-ai-studio.test.tsx src/test/episode-ai-backend.test.ts src/test/scene-beats.test.tsx
+      - run: npx vitest run src/test/episode-performances.test.tsx src/test/character-angles.test.tsx src/test/episode-director.test.tsx src/test/episode-ai-studio.test.tsx src/test/episode-ai-backend.test.ts src/test/scene-beats.test.tsx
       - name: Rehearse a branching story and verify private export
         run: |
           node scripts/direct-episode.mjs public/stories/animated/seven-days-to-make-someone-laugh/episode.json --board "$RUNNER_TEMP/storyboard.html" --json > "$RUNNER_TEMP/direction.json"
