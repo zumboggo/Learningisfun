@@ -1,0 +1,48 @@
+name: Episode direction checks
+on:
+  push:
+    branches: [codex/shared-episode-direction]
+  pull_request:
+    paths:
+      - 'src/components/animated/**'
+      - 'src/pages/AnimatedStudioPage.tsx'
+      - 'scripts/direct-episode.mjs'
+      - 'src/test/episode-director.test.tsx'
+      - 'functions/learning-content/src/story-engine.js'
+      - 'functions/learning-content/src/acting-library.js'
+      - '.github/workflows/episode-direction.yml'
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npx vitest run src/test/episode-director.test.tsx src/test/episode-ai-studio.test.tsx src/test/episode-ai-backend.test.ts src/test/scene-beats.test.tsx
+      - name: Rehearse a branching story and verify private export
+        run: |
+          node scripts/direct-episode.mjs public/stories/animated/seven-days-to-make-someone-laugh/episode.json --board "$RUNNER_TEMP/storyboard.html" --json > "$RUNNER_TEMP/direction.json"
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs'
+          import {JSDOM} from 'jsdom'
+          import assert from 'node:assert/strict'
+          const report=JSON.parse(readFileSync(process.env.RUNNER_TEMP+'/direction.json','utf8'))
+          assert.equal(report.truncated,false)
+          assert.deepEqual(report.errors,[])
+          const dom=await JSDOM.fromFile(process.env.RUNNER_TEMP+'/storyboard.html',{
+            runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.structuredClone=structuredClone}
+          })
+          await new Promise(done=>setTimeout(done,750))
+          assert.equal(dom.window.document.querySelectorAll('.director-shot').length,6)
+          dom.window.close()
+          JS
+      - run: npx vite build
