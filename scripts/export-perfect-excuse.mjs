@@ -38,7 +38,14 @@ async function writeOfflinePlayer() {
   const result = await build({
     root, configFile: false, publicDir: false, logLevel: 'warn',
     resolve: {alias: {'@': resolve(root, 'src')}},
-    define: {'process.env.NODE_ENV': '"production"'},
+    // Self-contained readers use local progress. Make their bytes independent of
+    // the hosting site's public Appwrite configuration, including in Pages CI.
+    define: {
+      'process.env.NODE_ENV': '"production"',
+      'import.meta.env.VITE_APPWRITE_ENDPOINT': '""',
+      'import.meta.env.VITE_APPWRITE_PROJECT_ID': '""',
+      'import.meta.env.VITE_APPWRITE_DATABASE_ID': '""',
+    },
     plugins: [{
       name: 'standalone-demo',
       resolveId(id) {if (id === entry) return entry;},
