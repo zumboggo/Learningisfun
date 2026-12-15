@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {pilotBank} from './gym-pilot.js';
 import {writingBank,gymArea} from './gym-writing.js';
 import {emptyPilot,recordPilot,pilotEvidence} from './gym-scheduling.js';
+import {gymMilestones} from './gym-milestones.js';
 import {atomic,readRecord,writeRecord,fail,allRows} from './teacher-workspace.js';
 import {paidCompletion} from './teacher-ai.js';
 export const trainingBank=[...pilotBank,...writingBank].map(i=>({...i,area:gymArea(i)}));
@@ -29,7 +30,8 @@ export async function trainingAction(args,cls){
  }
  if(body.action==='gymTrainRead'){
   const r=await readRecord(db,databaseId,userId,key);
-  return {items:trainingBank.map(({anchor,...i})=>i),state:r.value||emptyPilot(),pending:await pendingTraining(db,databaseId,userId,cls.$id)};
+  const state=r.value||emptyPilot(),responses=await trainingResponses(db,databaseId,userId,cls.$id);
+  return {items:trainingBank.map(({anchor,...i})=>i),state,pending:pendingResponses(responses),completedCount:completedTrainingPromptIds(state,responses).size};
  }
  const item=trainingBank.find(i=>i.id===body.itemId);
  if(!item||typeof body.requestId!=='string'||!/^[-\w]{1,64}$/.test(body.requestId))fail('Choose a training question.');
@@ -64,8 +66,14 @@ export async function trainingAction(args,cls){
   const response=await readRecord(db,databaseId,userId,requestKey),r=await readRecord(db,databaseId,userId,key);
   if(!response.value?.feedback||response.value.itemId!==item.id)fail('Get feedback before recording a review.');
   if(!Number.isInteger(body.rating)||body.rating<1||body.rating>4)fail('Choose a valid retrieval rating.');
-  if(response.value.recorded)return {state:r.value||emptyPilot()};
   const v=response.value,current=r.value||emptyPilot();
+  const responses=await trainingResponses(db,databaseId,userId,cls.$id);
+  const completedIds=completedTrainingPromptIds(current,responses);
+  if(v.recorded)return {state:current,completedCount:completedIds.size,milestone:v.milestone};
+  const previousCount=completedIds.size;
+  completedIds.add(item.id);
+  const completedCount=completedIds.size;
+  const milestone=gymMilestones.find(total=>total===completedCount&&total>previousCount);
   const next=recordPilot(current,item,{id:body.requestId,at:new Date().toISOString(),answer:v.response,rating:body.rating,feedback:v.feedback,assessor:'ai',supported:!!v.supported});
   // Retain independent-day/source evidence even when older full answers leave the recent window.
   const attempt=next.attempts.at(-1),evidence={...(current.evidence||{})},old=evidence[item.track]||{days:[],variants:[]};
@@ -76,15 +84,28 @@ export async function trainingAction(args,cls){
   const state={...completed,evidence,attempts:next.attempts.slice(-200)};
   while(JSON.stringify(state).length>600000&&state.attempts.length>1)state.attempts.shift();
   await writeRecord(db,databaseId,userId,key,state,r.revision);
-  await writeRecord(db,databaseId,userId,requestKey,{...v,recorded:true,attempt},response.revision);
-  return {state};
+  await writeRecord(db,databaseId,userId,requestKey,{...v,recorded:true,attempt,milestone},response.revision);
+  return {state,completedCount,milestone};
  });
  fail('Unknown training operation');
 }
 
-async function pendingTraining(db,databaseId,userId,classId){
+export async function trainingResponses(db,databaseId,userId,classId){
  const rows=await allRows(db,databaseId,'teacher_workspace',[Query.equal('ownerId',userId),Query.startsWith('kind','gym-train-response:')]);
- return rows.map(r=>({responseKey:r.kind,...JSON.parse(r.dataJson)})).filter(v=>v.classId===classId&&!v.recorded&&v.response&&v.requestId).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,30).map(v=>({responseKey:v.responseKey,requestId:v.requestId,itemId:v.itemId,answer:v.response,supported:!!v.supported,feedback:v.feedback,assessor:'ai',at:v.at,recovered:!!v.recoveredAt}));
+ return rows.map(r=>({responseKey:r.kind,...JSON.parse(r.dataJson)})).filter(v=>v.classId===classId);
+}
+export function completedTrainingPromptIds(state,responses){
+ // Older completions may appear only in the archive. Count each prompt ID once.
+ return new Set([
+  ...(state?.attempts||[]).map(attempt=>attempt.itemId),
+  ...responses.filter(response=>response.recorded).map(response=>response.itemId),
+ ]);
+}
+function pendingResponses(responses){
+ return responses.filter(v=>!v.recorded&&v.response&&v.requestId).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,30).map(v=>({responseKey:v.responseKey,requestId:v.requestId,itemId:v.itemId,answer:v.response,supported:!!v.supported,feedback:v.feedback,assessor:'ai',at:v.at,recovered:!!v.recoveredAt}));
+}
+async function pendingTraining(db,databaseId,userId,classId){
+ return pendingResponses(await trainingResponses(db,databaseId,userId,classId));
 }
 async function recoverTrainingFeedback(args,cls){
  const {db,databaseId,body,userId,profile}=args,uid=body.learnerId,key=body.responseKey;

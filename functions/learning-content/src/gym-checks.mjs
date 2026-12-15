@@ -9,7 +9,7 @@ const classId='ap-lang',student={userId:'student',profile:{role:'student'},membe
 function fixture(t){
  const before=process.env.OPENROUTER_API_KEY;process.env.OPENROUTER_API_KEY='fixture';t.after(()=>{if(before===undefined)delete process.env.OPENROUTER_API_KEY;else process.env.OPENROUTER_API_KEY=before;});
  const rows=new Map(),txs=new Map();let n=0,requests=0,mode='good';
- const db={createTransaction:async()=>{const key='tx'+(++n);txs.set(key,structuredClone(rows));return {$id:key};},updateTransaction:async({transactionId,rollback})=>{if(rollback){rows.clear();for(const [k,v]of txs.get(transactionId))rows.set(k,v);}},getDocument:async(_,c,key)=>{const v=rows.get(c+':'+key);if(!v)throw Object.assign(Error('Missing'),{code:404});return structuredClone(v);},createDocument:async(_,c,key,value)=>{if(rows.has(c+':'+key))throw Object.assign(Error('Duplicate'),{code:409});rows.set(c+':'+key,{$id:key,...structuredClone(value)});},updateDocument:async(_,c,key,value)=>{rows.set(c+':'+key,{...rows.get(c+':'+key),...structuredClone(value)});},listDocuments:async(_,c,queries=[])=>{let result=[...rows.entries()].filter(([k])=>k.startsWith(c+':')).map(([,v])=>structuredClone(v));let limit=100,cursor;for(const str of queries){const q=JSON.parse(str);if(q.method==='equal')result=result.filter(r=>q.values.includes(r[q.attribute]));if(q.method==='orderAsc'||q.method==='orderDesc')result.sort((a,b)=>String(a[q.attribute]).localeCompare(String(b[q.attribute]))*(q.method==='orderAsc'?1:-1));if(q.method==='limit')limit=q.values[0];if(q.method==='cursorAfter')cursor=q.values[0];}if(cursor)result=result.slice(result.findIndex(r=>r.$id===cursor)+1);return {documents:result.slice(0,limit),total:result.length};}};
+ const db={createTransaction:async()=>{const key='tx'+(++n);txs.set(key,structuredClone(rows));return {$id:key};},updateTransaction:async({transactionId,rollback})=>{if(rollback){rows.clear();for(const [k,v]of txs.get(transactionId))rows.set(k,v);}},getDocument:async(_,c,key)=>{const v=rows.get(c+':'+key);if(!v)throw Object.assign(Error('Missing'),{code:404});return structuredClone(v);},createDocument:async(_,c,key,value)=>{if(rows.has(c+':'+key))throw Object.assign(Error('Duplicate'),{code:409});rows.set(c+':'+key,{$id:key,...structuredClone(value)});},updateDocument:async(_,c,key,value)=>{rows.set(c+':'+key,{...rows.get(c+':'+key),...structuredClone(value)});},listDocuments:async(_,c,queries=[])=>{let result=[...rows.entries()].filter(([k])=>k.startsWith(c+':')).map(([,v])=>structuredClone(v));let limit=100,cursor;for(const str of queries){const q=JSON.parse(str);if(q.method==='equal')result=result.filter(r=>q.values.includes(r[q.attribute]));if(q.method==='startsWith')result=result.filter(r=>r[q.attribute]?.startsWith(q.values[0]));if(q.method==='orderAsc'||q.method==='orderDesc')result.sort((a,b)=>String(a[q.attribute]).localeCompare(String(b[q.attribute]))*(q.method==='orderAsc'?1:-1));if(q.method==='limit')limit=q.values[0];if(q.method==='cursorAfter')cursor=q.values[0];}if(cursor)result=result.slice(result.findIndex(r=>r.$id===cursor)+1);return {documents:result.slice(0,limit),total:result.length};}};
  rows.set('classes:'+classId,{$id:classId,teacherId:'teacher',courseName:'AP Language',name:'AP Lang',status:'active'});rows.set('class_members:m',{userId:'student',classId,role:'student'});rows.set('users:student',{$id:'student',name:'Learner'});
  t.mock.method(globalThis,'fetch',async(_,opts)=>{requests++;if(mode==='offline')throw Error('offline');const req=JSON.parse(opts.body);assert.equal(req.max_tokens,1200);const data=JSON.parse(req.messages[1].content);if(mode==='malformed')return {ok:true,json:async()=>({usage:{cost:.0006},choices:[{message:{content:'no json'}}]})};return {ok:true,json:async()=>({usage:{cost:.0006},choices:[{message:{content:JSON.stringify({verdict:'demonstrated',criteria:data.criteria.map(()=>({result:'met',evidence:data.response.slice(0,15)})),feedback:'Your evidence is specific. Explain its limits next.'})}}]})};});
  const act=(action,extra={},identity=student)=>gymAction({db,databaseId:'main',...identity,body:{action,classId,...extra}});
@@ -75,6 +75,36 @@ test('training saves once, rates on the server, and restores the same FSRS sched
  assert.equal((await f.act('gymTrainRead',{},teacher)).state.attempts.length,0);
  await assert.rejects(f.act('gymTrainAssess',{...input,response:'different'}),e=>e.code===409);
  await assert.rejects(f.act('gymTrainRate',{itemId:input.itemId,requestId:'not-assessed',rating:4}),/feedback/);
+});
+test('training milestones count distinct completed prompts across recent and archived history',async t=>{
+ const f=fixture(t);
+ const input={itemId:'writing-01-use-v1-1',response:'The library closed early; we studied outside.',requestId:'new-milestone'};
+ await writeRecord(f.db,'main','student','gym-training:v1:'+classId,{
+  version:1,cards:{},attempts:[{id:'recent',itemId:'prompt-0'}],
+ },0);
+ for(let n=0;n<108;n++){
+  await writeRecord(f.db,'main','student','gym-train-response:archive-'+n,{
+   classId,itemId:'prompt-'+(n<100?0:n-99),recorded:true,
+  },0);
+ }
+ await writeRecord(f.db,'main','student','gym-train-response:other-class',{
+  classId:'other',itemId:'different',recorded:true,
+ },0);
+ f.setMode('malformed');
+ await f.act('gymTrainHelp',input);
+ await f.act('gymTrainAssess',input);
+ assert.equal((await f.act('gymTrainRead')).completedCount,9);
+ const rated=await f.act('gymTrainRate',{...input,rating:2});
+ assert.equal(rated.completedCount,10);
+ assert.equal(rated.milestone,10);
+ assert.equal(rated.state.attempts.at(-1).rating,0);
+ assert.deepEqual(await f.act('gymTrainRate',{...input,rating:2}),rated);
+ assert.equal((await f.act('gymTrainRead')).completedCount,10);
+ const repeat={...input,requestId:'repeat-prompt'};
+ await f.act('gymTrainAssess',repeat);
+ const repeated=await f.act('gymTrainRate',{...repeat,rating:2});
+ assert.equal(repeated.completedCount,10);
+ assert.equal(repeated.milestone,undefined);
 });
 test('server-recorded help cannot be undone by the rating payload',async t=>{
  const f=fixture(t),input={itemId:'writing-01-use-v1-1',response:'The library closed early; we studied outside.',requestId:'helped-one'};

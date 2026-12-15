@@ -1,7 +1,8 @@
-import {render,screen,fireEvent,waitFor,cleanup} from '@testing-library/react';
+import {render,screen,fireEvent,waitFor,cleanup,within} from '@testing-library/react';
 import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
 import {MemoryRouter} from 'react-router-dom';
 import {KnowledgeGymPage} from '@/pages/KnowledgeGymPage';
+import {apLangBonusClassId} from '../../functions/learning-content/src/gym-milestones.js';
 const {request,storage}=vi.hoisted(()=>({request:vi.fn(),storage:{get:vi.fn(),put:vi.fn(),delete:vi.fn()}}));
 vi.mock('@/services/learning-content.service',()=>({executeLearningContent:request}));
 vi.mock('@/contexts/AuthContext',()=>({useAuth:()=>({user:{$id:'learner'},isTeacher:false})}));
@@ -10,7 +11,7 @@ const activity={id:'a',version:1,target:'claim',standard:'4.A',title:'Library le
 const learner=()=>({enabled:true,week:'2026-11-30',available:2,session:{week:'2026-11-30',number:1,items:[{activity,support:false,reason:'Build independent evidence',attemptId:null}]},attempts:[null],summary:[]});
 function open(){render(<MemoryRouter><KnowledgeGymPage/></MemoryRouter>);}
 beforeEach(()=>{vi.clearAllMocks();storage.get.mockResolvedValue(undefined);storage.put.mockResolvedValue(undefined);storage.delete.mockResolvedValue(undefined);});
-afterEach(cleanup);
+afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 describe('Knowledge Gym',()=>{
  it('restores account-scoped drafts and keeps them when submission fails',async()=>{storage.get.mockResolvedValue({value:'My saved reasoning'});request.mockImplementation(async b=>{if(b.action==='gymLibrary')return {items:[{id:'class',name:'AP Lang',enabled:true}]};if(b.action==='gymSubmit')throw Error('Connection interrupted');return learner();});open();const input=await screen.findByLabelText('Your response');await waitFor(()=>expect(input).toHaveValue('My saved reasoning'));expect(storage.get).toHaveBeenCalledWith('gym-draft:learner:class:2026-11-30:1:0:a');fireEvent.change(input,{target:{value:'Revised reasoning'}});await waitFor(()=>expect(storage.put).toHaveBeenCalledWith({key:expect.stringContaining('learner:class:'),value:'Revised reasoning'}));fireEvent.click(screen.getByText('Submit response'));await screen.findByText(/Connection interrupted/);expect(storage.delete).not.toHaveBeenCalled();expect(input).toHaveValue('Revised reasoning');});
  it('records help before revealing teaching and labels supported work',async()=>{let helped=false;request.mockImplementation(async b=>{if(b.action==='gymLibrary')return {items:[{id:'class',name:'AP Lang',enabled:true}]};if(b.action==='gymHelp'){helped=true;return {ok:true};}const d=learner();if(helped){d.session.items[0].support=true;d.session.items[0].activity={...activity,teach:'Explain why the fact supports your claim.'};}return d;});open();fireEvent.click(await screen.findByText('Show a teaching hint'));await screen.findByText('Explain why the fact supports your claim.');expect(request).toHaveBeenCalledWith({action:'gymHelp',classId:'class',index:0});expect(screen.getByText(/recorded as supported/)).toBeVisible();});
@@ -64,7 +65,7 @@ it('offers seven areas to students and uses server-saved reviews without teacher
  fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'It rained; we stayed inside.'}});fireEvent.click(screen.getByText('Get feedback'));
  await screen.findByText('Your semicolon separates two complete clauses.');fireEvent.click(screen.getByRole('button',{name:'Easy'}));
  await screen.findByText('A good place to pause.');expect(request).toHaveBeenCalledWith(expect.objectContaining({action:'gymTrainRate',rating:4}));
- fireEvent.click(screen.getByText('Finish training'));fireEvent.click(screen.getByText('My growth'));
+ fireEvent.click(screen.getByText('Finish training'));fireEvent.click(screen.getByRole('button',{name:'Progress'}));
  expect(screen.getByText('Repairing a comma splice')).toBeInTheDocument();
 });
 
@@ -125,4 +126,52 @@ it('submits with Return but preserves Shift+Return and input-method confirmation
  await screen.findByText('Saved for review.');
  expect(request.mock.calls.filter(([b])=>b.action==='gymTrainAssess')).toHaveLength(1);
  expect(request).toHaveBeenCalledWith(expect.objectContaining({action:'gymTrainAssess',response:'My sentence.'}));
+});
+
+it.each([10,20,30])('shows the account total and celebrates the %i-prompt milestone after rating',async milestone=>{
+ const item={id:'repair',track:'repair',area:'clarity',kind:'writing',skill:'Sentence repair',prompt:'Repair this sentence.',criteria:['Clear']};
+ const state={version:1,cards:{},attempts:[]};
+ const apLang=milestone===30;
+ const classId=apLang?apLangBonusClassId:'lit';
+ const createOscillator=vi.fn(()=>({type:'',frequency:{value:0},connect:vi.fn(),start:vi.fn(),stop:vi.fn()}));
+ vi.stubGlobal('AudioContext',class {
+  state='running';
+  currentTime=0;
+  destination={};
+  resume=vi.fn().mockResolvedValue(undefined);
+  close=vi.fn().mockResolvedValue(undefined);
+  createOscillator=createOscillator;
+  createGain=()=>({gain:{setValueAtTime:vi.fn(),linearRampToValueAtTime:vi.fn(),exponentialRampToValueAtTime:vi.fn()},connect:vi.fn()});
+ });
+ request.mockImplementation(async b=>{
+  if(b.action==='gymLibrary')return {items:[{id:classId,name:apLang?'AP Lang':'World Literature'}]};
+  if(b.action==='gymTrainRead')return {items:[item],state,completedCount:milestone-1};
+  if(b.action==='gymTrainAssess')return {verdict:'uncertain',feedback:'Ready for review.',criteria:[]};
+  if(b.action==='gymTrainRate')return {state,completedCount:milestone,milestone};
+  return {training:true,trainingOnly:true};
+ });
+ open();
+ await waitFor(()=>expect(screen.getByRole('button',{name:'Train Now'})).toBeEnabled());
+ fireEvent.click(screen.getByRole('button',{name:'Train Now'}));
+ const training=screen.getByRole('dialog',{name:'Knowledge Gym training'});
+ fireEvent.click(within(training).getByRole('button',{name:'Progress'}));
+ expect(within(training).getByLabelText('Progress toward 30 distinct prompts')).toHaveValue(milestone-1);
+ expect(within(training).getByText(String(milestone-1))).toBeVisible();
+ expect(createOscillator).not.toHaveBeenCalled();
+ fireEvent.click(within(training).getByRole('button',{name:'Return to practice'}));
+ fireEvent.change(within(training).getByLabelText('Your answer'),{target:{value:'I repaired the sentence.'}});
+ fireEvent.click(within(training).getByRole('button',{name:'Get feedback'}));
+ expect(await within(training).findByText('Ready for review.')).toBeVisible();
+ expect(within(training).queryByText(/Congratulations/)).toBeNull();
+ fireEvent.click(within(training).getByRole('button',{name:'Save for review'}));
+ const heading=await within(training).findByRole('heading',{name:'Congratulations! You have completed '+milestone+' distinct prompts.'});
+ expect(heading).toHaveFocus();
+ expect(createOscillator).toHaveBeenCalledTimes(4);
+ if(apLang)expect(within(training).getByText(/earned the full AP Lang bonus/)).toBeVisible();
+ else expect(within(training).queryByText(/AP Lang bonus/)).toBeNull();
+ fireEvent.click(within(training).getByRole('button',{name:'Continue training'}));
+ fireEvent.click(within(training).getByRole('button',{name:'Progress'}));
+ expect(within(training).getByLabelText('Progress toward 30 distinct prompts')).toHaveValue(milestone);
+ expect(within(training).getAllByText('Reached')).toHaveLength(milestone/10);
+ expect(within(training).queryByText(/Congratulations/)).toBeNull();
 });
