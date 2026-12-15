@@ -1,0 +1,137 @@
+{
+  "harness": "Production native Learning is Fun StoryStage; fixed rehearsal clock. Viewports 390x844 and 960x900 on desktop Chromium.",
+  "viewports": {
+    "390x844": "390x292.5 CSS stage, rounded screenshots 390x293",
+    "960x900": "960x600 CSS stage"
+  },
+  "clockMs": [
+    0,
+    750,
+    1450
+  ],
+  "frames": 336,
+  "actorSamples": 672,
+  "seating": "All actors retained the stool element, seated rest body, two legs and 105-unit body drop. A foreground shoulder can replace the image of the seated rig.",
+  "pageErrors": [],
+  "sourceIntegrity": "Full spoken, seating and object routes replayed in reproduce.mjs.",
+  "phoneFaceLandmarks": [
+    {
+      "scene": "english",
+      "cut": "zero",
+      "turn": 4,
+      "subject": "Jordan",
+      "widthPx": 64
+    },
+    {
+      "scene": "english",
+      "cut": "old",
+      "turn": 4,
+      "subject": "Jordan",
+      "widthPx": 120
+    },
+    {
+      "scene": "english",
+      "cut": "candidate",
+      "turn": 4,
+      "subject": "Jordan",
+      "widthPx": 120
+    },
+    {
+      "scene": "english",
+      "cut": "manual",
+      "turn": 4,
+      "subject": "Jordan",
+      "widthPx": 102
+    },
+    {
+      "scene": "mandarin",
+      "cut": "zero",
+      "turn": 4,
+      "subject": "Mei",
+      "widthPx": 64
+    },
+    {
+      "scene": "mandarin",
+      "cut": "zero",
+      "turn": 6,
+      "subject": "Mei",
+      "widthPx": 64
+    },
+    {
+      "scene": "mandarin",
+      "cut": "zero",
+      "turn": 7,
+      "subject": "Mei",
+      "widthPx": 64
+    },
+    {
+      "scene": "mandarin",
+      "cut": "old",
+      "turn": 4,
+      "subject": "Mei",
+      "widthPx": 65
+    },
+    {
+      "scene": "mandarin",
+      "cut": "old",
+      "turn": 6,
+      "subject": "Mei",
+      "widthPx": 64
+    },
+    {
+      "scene": "mandarin",
+      "cut": "old",
+      "turn": 7,
+      "subject": "Mei",
+      "widthPx": 64
+    },
+    {
+      "scene": "mandarin",
+      "cut": "candidate",
+      "turn": 4,
+      "subject": "Mei",
+      "widthPx": 115
+    },
+    {
+      "scene": "mandarin",
+      "cut": "candidate",
+      "turn": 6,
+      "subject": "Mei",
+      "widthPx": 67
+    },
+    {
+      "scene": "mandarin",
+      "cut": "candidate",
+      "turn": 7,
+      "subject": "Mei",
+      "widthPx": 113
+    },
+    {
+      "scene": "mandarin",
+      "cut": "manual",
+      "turn": 4,
+      "subject": "Mei",
+      "widthPx": 64
+    },
+    {
+      "scene": "mandarin",
+      "cut": "manual",
+      "turn": 6,
+      "subject": "Mei",
+      "widthPx": 117
+    },
+    {
+      "scene": "mandarin",
+      "cut": "manual",
+      "turn": 7,
+      "subject": "Mei",
+      "widthPx": 113
+    }
+  ],
+  "hashes": {
+    "english/result.json": "a5345d4826768618435ef9e24d1262f9c7de5425e35d70f50fa4d100ab4d4be5",
+    "mandarin/result.json": "97a233f5b4701f437fe19b16b2f8405b3dc20816bd12a9bfdbed193bd4d1283d",
+    "frames/english.webp": "acc7ce5e4a5bb79ef652880f5497252c21462b7fe19c704f8a500b36c6afc664",
+    "frames/mandarin.webp": "4a7a65414464311e47ec279f20c89a64416c016504e33d9fb1c5ba045d180a25"
+  }
+}

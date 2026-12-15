@@ -27,6 +27,8 @@ node experiments/conversation-direction/inspect.mjs
 node scripts/direct-episode.mjs PACKAGE.json --conversation --output new.story
 ```
 
+The reproduction command retrieves the original inspector, director, engine and required asset definitions from the published Phase 6 Git revision `2b31d4753d0b90920f2d96f337436498fce09cf2`. A shallow checkout needs that revision available locally.
+
 For a saved case, run `node experiments/conversation-direction/inspect.mjs CASE_DIRECTORY` to print all three scripts and their decisions. The directory contains the original `source.story`, a `brief.json` for the registered cast/set, and optionally `reading.json` containing the first-pass cards. Every source and output has a SHA-256 digest in the resulting record.
 
 ## Two sealed scenes

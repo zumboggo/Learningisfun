@@ -1,0 +1,374 @@
+[
+  {
+    "engine": "chromium",
+    "tag": "new",
+    "mode": "ordinary",
+    "pooled": {
+      "n": 954,
+      "p50": 16.7,
+      "p95": 17.6,
+      "p99": 17.7,
+      "over33_4": 0,
+      "over50": 0,
+      "over100": 0
+    },
+    "startup": {
+      "firstStageMs": 312.5,
+      "platesPreparedMs": 368.0999999642372,
+      "heap": 20500000
+    },
+    "cases": [
+      {
+        "purpose": "conversation",
+        "label": "just_that",
+        "requestedMs": 2200,
+        "n": 132,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.9,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "head-scratch",
+        "label": "head_scratch",
+        "requestedMs": 2600,
+        "n": 157,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.7,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "notice",
+        "label": "notice",
+        "requestedMs": 2650,
+        "n": 160,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "near-miss",
+        "label": "near_miss",
+        "requestedMs": 2900,
+        "n": 174,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.7,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "door",
+        "label": "handle",
+        "requestedMs": 2660,
+        "n": 160,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.7,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "back-next-near-miss",
+        "label": "near_miss",
+        "requestedMs": 2850,
+        "n": 171,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.7,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "tag": "new",
+    "mode": "rehearsal",
+    "pooled": {
+      "n": 948,
+      "p50": 16.7,
+      "p95": 17.6,
+      "p99": 17.8,
+      "over33_4": 0,
+      "over50": 0,
+      "over100": 0
+    },
+    "startup": {
+      "firstStageMs": 107.60000002384186,
+      "platesPreparedMs": 161.9000000357628,
+      "heap": 20500000
+    },
+    "cases": [
+      {
+        "purpose": "conversation",
+        "label": "just_that",
+        "requestedMs": 2200,
+        "n": 132,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.6,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "head-scratch",
+        "label": "head_scratch",
+        "requestedMs": 2600,
+        "n": 155,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.7,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "notice",
+        "label": "notice",
+        "requestedMs": 2650,
+        "n": 158,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.9,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "near-miss",
+        "label": "near_miss",
+        "requestedMs": 2900,
+        "n": 173,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "door",
+        "label": "handle",
+        "requestedMs": 2660,
+        "n": 159,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "back-next-near-miss",
+        "label": "near_miss",
+        "requestedMs": 2850,
+        "n": 171,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.6,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "tag": "new",
+    "mode": "ordinary",
+    "pooled": {
+      "n": 953,
+      "p50": 17,
+      "p95": 18,
+      "p99": 18,
+      "over33_4": 0,
+      "over50": 0,
+      "over100": 0
+    },
+    "startup": {
+      "firstStageMs": 399,
+      "platesPreparedMs": 511,
+      "heap": null
+    },
+    "cases": [
+      {
+        "purpose": "conversation",
+        "label": "just_that",
+        "requestedMs": 2200,
+        "n": 132,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "head-scratch",
+        "label": "head_scratch",
+        "requestedMs": 2600,
+        "n": 157,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "notice",
+        "label": "notice",
+        "requestedMs": 2650,
+        "n": 159,
+        "p50": 17,
+        "p95": 18,
+        "p99": 22,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "near-miss",
+        "label": "near_miss",
+        "requestedMs": 2900,
+        "n": 174,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "door",
+        "label": "handle",
+        "requestedMs": 2660,
+        "n": 160,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "back-next-near-miss",
+        "label": "near_miss",
+        "requestedMs": 2850,
+        "n": 171,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "tag": "new",
+    "mode": "rehearsal",
+    "pooled": {
+      "n": 949,
+      "p50": 17,
+      "p95": 18,
+      "p99": 19,
+      "over33_4": 3,
+      "over50": 0,
+      "over100": 0
+    },
+    "startup": {
+      "firstStageMs": 365,
+      "platesPreparedMs": 382,
+      "heap": null
+    },
+    "cases": [
+      {
+        "purpose": "conversation",
+        "label": "just_that",
+        "requestedMs": 2200,
+        "n": 131,
+        "p50": 17,
+        "p95": 18,
+        "p99": 20,
+        "over33_4": 1,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "head-scratch",
+        "label": "head_scratch",
+        "requestedMs": 2600,
+        "n": 155,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "notice",
+        "label": "notice",
+        "requestedMs": 2650,
+        "n": 159,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "near-miss",
+        "label": "near_miss",
+        "requestedMs": 2900,
+        "n": 173,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "over33_4": 1,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "door",
+        "label": "handle",
+        "requestedMs": 2660,
+        "n": 159,
+        "p50": 17,
+        "p95": 18,
+        "p99": 33,
+        "over33_4": 1,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "back-next-near-miss",
+        "label": "near_miss",
+        "requestedMs": 2850,
+        "n": 172,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      }
+    ]
+  }
+]

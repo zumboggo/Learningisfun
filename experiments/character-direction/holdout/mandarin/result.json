@@ -1,0 +1,774 @@
+{
+  "sourceBeats": 7,
+  "oldZero": {
+    "script": "story 2\nscene library\nshow Mei neutral at writer\nshow Lin neutral at reader\nrest Mei seated\nrest Lin seated\ncamera two Mei Lin cut\nMei: 你把我写的那张纸贴在门口了？\nLin: 嗯，每个人都停下来看看。\nMei: 我就说嘛，这阵子练字没白练。\nLin: 看完以后，全都往左拐。\nMei: 左边有什么？\nLin: 洗手间。\nMei: 哦。那我画的箭头也不错。\nend\n",
+    "sha256": "04d81d4b2546d9df6220e4f9a61edc77aa6b5a0fc6918de47a01eef1dbbed2c3",
+    "camera": [
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      }
+    ],
+    "report": {
+      "version": 1,
+      "sourceBeats": 7,
+      "authoredBeats": 0,
+      "generatedDirections": 0,
+      "decisions": [
+        {
+          "line": 8,
+          "text": "你把我写的那张纸贴在门口了？",
+          "previous": null,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 9,
+          "text": "嗯，每个人都停下来看看。",
+          "previous": 8,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 10,
+          "text": "我就说嘛，这阵子练字没白练。",
+          "previous": 9,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 11,
+          "text": "看完以后，全都往左拐。",
+          "previous": 10,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 12,
+          "text": "左边有什么？",
+          "previous": 11,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 13,
+          "text": "洗手间。",
+          "previous": 12,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 14,
+          "text": "哦。那我画的箭头也不错。",
+          "previous": 13,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        }
+      ],
+      "warnings": [
+        {
+          "line": 8,
+          "message": "Hold. If the line changes a belief, annotate the person affected and what they learn."
+        },
+        {
+          "line": 12,
+          "message": "Hold. If the line changes a belief, annotate the person affected and what they learn."
+        }
+      ]
+    }
+  },
+  "zero": {
+    "script": "story 2\nscene library\nshow Mei neutral at writer\nshow Lin neutral at reader\nrest Mei seated\nrest Lin seated\ncamera two Mei Lin cut\nMei: 你把我写的那张纸贴在门口了？\nLin: 嗯，每个人都停下来看看。\nMei: 我就说嘛，这阵子练字没白练。\nLin: 看完以后，全都往左拐。\nMei: 左边有什么？\nLin: 洗手间。\nMei: 哦。那我画的箭头也不错。\nend\n",
+    "sha256": "04d81d4b2546d9df6220e4f9a61edc77aa6b5a0fc6918de47a01eef1dbbed2c3",
+    "camera": [
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      }
+    ],
+    "report": {
+      "version": 1,
+      "sourceBeats": 7,
+      "authoredBeats": 0,
+      "generatedDirections": 0,
+      "decisions": [
+        {
+          "line": 8,
+          "text": "你把我写的那张纸贴在门口了？",
+          "previous": null,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 9,
+          "text": "嗯，每个人都停下来看看。",
+          "previous": 8,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 10,
+          "text": "我就说嘛，这阵子练字没白练。",
+          "previous": 9,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 11,
+          "text": "看完以后，全都往左拐。",
+          "previous": 10,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 12,
+          "text": "左边有什么？",
+          "previous": 11,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 13,
+          "text": "洗手间。",
+          "previous": 12,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 14,
+          "text": "哦。那我画的箭头也不错。",
+          "previous": 13,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        }
+      ],
+      "warnings": [
+        {
+          "line": 8,
+          "message": "Hold. If the line changes a belief, annotate the person affected and what they learn."
+        },
+        {
+          "line": 12,
+          "message": "Hold. If the line changes a belief, annotate the person affected and what they learn."
+        }
+      ]
+    }
+  },
+  "old": {
+    "script": "story 2\nscene library\nshow Mei neutral at writer\nshow Lin neutral at reader\nrest Mei seated\nrest Lin seated\ncamera two Mei Lin cut\nMei: 你把我写的那张纸贴在门口了？\nLin: 嗯，每个人都停下来看看。\nMei: 我就说嘛，这阵子练字没白练。\n# acting Mei quiet-appraisal subtle after 210\nLin: 看完以后，全都往左拐。\nMei: 左边有什么？\n# acting Mei quiet-appraisal subtle after 630\nLin: 洗手间。\n# acting Mei recover-composure subtle after 210\nMei: 哦。那我画的箭头也不错。\nend\n",
+    "sha256": "8bc6f34dd55123a7a8a6fd7f9a6658a29ea2d84efc942c8ea1b73960c13c3915",
+    "camera": [
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      }
+    ],
+    "report": {
+      "version": 1,
+      "sourceBeats": 7,
+      "authoredBeats": 3,
+      "generatedDirections": 3,
+      "decisions": [
+        {
+          "line": 8,
+          "text": "你把我写的那张纸贴在门口了？",
+          "previous": null,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 9,
+          "text": "嗯，每个人都停下来看看。",
+          "previous": 8,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 10,
+          "text": "我就说嘛，这阵子练字没白练。",
+          "previous": 9,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 11,
+          "text": "看完以后，全都往左拐。",
+          "previous": 10,
+          "sequence": "significant-object",
+          "basis": "author reading",
+          "confidence": "possible",
+          "evidence": {
+            "expects": "Mei thinks the readers stopped to admire her handwriting.",
+            "outcome": "Their identical turn suggests the sheet serves some practical purpose.",
+            "unspoken": "Mei has a reason to ask what is there, but cannot yet know."
+          },
+          "reason": "Let the shared object occupy the frame while somebody decides what it means.",
+          "cues": [
+            "# acting Mei quiet-appraisal subtle after 210"
+          ],
+          "actor": "Lin",
+          "listener": "Mei",
+          "reacting": "Mei",
+          "performance": "quiet-appraisal",
+          "timing": "during",
+          "delayMs": 210,
+          "framing": "hold"
+        },
+        {
+          "line": 12,
+          "text": "左边有什么？",
+          "previous": 11,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 13,
+          "text": "洗手间。",
+          "previous": 12,
+          "sequence": "deadpan",
+          "basis": "author reading",
+          "confidence": "supported",
+          "evidence": {
+            "expects": "The interest was in Mei's calligraphy.",
+            "outcome": "The readers wanted directions to the restroom.",
+            "unspoken": "Mei has mistaken practical attention for artistic praise."
+          },
+          "reason": "Keep the setup readable, allow the reply to land, then let the listener register it.",
+          "cues": [
+            "# acting Mei quiet-appraisal subtle after 630"
+          ],
+          "actor": "Lin",
+          "listener": "Mei",
+          "reacting": "Mei",
+          "performance": "quiet-appraisal",
+          "timing": "after",
+          "delayMs": 630,
+          "framing": "hold"
+        },
+        {
+          "line": 14,
+          "text": "哦。那我画的箭头也不错。",
+          "previous": 13,
+          "sequence": "suppressed-reaction",
+          "basis": "author reading",
+          "confidence": "supported",
+          "evidence": {
+            "expects": "She might acknowledge the embarrassment.",
+            "outcome": "She finds another part of the sign to take pride in.",
+            "unspoken": "A joke lets her recover without asking for praise."
+          },
+          "reason": "Let the body qualify the public line without announcing the contradiction with a cut.",
+          "cues": [
+            "# acting Mei recover-composure subtle after 210"
+          ],
+          "actor": "Mei",
+          "listener": "Lin",
+          "reacting": "Mei",
+          "performance": "recover-composure",
+          "timing": "during",
+          "delayMs": 210,
+          "framing": "hold"
+        }
+      ],
+      "warnings": [
+        {
+          "line": 8,
+          "message": "Hold. If the line changes a belief, annotate the person affected and what they learn."
+        },
+        {
+          "line": 12,
+          "message": "Hold. If the line changes a belief, annotate the person affected and what they learn."
+        }
+      ]
+    }
+  },
+  "candidate": {
+    "script": "story 2\nscene library\nshow Mei neutral at writer\nshow Lin neutral at reader\nrest Mei seated\nrest Lin seated\ncamera two Mei Lin cut\nMei: 你把我写的那张纸贴在门口了？\nLin: 嗯，每个人都停下来看看。\nMei: 我就说嘛，这阵子练字没白练。\ncamera close Mei cut\n# acting Mei quiet-appraisal subtle after 210\nLin: 看完以后，全都往左拐。\nMei: 左边有什么？\ncamera medium Mei cut\n# acting Mei quiet-appraisal after 630\nLin: 洗手间。\ncamera close Mei cut\n# acting Mei recover-composure subtle after 210\nMei: 哦。那我画的箭头也不错。\nend\n",
+    "sha256": "46870fb9fa77b448ff21b9b8a85a1575ff56235cd3f129964590b559e4a17eea",
+    "camera": [
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "close",
+        "actor": "Mei",
+        "duration": 0
+      },
+      {
+        "shot": "close",
+        "actor": "Mei",
+        "duration": 0
+      },
+      {
+        "shot": "medium",
+        "actor": "Mei",
+        "duration": 0
+      },
+      {
+        "shot": "close",
+        "actor": "Mei",
+        "duration": 0
+      }
+    ],
+    "report": {
+      "version": 1,
+      "sourceBeats": 7,
+      "authoredBeats": 3,
+      "generatedDirections": 6,
+      "decisions": [
+        {
+          "line": 8,
+          "text": "你把我写的那张纸贴在门口了？",
+          "previous": null,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 9,
+          "text": "嗯，每个人都停下来看看。",
+          "previous": 8,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 10,
+          "text": "我就说嘛，这阵子练字没白练。",
+          "previous": 9,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 11,
+          "text": "看完以后，全都往左拐。",
+          "previous": 10,
+          "sequence": "significant-object",
+          "basis": "author reading",
+          "confidence": "possible",
+          "evidence": {
+            "expects": "Mei thinks the readers stopped to admire her handwriting.",
+            "outcome": "Their identical turn suggests the sheet serves some practical purpose.",
+            "unspoken": "Mei has a reason to ask what is there, but cannot yet know."
+          },
+          "reason": "Let the shared object occupy the frame while somebody decides what it means.",
+          "cues": [
+            "camera close Mei cut",
+            "# acting Mei quiet-appraisal subtle after 210"
+          ],
+          "actor": "Lin",
+          "listener": "Mei",
+          "reacting": "Mei",
+          "signal": "eyes",
+          "composition": "close Mei",
+          "performance": "quiet-appraisal",
+          "timing": "during",
+          "delayMs": 210,
+          "framing": "hold"
+        },
+        {
+          "line": 12,
+          "text": "左边有什么？",
+          "previous": 11,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 13,
+          "text": "洗手间。",
+          "previous": 12,
+          "sequence": "deadpan",
+          "basis": "author reading",
+          "confidence": "supported",
+          "evidence": {
+            "expects": "The interest was in Mei's calligraphy.",
+            "outcome": "The readers wanted directions to the restroom.",
+            "unspoken": "Mei has mistaken practical attention for artistic praise."
+          },
+          "reason": "Keep the setup readable, allow the reply to land, then let the listener register it.",
+          "cues": [
+            "camera medium Mei cut",
+            "# acting Mei quiet-appraisal after 630"
+          ],
+          "actor": "Lin",
+          "listener": "Mei",
+          "reacting": "Mei",
+          "signal": "posture",
+          "composition": "medium Mei",
+          "performance": "quiet-appraisal",
+          "timing": "after",
+          "delayMs": 630,
+          "framing": "hold"
+        },
+        {
+          "line": 14,
+          "text": "哦。那我画的箭头也不错。",
+          "previous": 13,
+          "sequence": "suppressed-reaction",
+          "basis": "author reading",
+          "confidence": "supported",
+          "evidence": {
+            "expects": "She might acknowledge the embarrassment.",
+            "outcome": "She finds another part of the sign to take pride in.",
+            "unspoken": "A joke lets her recover without asking for praise."
+          },
+          "reason": "Let the body qualify the public line without announcing the contradiction with a cut.",
+          "cues": [
+            "camera close Mei cut",
+            "# acting Mei recover-composure subtle after 210"
+          ],
+          "actor": "Mei",
+          "listener": "Lin",
+          "reacting": "Mei",
+          "signal": "mouth",
+          "composition": "close Mei",
+          "performance": "recover-composure",
+          "timing": "during",
+          "delayMs": 210,
+          "framing": "hold"
+        }
+      ],
+      "warnings": [
+        {
+          "line": 8,
+          "message": "Hold. If the line changes a belief, annotate the person affected and what they learn."
+        },
+        {
+          "line": 12,
+          "message": "Hold. If the line changes a belief, annotate the person affected and what they learn."
+        }
+      ]
+    }
+  },
+  "manualFirst": {
+    "script": "story 2\nscene library\nshow Mei neutral at writer\nshow Lin neutral at reader\nrest Mei seated\nrest Lin seated\ncamera two Mei Lin cut\nMei: 你把我写的那张纸贴在门口了？\nLin: 嗯，每个人都停下来看看。\n# acting Mei embarrassed-pride subtle after 180\nMei: 我就说嘛，这阵子练字没白练。\ncamera medium-two Mei Lin cut\n# acting Mei quiet-appraisal subtle after 660\nLin: 看完以后，全都往左拐。\nMei: 左边有什么？\n# acting Mei suppress-laugh subtle after 780\nLin: 洗手间。\n# acting Mei recover-composure subtle\nMei: 哦。那我画的箭头也不错。\nend\n",
+    "sha256": "5e1a6d028a02d3c15fd456b766ff874c39bbedb8cfcbb76c0c60945ea680d61b",
+    "camera": [
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "medium-two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "medium-two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "medium-two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "medium-two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      }
+    ]
+  },
+  "manual": {
+    "script": "story 2\nscene library\nshow Mei neutral at writer\nshow Lin neutral at reader\nrest Mei seated\nrest Lin seated\ncamera two Mei Lin cut\nMei: 你把我写的那张纸贴在门口了？\nLin: 嗯，每个人都停下来看看。\n# acting Mei embarrassed-pride subtle after 180\nMei: 我就说嘛，这阵子练字没白练。\n# acting Mei quiet-appraisal subtle after 660\nLin: 看完以后，全都往左拐。\nMei: 左边有什么？\ncamera close Mei cut\n# acting Mei suppress-laugh normal after 710\nLin: 洗手间。\n# acting Mei recover-composure subtle\nMei: 哦。那我画的箭头也不错。\nend\n",
+    "sha256": "27c44d73c3aab403e8d384ea02904cf214c27a9ef752dc7922261287fc21e97a",
+    "camera": [
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Mei",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "close",
+        "actor": "Mei",
+        "duration": 0
+      },
+      {
+        "shot": "close",
+        "actor": "Mei",
+        "duration": 0
+      }
+    ]
+  }
+}

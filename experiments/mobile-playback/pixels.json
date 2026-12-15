@@ -1,0 +1,122 @@
+[
+  {
+    "engine": "chromium",
+    "scene": "almost_ask",
+    "clockMs": 1250,
+    "shape": [
+      362,
+      273
+    ],
+    "meanAbsoluteRGB": 0.01947,
+    "maxChannelError": 20,
+    "pixelsDifferingOver16": 2,
+    "fractionOver16": 2e-05,
+    "previousSHA256": "09d8ed3de3557c322224ec88d7b7c1c90590f8664a672425ffa6fe7a8e0fa4f3",
+    "currentSHA256": "89ee0104bd8e717564092334fe868a0d0fc21eedc01a64cb2793a29436b64bf9"
+  },
+  {
+    "engine": "chromium",
+    "scene": "lid_open",
+    "clockMs": 1900,
+    "shape": [
+      362,
+      273
+    ],
+    "meanAbsoluteRGB": 0.0,
+    "maxChannelError": 0,
+    "pixelsDifferingOver16": 0,
+    "fractionOver16": 0.0,
+    "previousSHA256": "f08b8d8b600bafa0a104adc44a1575ee81a226001babf26c114e7f7221e768d6",
+    "currentSHA256": "f08b8d8b600bafa0a104adc44a1575ee81a226001babf26c114e7f7221e768d6"
+  },
+  {
+    "engine": "chromium",
+    "scene": "reflection",
+    "clockMs": 1400,
+    "shape": [
+      362,
+      273
+    ],
+    "meanAbsoluteRGB": 0.00164,
+    "maxChannelError": 1,
+    "pixelsDifferingOver16": 0,
+    "fractionOver16": 0.0,
+    "previousSHA256": "a21b640ea0a28bbf9fd70e6edcd9b6c393e2eb2407080f212e678024ee786a1a",
+    "currentSHA256": "3371e57fd350e879c1312f30b743dacf749fd0a020ae632273ee6e189df5cf23"
+  },
+  {
+    "engine": "chromium",
+    "scene": "sip",
+    "clockMs": 1900,
+    "shape": [
+      362,
+      273
+    ],
+    "meanAbsoluteRGB": 0.009,
+    "maxChannelError": 19,
+    "pixelsDifferingOver16": 2,
+    "fractionOver16": 2e-05,
+    "previousSHA256": "7c69dce7bfed0d1fc3e024211bd593c0f4254b1fbbf7854e693f5e6f3da9cfa8",
+    "currentSHA256": "42cf39b7f01f0336f5d243dc1ab9a1649ae376023c8fc530a3536d0265bbcf03"
+  },
+  {
+    "engine": "webkit",
+    "scene": "almost_ask",
+    "clockMs": 1250,
+    "shape": [
+      362,
+      273
+    ],
+    "meanAbsoluteRGB": 0.01686,
+    "maxChannelError": 6,
+    "pixelsDifferingOver16": 0,
+    "fractionOver16": 0.0,
+    "previousSHA256": "05e0df47e1265544bfd46bfc7da67b0b1111c997d96f3f80b062a2d59e77b674",
+    "currentSHA256": "2d6ef0829af8102558013a5656a5cc91dc2a7c1c830398ab3d620fdf70a17180"
+  },
+  {
+    "engine": "webkit",
+    "scene": "lid_open",
+    "clockMs": 1900,
+    "shape": [
+      362,
+      273
+    ],
+    "meanAbsoluteRGB": 3e-05,
+    "maxChannelError": 1,
+    "pixelsDifferingOver16": 0,
+    "fractionOver16": 0.0,
+    "previousSHA256": "ca47d70f54941d2c446d09eb10ee218e407b5a8d1cf6aa64e7f934081cc7fadc",
+    "currentSHA256": "03355857e9fbff6918a820917a4e2f00d6b35acc52c0efd03bb32d7432a2d49e"
+  },
+  {
+    "engine": "webkit",
+    "scene": "reflection",
+    "clockMs": 1400,
+    "shape": [
+      362,
+      273
+    ],
+    "meanAbsoluteRGB": 0.00218,
+    "maxChannelError": 1,
+    "pixelsDifferingOver16": 0,
+    "fractionOver16": 0.0,
+    "previousSHA256": "487c1c198cab1ae63f65d8be4544acb70038690a6e406075c99809839003f85e",
+    "currentSHA256": "bfe6fc8c2d5b353d50f9e56962a888569cc3f036d8c9bc4b3bcdfbbe08d392d8"
+  },
+  {
+    "engine": "webkit",
+    "scene": "sip",
+    "clockMs": 1900,
+    "shape": [
+      362,
+      273
+    ],
+    "meanAbsoluteRGB": 0.02208,
+    "maxChannelError": 31,
+    "pixelsDifferingOver16": 13,
+    "fractionOver16": 0.000132,
+    "previousSHA256": "8275e342d77f183b6e0a58fe27260595ebb6d7265a33c6fcb5bdd88e5dafa48b",
+    "currentSHA256": "08fb841a83bae9f8b73183436610098cc302ef4c62211d69b789604011d1fd80"
+  }
+]

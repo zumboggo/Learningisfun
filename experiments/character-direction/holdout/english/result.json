@@ -1,0 +1,720 @@
+{
+  "sourceBeats": 7,
+  "oldZero": {
+    "script": "story 2\nscene library\nshow Jordan neutral at writer\nshow Lin neutral at reader\nrest Jordan seated\nrest Lin seated\ncamera two Jordan Lin cut\nJordan: Everybody clapped except you.\nLin: I put my hands under my knees.\nJordan: I saw.\nLin: Last Friday, one clap and you closed the book halfway through the poem.\nJordan: Today I got to read the last line.\nLin: I've been waiting a week for that line.\nJordan: I'll save you the same seat tomorrow.\nend\n",
+    "sha256": "89bde9d6b62e20f64db8ffcedf9e3a0b92b529f166f1cb2b4e9801fed7eefaac",
+    "camera": [
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      }
+    ],
+    "report": {
+      "version": 1,
+      "sourceBeats": 7,
+      "authoredBeats": 0,
+      "generatedDirections": 0,
+      "decisions": [
+        {
+          "line": 8,
+          "text": "Everybody clapped except you.",
+          "previous": null,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 9,
+          "text": "I put my hands under my knees.",
+          "previous": 8,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 10,
+          "text": "I saw.",
+          "previous": 9,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 11,
+          "text": "Last Friday, one clap and you closed the book halfway through the poem.",
+          "previous": 10,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 12,
+          "text": "Today I got to read the last line.",
+          "previous": 11,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 13,
+          "text": "I've been waiting a week for that line.",
+          "previous": 12,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 14,
+          "text": "I'll save you the same seat tomorrow.",
+          "previous": 13,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        }
+      ],
+      "warnings": [
+        {
+          "line": 8,
+          "message": "No supported change of expectation. Supply an author-time reading of the pivot if ordinary stillness is insufficient."
+        }
+      ]
+    }
+  },
+  "zero": {
+    "script": "story 2\nscene library\nshow Jordan neutral at writer\nshow Lin neutral at reader\nrest Jordan seated\nrest Lin seated\ncamera two Jordan Lin cut\nJordan: Everybody clapped except you.\nLin: I put my hands under my knees.\nJordan: I saw.\nLin: Last Friday, one clap and you closed the book halfway through the poem.\nJordan: Today I got to read the last line.\nLin: I've been waiting a week for that line.\nJordan: I'll save you the same seat tomorrow.\nend\n",
+    "sha256": "89bde9d6b62e20f64db8ffcedf9e3a0b92b529f166f1cb2b4e9801fed7eefaac",
+    "camera": [
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      }
+    ],
+    "report": {
+      "version": 1,
+      "sourceBeats": 7,
+      "authoredBeats": 0,
+      "generatedDirections": 0,
+      "decisions": [
+        {
+          "line": 8,
+          "text": "Everybody clapped except you.",
+          "previous": null,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 9,
+          "text": "I put my hands under my knees.",
+          "previous": 8,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 10,
+          "text": "I saw.",
+          "previous": 9,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 11,
+          "text": "Last Friday, one clap and you closed the book halfway through the poem.",
+          "previous": 10,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 12,
+          "text": "Today I got to read the last line.",
+          "previous": 11,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 13,
+          "text": "I've been waiting a week for that line.",
+          "previous": 12,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 14,
+          "text": "I'll save you the same seat tomorrow.",
+          "previous": 13,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        }
+      ],
+      "warnings": [
+        {
+          "line": 8,
+          "message": "No supported change of expectation. Supply an author-time reading of the pivot if ordinary stillness is insufficient."
+        }
+      ]
+    }
+  },
+  "old": {
+    "script": "story 2\nscene library\nshow Jordan neutral at writer\nshow Lin neutral at reader\nrest Jordan seated\nrest Lin seated\ncamera two Jordan Lin cut\nJordan: Everybody clapped except you.\nLin: I put my hands under my knees.\nJordan: I saw.\ncamera listener Jordan cut\n# acting Jordan sudden-realization subtle after 630\nLin: Last Friday, one clap and you closed the book halfway through the poem.\nJordan: Today I got to read the last line.\nLin: I've been waiting a week for that line.\ncamera medium-two Jordan Lin cut\n# acting Lin recover-composure subtle after 210\nJordan: I'll save you the same seat tomorrow.\nend\n",
+    "sha256": "187dc7edcf38d65cf873823c0b4426d820e14c1f2d394c1c9ff7b4851cf1081a",
+    "camera": [
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "listener",
+        "actor": "Jordan",
+        "duration": 0
+      },
+      {
+        "shot": "listener",
+        "actor": "Jordan",
+        "duration": 0
+      },
+      {
+        "shot": "listener",
+        "actor": "Jordan",
+        "duration": 0
+      },
+      {
+        "shot": "medium-two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      }
+    ],
+    "report": {
+      "version": 1,
+      "sourceBeats": 7,
+      "authoredBeats": 2,
+      "generatedDirections": 4,
+      "decisions": [
+        {
+          "line": 8,
+          "text": "Everybody clapped except you.",
+          "previous": null,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 9,
+          "text": "I put my hands under my knees.",
+          "previous": 8,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 10,
+          "text": "I saw.",
+          "previous": 9,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 11,
+          "text": "Last Friday, one clap and you closed the book halfway through the poem.",
+          "previous": 10,
+          "sequence": "delayed-realization",
+          "basis": "author reading",
+          "confidence": "supported",
+          "evidence": {
+            "expects": "Jordan took the absence of applause as disapproval.",
+            "outcome": "Lin stayed quiet so Jordan could finish this time.",
+            "unspoken": "The quiet was a form of attention."
+          },
+          "reason": "The information changes the listener. Give the audience a moment to hear it before the face answers.",
+          "cues": [
+            "camera listener Jordan cut",
+            "# acting Jordan sudden-realization subtle after 630"
+          ],
+          "actor": "Lin",
+          "listener": "Jordan",
+          "reacting": "Jordan",
+          "performance": "sudden-realization",
+          "timing": "after",
+          "delayMs": 630,
+          "framing": "listener"
+        },
+        {
+          "line": 12,
+          "text": "Today I got to read the last line.",
+          "previous": 11,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 13,
+          "text": "I've been waiting a week for that line.",
+          "previous": 12,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 14,
+          "text": "I'll save you the same seat tomorrow.",
+          "previous": 13,
+          "sequence": "connection",
+          "basis": "author reading",
+          "confidence": "supported",
+          "evidence": {
+            "expects": "They might leave the misunderstanding awkwardly unresolved.",
+            "outcome": "Jordan wants this listener back for the next reading.",
+            "unspoken": "Thanks for hearing the last line."
+          },
+          "reason": "See the person who offers help and the person who receives it together.",
+          "cues": [
+            "camera medium-two Jordan Lin cut",
+            "# acting Lin recover-composure subtle after 210"
+          ],
+          "actor": "Jordan",
+          "listener": "Lin",
+          "reacting": "Lin",
+          "performance": "recover-composure",
+          "timing": "during",
+          "delayMs": 210,
+          "framing": "two"
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "candidate": {
+    "script": "story 2\nscene library\nshow Jordan neutral at writer\nshow Lin neutral at reader\nrest Jordan seated\nrest Lin seated\ncamera two Jordan Lin cut\nJordan: Everybody clapped except you.\nLin: I put my hands under my knees.\nJordan: I saw.\ncamera close Jordan cut\n# acting Jordan sudden-realization subtle after 630\nLin: Last Friday, one clap and you closed the book halfway through the poem.\nJordan: Today I got to read the last line.\nLin: I've been waiting a week for that line.\ncamera medium-two Jordan Lin cut\n# acting Lin recover-composure subtle after 210\nJordan: I'll save you the same seat tomorrow.\nend\n",
+    "sha256": "20854312fb4a78cf67a608047b6787edb71d62ac8a844d385d4c2b427513d299",
+    "camera": [
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "close",
+        "actor": "Jordan",
+        "duration": 0
+      },
+      {
+        "shot": "close",
+        "actor": "Jordan",
+        "duration": 0
+      },
+      {
+        "shot": "close",
+        "actor": "Jordan",
+        "duration": 0
+      },
+      {
+        "shot": "medium-two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      }
+    ],
+    "report": {
+      "version": 1,
+      "sourceBeats": 7,
+      "authoredBeats": 2,
+      "generatedDirections": 4,
+      "decisions": [
+        {
+          "line": 8,
+          "text": "Everybody clapped except you.",
+          "previous": null,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 9,
+          "text": "I put my hands under my knees.",
+          "previous": 8,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 10,
+          "text": "I saw.",
+          "previous": 9,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 11,
+          "text": "Last Friday, one clap and you closed the book halfway through the poem.",
+          "previous": 10,
+          "sequence": "delayed-realization",
+          "basis": "author reading",
+          "confidence": "supported",
+          "evidence": {
+            "expects": "Jordan took the absence of applause as disapproval.",
+            "outcome": "Lin stayed quiet so Jordan could finish this time.",
+            "unspoken": "The quiet was a form of attention."
+          },
+          "reason": "The information changes the listener. Give the audience a moment to hear it before the face answers.",
+          "cues": [
+            "camera close Jordan cut",
+            "# acting Jordan sudden-realization subtle after 630"
+          ],
+          "actor": "Lin",
+          "listener": "Jordan",
+          "reacting": "Jordan",
+          "signal": "eyes",
+          "composition": "close Jordan",
+          "performance": "sudden-realization",
+          "timing": "after",
+          "delayMs": 630,
+          "framing": "listener"
+        },
+        {
+          "line": 12,
+          "text": "Today I got to read the last line.",
+          "previous": 11,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 13,
+          "text": "I've been waiting a week for that line.",
+          "previous": 12,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 14,
+          "text": "I'll save you the same seat tomorrow.",
+          "previous": 13,
+          "sequence": "connection",
+          "basis": "author reading",
+          "confidence": "supported",
+          "evidence": {
+            "expects": "They might leave the misunderstanding awkwardly unresolved.",
+            "outcome": "Jordan wants this listener back for the next reading.",
+            "unspoken": "Thanks for hearing the last line."
+          },
+          "reason": "See the person who offers help and the person who receives it together.",
+          "cues": [
+            "camera medium-two Jordan Lin cut",
+            "# acting Lin recover-composure subtle after 210"
+          ],
+          "actor": "Jordan",
+          "listener": "Lin",
+          "reacting": "Lin",
+          "signal": "pair",
+          "composition": "medium-two Jordan Lin",
+          "performance": "recover-composure",
+          "timing": "during",
+          "delayMs": 210,
+          "framing": "two"
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "manualFirst": {
+    "script": "story 2\nscene library\nshow Jordan neutral at writer\nshow Lin neutral at reader\nrest Jordan seated\nrest Lin seated\ncamera two Jordan Lin cut\n# acting Jordan growing-suspicion subtle after 300\nJordan: Everybody clapped except you.\nLin: I put my hands under my knees.\nJordan: I saw.\ncamera listener Jordan cut\n# acting Jordan sudden-realization subtle after 800\nLin: Last Friday, one clap and you closed the book halfway through the poem.\n# acting Jordan recover-composure subtle\nJordan: Today I got to read the last line.\nLin: I've been waiting a week for that line.\ncamera two Jordan Lin cut\n# acting Lin genuine-delight subtle after 560\nJordan: I'll save you the same seat tomorrow.\nend\n",
+    "sha256": "a2938597d6ff0373865af2ab2e4b27e55ec5bb283f72bce2644e6f5be7ea2aaf",
+    "camera": [
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "listener",
+        "actor": "Jordan",
+        "duration": 0
+      },
+      {
+        "shot": "listener",
+        "actor": "Jordan",
+        "duration": 0
+      },
+      {
+        "shot": "listener",
+        "actor": "Jordan",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      }
+    ]
+  },
+  "manual": {
+    "script": "story 2\nscene library\nshow Jordan neutral at writer\nshow Lin neutral at reader\nrest Jordan seated\nrest Lin seated\ncamera two Jordan Lin cut\n# acting Jordan growing-suspicion subtle after 300\nJordan: Everybody clapped except you.\nLin: I put my hands under my knees.\nJordan: I saw.\ncamera shoulder Lin Jordan cut\n# acting Jordan sudden-realization normal after 560\nLin: Last Friday, one clap and you closed the book halfway through the poem.\n# acting Jordan recover-composure subtle\nJordan: Today I got to read the last line.\ncamera medium-two Jordan Lin cut\nLin: I've been waiting a week for that line.\n# acting Lin genuine-delight subtle after 560\nJordan: I'll save you the same seat tomorrow.\nend\n",
+    "sha256": "274281de35751dc2f3a8180640656621ade27c5dbbc7c49227043284c51ba3a5",
+    "camera": [
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "shoulder",
+        "actor": "Lin",
+        "otherActor": "Jordan",
+        "duration": 0
+      },
+      {
+        "shot": "shoulder",
+        "actor": "Lin",
+        "otherActor": "Jordan",
+        "duration": 0
+      },
+      {
+        "shot": "medium-two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      },
+      {
+        "shot": "medium-two",
+        "actor": "Jordan",
+        "otherActor": "Lin",
+        "duration": 0
+      }
+    ]
+  }
+}

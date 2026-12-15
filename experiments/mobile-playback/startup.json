@@ -1,0 +1,302 @@
+[
+  {
+    "engine": "chromium",
+    "tag": "old",
+    "mode": "ordinary",
+    "attempt": 1,
+    "heap": {
+      "usedSize": 9407828,
+      "totalSize": 14155776,
+      "embedderHeapUsedSize": 2044656,
+      "backingStorageSize": 6449247
+    },
+    "firstStageMs": 98,
+    "platesMs": null,
+    "rendererHeap": 16100000
+  },
+  {
+    "engine": "chromium",
+    "tag": "new",
+    "mode": "ordinary",
+    "attempt": 1,
+    "heap": {
+      "usedSize": 14563684,
+      "totalSize": 18432000,
+      "embedderHeapUsedSize": 2019304,
+      "backingStorageSize": 8161141
+    },
+    "firstStageMs": 101,
+    "platesMs": 174,
+    "rendererHeap": 23100000
+  },
+  {
+    "engine": "chromium",
+    "tag": "old",
+    "mode": "rehearsal",
+    "attempt": 1,
+    "heap": {
+      "usedSize": 8999436,
+      "totalSize": 13746176,
+      "embedderHeapUsedSize": 2287784,
+      "backingStorageSize": 6449829
+    },
+    "firstStageMs": 142,
+    "platesMs": null,
+    "rendererHeap": 16100000
+  },
+  {
+    "engine": "chromium",
+    "tag": "new",
+    "mode": "rehearsal",
+    "attempt": 1,
+    "heap": {
+      "usedSize": 13658792,
+      "totalSize": 18006016,
+      "embedderHeapUsedSize": 2409536,
+      "backingStorageSize": 8161785
+    },
+    "firstStageMs": 98,
+    "platesMs": 158,
+    "rendererHeap": 23100000
+  },
+  {
+    "engine": "chromium",
+    "tag": "new",
+    "mode": "ordinary",
+    "attempt": 2,
+    "heap": {
+      "usedSize": 14261952,
+      "totalSize": 18956288,
+      "embedderHeapUsedSize": 2058112,
+      "backingStorageSize": 8161141
+    },
+    "firstStageMs": 89,
+    "platesMs": 146,
+    "rendererHeap": 23100000
+  },
+  {
+    "engine": "chromium",
+    "tag": "old",
+    "mode": "ordinary",
+    "attempt": 2,
+    "heap": {
+      "usedSize": 9149004,
+      "totalSize": 13484032,
+      "embedderHeapUsedSize": 2047256,
+      "backingStorageSize": 6449247
+    },
+    "firstStageMs": 94,
+    "platesMs": null,
+    "rendererHeap": 16100000
+  },
+  {
+    "engine": "chromium",
+    "tag": "new",
+    "mode": "rehearsal",
+    "attempt": 2,
+    "heap": {
+      "usedSize": 13634164,
+      "totalSize": 17743872,
+      "embedderHeapUsedSize": 2409536,
+      "backingStorageSize": 8161785
+    },
+    "firstStageMs": 94,
+    "platesMs": 148,
+    "rendererHeap": 23100000
+  },
+  {
+    "engine": "chromium",
+    "tag": "old",
+    "mode": "rehearsal",
+    "attempt": 2,
+    "heap": {
+      "usedSize": 9011020,
+      "totalSize": 13484032,
+      "embedderHeapUsedSize": 2287360,
+      "backingStorageSize": 6449829
+    },
+    "firstStageMs": 117,
+    "platesMs": null,
+    "rendererHeap": 16100000
+  },
+  {
+    "engine": "chromium",
+    "tag": "old",
+    "mode": "ordinary",
+    "attempt": 3,
+    "heap": {
+      "usedSize": 9739060,
+      "totalSize": 13484032,
+      "embedderHeapUsedSize": 2046344,
+      "backingStorageSize": 6449248
+    },
+    "firstStageMs": 84,
+    "platesMs": null,
+    "rendererHeap": 17100000
+  },
+  {
+    "engine": "chromium",
+    "tag": "new",
+    "mode": "ordinary",
+    "attempt": 3,
+    "heap": {
+      "usedSize": 14355976,
+      "totalSize": 18432000,
+      "embedderHeapUsedSize": 2061824,
+      "backingStorageSize": 8161141
+    },
+    "firstStageMs": 85,
+    "platesMs": 153,
+    "rendererHeap": 23100000
+  },
+  {
+    "engine": "chromium",
+    "tag": "old",
+    "mode": "rehearsal",
+    "attempt": 3,
+    "heap": {
+      "usedSize": 9015324,
+      "totalSize": 13746176,
+      "embedderHeapUsedSize": 2163032,
+      "backingStorageSize": 6449829
+    },
+    "firstStageMs": 92,
+    "platesMs": null,
+    "rendererHeap": 16100000
+  },
+  {
+    "engine": "chromium",
+    "tag": "new",
+    "mode": "rehearsal",
+    "attempt": 3,
+    "heap": {
+      "usedSize": 13635432,
+      "totalSize": 17481728,
+      "embedderHeapUsedSize": 2413480,
+      "backingStorageSize": 8161785
+    },
+    "firstStageMs": 111,
+    "platesMs": 164,
+    "rendererHeap": 23100000
+  },
+  {
+    "engine": "webkit",
+    "tag": "new",
+    "mode": "ordinary",
+    "attempt": 1,
+    "heap": null,
+    "firstStageMs": 326,
+    "platesMs": 433,
+    "rendererHeap": null
+  },
+  {
+    "engine": "webkit",
+    "tag": "old",
+    "mode": "ordinary",
+    "attempt": 1,
+    "heap": null,
+    "firstStageMs": 285,
+    "platesMs": null,
+    "rendererHeap": null
+  },
+  {
+    "engine": "webkit",
+    "tag": "new",
+    "mode": "rehearsal",
+    "attempt": 1,
+    "heap": null,
+    "firstStageMs": 251,
+    "platesMs": 331,
+    "rendererHeap": null
+  },
+  {
+    "engine": "webkit",
+    "tag": "old",
+    "mode": "rehearsal",
+    "attempt": 1,
+    "heap": null,
+    "firstStageMs": 296,
+    "platesMs": null,
+    "rendererHeap": null
+  },
+  {
+    "engine": "webkit",
+    "tag": "old",
+    "mode": "ordinary",
+    "attempt": 2,
+    "heap": null,
+    "firstStageMs": 310,
+    "platesMs": null,
+    "rendererHeap": null
+  },
+  {
+    "engine": "webkit",
+    "tag": "new",
+    "mode": "ordinary",
+    "attempt": 2,
+    "heap": null,
+    "firstStageMs": 222,
+    "platesMs": 298,
+    "rendererHeap": null
+  },
+  {
+    "engine": "webkit",
+    "tag": "old",
+    "mode": "rehearsal",
+    "attempt": 2,
+    "heap": null,
+    "firstStageMs": 297,
+    "platesMs": null,
+    "rendererHeap": null
+  },
+  {
+    "engine": "webkit",
+    "tag": "new",
+    "mode": "rehearsal",
+    "attempt": 2,
+    "heap": null,
+    "firstStageMs": 236,
+    "platesMs": 311,
+    "rendererHeap": null
+  },
+  {
+    "engine": "webkit",
+    "tag": "new",
+    "mode": "ordinary",
+    "attempt": 3,
+    "heap": null,
+    "firstStageMs": 234,
+    "platesMs": 309,
+    "rendererHeap": null
+  },
+  {
+    "engine": "webkit",
+    "tag": "old",
+    "mode": "ordinary",
+    "attempt": 3,
+    "heap": null,
+    "firstStageMs": 293,
+    "platesMs": null,
+    "rendererHeap": null
+  },
+  {
+    "engine": "webkit",
+    "tag": "new",
+    "mode": "rehearsal",
+    "attempt": 3,
+    "heap": null,
+    "firstStageMs": 248,
+    "platesMs": 323,
+    "rendererHeap": null
+  },
+  {
+    "engine": "webkit",
+    "tag": "old",
+    "mode": "rehearsal",
+    "attempt": 3,
+    "heap": null,
+    "firstStageMs": 338,
+    "platesMs": null,
+    "rendererHeap": null
+  }
+]

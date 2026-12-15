@@ -173,3 +173,11 @@ A version 2 scene plan can suggest a shared shot on the supportive reply immedia
 ## Two-person conversations
 
 Try the bilingual script-only pass on a new conversation. Add an author-time reading when the intent depends on unspoken knowledge, a reaction that belongs to the listener, or an object that changes meaning. Stage ordinary exchanges in a held composition and rehearse the reveal at the learner’s pace. [Beat cards, timing and seven reusable sequences](episode-conversation-direction.md)
+
+## Directing an individualized performance
+
+Give each regular an identifiable route through a thought. Set `rig.performanceProfile` to a registered profile. `quick-thinking` lets a hand reveal the thought early. `deliberate` can acknowledge the same joke with a gaze, a pause and one head movement. Try `# acting ACTOR dry-amusement normal` on two actors on the same beat. Change intensity separately. Use `scratch-and-tease`, `weigh-an-answer` or `caught-mid-motion` when the text earns that action. Repeating a signature gesture on every line weakens it.
+
+In the author-time beat card, identify whose expectation changes, the first line that licenses the change and its visible signal (eyes, mouth, hand, posture, pair, object or stillness). Compare the cost of cutting on a clue with saving the close shot for the payoff. Measure the actual phone frame in rehearsal, then inspect face/hand overlap, contrast and the joint travel yourself. For comic business, let the animal notice first. Keep support and resisting feet visible together, show release, and check the carried or settled state on Back, reload and an ordinary silent hold.
+
+Screen the actual native film with dialogue and identifying labels hidden. Give a fresh viewer open questions before showing the intended beats. Record literal descriptions separately from specific emotions inferred. Revise a missed beat, then repeat with different neutral labels. Run the opt-in phone benchmark in ordinary and rehearsal modes and record the browser, viewport, median, upper percentiles and stalls. Distinguish a physical phone from a phone-sized desktop viewport. See `docs/episode-phase-seven.md` and `experiments/character-direction/first-reading.md`.

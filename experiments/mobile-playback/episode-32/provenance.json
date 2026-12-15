@@ -1,0 +1,82 @@
+{
+  "measuredUTC": "2026-12-15T08:32:51.825Z",
+  "machine": {
+    "platform": "darwin",
+    "release": "25.4.0",
+    "cpu": "Apple M4"
+  },
+  "viewport": [
+    390,
+    844
+  ],
+  "episode": "supportive-32",
+  "build": {
+    "episode": {
+      "sha256": "578d8701c8fd743edfade56dde49c820228c54f6418c4bff36f9363cdd05ce88",
+      "bytes": 3961148,
+      "gzipBytes": 2750344
+    },
+    "versions": {
+      "new": {
+        "revision": "7a92c1f77948884bd52a54194701aeccd7e378cf",
+        "sourceTreeSHA256": "5aadab3d14890e5951bae0ae8c87e503d20704f97f9d90a413784ebfff29c002",
+        "sources": {
+          "functions/learning-content/src/acting-library.js": "80fea9fee70536cb105f34a58a570c30ab6dfca9868dc9a52bd808e64e2909b5",
+          "functions/learning-content/src/animal-motion.js": "41db8fa9bc33c2e3a7d8ac61c9b3833b5d5e42d8b1122b0208e07c70e36b1645",
+          "functions/learning-content/src/chair-motion.js": "1d4d713b4887065a292f059a9da3288a5163e39345dd5152daa2e03753d7aabc",
+          "functions/learning-content/src/cinematic-stage.js": "bffaf7ad1f9b5efb9c4859981eccfc7963169d1bf55611eaeb596b96e9bbfcb0",
+          "functions/learning-content/src/contact-motion.js": "c018cf6ab550d082689bb9ba7d54357eff502a4201b98226d7e5a8da594e17c9",
+          "functions/learning-content/src/facial-performance.js": "f486be5078f86e5ba13078467a4aea36a09c69a0233052074f61e104fd7f751c",
+          "functions/learning-content/src/scene-beats.js": "2f042663335f7791938b45634e05ec7b3cfa210cab8dd8d52a67bf8201371066",
+          "functions/learning-content/src/seated-illustration.js": "1ca064df41d15a0824359abe30735ab0b8ede0be661da824f456f88c095fb5ad",
+          "functions/learning-content/src/stage-world.js": "5c7763d6c5f581d65c3bc3e32669ffb8105ad2f61b4f9ec7e3ff28cdda436f65",
+          "functions/learning-content/src/story-engine.js": "b6afe7235ec9129d2113c0167953a78afd5e19277031e76f4e8b503a768b6bbb",
+          "src/components/animated/acting-motion.ts": "64058ff52dadd5b4cddbc705b48ef5111813f8e0905f6d9cfc3ec9659b497f74",
+          "src/components/animated/action-motion.ts": "7a54afc60bdcb965e28d531344ee579f76f69d368c0c966fbf3f6fe450b15c1d",
+          "src/components/animated/activity-motion.ts": "4925f0fcb291ba71b829703ba935e13ad6400a1b60d6157083250176b73759f6",
+          "src/components/animated/ActivityRunner.tsx": "4b7fbfce2a428451bb4d30e1c9d82765021ddba678994893d4207606ddd83d35",
+          "src/components/animated/AngleFace.tsx": "582f176372d23d817ab436752ddbe852515d94b00c14037cce9b26cf64ecbac8",
+          "src/components/animated/camera-framing.ts": "b09f7eb32831321a6f14b41caf8f20e33d57f768489ec38171a81832b86ba39a",
+          "src/components/animated/CartoonActor.tsx": "bf20f445fef9d640320dfe48fd6638ea028f7adc0d6eb6f73be73e64898dbe4b",
+          "src/components/animated/chair-rig.tsx": "8e0095997f0a73e0bc89f6e24ef5a796699ba4551031c42a8020008d7e897973",
+          "src/components/animated/ChairStation.tsx": "a564964a6e31c4e4c642ba11be2be0b69f8ac710c08e51db5ad5566d3d8c57f8",
+          "src/components/animated/character-angles.ts": "54d5cd92104eda012e334c7d83785e056b1ff4cc4748e5c024c59a8af8a8c1e8",
+          "src/components/animated/character-geometry.ts": "e4b61158c3432325e125920de86c4b9c55a3d6d63b24894f9dd5282827bef2a5",
+          "src/components/animated/cinematic-stage.tsx": "ca815cce122f6c071b8408d4435a1336f47ae576e82b7325e259a2891cb64fed",
+          "src/components/animated/classroom-art.ts": "c9c90a32699adab03cde74883a9a38c1f0115d6eb508f1da884c6f7d83c2caf9",
+          "src/components/animated/CompanionCat.tsx": "5af8d48694a430d5a2f284c422236d6cadabd5b03a11308b4f1df162c6b94266",
+          "src/components/animated/CompanionStation.tsx": "6879606b196b42fe75700103c705794f2370bbd8909181e7206410acd6fc6927",
+          "src/components/animated/ContainerIllustration.tsx": "abbbbf350187dbbb49f31eec09b44293d5902ac2a8da1e0e9ba37bc41aec9178",
+          "src/components/animated/conversation-contact.ts": "ee30d78f95fabe01ac660458f0bab9e91b2f05164e31514bdcc65e01d699a992",
+          "src/components/animated/conversation-rehearsal.css": "7db338e83881950bdbb5e236b6ce62418f112e6fd2c7bfc14ad30194441fcdf7",
+          "src/components/animated/ConversationRehearsal.tsx": "37280b5c04d129d08d828663f4033a219b7c4c567c1cf19495df971315a19b6c",
+          "src/components/animated/FacialPerformance.tsx": "c7f364b1ba1b8499a2285d56ad22fe9e23d6773ed49669ca41382b41ce1ae170",
+          "src/components/animated/illustration-plates.ts": "3818ecb85a8f05f4509c9a619af4952091d53ac7a235a8d7cc2bccd836a0568c",
+          "src/components/animated/kevin-art.ts": "eaa10a2a14835aabded2597d5b88c9e0488faa4de86e2cfb7b030b110e772a35",
+          "src/components/animated/KevinFace.tsx": "77367225cc6ed839a0818ccfc4588b498704d6dbf7f6ff477da963a6dce77200",
+          "src/components/animated/location-atmosphere.css": "36e8e0b3f1aed12802aecfabb34604c7c13b673a8fd317e19b39f4e8bad3212e",
+          "src/components/animated/LocationAtmosphere.tsx": "e6767aa2c6a0de74772946875144dcbce8f333fd22d5a5012140f67a84f05903",
+          "src/components/animated/MountedActor.tsx": "86622c9afe9e80cbeafc31776da0d7940e6d47b0b4e892f04cceb21fd5baedec",
+          "src/components/animated/physical-contact.tsx": "9db02ff1bc05cf3c2f32eea4c4703d31d37eeb36346498d8f5804473072bfedb",
+          "src/components/animated/PuppetActor.tsx": "6f72e77f2ad299f37402b78a25b40f287f64e04cc980cf60f200d3b21d8ee526",
+          "src/components/animated/RearFigure.tsx": "f53dfeb536c3f5c9712194692ad0fd7707a479aa4a1d65f150e8d337148ff7c1",
+          "src/components/animated/RefinedFace.tsx": "6938f881420ad87f0c564db9d476dcdd61702a4afa6dd02464af211f6f4e588f",
+          "src/components/animated/scene-sound.ts": "7c113a6c67bcc8f3613c4008563c9ef657c96719e25c2e1cfb3493de606c8a88",
+          "src/components/animated/SeatedIllustration.tsx": "f0800ec297b0f015819a99fad296b59e32ae2b5705d33c99a9ecaf79743e8800",
+          "src/components/animated/stage-cue-clock.ts": "7f94e54ffdfff5818b6b24980045a144d3f863ea3fcc5dbb2239bb157b6ff57d",
+          "src/components/animated/story-player.css": "82e3880ee6baefc71b8ff4b47fa6a2c7d9ca4c9787d73158ec7571b48d27aced",
+          "src/components/animated/StoryStage.tsx": "643f7e72707d6947d3103b0a233edab99d2fb5d1de9764fae0ac59dcea66fbf2"
+        },
+        "jsBytes": 516270,
+        "cssBytes": 31725,
+        "jsGzipBytes": 173370,
+        "htmlBytes": 4509477,
+        "htmlGzipBytes": 2932551
+      }
+    }
+  },
+  "browsers": {
+    "chromium": "148.0.7778.96",
+    "webkit": "26.4"
+  }
+}

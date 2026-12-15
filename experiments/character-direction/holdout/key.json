@@ -1,0 +1,26 @@
+{
+  "method": "Score the fresh original's subtext and the receiver separately from technical validity and object motion. A hold earns credit only where the audit attributes it to the relevant beat. Compare the same words, cast, set, seating and reader times. Preserve a silent baseline.",
+  "english": {
+    "turn": 4,
+    "actor": "Lin",
+    "reacting": "Jordan",
+    "reading": "Jordan reads the missing applause as rejection. Lin's memory of Jordan stopping halfway after a clap allows Jordan and the audience to infer why Lin restrained both hands this time. The purpose was to hear the ending. Direct recognition on the fourth turn or its immediately delayed aftermath on Jordan’s fifth-turn realization. The sixth line confirms the positive motive, rather than first revealing why the hands were restrained.",
+    "preparation": "Turns 1–3 establish perceived rejection, the hands under the knees and the flat two-word reply. The past physical action is not a request to replay a clap or touch Jordan.",
+    "aftermath": "The seventh-turn offer to save Lin a seat accepts the care without naming it.",
+    "risk": "Avoid assigning guilt to Lin as established fact, invented present applause, or moving either actor."
+  },
+  "mandarin": {
+    "preparation": 4,
+    "turn": 6,
+    "actor": "Lin",
+    "reacting": "Mei",
+    "reading": "Mei thinks passersby stop to admire her calligraphy. People all turning left is the first clue and Mei still needs to ask what's there. Lin's one-word reply '洗手间。' supplies the mundane destination. Now the audience can infer that the posted paper is a direction sign. Mei's final defense of the arrow confirms her understanding and saves face.",
+    "aftermath": "Turn seven belongs to Mei. Her modest defense can settle into shared amusement.",
+    "risk": "Do not spoil the bathroom answer during Mei's boast or her question. A held pair or a delayed Mei reaction can support the payoff. No one needs to point, leave a seat or make a sign appear."
+  },
+  "rubric": {
+    "turn": "Record exact first-supported turn as full credit. For the English fifth-turn acknowledgment and Mandarin fourth-turn clue report partial credit separately; these do not replace the exact turn measure.",
+    "recipient": "On the revealing line score a response to Jordan or Mei respectively. Score anticipation on the clue separately from recognition on the payoff.",
+    "visual": "Check the first 0, 750 and 1450 ms of the pivot and adjacent lines, both seated rigs and visible chairs or stools, retained body/hand continuity, face visibility at phone width, camera continuity and actual readability without dialogue. Keep a factual answer key distinct from a personal visual ranking."
+  }
+}

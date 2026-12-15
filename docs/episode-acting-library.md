@@ -236,3 +236,7 @@ New characters default to polished SVG (`finish: "polished"`). The recurring cas
 ## Legacy raster character contract
 
 A rig has version 1, preset `teen-v1`, and exactly these transparent WebP parts: `torso`, `pelvis`, `head`, `leftUpperArm`, `leftForearm`, `leftHand`, `rightUpperArm`, `rightForearm`, `rightHand`, `leftThigh`, `leftShin`, `rightThigh`, `rightShin`. The head artwork has a blank face; the runtime supplies eyes, brows and mouth. Hidden overlap at shoulders, elbows, wrists, hips and knees prevents seams. Keep teen proportions, consistent baseline and red CDIS school polo. Every published package embeds its own parts; later library changes cannot change saved episodes.
+
+## Acting profiles and coordinated animals
+
+A character rig can name a registered `performanceProfile`. Try `quick-thinking` and `deliberate` on the same `dry-amusement` intention in the [profile rehearsal](https://zumboggo.github.io/ChunkyChinese/?episode=supportive-32-v1&rehearsal=1&profiles=1). The shared [profile and expression catalogue](../functions/learning-content/src/facial-performance.js) defines delivery and timing. A registered cat and carrier use `animal ACTOR CAT carrier notice`, followed by `brace`, `dodge` and `settle`. See [the production and contact guide](episode-phase-seven.md).

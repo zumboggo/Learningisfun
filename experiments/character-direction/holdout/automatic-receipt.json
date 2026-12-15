@@ -1,0 +1,23 @@
+{
+  "frozenUTC": "2026-12-15T07:11:24.897261+00:00",
+  "note": "Frozen before watching the matched native screen. The two script-only editions match each other byte for byte. Manual changes after this point are stored separately.",
+  "semantic": {
+    "english": {
+      "oldZero": "89bde9d6b62e20f64db8ffcedf9e3a0b92b529f166f1cb2b4e9801fed7eefaac",
+      "zero": "89bde9d6b62e20f64db8ffcedf9e3a0b92b529f166f1cb2b4e9801fed7eefaac",
+      "old": "187dc7edcf38d65cf873823c0b4426d820e14c1f2d394c1c9ff7b4851cf1081a",
+      "candidate": "20854312fb4a78cf67a608047b6787edb71d62ac8a844d385d4c2b427513d299",
+      "manualFirst": "a2938597d6ff0373865af2ab2e4b27e55ec5bb283f72bce2644e6f5be7ea2aaf",
+      "manual": "a2938597d6ff0373865af2ab2e4b27e55ec5bb283f72bce2644e6f5be7ea2aaf"
+    },
+    "mandarin": {
+      "oldZero": "04d81d4b2546d9df6220e4f9a61edc77aa6b5a0fc6918de47a01eef1dbbed2c3",
+      "zero": "04d81d4b2546d9df6220e4f9a61edc77aa6b5a0fc6918de47a01eef1dbbed2c3",
+      "old": "8bc6f34dd55123a7a8a6fd7f9a6658a29ea2d84efc942c8ea1b73960c13c3915",
+      "candidate": "46870fb9fa77b448ff21b9b8a85a1575ff56235cd3f129964590b559e4a17eea",
+      "manualFirst": "5e1a6d028a02d3c15fd456b766ff874c39bbedb8cfcbb76c0c60945ea680d61b",
+      "manual": "5e1a6d028a02d3c15fd456b766ff874c39bbedb8cfcbb76c0c60945ea680d61b"
+    }
+  },
+  "nativeBundleSha256": "5e1cb0ba707657d6ab052ec0d552bed4c7d40940e9c69cb1c27f8bf1da69d06e"
+}

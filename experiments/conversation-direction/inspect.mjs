@@ -1,21 +1,25 @@
-// Read-only receipt and deterministic cut reproduction for the conversation experiment.
-import {createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+// Rehearse Phase 6 with the historical player, original inspector and registered cast.
+// Subsequent directors can change without rewriting a frozen receipt.
+import {execFileSync} from 'node:child_process';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
-import {directConversation} from '../../functions/learning-content/src/conversation-director.js';
-import {directScene} from '../../functions/learning-content/src/scene-plan.js';
-import {productionPack} from '../../scripts/episode-production/materialize.mjs';
 
-const root=resolve(import.meta.dirname,'../..');
-const read=path=>readFile(path,'utf8'),hash=text=>createHash('sha256').update(text).digest('hex');
-const lock=JSON.parse(await read(join(import.meta.dirname,'lock.json')));
-for(const [name,sum] of Object.entries(lock.hashes))if(hash(await read(join(root,name)))!==sum)throw Error('Locked input changed: '+name);
-const [caseDir]=process.argv.slice(2);
-if(caseDir){
- const folder=resolve(caseDir),source=await read(join(folder,'source.story')),brief=JSON.parse(await read(join(folder,'brief.json')));
- const cardFile=await read(join(folder,'reading.json')).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
- const pack=await productionPack(join(root,'public'),brief,source);
- const old=directScene(pack,{version:2}),local=directConversation(pack),readCut=cardFile?directConversation(pack,JSON.parse(cardFile)):null;
- const compact=cut=>({script:cut.refined,report:cut.report,sha256:hash(cut.refined)});
- console.log(JSON.stringify({sourceSHA256:hash(source),readingSHA256:cardFile&&hash(cardFile),phase5:compact(old),local:compact(local),reading:readCut&&compact(readCut)},null,2));
-}else console.log('Conversation-director candidate and interpretation prompt match the recorded digests.');
+const revision='2b31d4753d0b90920f2d96f337436498fce09cf2';
+const experiment='experiments/conversation-direction',root=resolve(import.meta.dirname,'../..');
+const receipt=experiment+'/lock.json';
+const fromGit=(args,options={})=>execFileSync('git',args,{cwd:root,maxBuffer:16*1024*1024,...options});
+if(!fromGit(['show',revision+':'+receipt]).equals(await readFile(join(root,receipt))))throw Error('The published Phase 6 receipt changed.');
+const paths=['package.json','functions/learning-content/src','scripts/episode-production/materialize.mjs',experiment];
+const input=process.argv[2]&&resolve(process.argv[2]);
+if(input){
+ const {set,cast}=JSON.parse(await readFile(join(input,'brief.json'),'utf8'));
+ if(!/^[a-z][a-z0-9-]*$/.test(set)||!Array.isArray(cast)||!cast.length||cast.some(id=>!/^[A-Za-z][A-Za-z0-9_-]*$/.test(id)))throw Error('Use an existing named set and cast.');
+ paths.push('public/stories/animated/sets/'+set+'/set.json',...cast.map(id=>'public/stories/animated/rigs/'+id.toLowerCase()+'-cartoon.json'));
+}
+const scratch=await mkdtemp(join(tmpdir(),'episode-phase-six-'));
+try{
+ const archive=fromGit(['archive','--format=tar',revision,'--',...paths]);
+ execFileSync('tar',['-xf','-','-C',scratch],{input:archive});
+ execFileSync(process.execPath,[join(scratch,experiment,'inspect.mjs'),...(input?[input]:[])],{cwd:scratch,stdio:'inherit'});
+}finally{await rm(scratch,{recursive:true,force:true});}

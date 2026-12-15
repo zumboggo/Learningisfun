@@ -1,0 +1,802 @@
+[
+  {
+    "engine": "chromium",
+    "tag": "old",
+    "mode": "ordinary",
+    "pooled": {
+      "n": 1071,
+      "p50": 16.7,
+      "p95": 17.7,
+      "p99": 17.8,
+      "over33_4": 0,
+      "over50": 0,
+      "over100": 0
+    },
+    "startup": {
+      "firstStageMsMedian": 94,
+      "firstStageMs": [
+        98,
+        94,
+        84
+      ],
+      "platesMsMedian": null,
+      "chromiumUsedJSHeapMedian": 9407828,
+      "rendererReportedStartJSHeap": 16100000,
+      "rendererReportedEndJSHeap": 16100000
+    },
+    "cases": [
+      {
+        "purpose": "conversation",
+        "label": "almost_ask",
+        "requestedMs": 2200,
+        "n": 132,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "eye",
+        "label": "reflection",
+        "requestedMs": 2200,
+        "n": 132,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.9,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "lid",
+        "label": "lid_open",
+        "requestedMs": 3260,
+        "n": 196,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 220,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "back-next-sip",
+        "label": "sip",
+        "requestedMs": 2850,
+        "n": 171,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip-replay",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 220,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "tag": "old",
+    "mode": "rehearsal",
+    "pooled": {
+      "n": 1066,
+      "p50": 16.7,
+      "p95": 17.7,
+      "p99": 17.8,
+      "over33_4": 1,
+      "over50": 0,
+      "over100": 0
+    },
+    "startup": {
+      "firstStageMsMedian": 117,
+      "firstStageMs": [
+        142,
+        117,
+        92
+      ],
+      "platesMsMedian": null,
+      "chromiumUsedJSHeapMedian": 9011020,
+      "rendererReportedStartJSHeap": 16100000,
+      "rendererReportedEndJSHeap": 16100000
+    },
+    "cases": [
+      {
+        "purpose": "conversation",
+        "label": "almost_ask",
+        "requestedMs": 2200,
+        "n": 131,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.9,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "eye",
+        "label": "reflection",
+        "requestedMs": 2200,
+        "n": 131,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 1,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "lid",
+        "label": "lid_open",
+        "requestedMs": 3260,
+        "n": 195,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 219,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "back-next-sip",
+        "label": "sip",
+        "requestedMs": 2850,
+        "n": 171,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip-replay",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 219,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "tag": "new",
+    "mode": "ordinary",
+    "pooled": {
+      "n": 1073,
+      "p50": 16.7,
+      "p95": 17.7,
+      "p99": 17.8,
+      "over33_4": 0,
+      "over50": 0,
+      "over100": 0
+    },
+    "startup": {
+      "firstStageMsMedian": 89,
+      "firstStageMs": [
+        101,
+        89,
+        85
+      ],
+      "platesMsMedian": 153,
+      "chromiumUsedJSHeapMedian": 14355976,
+      "rendererReportedStartJSHeap": 23100000,
+      "rendererReportedEndJSHeap": 23100000
+    },
+    "cases": [
+      {
+        "purpose": "conversation",
+        "label": "almost_ask",
+        "requestedMs": 2200,
+        "n": 133,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "eye",
+        "label": "reflection",
+        "requestedMs": 2200,
+        "n": 132,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "lid",
+        "label": "lid_open",
+        "requestedMs": 3260,
+        "n": 196,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 220,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.7,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "back-next-sip",
+        "label": "sip",
+        "requestedMs": 2850,
+        "n": 172,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip-replay",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 220,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "tag": "new",
+    "mode": "rehearsal",
+    "pooled": {
+      "n": 1066,
+      "p50": 16.7,
+      "p95": 17.7,
+      "p99": 17.8,
+      "over33_4": 0,
+      "over50": 0,
+      "over100": 0
+    },
+    "startup": {
+      "firstStageMsMedian": 98,
+      "firstStageMs": [
+        98,
+        94,
+        111
+      ],
+      "platesMsMedian": 158,
+      "chromiumUsedJSHeapMedian": 13635432,
+      "rendererReportedStartJSHeap": 23100000,
+      "rendererReportedEndJSHeap": 23100000
+    },
+    "cases": [
+      {
+        "purpose": "conversation",
+        "label": "almost_ask",
+        "requestedMs": 2200,
+        "n": 131,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 1,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "eye",
+        "label": "reflection",
+        "requestedMs": 2200,
+        "n": 131,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "lid",
+        "label": "lid_open",
+        "requestedMs": 3260,
+        "n": 195,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 219,
+        "p50": 16.7,
+        "p95": 17.6,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "back-next-sip",
+        "label": "sip",
+        "requestedMs": 2850,
+        "n": 171,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.8,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip-replay",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 219,
+        "p50": 16.7,
+        "p95": 17.7,
+        "p99": 17.9,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "tag": "new",
+    "mode": "ordinary",
+    "pooled": {
+      "n": 1071,
+      "p50": 17,
+      "p95": 18,
+      "p99": 19,
+      "over33_4": 0,
+      "over50": 0,
+      "over100": 0
+    },
+    "startup": {
+      "firstStageMsMedian": 234,
+      "firstStageMs": [
+        326,
+        222,
+        234
+      ],
+      "platesMsMedian": 309,
+      "chromiumUsedJSHeapMedian": null,
+      "rendererReportedStartJSHeap": null,
+      "rendererReportedEndJSHeap": null
+    },
+    "cases": [
+      {
+        "purpose": "conversation",
+        "label": "almost_ask",
+        "requestedMs": 2200,
+        "n": 132,
+        "p50": 17,
+        "p95": 17,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "eye",
+        "label": "reflection",
+        "requestedMs": 2200,
+        "n": 132,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "lid",
+        "label": "lid_open",
+        "requestedMs": 3260,
+        "n": 196,
+        "p50": 17,
+        "p95": 18,
+        "p99": 20,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 220,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "back-next-sip",
+        "label": "sip",
+        "requestedMs": 2850,
+        "n": 171,
+        "p50": 17,
+        "p95": 18,
+        "p99": 20,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip-replay",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 220,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "tag": "new",
+    "mode": "rehearsal",
+    "pooled": {
+      "n": 1067,
+      "p50": 17,
+      "p95": 18,
+      "p99": 18,
+      "over33_4": 1,
+      "over50": 0,
+      "over100": 0
+    },
+    "startup": {
+      "firstStageMsMedian": 248,
+      "firstStageMs": [
+        251,
+        236,
+        248
+      ],
+      "platesMsMedian": 323,
+      "chromiumUsedJSHeapMedian": null,
+      "rendererReportedStartJSHeap": null,
+      "rendererReportedEndJSHeap": null
+    },
+    "cases": [
+      {
+        "purpose": "conversation",
+        "label": "almost_ask",
+        "requestedMs": 2200,
+        "n": 132,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "eye",
+        "label": "reflection",
+        "requestedMs": 2200,
+        "n": 131,
+        "p50": 17,
+        "p95": 17,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "lid",
+        "label": "lid_open",
+        "requestedMs": 3260,
+        "n": 195,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 219,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 1,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "back-next-sip",
+        "label": "sip",
+        "requestedMs": 2850,
+        "n": 171,
+        "p50": 17,
+        "p95": 18,
+        "p99": 20,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip-replay",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 219,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "tag": "old",
+    "mode": "ordinary",
+    "pooled": {
+      "n": 937,
+      "p50": 17,
+      "p95": 48,
+      "p99": 50,
+      "over33_4": 131,
+      "over50": 8,
+      "over100": 0
+    },
+    "startup": {
+      "firstStageMsMedian": 293,
+      "firstStageMs": [
+        285,
+        310,
+        293
+      ],
+      "platesMsMedian": null,
+      "chromiumUsedJSHeapMedian": null,
+      "rendererReportedStartJSHeap": null,
+      "rendererReportedEndJSHeap": null
+    },
+    "cases": [
+      {
+        "purpose": "conversation",
+        "label": "almost_ask",
+        "requestedMs": 2200,
+        "n": 132,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "eye",
+        "label": "reflection",
+        "requestedMs": 2200,
+        "n": 132,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 0,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "lid",
+        "label": "lid_open",
+        "requestedMs": 3260,
+        "n": 214,
+        "p50": 19,
+        "p95": 20,
+        "p99": 20,
+        "over33_4": 1,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 145,
+        "p50": 19,
+        "p95": 49,
+        "p99": 50,
+        "over33_4": 58,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "back-next-sip",
+        "label": "sip",
+        "requestedMs": 2850,
+        "n": 164,
+        "p50": 22,
+        "p95": 48,
+        "p99": 49,
+        "over33_4": 17,
+        "over50": 1,
+        "over100": 0
+      },
+      {
+        "purpose": "sip-replay",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 150,
+        "p50": 20,
+        "p95": 50,
+        "p99": 52,
+        "over33_4": 55,
+        "over50": 7,
+        "over100": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "tag": "old",
+    "mode": "rehearsal",
+    "pooled": {
+      "n": 905,
+      "p50": 17,
+      "p95": 49,
+      "p99": 51,
+      "over33_4": 119,
+      "over50": 15,
+      "over100": 0
+    },
+    "startup": {
+      "firstStageMsMedian": 297,
+      "firstStageMs": [
+        296,
+        297,
+        338
+      ],
+      "platesMsMedian": null,
+      "chromiumUsedJSHeapMedian": null,
+      "rendererReportedStartJSHeap": null,
+      "rendererReportedEndJSHeap": null
+    },
+    "cases": [
+      {
+        "purpose": "conversation",
+        "label": "almost_ask",
+        "requestedMs": 2200,
+        "n": 131,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 1,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "eye",
+        "label": "reflection",
+        "requestedMs": 2200,
+        "n": 132,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "over33_4": 1,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "lid",
+        "label": "lid_open",
+        "requestedMs": 3260,
+        "n": 195,
+        "p50": 17,
+        "p95": 22,
+        "p99": 22,
+        "over33_4": 1,
+        "over50": 0,
+        "over100": 0
+      },
+      {
+        "purpose": "sip",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 148,
+        "p50": 18,
+        "p95": 50,
+        "p99": 51,
+        "over33_4": 54,
+        "over50": 4,
+        "over100": 0
+      },
+      {
+        "purpose": "back-next-sip",
+        "label": "sip",
+        "requestedMs": 2850,
+        "n": 156,
+        "p50": 17,
+        "p95": 48,
+        "p99": 50,
+        "over33_4": 8,
+        "over50": 1,
+        "over100": 0
+      },
+      {
+        "purpose": "sip-replay",
+        "label": "sip",
+        "requestedMs": 3660,
+        "n": 143,
+        "p50": 17,
+        "p95": 51,
+        "p99": 56,
+        "over33_4": 54,
+        "over50": 11,
+        "over100": 0
+      }
+    ]
+  }
+]
