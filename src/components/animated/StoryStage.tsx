@@ -1,8 +1,10 @@
+import {IllustratedStationContext} from './SeatedIllustration';
+import {deskTouchAt} from './conversation-contact';
 import ChairActor from './ChairStation';
 import {LocationAtmosphere} from './LocationAtmosphere';
 import {actingAt} from '../../../functions/learning-content/src/facial-performance.js';
 import {ContactStage} from './physical-contact';
-import {Scenery,Shoulder,cinematicFrame,fitStageWindow,objectLocation,placementStyle,useMarkWalk} from './cinematic-stage';
+import {Scenery,Shoulder,cinematicFrame,filmAnchor,fitStageWindow,objectLocation,placementStyle,useMarkWalk} from './cinematic-stage';
 import {allowsHeldGesture,stageX,type StageSet} from '../../../functions/learning-content/src/cinematic-stage.js';
 import {WALK_PERIOD} from './activity-motion';
 import {ACTING_PROFILES} from './acting-motion';
@@ -16,9 +18,10 @@ import {armGeometry} from './character-geometry';
 import {ACTIONS,POSES,everydayAt} from '../../../functions/learning-content/src/acting-library.js';
 export default function StoryStage({pack,state:incoming,restoreChair=false,current,speaking,reduced,responses={},motionPaused,onMotionPause,hideMotionControl=false,actingStyle='polished',rehearsalMs,chairOverlay=false}:{restoreChair?:boolean;chairOverlay?:boolean;rehearsalMs?:number;pack:StoryPackage;state:StoryState;current:any;speaking:boolean;reduced:boolean;responses?:Record<string,string>;motionPaused?:boolean;onMotionPause?:(paused:boolean)=>void;hideMotionControl?:boolean;actingStyle?:'classic'|'polished'}){
  // Hosts know whether this mount is a restored bookmark or a new reveal.
- const state=useMemo(()=>restoreChair&&incoming.cues?.some(c=>c.type==='chair')?
-  {...incoming,cues:incoming.cues.filter(c=>c.type!=='chair')}:incoming,[incoming,restoreChair]);
- const markedLines=useMemo(()=>pack.script.includes('# acting ')?pack.script.split(/\r?\n/):[],[pack.script]);
+ const state=useMemo(()=>restoreChair&&incoming.cues?.some(c=>['chair','container','walk'].includes(c.type))?
+  {...incoming,cues:incoming.cues.filter(c=>!['chair','container','walk'].includes(c.type))}:incoming,[incoming,restoreChair]);
+ const markedLines=useMemo(()=>(/# (acting|touch) /.test(pack.script))?pack.script.split(/\r?\n/):[],[pack.script]);
+ const deskTouch=deskTouchAt(markedLines,current?.line);
  const directions=actingStyle==='polished'&&markedLines.length?actingAt(markedLines,current):{};
  const [activityResponses,setActivityResponses]=useState<Record<string,Record<string,string>>>({});
  const onActivityResponse=useCallback((actor:string,value:Record<string,string>)=>setActivityResponses(old=>({...old,[actor]:value})),[]);
@@ -62,6 +65,8 @@ export default function StoryStage({pack,state:incoming,restoreChair=false,curre
  const focus=camera?.actor||speaker||actors[0]?.[0];
  const stageRef=useRef<HTMLDivElement>(null),worldRef=useRef<HTMLDivElement>(null);
  const walks=useMarkWalk(worldRef,set,state,suspended,reduced,rehearsalMs);
+ const backdrop=pack.assets.backgrounds[state.stage.background||'']?.src;
+ const backgroundImage=useMemo(()=>backdrop?`url("${backdrop}")`:undefined,[backdrop]);
  const [travelSeconds,setTravelSeconds]=useState(34);
  useLayoutEffect(()=>{
   const world=worldRef.current;
@@ -76,6 +81,11 @@ export default function StoryStage({pack,state:incoming,restoreChair=false,curre
   const observer=new ResizeObserver(update);observer.observe(world);observer.observe(actor);return()=>observer.disconnect();
  },[scrolling,state.stage.scroll,walker?.activity?.pace]);
  const [frame,setFrame]=useState({scale:1,x:0,y:0});
+ const [entryFrame,setEntryFrame]=useState({scale:1,x:0,y:0});
+ const cameraNode=useRef<HTMLDivElement>(null),lensMotion=useRef<Animation|null>(null);
+ const lensCue=state.cues?.findLast(c=>c.type==='camera');
+ const detailMove=resolved==='detail'&&lensCue?.shot==='detail'&&camera?.duration&&!restoreChair?camera.duration*1000:0;
+
  const objectKey=JSON.stringify(state.stage.objects);
  const targetKey=actors.map(([id,a])=>`${id}:${a.position}:${a.rest}`).join('|');
  useLayoutEffect(()=>{
@@ -96,17 +106,35 @@ export default function StoryStage({pack,state:incoming,restoreChair=false,curre
    const box=!modern||resolved==='wide'?null:unionBoxes(boxes);
    const max=resolved==='action'?1.6:resolved==='medium'||resolved==='two'?2.2:3.4;
    const next=cinematicFrame(resolved,world,set,state)??(set?fitStageWindow(world,box,max):fitCamera(stage.clientWidth,stage.clientHeight,box,max));
+   if(resolved==='detail'){
+    const el=world.querySelector<HTMLElement>('[data-actor="'+focus+'"]');
+    const box=filmAnchor(world,el,'face')||(el?actorBounds(el,'close'):null);
+    const entry=set?fitStageWindow(world,box,2.75):fitCamera(stage.clientWidth,stage.clientHeight,box,2.75);
+    setEntryFrame(old=>old.scale===entry.scale&&old.x===entry.x&&old.y===entry.y?old:entry);
+   }
    setFrame(old=>old.scale===next.scale&&old.x===next.x&&old.y===next.y?old:next);
   };
   update();if(typeof ResizeObserver==='undefined')return;
   const observer=new ResizeObserver(update);observer.observe(stage);return()=>observer.disconnect();
  // Measure stable SVG geometry and stage layout, not animated screen rectangles.
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[resolved,focus,camera?.otherActor,camera?.object,objectKey,set,targetKey,modern,performance?.actor,performance?.targetActor]);
- const duration=reduced||paused||performance?0:camera?.duration??(['push','pullback','reveal'].includes(resolved)?2.2:resolved==='track'?1.5:.65);
- return <><div ref={stageRef} style={set?{containerType:'size',backgroundColor:'#23302f'}:undefined} className={`story-stage ${modern?'story-stage-living':''}`} data-lighting={atmosphere?.lighting} data-set={set?state.stage.background:undefined} data-ensemble={actors.some(([,a])=>a.position==='far-left'||a.position==='far-right')||undefined} data-idle-paused={paused||hidden||reduced||state.ended||undefined} data-shot={resolved} data-camera-scale={frame.scale.toFixed(3)} data-actions={/^(act|perform|activity) /m.test(pack.script)||undefined} data-paired={actors.length===2&&/^(act|perform) /m.test(pack.script)||undefined}>
-  <div className="story-camera" style={{...(set?{width:'max(100cqw, 158cqh)',height:'max(100cqh, 47.6cqw)'}:{}),transform:`translate(${frame.x}px, ${frame.y}px) scale(${frame.scale})`,transformOrigin:'0 0',transitionDuration:`${duration}s`} as CSSProperties}>
-   <div ref={worldRef} className="story-world" style={{...(set?{containerType:'size',backgroundSize:'100% 100%',isolation:'isolate' as const}:{}),backgroundImage:!scrolling&&state.stage.background?`url("${pack.assets.backgrounds[state.stage.background]?.src}")`:undefined}}>
+ },[resolved,focus,camera?.otherActor,camera?.object,camera?.anchor,camera?.space,objectKey,set,targetKey,modern,performance?.actor,performance?.targetActor]);
+ const transform=(f:typeof frame)=>`translate(${f.x}px, ${f.y}px) scale(${f.scale})`;
+ const startTransform=transform(entryFrame),endTransform=transform(frame);
+ useLayoutEffect(()=>{
+  if(!detailMove||reduced||rehearsalMs!==undefined||!cameraNode.current?.animate)return;
+  const animation=cameraNode.current.animate([{transform:startTransform},{transform:endTransform}],{duration:detailMove,easing:'cubic-bezier(.333333,0,.666667,1)',fill:'backwards'});
+  lensMotion.current=animation;
+  return ()=>{animation.cancel();lensMotion.current=null;};
+ },[detailMove,reduced,startTransform,endTransform,rehearsalMs===undefined,state.cursor]);
+ useLayoutEffect(()=>{const a=lensMotion.current;if(!a||a.playState==='finished')return;if(paused||hidden)a.pause();else a.play();},[paused,hidden,detailMove,state.cursor,startTransform,endTransform]);
+ const progress=detailMove&&rehearsalMs!==undefined&&!reduced?Math.min(1,Math.max(0,rehearsalMs/detailMove)):1;
+ const mix=progress*progress*(3-2*progress);
+ const displayed=progress===1?frame:{x:entryFrame.x+(frame.x-entryFrame.x)*mix,y:entryFrame.y+(frame.y-entryFrame.y)*mix,scale:entryFrame.scale+(frame.scale-entryFrame.scale)*mix};
+ const duration=reduced||paused||performance||resolved==='detail'||rehearsalMs!==undefined?0:camera?.duration??(['push','pullback','reveal'].includes(resolved)?2.2:resolved==='track'?1.5:.65);
+ return <><div ref={stageRef} style={set?{containerType:'size',backgroundColor:'#23302f'}:undefined} className={`story-stage ${modern?'story-stage-living':''}`} data-lighting={atmosphere?.lighting} data-set={set?state.stage.background:undefined} data-ensemble={actors.some(([,a])=>a.position==='far-left'||a.position==='far-right')||undefined} data-idle-paused={paused||hidden||reduced||state.ended||undefined} data-shot={resolved} data-camera-anchor={camera?.anchor} data-camera-scale={displayed.scale.toFixed(3)} data-actions={/^(act|perform|activity) /m.test(pack.script)||undefined} data-paired={actors.length===2&&/^(act|perform) /m.test(pack.script)||undefined}>
+  <div className="story-camera" ref={cameraNode} style={{...(set?{width:'max(100cqw, 158cqh)',height:'max(100cqh, 47.6cqw)'}:{}),transform:transform(displayed),transformOrigin:'0 0',transitionDuration:`${duration}s`} as CSSProperties}>
+   <div ref={worldRef} className="story-world" style={{...(set?{containerType:'size',backgroundSize:'100% 100%',isolation:'isolate' as const}:{}),backgroundImage:scrolling?undefined:backgroundImage}}>
     {scrolling&&<div className="story-travel-backdrop" data-scroll={scrollRunning?'running':'paused'} aria-hidden="true" style={{animationPlayState:scrollRunning?'running':'paused',animationDirection:walker.activity!.direction==='left'?'reverse':'normal',animationDuration:`${travelSeconds}s`}}>{[0,1,2,3].map(i=><div key={i} style={{left:`${i*100}%`,transform:i%2?'scaleX(-1)':undefined,backgroundImage:`url("${pack.assets.backgrounds[state.stage.background!].src}")`}}/>)}</div>}
     {activeEntries.map(([id,a])=><ActivityRunner key={id} root={stageRef} actor={id} activity={a.activity!} enabled={enabled(id)} onResponse={onActivityResponse}/>)}
     {!reduced&&['dust','rain'].includes(state.stage.environment||'')&&<div style={set?{zIndex:101}:undefined} className={`story-environment environment-${state.stage.environment}`} aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{left:`${(i*37+11)%100}%`,top:`${(i*23)%100}%`,animationDelay:`-${i*.71}s`,animationDuration:`${state.stage.environment==='rain'?1.4+(i%3)*.3:12+(i%5)*2}s`}}/>)}</div>}
@@ -123,7 +151,8 @@ export default function StoryStage({pack,state:incoming,restoreChair=false,curre
       {x:holderMark.x,y:holderMark.y-holderMark.scale*(holder.rest==='seated'?38:56)}:set&&object?objectLocation(set,point,state):undefined;
      const direction=lookPoint?Math.sign(lookPoint.x-stageX(a,set)):targetActor?Math.sign(stageX(targetActor,set)-stageX(a,set)):0;
      const held=heldItems[id];
-     const gazeX=!lookPoint&&a.activity?.kind==='walk'&&(!a.gaze||a.gaze==='auto')?2.5:a.gaze==='front'||a.gaze==='down'?0:(a.gaze==='away'?-(direction||1):direction)*a.facing*2.5;
+     const artFacing=c.rig?.handDressings||c.rig?.preset==='seated-illustration-v1'?1:a.facing;
+     const gazeX=!lookPoint&&a.activity?.kind==='walk'&&(!a.gaze||a.gaze==='auto')?2.5:a.gaze==='front'||a.gaze==='down'?0:(a.gaze==='away'?-(direction||1):direction)*artFacing*2.5;
      const gazeY=lookPoint&&mark?Math.max(-2,Math.min(2.6,(lookPoint.y-mark.y+mark.scale*(a.rest==='seated'?62:80))*.14)):a.gaze==='down'||(!a.gaze&&a.expression==='embarrassed')?2:0;
      // Keep contact actions and activities in their authored geometry.
      const occupied=!!a.activity||!!walks[id]||!!held||!!a.prop&&a.prop!=='none'||!!a.rest||!!performance&&(performance.actor===id||performance.targetActor===id)||!!allResponses[id]&&!ACTING_PROFILES[allResponses[id]];
@@ -132,11 +161,16 @@ export default function StoryStage({pack,state:incoming,restoreChair=false,curre
      const chairCue=state.cues?.findLast(c=>c.type==='chair'&&c.actor===id&&c.object===a.chair?.object);
      const station=a.chair&&set?.objects?.[a.chair.object];
      const usingChair=!!station?.furniture&&!!a.chair&&(a.chair.phase!=='away'||!!chairCue);
-     const puppet=performance?.action==='mounted-charge'&&performance.actor===id?<MountedActor character={c} emotion={a.expression} reduced={reduced} active={!!responses[id]} performanceKey={state.cursor}/>:c.rig?<PuppetActor facialDirection={directions[id]} listenerTone={actors.length===2&&listening?current?.emotion:undefined} rehearsalMs={rehearsalMs} actingStyle={actingStyle} orientation={occupied?'front':a.orientation} turn={turn} listening={listening} idlePaused={paused||hidden||state.ended} activity={walks[id]||a.activity} activityPaused={!enabled(id)} gazeX={gazeX} gazeY={gazeY} character={c} actorId={id} performanceKey={training&&(id===training[0]||id===training[1].activity?.targetActor)?0:state.cursor} emotion={a.expression} talking={speaking&&id===speaker} gesture={id===speaker?current.gesture:undefined} rest={a.rest} prop={held||a.prop} response={allResponses[id]||current?.beatResponses?.[id]||(reduced&&current?.type==='act'?(id===current.actor?ACTIONS[current.action]?.actor:id===current.targetActor?ACTIONS[current.action]?.target:undefined):undefined)} reduced={reduced}/>:<img src={asset?.src} alt={`${c.name} — ${a.expression}`} onError={e=>{e.currentTarget.style.opacity='0';}}/>;
-     return <div data-mark={a.mark} data-actor={id} data-window-source={atmosphere?.windowLight?.side} data-rest={a.rest} data-expression={a.expression} data-gaze={a.gaze||'auto'} data-impact={c.impact} style={{zIndex:performance?.actor===id?2:undefined,...(usingChair&&set?placementStyle(set.marks[station!.mark],atmosphere,a.facing):mark?placementStyle(mark,atmosphere,a.facing):{}),...(resolved==='shoulder'&&camera?.actor===id?{visibility:'hidden'}:{})}} key={id} className={`story-actor position-${a.position} ${c.rig?'has-rig':''} ${performance?.action==='mounted-charge'&&performance.actor===id?'is-mounted':''}`}>
+     const vesselId=c.rig?.drawing?.container?.id,vessel=vesselId?state.stage.objects?.[vesselId]:undefined;
+     const vesselCue=vessel&&state.cues?.findLast(n=>n.type==='container'&&n.actor===id&&n.object===vesselId);
+     const vesselStage={cue:vesselCue,surface:!!vessel&&set?.objects?.[vesselId]?.mark===a.mark,state:{open:vessel?.state==='open',held:!!vessel?.vessel?.held},reflection:camera?.shot==='detail'&&camera?.actor===id&&(camera as any).anchor==='eye'};
+     const actingTime=restoreChair&&rehearsalMs===undefined?60000:rehearsalMs;
+     const drawing=performance?.action==='mounted-charge'&&performance.actor===id?<MountedActor character={c} emotion={a.expression} reduced={reduced} active={!!responses[id]} performanceKey={state.cursor}/>:c.rig?<PuppetActor deskTouch={deskTouch?.actor===id?deskTouch:undefined} facialDirection={directions[id]} listenerTone={actors.length===2&&listening?current?.emotion:undefined} rehearsalMs={actingTime} actingStyle={actingStyle} orientation={occupied?'front':a.orientation} turn={turn} listening={listening} idlePaused={paused||hidden||state.ended} activity={walks[id]||a.activity} activityPaused={!enabled(id)} gazeX={gazeX} gazeY={gazeY} character={c} actorId={id} performanceKey={training&&(id===training[0]||id===training[1].activity?.targetActor)?0:state.cursor} emotion={a.expression} talking={speaking&&id===speaker} gesture={id===speaker?current.gesture:undefined} rest={a.rest} prop={held||a.prop} response={allResponses[id]||current?.beatResponses?.[id]||(reduced&&current?.type==='act'?(id===current.actor?ACTIONS[current.action]?.actor:id===current.targetActor?ACTIONS[current.action]?.target:undefined):undefined)} reduced={reduced}/>:<img src={asset?.src} alt={`${c.name} — ${a.expression}`} onError={e=>{e.currentTarget.style.opacity='0';}}/>;
+     const puppet=c.rig?.preset==='seated-illustration-v1'?<IllustratedStationContext.Provider value={vesselStage}>{drawing}</IllustratedStationContext.Provider>:drawing;
+     return <div data-fixed-facing={c.rig?.handDressings||c.rig?.preset==='seated-illustration-v1'?true:undefined} data-mark={a.mark} data-actor={id} data-window-source={atmosphere?.windowLight?.side} data-rest={a.rest} data-expression={a.expression} data-gaze={a.gaze||'auto'} data-impact={c.impact} style={{zIndex:performance?.actor===id?2:undefined,...(usingChair&&set?placementStyle(set.marks[station!.mark],atmosphere,a.facing):mark?placementStyle(mark,atmosphere,a.facing):{}),...(resolved==='shoulder'&&camera?.actor===id?{visibility:'hidden'}:{})}} key={id} className={`story-actor position-${a.position} ${c.rig?'has-rig':''} ${performance?.action==='mounted-charge'&&performance.actor===id?'is-mounted':''}`}>
      {usingChair&&set&&a.chair&&station?.furniture?<ChairActor hold={a.chair} cue={chairCue} station={station.furniture} anchor={set.marks[station.mark]}
       origin={set.marks[a.chair.origin]||set.marks[station.mark]} actor={id} cursor={state.cursor} paused={paused||hidden||current?.type==='choice'} reduced={reduced} manual={rehearsalMs} overlay={chairOverlay}>{puppet}</ChairActor>
-      :<div className="story-facing" style={{transform:`scaleX(${a.facing})`}}>{puppet}</div>}
+      :<div className="story-facing" style={{transform:`scaleX(${artFacing})`}}>{puppet}</div>}
      {!modern&&<span>{c.name}</span>}
     </div>;})}</ContactStage>
     {performance&&['shoot-arrow','magic-beam'].includes(performance.action)&&<Projectile key={`${state.cursor}-${!!responses[performance.actor]}`} state={state} current={performance} reduced={reduced} active={!!responses[performance.actor]}/>}

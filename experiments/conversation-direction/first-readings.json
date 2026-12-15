@@ -1,0 +1,14 @@
+{
+  "frozenUTC": "2026-12-15T03:37:44.611960+00:00",
+  "method": "Codex first reading with the locked generic prompt, before inspecting either script-alone cut or a scoring key. No cards revised after this record.",
+  "scenes": {
+    "classroom": {
+      "source.story": "a64a999af38e33efe4bb95dea852fe5c33a5e4a3617588ab00ef72598a15740b",
+      "reading.json": "15df75d6e4a639cf18202a3e1685e835ed0f2eb24c322642b3fc6884ca3333bb"
+    },
+    "mandarin": {
+      "source.story": "73648cd94a5f6d4bf67b70832a617ed000be7ad86c31e245eb64fa25fde50328",
+      "reading.json": "408caf3060da59d14136a78fba1b716127706d76c86d506a774b3f4dfacd875e"
+    }
+  }
+}

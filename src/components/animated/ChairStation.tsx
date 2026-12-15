@@ -1,4 +1,5 @@
-import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
+import {useStageCueClock} from './stage-cue-clock';
+import {useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {chairDuration,sampleChair,type ChairAction,type ChairStyle,type ChairPhase,type ChairHold,type ChairStation,type ChairFrame} from '../../../functions/learning-content/src/chair-motion.js';
 import type {StageMark} from '../../../functions/learning-content/src/cinematic-stage.js';
 import {ChairRigContext} from './chair-rig';
@@ -34,20 +35,6 @@ function Desk({f}:{f:ChairStation}){
 export function EmptyChair({station,id,side}:{station:ChairStation;id:string;side:'left'|'right'}){
  return <svg viewBox="0 0 240 600" aria-hidden="true" style={{height:'100%',width:'100%',overflow:'visible'}}><g transform={`translate(120 0) scale(${side==='right'?-1:1} 1)`}><Desk f={station}/><Seat f={station} id={id} x={0}/></g></svg>;
 }
-function useChairClock(id:string,end:number,manual:number|undefined,paused:boolean,reduced:boolean,animated:boolean){
- const [sample,setSample]=useState({id,ms:0}),elapsed=useRef({id,ms:0});
- useEffect(()=>{
-  if(elapsed.current.id!==id)elapsed.current={id,ms:0};
-  if(manual!==undefined||reduced||paused||!animated)return;
-  let raf=0,last:number|undefined;
-  const tick=(now:number)=>{
-   if(last!==undefined)elapsed.current.ms=Math.min(end,elapsed.current.ms+Math.min(80,Math.max(0,now-last)));
-   last=now;setSample({id,ms:elapsed.current.ms});if(elapsed.current.ms<end)raf=requestAnimationFrame(tick);
-  };
-  raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf);
- },[id,manual,paused,reduced,end,animated]);
- return Math.max(0,Math.min(end,!animated?end:manual??(reduced?end:sample.id===id?sample.ms:0)));
-}
 export default function ChairActor({hold,cue,station,anchor,origin,actor,cursor,paused,reduced,manual,overlay=false,children}:{hold:ChairHold;cue?:{action:ChairAction;fromPhase:ChairPhase;fromStyle?:ChairStyle;line:number};station:ChairStation;anchor:StageMark;origin:StageMark;actor:string;cursor:number;paused:boolean;reduced:boolean;manual?:number;overlay?:boolean;children:ReactNode}){
  const shell=useRef<SVGSVGElement>(null),[entry,setEntry]=useState(-305),dir=hold.side==='right'?-1:1;
  useLayoutEffect(()=>{
@@ -57,7 +44,7 @@ export default function ChairActor({hold,cue,station,anchor,origin,actor,cursor,
  },[anchor,origin,dir]);
  const action=cue?.action||(hold.phase==='seated'?'sit':hold.phase==='ready'?'hesitate':'cycle');
  const from=cue?.fromPhase||'away',end=chairDuration(action,from),id=actor+'/'+cursor+'/'+(cue?.line||0)+'/'+action;
- const ms=useChairClock(id,end,manual,paused,reduced,!!cue);
+ const ms=useStageCueClock(id,end,manual,paused,reduced,!!cue);
  const f=sampleChair({action,fromPhase:from,fromStyle:cue?.fromStyle,ms,style:hold.style,profile:hold.profile,furniture:station,entry});
  const nearOrigin=f.t<2?1-Math.min(1,f.t/2):f.t>21.85?Math.min(1,(f.t-21.85)/2.75):0;
  const scale=1+(origin.scale/anchor.scale-1)*nearOrigin;

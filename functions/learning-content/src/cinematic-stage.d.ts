@@ -2,9 +2,9 @@ import type {StageNavigation,StageAtmosphere} from './stage-world.js';
 export interface StageMark {x:number;y:number;scale:number;depth:number}
 export type ObjectState='open'|'closed';
 export interface StageLayer {mirror?:boolean;id:string;src:string;x:number;y:number;width:number;height:number;depth:number;parallax?:number;hinge?:'left'|'right';when?:{object:string;state:ObjectState}}
-export interface StageObject {furniture?:import('./chair-motion.js').ChairStation;kind:'notebook'|'book'|'door'|'pencil'|'note'|'book-stack'|'chair';mark:string;x:number;y:number;depth:number;surface?:{angle?:number;scale?:number};on?:string;inscription?:string;state?:ObjectState}
+export interface StageObject {furniture?:import('./chair-motion.js').ChairStation;kind:'notebook'|'book'|'door'|'pencil'|'note'|'book-stack'|'chair'|'jar';mark:string;x:number;y:number;depth:number;surface?:{angle?:number;scale?:number};on?:string;inscription?:string;state?:ObjectState}
 export interface StageSet {navigation?:StageNavigation;atmosphere?:StageAtmosphere;marks:Record<string,StageMark>;layers?:StageLayer[];objects?:Record<string,StageObject>}
-export interface PlacedObject {chairSide?:'left'|'right';container?:string;socket?:number;mark:string;state:ObjectState;holder?:string;hand?:'left'|'right';reverseGrip?:boolean;offeredTo?:string;poised?:boolean;inscription?:string}
+export interface PlacedObject {vessel?:{actor:string;held:boolean};chairSide?:'left'|'right';container?:string;socket?:number;mark:string;state:ObjectState;holder?:string;hand?:'left'|'right';reverseGrip?:boolean;offeredTo?:string;poised?:boolean;inscription?:string}
 export const STAGE_CAMERAS:string[];
 export const MARK_POSITIONS:Record<string,number>;
 export function stageErrors(set:unknown):string[];

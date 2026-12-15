@@ -7,7 +7,7 @@ import {reviewEpisode,catalogue} from '../src/components/animated/episode-direct
 
 const root=resolve(import.meta.dirname,'..')
 const {values,positionals}=parseArgs({allowPositionals:true,options:{
-  catalogue:{type:'boolean'},chunky:{type:'string'},board:{type:'string'},
+  catalogue:{type:'boolean'},conversation:{type:'boolean'},chunky:{type:'string'},board:{type:'string'},
   find:{type:'string'},kind:{type:'string'},limit:{type:'string'},plan:{type:'string'},output:{type:'string'},destination:{type:'string'},
   script:{type:'string'},json:{type:'boolean'},help:{type:'boolean'}
 }})
@@ -17,7 +17,7 @@ const load=name=>import(pathToFileURL(resolve(dir,name+'.js')).href)
 
 async function run(){
   if(values.help){
-    console.log('node scripts/direct-episode.mjs [--chunky APP_ROOT] --catalogue | --find WORDS [--kind TYPE] [--limit N] | PACKAGE.json --plan PLAN.json [--output NEW.story] | PACKAGE.json [--script DRAFT.story] [--board NEW.html] [--json]')
+    console.log('node scripts/direct-episode.mjs [--chunky APP_ROOT] --catalogue | --find WORDS [--kind TYPE] [--limit N] | PACKAGE.json [--conversation] [--plan PLAN.json] [--output NEW.story] | PACKAGE.json [--script DRAFT.story] [--board NEW.html] [--json]')
     return
   }
   const [runtime,acting,beats]=await Promise.all([load('story-engine'),load('acting-library'),load('scene-beats')])
@@ -36,6 +36,8 @@ async function run(){
     result.dramaticIntentions=drama?.DRAMATIC||{}
     const planner=await load('scene-plan').catch(e=>{if(e.code!=='ERR_MODULE_NOT_FOUND')throw e})
     result.choreography=planner?.CHOREOGRAPHY||{}
+    const conversation=await load('conversation-director').catch(e=>{if(e.code!=='ERR_MODULE_NOT_FOUND')throw e})
+    result.conversationSequences=conversation?.CONVERSATION_SEQUENCES||{}
     const setsPath=resolve(values.chunky || root,'public/stories/animated/sets')
     const folders=await readdir(setsPath,{withFileTypes:true}).catch(e=>{if(e.code==='ENOENT')return [];throw e})
     if(folders.length){
@@ -53,9 +55,16 @@ async function run(){
   if(positionals.length!==1)throw Error('Supply one Story 2 package. See --help.')
   const pack=JSON.parse(await readFile(positionals[0],'utf8'))
   if(values.script)pack.script=await readFile(values.script,'utf8')
-  if(values.plan){
-    const plan=JSON.parse(await readFile(values.plan,'utf8')),planner=await load('scene-plan');
-    const result=Array.isArray(plan.beats)?planner.prepareScene(pack.assets,plan):planner.directScene(pack,plan);
+  if(values.plan||values.conversation){
+    const plan=values.plan?JSON.parse(await readFile(values.plan,'utf8')):{};
+    let result;
+    if(values.conversation||Object.hasOwn(plan,'conversation')){
+      const {directConversation}=await load('conversation-director');
+      result=directConversation(pack,plan);
+    }else{
+      const planner=await load('scene-plan');
+      result=Array.isArray(plan.beats)?planner.prepareScene(pack.assets,plan):planner.directScene(pack,plan);
+    }
     if(values.output)await writeFile(values.output,result.refined,{flag:'wx'});
     console.log(JSON.stringify(values.json?result:result.report,null,2));return;
   }

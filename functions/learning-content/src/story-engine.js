@@ -1,3 +1,4 @@
+import {containerEnd,containerError} from './seated-illustration.js';
 import {chairEndPhase,chairRigProfile} from './chair-motion.js';
 import {LIGHTING_PRESETS,walkRoute} from './stage-world.js';
 import {initialStageObjects,STAGE_CAMERAS,OBJECT_RIGS,nearHand,stageErrors,stageX} from './cinematic-stage.js';
@@ -38,6 +39,9 @@ export function compileStory(source,assets={}) {
   if(version===2&&(m=s.match(new RegExp(`^(walk|place|look) (${id}) (at|to) (${id})$`)))){
    if(!assets.characters?.[m[2]]||m[3]!== (m[1]==='walk'?'to':'at'))error(line,'Use walk Actor to mark, place Actor at mark, or look Actor at mark');
    add({type:m[1]==='look'?'lookAt':m[1],actor:m[2],mark:m[4]},line);continue;
+  }
+  if(version===2&&(m=s.match(new RegExp(`^container (${id}) (${id}) (indicate|take|open|sip|set-down)$`)))){
+   add({type:'container',actor:m[1],object:m[2],action:m[3]},line);continue;
   }
   if(version===2&&(m=s.match(new RegExp(`^chair (${id}) (${id}) (cycle|sit|hesitate|lean|stand)(?: (relaxed|confident|nervous|exhausted))?(?: from (left|right))?(?: as (neutral|kevin|mei|hepting))?$`)))){
    add({type:'chair',actor:m[1],object:m[2],action:m[3],style:m[4],side:m[5],profile:m[6]},line);continue;
@@ -123,10 +127,19 @@ export function compileStory(source,assets={}) {
    if(parts.at(-1)==='cut'){duration=0;parts.pop();}
    else if(parts.at(-2)==='over'){const raw=parts.pop();parts.pop();duration=Number(raw);if(!/^(?:[0-3](?:\.\d{1,3})?)$/.test(raw)||duration>3)error(line,'Camera duration must be 0–3 seconds');}
    if(!CAMERAS.includes(shot))error(line,'Unknown camera shot');
-   const pair=['two','action','shoulder'].includes(shot);
-   if(pair?parts.length!==2:parts.length>1||['listener','track','extreme','push','insert','reveal'].includes(shot)&&parts.length!==1||shot==='pullback'&&parts.length>0)error(line,'Use two actors for two/action, and one for listener');
-   if(shot!=='insert'&&parts.some(a=>!assets.characters?.[a])||pair&&parts[0]===parts[1])error(line,'Camera targets must be known distinct characters');
-   add({type:'camera',shot,...(shot==='insert'?{object:parts[0]}:{actor:parts[0]}),...(parts[1]?{otherActor:parts[1]}:{}),...(duration!==undefined?{duration}: {})},line);continue;
+   const pair=['two','action','shoulder','medium-two'].includes(shot);
+   const detail=shot==='detail',negative=shot==='negative';
+   const qualified=detail||negative;
+   const validArgs=pair||qualified?parts.length===2:parts.length<=1&&
+     (!['listener','track','extreme','push','insert','reveal'].includes(shot)||parts.length===1)&&(shot!=='pullback'||!parts.length);
+   if(!validArgs)error(line,'Use the actors, object or feature required for this camera shot');
+   if(detail&&!['face','eye','eyes','mouth','hands','right-hand','left-hand','jar','lid','desk','upper-body'].includes(parts[1]))error(line,'Choose a supported detail anchor');
+   if(negative&&!['left','right'].includes(parts[1]))error(line,'Choose the side to leave open: left or right');
+   const targets=pair?parts:parts.slice(0,1);
+   if(shot!=='insert'&&targets.some(a=>!assets.characters?.[a])||pair&&parts[0]===parts[1])error(line,'Camera targets must be known distinct characters');
+   add({type:'camera',shot,...(shot==='insert'?{object:parts[0]}:{actor:parts[0]}),
+    ...(pair?{otherActor:parts[1]}:detail?{anchor:parts[1]}:negative?{space:parts[1]}:{}),
+    ...(duration!==undefined?{duration}: {})},line);continue;
   }
   if(version===2&&(m=s.match(/^lighting ([a-z-]+)$/))){
    if(m[1]!=='location'&&!Object.hasOwn(LIGHTING_PRESETS,m[1]))error(line,'Unknown location lighting preset '+m[1]);
@@ -165,16 +178,29 @@ export function compileStory(source,assets={}) {
  }
  const edges=i=>{const n=nodes[i];return n.type==='end'?[]:n.type==='choice'?n.options.map(o=>labels[o.target]):['if','chance'].includes(n.type)?[labels[n.target],labels[n.otherwise]]:n.type==='goto'?[labels[n.target]]:[i+1];};
  if(!errors.length){const reached=new Set(),active=new Set();const visit=i=>{if(i>=nodes.length){error(lines.length,'A path falls off the script without end');return;}if(active.has(i)){error(nodes[i].line,'Loops are not supported; reconnect branches farther ahead');return;}if(reached.has(i))return;reached.add(i);active.add(i);edges(i).forEach(visit);active.delete(i);};if(nodes.length)visit(0);else error(1,'Add a story');nodes.forEach((n,i)=>{if(!reached.has(i))error(n.line,'Unreachable content');});}
- const staged=n=>['act','perform','prop','express','look','orient','activity','scroll','walk','place','lookAt','object','chair'].includes(n.type)||n.type==='camera'&&['two','action','listener',...STAGE_CAMERAS].includes(n.shot);
+ const staged=n=>['act','perform','prop','express','look','orient','activity','scroll','walk','place','lookAt','object','chair','container'].includes(n.type)||n.type==='camera'&&['two','action','listener',...STAGE_CAMERAS].includes(n.shot);
  if(!errors.length&&nodes.some(n=>staged(n)||n.mark)){
   const incoming=nodes.map(()=>[]);nodes.forEach((_,i)=>edges(i).forEach(j=>incoming[j].push(i)));
   const cache=new Map();
   const after=i=>{if(cache.has(i))return cache.get(i);const parents=incoming[i].map(after);let visible=parents.length?new Map([...parents[0]].filter(([a,pos])=>parents.every(p=>p.get(a)===pos))):new Map();const n=nodes[i];
-   for(const p of parents)for(const [key,holder] of p)if((key.startsWith('@object:')||key.startsWith('@state:')||key.startsWith('@chair:'))&&parents.some(other=>other.get(key)!==holder))visible.set(key,'@uncertain');
+   for(const p of parents)for(const [key,holder] of p)if((key.startsWith('@object:')||key.startsWith('@state:')||key.startsWith('@chair:')||key.startsWith('@vessel:'))&&parents.some(other=>other.get(key)!==holder))visible.set(key,'@uncertain');
    if(staged(n)){for(const a of [n.actor,n.targetActor,n.otherActor,n.type==='look'&&!['auto','front','away','down'].includes(n.value)?n.value:null].filter(Boolean))if(!visible.has(a))error(n.line,'Show '+a+' in a distinct position on every path before this action');}
    const set=sets[visible.get('@background')],obj=set?.objects?.[n.object];
    if(n.mark&&!Object.hasOwn(set?.marks??{},n.mark)&&!(n.type==='lookAt'&&Object.hasOwn(set?.objects??{},n.mark)))error(n.line,'Unknown mark on this path: '+n.mark);
    if(n.object&&!Object.hasOwn(set?.objects??{},n.object))error(n.line,'Unknown object on this path: '+n.object);
+   if(n.type==='container'){
+    const rig=assets.characters?.[n.actor]?.rig, key='@vessel:'+n.object,history=visible.get(key);
+    if(obj?.kind!=='jar'||rig?.preset!=='seated-illustration-v1'||rig.drawing?.container?.id!==n.object)error(n.line,'Register the container and its seated performer at this station');
+    if(obj?.mark&&visible.get(n.actor)!==obj.mark)error(n.line,'Place the seated performer at the container station');
+    if(history==='@uncertain')error(n.line,'Resolve the lid and the grip on every path before this container action');
+    const [owner,seal,grip]=String(history||'').split('/');
+    if(owner&&owner!==n.actor)error(n.line,'Use the container at its registered performer');
+    const prior={open:history?seal==='open':obj?.state==='open',held:grip==='held'};
+    const invalid=containerError(n.action,prior);
+    if(invalid)error(n.line,invalid);
+    const end=containerEnd(n.action,prior);
+    visible.set(key,[n.actor,end.open?'open':'closed',end.held?'held':'free'].join('/'));
+   }
    if(n.type==='chair'){
     const scene=nodes[visible.get('@scene')];
     if(scene&&obj?.furniture){
@@ -197,6 +223,7 @@ export function compileStory(source,assets={}) {
     for(const [k,v] of visible)if(k.startsWith('@chair:')&&v?.startsWith(n.actor+'/'))visible.delete(k);
    }
    if(n.type==='object'&&obj){
+    if(obj.kind==='jar')error(n.line,'Use container commands for a registered jar and lid');
     const key='@object:'+n.object,holder=visible.get(key);
     const rig=OBJECT_RIGS[obj.kind],offerKey='@offer:'+n.object;
     const heldIds=who=>[...visible].filter(([name,id])=>name.startsWith('@object:')&&id===who&&name!==key).map(([name])=>name.slice(8));
@@ -258,7 +285,7 @@ export function settleStory(story,state){const s=structuredClone(state);s.cues=[
  if(n.type==='show'){for(const [id,a] of Object.entries(s.stage.actors))if(id!==n.actor&&a.position===n.position){delete s.stage.actors[id];s.cues.push({type:'move',actor:id,action:'exit'});}s.stage.actors[n.actor]={expression:n.expression,position:n.position,facing:1,...(n.mark?{mark:n.mark}:{})};}
  if(n.type==='ensemble')s.stage.actors=Object.fromEntries(Object.entries(s.stage.actors).filter(([id])=>n.actors.includes(id)));
  if(n.type==='face'&&s.stage.actors[n.actor])s.stage.actors[n.actor].facing=n.direction;
- if(n.type==='camera')s.stage.camera={shot:n.shot,actor:n.actor,...(n.object?{object:n.object}:{}),...(n.otherActor?{otherActor:n.otherActor}:{}),...(n.duration!==undefined?{duration:n.duration}:{})};
+ if(n.type==='camera')s.stage.camera={shot:n.shot,actor:n.actor,...(n.anchor?{anchor:n.anchor}:{}),...(n.space?{space:n.space}:{}),...(n.object?{object:n.object}:{}),...(n.otherActor?{otherActor:n.otherActor}:{}),...(n.duration!==undefined?{duration:n.duration}:{})};
  if(n.type==='walk'||n.type==='place'){
   const a=s.stage.actors[n.actor],set=story.sets[s.stage.background];
   const dx=set.marks[n.mark].x-stageX(a,set);
@@ -280,6 +307,13 @@ export function settleStory(story,state){const s=structuredClone(state);s.cues=[
   a.mark=n.mark;a.position=n.mark;
  }
  if(n.type==='lookAt'){s.stage.actors[n.actor].gazeMark=n.mark;delete s.stage.actors[n.actor].gaze;}
+ if(n.type==='container'){
+  const item=s.stage.objects[n.object],from={open:item.state==='open',held:!!item.vessel?.held};
+  const end=containerEnd(n.action,from);
+  item.state=end.open?'open':'closed';item.vessel={actor:n.actor,held:end.held};
+  s.cues=s.cues.filter(c=>c.type!=='container'||c.object!==n.object);
+  s.cues.push({...n,from});
+ }
  if(n.type==='chair'){
   const a=s.stage.actors[n.actor],set=story.sets[s.stage.background],station=set.objects[n.object];
   const prior=a.chair?.object===n.object?a.chair:undefined,fromPhase=prior?.phase||'away';

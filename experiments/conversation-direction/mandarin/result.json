@@ -1,0 +1,203 @@
+{
+  "sourceSHA256": "73648cd94a5f6d4bf67b70832a617ed000be7ad86c31e245eb64fa25fde50328",
+  "readingSHA256": "408caf3060da59d14136a78fba1b716127706d76c86d506a774b3f4dfacd875e",
+  "phase5": {
+    "script": "story 2\nscene library\nshow Mei neutral at writer\nshow Lin neutral at reader\nrest Mei seated\nrest Lin seated\ncamera two Mei Lin cut\nMei: 老师说我们得少看手机。\nLin: 我已经一个小时没看了。\nMei: 你怎么知道是一个小时？\nLin: 我刚看了眼手机上的时间。\nMei: 那……我们从现在开始算吧。\nend\n",
+    "report": {
+      "version": 2,
+      "purpose": "scene",
+      "sourceBeats": 5,
+      "events": 0,
+      "generatedDirections": 0,
+      "correctedBeats": 0,
+      "turningPoint": null,
+      "decisions": [],
+      "corrections": [],
+      "warnings": []
+    },
+    "sha256": "73648cd94a5f6d4bf67b70832a617ed000be7ad86c31e245eb64fa25fde50328"
+  },
+  "local": {
+    "script": "story 2\nscene library\nshow Mei neutral at writer\nshow Lin neutral at reader\nrest Mei seated\nrest Lin seated\ncamera two Mei Lin cut\nMei: 老师说我们得少看手机。\nLin: 我已经一个小时没看了。\nMei: 你怎么知道是一个小时？\nLin: 我刚看了眼手机上的时间。\nMei: 那……我们从现在开始算吧。\nend\n",
+    "report": {
+      "version": 1,
+      "sourceBeats": 5,
+      "authoredBeats": 0,
+      "generatedDirections": 0,
+      "decisions": [
+        {
+          "line": 8,
+          "text": "老师说我们得少看手机。",
+          "previous": null,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 9,
+          "text": "我已经一个小时没看了。",
+          "previous": 8,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 10,
+          "text": "你怎么知道是一个小时？",
+          "previous": 9,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 11,
+          "text": "我刚看了眼手机上的时间。",
+          "previous": 10,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 12,
+          "text": "那……我们从现在开始算吧。",
+          "previous": 11,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        }
+      ],
+      "warnings": [
+        {
+          "line": 10,
+          "message": "Hold. If the line changes a belief, annotate the person affected and what they learn."
+        }
+      ]
+    },
+    "sha256": "73648cd94a5f6d4bf67b70832a617ed000be7ad86c31e245eb64fa25fde50328"
+  },
+  "reading": {
+    "script": "story 2\nscene library\nshow Mei neutral at writer\nshow Lin neutral at reader\nrest Mei seated\nrest Lin seated\ncamera two Mei Lin cut\nMei: 老师说我们得少看手机。\nLin: 我已经一个小时没看了。\nMei: 你怎么知道是一个小时？\n# acting Mei quiet-appraisal subtle after 630\nLin: 我刚看了眼手机上的时间。\n# acting Lin recover-composure subtle after 630\nMei: 那……我们从现在开始算吧。\nend\n",
+    "report": {
+      "version": 1,
+      "sourceBeats": 5,
+      "authoredBeats": 2,
+      "generatedDirections": 2,
+      "decisions": [
+        {
+          "line": 8,
+          "text": "老师说我们得少看手机。",
+          "previous": null,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 9,
+          "text": "我已经一个小时没看了。",
+          "previous": 8,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 10,
+          "text": "你怎么知道是一个小时？",
+          "previous": 9,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 11,
+          "text": "我刚看了眼手机上的时间。",
+          "previous": 10,
+          "sequence": "deadpan",
+          "basis": "author reading",
+          "confidence": "supported",
+          "evidence": {
+            "spoken": "I just glanced at the time on my phone.",
+            "knows": "Lin can give the exact interval because Lin has just checked the phone.",
+            "expects": "Mei has asked how Lin knows it has been precisely an hour.",
+            "outcome": "The apparently innocent method of measuring the hour disproves the claim.",
+            "unspoken": "Lin may not yet see how the answer undermines the boast.",
+            "shift": "Mei can now recognize the misunderstanding. A small delayed reaction gives the audience the same chance."
+          },
+          "reason": "Keep the setup readable, allow the reply to land, then let the listener register it.",
+          "cues": [
+            "# acting Mei quiet-appraisal subtle after 630"
+          ],
+          "actor": "Lin",
+          "listener": "Mei",
+          "reacting": "Mei",
+          "performance": "quiet-appraisal",
+          "timing": "after",
+          "delayMs": 630,
+          "framing": "hold"
+        },
+        {
+          "line": 12,
+          "text": "那……我们从现在开始算吧。",
+          "previous": 11,
+          "sequence": "connection",
+          "basis": "author reading",
+          "confidence": "supported",
+          "evidence": {
+            "wants": "Mei lets both of them start again.",
+            "unspoken": "Mei declines to make Lin defend the contradiction.",
+            "shift": "The correction becomes a shared gentle reset."
+          },
+          "reason": "See the person who offers help and the person who receives it together.",
+          "cues": [
+            "# acting Lin recover-composure subtle after 630"
+          ],
+          "actor": "Mei",
+          "listener": "Lin",
+          "reacting": "Lin",
+          "performance": "recover-composure",
+          "timing": "after",
+          "delayMs": 630,
+          "framing": "hold"
+        }
+      ],
+      "warnings": [
+        {
+          "line": 10,
+          "message": "Hold. If the line changes a belief, annotate the person affected and what they learn."
+        }
+      ]
+    },
+    "sha256": "b81a35b2eb4dd46f994c46e8df711f0ec817699093fd74366993e20db1fcc12f"
+  }
+}

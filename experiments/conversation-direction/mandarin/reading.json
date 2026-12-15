@@ -1,0 +1,29 @@
+{
+  "conversation": {
+    "beats": [
+      {
+        "at": "我刚看了眼手机上的时间。",
+        "actor": "Lin",
+        "listener": "Mei",
+        "relation": "understatement",
+        "knows": "Lin can give the exact interval because Lin has just checked the phone.",
+        "spoken": "I just glanced at the time on my phone.",
+        "expects": "Mei has asked how Lin knows it has been precisely an hour.",
+        "outcome": "The apparently innocent method of measuring the hour disproves the claim.",
+        "unspoken": "Lin may not yet see how the answer undermines the boast.",
+        "shift": "Mei can now recognize the misunderstanding. A small delayed reaction gives the audience the same chance.",
+        "confidence": "supported"
+      },
+      {
+        "at": "那……我们从现在开始算吧。",
+        "actor": "Mei",
+        "listener": "Lin",
+        "relation": "solidarity",
+        "wants": "Mei lets both of them start again.",
+        "unspoken": "Mei declines to make Lin defend the contradiction.",
+        "shift": "The correction becomes a shared gentle reset.",
+        "confidence": "supported"
+      }
+    ]
+  }
+}

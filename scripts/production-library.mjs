@@ -9,7 +9,7 @@ export async function findProductionAssets({root,load,query,kind,destination='st
  if(destination==='pebble')return {destination,results:[],fallback:'Use the separate native watch recipe catalogue.'};
  const [acting,facial,drama,stage]=await Promise.all(['acting-library','facial-performance','dramatic-direction','cinematic-stage'].map(load));
  const optional=name=>load(name).catch(e=>{if(e.code!=='ERR_MODULE_NOT_FOUND')throw e;return {};});
- const [world,planner]=await Promise.all([optional('stage-world'),optional('scene-plan')]);
+ const [world,planner,conversation]=await Promise.all([optional('stage-world'),optional('scene-plan'),optional('conversation-director')]);
  const art=join(root,'public','stories','animated'),entries=[];
  function add(type,id,name,details={}){
   entries.push({kind:type,id,name,version:1,source:'Native Story 2',provenance:'Shared episode runtime library',assetBytes:0,requirements:[],fallback:'Keep the previous readable pose',
@@ -48,8 +48,12 @@ export async function findProductionAssets({root,load,query,kind,destination='st
  for(const [id,p] of Object.entries(acting.EVERYDAY))add('gesture',id,id.replaceAll('-',' '),{terms:[p.description],requirements:actors,example:acting.everydayCommand('ACTOR',id),source:'acting-library.js'});
  for(const [id,p] of Object.entries(acting.ACTIONS))add(p.paired?'paired interaction':'activity',id,id.replaceAll('-',' '),{requirements:p.paired?[...actors,'staged partner']:actors,example:'perform ACTOR '+id+(p.paired?' PARTNER':'')+' repeat 1 steady',source:'acting-library.js'});
  for(const [id,p] of Object.entries({...drama.DRAMATIC,...planner.CHOREOGRAPHY}))add('dramatic performance',id,p.label||id.replaceAll('-',' '),{requirements:actors,terms:[p.face,p.listener,p.reason],example:JSON.stringify({at:'EXACT LINE',intent:id}),source:Object.hasOwn(planner.CHOREOGRAPHY||{},id)?'scene-plan.js':'dramatic-direction.js'});
+ for(const [id,seq] of Object.entries(conversation.CONVERSATION_SEQUENCES||{}))add('conversation sequence',id,id.replaceAll('-',' '),{
+  requirements:['visible actor and listener',...(seq.framing==='insert'?['registered set object']:[])],terms:[seq.face,seq.framing,seq.timing,seq.reason],
+  example:JSON.stringify({conversation:{beats:[{at:'EXACT VISIBLE LINE',sequence:id,...(seq.framing==='insert'?{object:'OBJECT_ID'}:{})}]}}),
+  provenance:'Shared author-time direction library',constraints:{reaction:seq.subject,framing:seq.framing,timing:seq.timing},source:'conversation-director.js',fallback:'Hold the existing composition and record ambiguity in the audit'});
  for(const id of [...new Set([...acting.CAMERAS,...stage.STAGE_CAMERAS])]){
-  const targets=['auto','wide','speaker'].includes(id)?'':['two','shoulder'].includes(id)?' ACTOR PARTNER':id==='insert'?' OBJECT':' ACTOR';
+  const targets=['auto','wide','speaker','pullback'].includes(id)?'':['two','action','shoulder','medium-two'].includes(id)?' ACTOR PARTNER':id==='insert'?' OBJECT':id==='detail'?' ACTOR eye':id==='negative'?' ACTOR left':' ACTOR';
   add('camera',id,id.replaceAll('-',' '),{example:'camera '+id+targets+' cut',source:'cinematic-stage.js'});
  }
  for(const id of Object.keys(world.LIGHTING_PRESETS||{}))add('lighting',id,id.replaceAll('-',' '),{source:'stage-world.js',example:'stage.atmosphere.lighting = '+JSON.stringify(id),fallback:'Use the original set illustration'});

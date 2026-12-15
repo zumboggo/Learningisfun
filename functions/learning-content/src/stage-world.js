@@ -9,6 +9,7 @@ export const LIGHTING_PRESETS={
  'candlelight':{name:'Candlelit room',light:'#ffd29c',shade:'#5a4052',direction:70,strength:.26,field:'lamp'},
  'sunset':{name:'Sunset',light:'#ffcfac',shade:'#756486',direction:105,strength:.22,field:'horizon'},
  'overcast-market':{name:'Overcast market',light:'#e3e8df',shade:'#607276',direction:178,strength:.18,field:'sky'},
+ 'predawn':{name:'Predawn window and brass lamp',light:'#d4e5e4',shade:'#3f5260',direction:108,strength:.13},
  'side-light':{name:'Dramatic side light',light:'#ffdfb4',shade:'#4e4654',direction:90,strength:.18}
 };
 export const AMBIENT_RECIPES=['window-light','rain-pane','steam'];

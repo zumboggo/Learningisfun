@@ -1,0 +1,88 @@
+{
+  "checkedUTC": "2026-12-15T03:40:01.005973+00:00",
+  "sha256": {
+    "lock.json": "d084970f27a1c6ce3fa64bc70bb263bccefc181bb0aa2e4879c4d59163bd86c2",
+    "first-readings.json": "cea73e46904a75fc45a35ae114ff3c942cf28f5bb07d3c69f4ffa0bb601d7125",
+    "answer-key.txt": "d03bfb3f3d52e153945d9e2e64faada404c377efce4558861542dd2f21b2ed28",
+    "classroom/source.story": "a64a999af38e33efe4bb95dea852fe5c33a5e4a3617588ab00ef72598a15740b",
+    "classroom/brief.json": "39c5766c6c5e3c9120b471f5c55dea48a71a32f16cd1dc70e1f1a683ddfb8adf",
+    "classroom/reading.json": "15df75d6e4a639cf18202a3e1685e835ed0f2eb24c322642b3fc6884ca3333bb",
+    "classroom/result.json": "de5c0e59bd53abe257935923c9eb51beb7dead29b696f0fe5df5e1229953e4b5",
+    "mandarin/source.story": "73648cd94a5f6d4bf67b70832a617ed000be7ad86c31e245eb64fa25fde50328",
+    "mandarin/brief.json": "a882fb72af3eb4abac2a03b61e4ef9322635d276688d5b9a88c84159281d77f8",
+    "mandarin/reading.json": "408caf3060da59d14136a78fba1b716127706d76c86d506a774b3f4dfacd875e",
+    "mandarin/result.json": "8ded9a11fb486f3c69dc3463667a7564db67dfacbef80a8b5b251a3cd54626d2",
+    "frames/classroom-turn-6.webp": "3abb1b0b45b5217100b800ee7116a9436ccebf15ae8d54247f503267b00356b0",
+    "frames/mandarin-turn-4.webp": "e1605214b0e00b27e648f694444091dfb888392794345842f158df82ca81fa1f"
+  },
+  "render": {
+    "runtime": "Local desktop Chromium; dialogue hidden; finite native stage clock.",
+    "stageWidthsCssPx": [
+      390,
+      960
+    ],
+    "sampleMs": [
+      0,
+      750,
+      1450
+    ],
+    "sampleCount": 216,
+    "pageErrors": 0,
+    "perActorPoseChecks": 144,
+    "seatDOM": "Each of two actors per turn/edition/width had a seated rest body, stool element, two articulated leg paths and a 105-unit torso drop. A foreground table and portrait crops obscure the seat surface.",
+    "cameraBySpokenTurn": {
+      "classroom": {
+        "phase5": [
+          "two",
+          "two",
+          "two",
+          "two",
+          "two",
+          "two",
+          "two"
+        ],
+        "local": [
+          "two",
+          "two",
+          "two",
+          "two",
+          "two",
+          "two",
+          "two"
+        ],
+        "reading": [
+          "two",
+          "two",
+          "two",
+          "two",
+          "two",
+          "listener",
+          "medium-two"
+        ]
+      },
+      "mandarin": {
+        "phase5": [
+          "two",
+          "two",
+          "two",
+          "two",
+          "two"
+        ],
+        "local": [
+          "two",
+          "two",
+          "two",
+          "two",
+          "two"
+        ],
+        "reading": [
+          "two",
+          "two",
+          "two",
+          "two",
+          "two"
+        ]
+      }
+    }
+  }
+}

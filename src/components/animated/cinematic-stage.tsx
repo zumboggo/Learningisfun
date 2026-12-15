@@ -53,7 +53,7 @@ export function Scenery({set,state,frame,duration,still}:{set:StageSet;state:Sto
     if(occupied)return null;
     return <div key={id} style={{position:'absolute',...placementStyle(set.marks[obj.mark]),zIndex:obj.depth,pointerEvents:'none'}}><EmptyChair station={obj.furniture} id={id} side={item.chairSide||obj.furniture.side||'left'}/></div>;
    }
-   if(!obj||!p||item.holder||obj.surface||obj.kind==='door')return null;
+   if(!obj||!p||item.holder||obj.surface||obj.kind==='door'||obj.kind==='jar')return null;
    return <svg key={id} data-stage-object={id} data-state={item.state} role="img" aria-label={obj.kind==='pencil'?'pencil':item.state+' '+obj.kind} viewBox="0 0 100 48"
     style={{position:'absolute',pointerEvents:'none',width:p.scale*16+'cqh',height:p.scale*7.68+'cqh',left:p.x+'%',top:p.y+'%',zIndex:p.depth,transform:'translate(-50%,-100%)'}}>
     {obj.kind==='pencil'?<g transform="translate(13 32) rotate(-12)"><path d="M1 -3h65l10 3-10 3H1Z" fill="#edba46" stroke="#554536" strokeWidth="1.5"/><path d="M65 -3 76 0 65 3Z" fill="#dcc09b"/><path d="m72 -1.3 4 1.3-4 1.2" fill="#393635"/><path d="M1 -3h6v6H1Z" fill="#d08780"/></g>:item.state==='open'?<><path d="M2 9Q24 2 50 11Q76 2 98 9L88 42Q67 37 50 47Q30 37 9 42Z" fill="#315a60" stroke="#243c43" strokeWidth="2"/>
@@ -78,9 +78,10 @@ export function useMarkWalk(world:RefObject<HTMLDivElement|null>,set:StageSet|un
   const previous=last.current;last.current=state;
   const el=world.current,jobs:Animation[]=[];
   const continuing=previous&&state.history.length===previous.history.length+1&&previous.stage.background===state.stage.background;
-  const inPreview=preview&&!!set?.navigation;
+  const inPreview=preview&&!reduced;
+  const newReveal=!previous&&state.cues?.some(n=>n.type==='walk'&&n.from);
   const carry=continuing?interrupted.current:{};interrupted.current={};
-  if(!el||!set||(!continuing||isSuspended.current)&&!inPreview){setWalking({});return;}
+  if(!el||!set||(!(continuing||newReveal)||isSuspended.current)&&!inPreview){setWalking({});return;}
   const capture:(()=>void)[]=[];
   const active:Record<string,StoryActivity & {travel?:MarkTravel}>={};
   const cues=(state.cues??[]).filter(n=>n.type==='walk');
@@ -132,7 +133,7 @@ export function useMarkWalk(world:RefObject<HTMLDivElement|null>,set:StageSet|un
      interrupted.current[id]={mark,via:route[mark.segment+1]};
     });
     const facing=actor.querySelector<HTMLElement>('.story-facing');
-    if(facing?.animate){
+    if(facing?.animate&&!actor.hasAttribute('data-fixed-facing')){
      const keys=frames.map(({t,facing})=>({offset:t,easing:'steps(1,end)',transform:'scaleX('+facing+')'}));
      jobs.push(facing.animate(keys,{duration,easing:'linear'}));
     }
@@ -163,7 +164,7 @@ export function useMarkWalk(world:RefObject<HTMLDivElement|null>,set:StageSet|un
  },[world,state.cursor,state.stage.background,set,reduced,preview]);
  useLayoutEffect(()=>{
   for(const a of animations.current){
-   if(rehearsalMs!==undefined&&set?.navigation){a.pause();a.currentTime=Math.min(Number(a.effect?.getTiming().duration)||0,rehearsalMs);}
+   if(rehearsalMs!==undefined){a.pause();a.currentTime=Math.min(Number(a.effect?.getTiming().duration)||0,rehearsalMs);}
    else if(a.playState!=='finished'){if(suspended)a.pause();else a.play();}
   }
  },[suspended,rehearsalMs,set]);
@@ -172,18 +173,18 @@ export function useMarkWalk(world:RefObject<HTMLDivElement|null>,set:StageSet|un
 
 // Camera coordinates are always logical world pixels. The stage window may be
 // narrower than the painting on a phone. Fit both subjects when they separate.
-export function fitStageWindow(world:HTMLElement,subject:Box|null,max:number):Framing{
+export function fitStageWindow(world:HTMLElement,subject:Box|null,max:number,centerX=.5):Framing{
  const viewport=world.parentElement?.parentElement;
  if(!viewport||!subject)return {scale:1,x:0,y:0};
  const w=viewport.clientWidth,h=viewport.clientHeight,ww=world.clientWidth,wh=world.clientHeight;
  if(!w||!h||!ww||!wh)return {scale:1,x:0,y:0};
  const minimum=Math.min(w/ww,h/wh);
  const scale=Math.max(minimum,Math.min(max,w*.88/Math.max(1,subject.width),h*.86/Math.max(1,subject.height)));
- const anchor=(position:number,windowSize:number,worldSize:number)=>{
+ const anchor=(position:number,windowSize:number,worldSize:number,center=.5)=>{
   const spare=windowSize-worldSize*scale;
-  return spare>=0?spare/2:Math.min(0,Math.max(spare,windowSize/2-position*scale));
+  return spare>=0?spare/2:Math.min(0,Math.max(spare,windowSize*center-position*scale));
  };
- return {scale,x:anchor(subject.x+subject.width/2,w,ww),y:anchor(subject.y+subject.height/2,h,wh)};
+ return {scale,x:anchor(subject.x+subject.width/2,w,ww,centerX),y:anchor(subject.y+subject.height/2,h,wh)};
 }
 
 export function establishingFrame(world:HTMLElement):Framing{
@@ -193,15 +194,43 @@ export function establishingFrame(world:HTMLElement):Framing{
  return fitStageWindow(world,box,1);
 }
 
+// Both rectangles include the current camera transform. Dividing by the world
+// scale maps rotated, nested SVG landmarks back into stable scene coordinates.
+export function filmAnchor(world:HTMLElement,actor:HTMLElement|null,name:string):Box|null{
+ const node=actor?.querySelector<SVGGraphicsElement>('[data-film-anchor="'+name+'"]');
+ if(!node)return null;
+ const rect=node.getBoundingClientRect(),scene=world.getBoundingClientRect();
+ if(!rect.width||!rect.height||!scene.width||!scene.height)return null;
+ const sx=world.clientWidth/scene.width,sy=world.clientHeight/scene.height;
+ return {x:(rect.left-scene.left)*sx,y:(rect.top-scene.top)*sy,width:rect.width*sx,height:rect.height*sy};
+}
+
 export function cinematicFrame(shot:string,world:HTMLElement,set:StageSet|undefined,state:StoryState):Framing|undefined{
  const cam=state.stage.camera,w=world.clientWidth,h=world.clientHeight;
  const actor=(id?:string)=>id?world.querySelector<HTMLElement>(`[data-actor="${id}"]`):null;
  const box=(id:string|undefined,kind:string)=>{
-  const el=actor(id);return el?actorBounds(el,kind,el.dataset.rest==='seated'?100:0):null;
+  const el=actor(id);
+  const illustrated=el?.querySelector('[data-seated-illustration], [data-rig="seated-illustration-v1"]');
+  if(illustrated){const anchor=filmAnchor(world,el,kind==='close'?'face':'upper-body');if(anchor)return anchor;}
+  return el?actorBounds(el,kind,el.dataset.rest==='seated'?100:0):null;
  };
  let subject:Box|null=null,max=3;
  if(shot==='pullback'||set&&shot==='wide')return set?establishingFrame(world):{scale:1,x:0,y:0};
- if(shot==='insert'&&set&&cam?.object){
+ if(shot==='detail'){
+  subject=filmAnchor(world,actor(cam?.actor),cam?.anchor||'face')||box(cam?.actor,'close');
+  max=['eye','eyes'].includes(cam?.anchor||'')?12:7.5;
+ }else if(shot==='medium-two'){
+  const upper=(id?:string)=>filmAnchor(world,actor(id),'upper-body')||box(id,'medium');
+  subject=unionBoxes([upper(cam?.actor),upper(cam?.otherActor)].filter((b):b is Box=>!!b));
+  max=3;
+ }else if(['medium','close','speaker','listener'].includes(shot)&&actor(cam?.actor)?.querySelector('[data-seated-illustration]')){
+  subject=box(cam?.actor,shot==='medium'?'medium':'close');
+  max=shot==='medium'?3:4.2;
+ }else if(shot==='negative'){
+  subject=box(cam?.actor,'close');
+  if(set)return fitStageWindow(world,subject,3.7,cam?.space==='right'?.34:.66);
+  if(subject)subject={...subject,x:subject.x+subject.width*(cam?.space==='right'?.40:-.40)};
+ }else if(shot==='insert'&&set&&cam?.object){
   const item=state.stage.objects?.[cam.object],p=objectLocation(set,cam.object,state);
   const hand=item?.holder&&actor(item.holder);
   if(hand){

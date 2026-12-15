@@ -1,0 +1,16 @@
+{
+  "name": "Consulate reception before dawn",
+  "src": "stories/animated/sets/consulate-predawn/room.webp",
+  "stage": {
+    "marks": {
+      "offer": {"x":44,"y":94,"scale":0.79,"depth":65},
+      "visitor": {"x":33,"y":94,"scale":0.79,"depth":65},
+      "desk_guard": {"x":69,"y":92,"scale":0.84,"depth":60},
+      "step_back": {"x":35,"y":95,"scale":0.79,"depth":66},
+      "door": {"x":18,"y":78,"scale":0.54,"depth":35}
+    },
+    "objects": {"jar":{"kind":"jar","mark":"desk_guard","x":64,"y":58,"depth":61}},
+    "layers": [],
+    "atmosphere":{"lighting":"predawn","ambient":[],"windowLight":{"x":4,"y":55,"width":65,"height":44,"side":"left"}}
+  }
+}

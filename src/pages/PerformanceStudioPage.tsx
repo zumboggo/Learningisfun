@@ -155,7 +155,7 @@ export default function PerformanceStudioPage(){
   const canSend=typeof BroadcastChannel==='function' && !!draft && /^[\da-f-]{36}$/i.test(draft);
   const castOptions=cast.map(({id,name}):[string,string]=>[id,name]);
   return <main className="performance-studio"><header><div><Link to="/game">Episode studio collection</Link>
-    <h1>Performance studio</h1></div><nav><Link to={'/game/chair-rehearsal'+(canSend?'?draft='+draft:'')}>Full-body chair rehearsal</Link><Link to="/game/the-interview">The Interview</Link><Link to="/game/after-you">After You</Link><Link to="/game/the-empty-chair">The Empty Chair</Link><Link to="/game/directing-comparison">Compare direction</Link></nav></header>
+    <h1>Performance studio</h1></div><nav><Link to="/game/conversation-rehearsal">Conversation rehearsal</Link><Link to={'/game/chair-rehearsal'+(canSend?'?draft='+draft:'')}>Full-body chair rehearsal</Link><Link to="/game/the-interview">The Interview</Link><Link to="/game/after-you">After You</Link><Link to="/game/the-empty-chair">The Empty Chair</Link><Link to="/game/directing-comparison">Compare direction</Link></nav></header>
     <div className="performance-workbench"><section className="performance-view" aria-label="Rehearsal">
       <h2>{item?.label || 'No matching performance'}</h2>
       {error||outcome.reason?<p role="alert">{error || outcome.reason}</p>:outcome.take?<Playback key={[id,key,prop,shot,intensity,reduced,JSON.stringify(settings)].join('/')} performanceKey={key!} cursor={cursor} pin={pin} poseName={item!.label+' · '+lead} take={outcome.take} reduced={reduced} sendCue={canSend?sendCue:undefined}/>:<p role="status">{key?'Loading rehearsal…':'Change the search or category to see a performance.'}</p>}

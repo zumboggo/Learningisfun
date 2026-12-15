@@ -1,0 +1,266 @@
+{
+  "sourceSHA256": "a64a999af38e33efe4bb95dea852fe5c33a5e4a3617588ab00ef72598a15740b",
+  "readingSHA256": "15df75d6e4a639cf18202a3e1685e835ed0f2eb24c322642b3fc6884ca3333bb",
+  "phase5": {
+    "script": "story 2\nscene library\nshow Lin neutral at writer\nshow Jordan neutral at reader\nrest Lin seated\nrest Jordan seated\ncamera two Lin Jordan cut\n# acting Jordan sudden-realization\nJordan: You left my name off the list.\nLin: You only looked at the helpers.\nJordan: I did all the interviews.\nLin: Turn the sheet over. There's a whole line for the editor.\nJordan: You left that one empty too.\nLin: I thought you might like to write it yourself.\nJordan: Can I borrow your pen?\nend\n",
+    "report": {
+      "version": 2,
+      "purpose": "scene",
+      "sourceBeats": 7,
+      "events": 0,
+      "generatedDirections": 1,
+      "correctedBeats": 0,
+      "turningPoint": {
+        "line": 8,
+        "text": "You left my name off the list.",
+        "intent": "discover",
+        "basis": "dialogue"
+      },
+      "decisions": [
+        {
+          "line": 8,
+          "text": "You left my name off the list.",
+          "actor": "Jordan",
+          "partner": "Lin",
+          "intent": "discover",
+          "basis": "dialogue",
+          "reason": "Follow the change of attention to the object.",
+          "cues": [
+            "# acting Jordan sudden-realization"
+          ]
+        }
+      ],
+      "corrections": [],
+      "warnings": []
+    },
+    "sha256": "661082a7191c4a8991b6957f072f6080a9c065ae978f5a8b17b4a34b4daf337a"
+  },
+  "local": {
+    "script": "story 2\nscene library\nshow Lin neutral at writer\nshow Jordan neutral at reader\nrest Lin seated\nrest Jordan seated\ncamera two Lin Jordan cut\nJordan: You left my name off the list.\nLin: You only looked at the helpers.\nJordan: I did all the interviews.\nLin: Turn the sheet over. There's a whole line for the editor.\nJordan: You left that one empty too.\nLin: I thought you might like to write it yourself.\nJordan: Can I borrow your pen?\nend\n",
+    "report": {
+      "version": 1,
+      "sourceBeats": 7,
+      "authoredBeats": 0,
+      "generatedDirections": 0,
+      "decisions": [
+        {
+          "line": 8,
+          "text": "You left my name off the list.",
+          "previous": null,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 9,
+          "text": "You only looked at the helpers.",
+          "previous": 8,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 10,
+          "text": "I did all the interviews.",
+          "previous": 9,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 11,
+          "text": "Turn the sheet over. There's a whole line for the editor.",
+          "previous": 10,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 12,
+          "text": "You left that one empty too.",
+          "previous": 11,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 13,
+          "text": "I thought you might like to write it yourself.",
+          "previous": 12,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 14,
+          "text": "Can I borrow your pen?",
+          "previous": 13,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        }
+      ],
+      "warnings": [
+        {
+          "line": 14,
+          "message": "Hold. If the line changes a belief, annotate the person affected and what they learn."
+        }
+      ]
+    },
+    "sha256": "a64a999af38e33efe4bb95dea852fe5c33a5e4a3617588ab00ef72598a15740b"
+  },
+  "reading": {
+    "script": "story 2\nscene library\nshow Lin neutral at writer\nshow Jordan neutral at reader\nrest Lin seated\nrest Jordan seated\ncamera two Lin Jordan cut\nJordan: You left my name off the list.\nLin: You only looked at the helpers.\nJordan: I did all the interviews.\nLin: Turn the sheet over. There's a whole line for the editor.\nJordan: You left that one empty too.\ncamera listener Jordan cut\n# acting Jordan sudden-realization subtle after 630\nLin: I thought you might like to write it yourself.\ncamera medium-two Jordan Lin cut\n# acting Lin recover-composure subtle after 630\nJordan: Can I borrow your pen?\nend\n",
+    "report": {
+      "version": 1,
+      "sourceBeats": 7,
+      "authoredBeats": 2,
+      "generatedDirections": 4,
+      "decisions": [
+        {
+          "line": 8,
+          "text": "You left my name off the list.",
+          "previous": null,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 9,
+          "text": "You only looked at the helpers.",
+          "previous": 8,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 10,
+          "text": "I did all the interviews.",
+          "previous": 9,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 11,
+          "text": "Turn the sheet over. There's a whole line for the editor.",
+          "previous": 10,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 12,
+          "text": "You left that one empty too.",
+          "previous": 11,
+          "sequence": null,
+          "basis": "script alone",
+          "confidence": "uncertain",
+          "evidence": {},
+          "reason": "The text supplies no reliable change of expectation.",
+          "cues": [],
+          "framing": "hold"
+        },
+        {
+          "line": 13,
+          "text": "I thought you might like to write it yourself.",
+          "previous": 12,
+          "sequence": "delayed-realization",
+          "basis": "author reading",
+          "confidence": "supported",
+          "evidence": {
+            "wants": "Lin wants Jordan to claim the editor credit in Jordan’s own hand. Jordan wants their work to be acknowledged.",
+            "knows": "Lin knows why the editor line is blank. Until this sentence Jordan has only seen a second omission.",
+            "expects": "Jordan expects another explanation for being left out.",
+            "outcome": "The blank line is revealed as a personal invitation to take credit.",
+            "unspoken": "Lin considered the work important enough for a separate role.",
+            "shift": "Jordan moves from defending their contribution to realizing Lin recognized it."
+          },
+          "reason": "The information changes the listener. Give the audience a moment to hear it before the face answers.",
+          "cues": [
+            "camera listener Jordan cut",
+            "# acting Jordan sudden-realization subtle after 630"
+          ],
+          "actor": "Lin",
+          "listener": "Jordan",
+          "reacting": "Jordan",
+          "performance": "sudden-realization",
+          "timing": "after",
+          "delayMs": 630,
+          "framing": "listener"
+        },
+        {
+          "line": 14,
+          "text": "Can I borrow your pen?",
+          "previous": 13,
+          "sequence": "connection",
+          "basis": "author reading",
+          "confidence": "supported",
+          "evidence": {
+            "spoken": "A request for a writing tool.",
+            "unspoken": "Jordan accepts the invitation without asking for an apology.",
+            "shift": "Accusation gives way to a small practical act of trust."
+          },
+          "reason": "See the person who offers help and the person who receives it together.",
+          "cues": [
+            "camera medium-two Jordan Lin cut",
+            "# acting Lin recover-composure subtle after 630"
+          ],
+          "actor": "Jordan",
+          "listener": "Lin",
+          "reacting": "Lin",
+          "performance": "recover-composure",
+          "timing": "after",
+          "delayMs": 630,
+          "framing": "two"
+        }
+      ],
+      "warnings": []
+    },
+    "sha256": "5a633f01ea2f430573335adec39cf785ab714a1ab68b919bac05d6471ea6a6b7"
+  }
+}

@@ -118,6 +118,9 @@ Generated from `functions/learning-content/src/acting-library.js`. Use Story 2 f
 - `track`
 - `insert`
 - `reveal`
+- `detail`
+- `medium-two`
+- `negative`
 
 ## Action beats
 

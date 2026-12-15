@@ -11,7 +11,7 @@ const layerSource=src=>typeof src==='string'&&(
 );
 // Player pause preserves these finite animations. Navigation cancels them normally.
 export const MARK_MOTION_ID='story-mark-motion';
-export const STAGE_CAMERAS=['shoulder','extreme','push','pullback','track','insert','reveal'];
+export const STAGE_CAMERAS=['shoulder','extreme','push','pullback','track','insert','reveal','detail','medium-two','negative'];
 export const MARK_POSITIONS={'far-left':10,left:25,center:50,right:75,'far-right':90};
 
 // Distances and sockets use the same 240 × 600 local space as cartoon-v1.
@@ -22,6 +22,7 @@ export const OBJECT_RIGS={
  book:{portable:true,grip:24,slot:'paper'},
  'book-stack':{portable:true,grip:24,slot:'stack'},
  note:{portable:true,grip:16,slot:'paper'},
+ jar:{portable:false,grip:0,slot:'fixture'},
  chair:{portable:false,grip:0,slot:'fixture'},
  door:{portable:false,grip:0,slot:'fixture'}
 };

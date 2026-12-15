@@ -1,0 +1,29 @@
+{
+  "conversation": {
+    "beats": [
+      {
+        "at": "I thought you might like to write it yourself.",
+        "actor": "Lin",
+        "listener": "Jordan",
+        "relation": "disclosure",
+        "wants": "Lin wants Jordan to claim the editor credit in Jordan’s own hand. Jordan wants their work to be acknowledged.",
+        "knows": "Lin knows why the editor line is blank. Until this sentence Jordan has only seen a second omission.",
+        "expects": "Jordan expects another explanation for being left out.",
+        "outcome": "The blank line is revealed as a personal invitation to take credit.",
+        "unspoken": "Lin considered the work important enough for a separate role.",
+        "shift": "Jordan moves from defending their contribution to realizing Lin recognized it.",
+        "confidence": "supported"
+      },
+      {
+        "at": "Can I borrow your pen?",
+        "actor": "Jordan",
+        "listener": "Lin",
+        "relation": "solidarity",
+        "spoken": "A request for a writing tool.",
+        "unspoken": "Jordan accepts the invitation without asking for an apology.",
+        "shift": "Accusation gives way to a small practical act of trust.",
+        "confidence": "supported"
+      }
+    ]
+  }
+}

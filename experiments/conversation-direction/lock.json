@@ -1,0 +1,12 @@
+{
+  "frozenUTC": "2026-12-15T03:30:45.250881+00:00",
+  "basis": "Frozen before receipt of the two independent Phase 6 test scenes. No dialogue or answer key supplied to the implementer at this point.",
+  "hashes": {
+    "functions/learning-content/src/conversation-director.js": "f1452a1c1054189c1bd202f491560db1b7847c77a6b064534747008fe6178a71",
+    "functions/learning-content/src/conversation-director.d.ts": "ce717538db8c9b69e037d33dc417775982596e02822c9d987e53aefa9d9bb644",
+    "functions/learning-content/src/conversation-director-checks.mjs": "dd0a72fb356d3f05d2b4b34553d2e991602ae36b5a99bfc3cf9b1cf871e697cd",
+    "experiments/conversation-direction/semantic-reading.md": "16f73064631a9d3253a66770da9d98d65b9996695d50f09525c1e6246ad30c3b",
+    "experiments/conversation-direction/inspect.mjs": "4234282123d8a8812851c04fb75bd18961f2e8dd9c1125879bd63ebd44590f15",
+    "functions/learning-content/src/scene-plan.js": "aca5aca656e6ed6581ba2555ce2e73bcd544a9989a968f932b3925e9cc593d32"
+  }
+}

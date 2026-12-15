@@ -13,15 +13,15 @@ function crossfade(from:FacePose,to:FacePose,fraction:number){
 export function useFacialPerformance(cue:FacialDirection|undefined,profile:PhysicalProfile,beat:number,reduced:boolean,paused:boolean,rehearsalMs?:number){
  const [rendered,render]=useState<FacePose>();
  const clock=useRef<{key:string;elapsed:number;from:FacePose;last?:FacePose}>({key:'',elapsed:0,from:FACE_REST});
- const intention=cue&&Object.hasOwn(INTENTIONS,cue.intention)?cue.intention:undefined,intensity=cue?.intensity;
+ const intention=cue&&Object.hasOwn(INTENTIONS,cue.intention)?cue.intention:undefined,intensity=cue?.intensity,delayMs=cue?.delayMs||0;
  useLayoutEffect(()=>{
   if(rehearsalMs!==undefined)return;
-  const target=intention&&intensity?{intention,intensity}:undefined;
-  const id=target?[beat,intention,intensity,profile.label].join('/'):'';
+  const target=intention&&intensity?{intention,intensity,delayMs}:undefined;
+  const id=target?[beat,intention,intensity,delayMs,profile.label].join('/'):'';
   const c=clock.current;
   if(c.key!==id){c.key=id;c.elapsed=0;c.from=c.last||FACE_REST;}
   if(!target&&!c.last)return;
-  const end=target?INTENTIONS[target.intention].stages.at(-1)!.at*profile.tempo:220;
+  const end=target?INTENTIONS[target.intention].stages.at(-1)!.at*profile.tempo+delayMs:220;
   const publish=(ms:number)=>{
    const to=sampleIntention(target,ms,profile);
    c.last=!target&&ms>=end?undefined:crossfade(c.from,to,Math.min(1,ms/220));
@@ -37,7 +37,7 @@ export function useFacialPerformance(cue:FacialDirection|undefined,profile:Physi
    if(c.elapsed<end)frame=requestAnimationFrame(tick);
   };
   frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);
- },[intention,intensity,profile,beat,reduced,paused,rehearsalMs]);
+ },[intention,intensity,delayMs,profile,beat,reduced,paused,rehearsalMs]);
  return rehearsalMs===undefined?rendered:cue?sampleIntention(cue,rehearsalMs,profile):undefined;
 }
 
