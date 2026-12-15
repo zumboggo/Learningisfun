@@ -1,0 +1,16 @@
+{
+  "commit": "33674eec21ed8142e0dd8e5c938545bb82ce0d52",
+  "frozenAt": "2026-12-15T02:17:35.277Z",
+  "sources": {
+    "mandarin.story": "937bf8b3505040c9439e1199d0d69d2bf664c1623f4fb7849346e6d6820f65e6",
+    "mandarin.json": "f7c165a436c0afa5b11884ed685c1a89d7542d2f294d7acc06949c643fc22303",
+    "protocol.md": "1c38b89ccaff2876d318246ebde377b45e95deca35e447e0b33619a0df670f04"
+  },
+  "engine": {
+    "functions/learning-content/src/scene-plan.js": "228c404b16a5715f949861770255d415074a7b9e8a8275eadd4a533391eb5666",
+    "functions/learning-content/src/story-engine.js": "2fd938fd41c4a4397f178545238c8789e877651dba0a77162083354317498a1e",
+    "functions/learning-content/src/dramatic-direction.js": "af3f6927dee21f5cd7db8840a61eddc81e5e86e09b1e493799bfe9283ba63ed2",
+    "functions/learning-content/src/facial-performance.js": "5d9aecd2ac6a6539c56630edb2a855771f01ef5680b68d7323dd568aa035e4a6",
+    "functions/learning-content/src/acting-library.js": "b10ca5df2dd36520c82ff0456b08e4cdf79af89d00ae44dec015bcf60e7bfb29"
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "format": 2,
+  "title": "The Interview",
+  "description": "Kevin has twelve good seconds, one good idea and a chair he has started to think about.",
+  "notice": "An original student council comedy. Choose how Kevin rehearses and what he tells Mr. Hepting. You can take as long as you like at each line.",
+  "profile": "standalone",
+  "assessmentMode": "none",
+  "quiz": [],
+  "assets": {
+    "backgrounds": {
+      "interview": {
+        "name": "Library interview alcove",
+        "src": "stories/animated/sets/library-entrance/room.webp",
+        "stage": {
+          "marks": {
+            "entry_left": {
+              "x": 25,
+              "y": 93,
+              "scale": 0.79,
+              "depth": 60
+            },
+            "entry_right": {
+              "x": 77,
+              "y": 93,
+              "scale": 0.79,
+              "depth": 60
+            },
+            "chair": {
+              "x": 51,
+              "y": 93,
+              "scale": 0.79,
+              "depth": 60
+            },
+            "interviewer": {
+              "x": 71,
+              "y": 85,
+              "scale": 0.68,
+              "depth": 49
+            },
+            "observer": {
+              "x": 17,
+              "y": 83,
+              "scale": 0.65,
+              "depth": 43
+            },
+            "threshold": {
+              "x": 50,
+              "y": 69,
+              "scale": 0.48,
+              "depth": 22
+            }
+          },
+          "layers": [],
+          "objects": {
+            "visitor_chair": {
+              "kind": "chair",
+              "mark": "chair",
+              "x": 51,
+              "y": 93,
+              "depth": 58,
+              "furniture": {
+                "seatHeight": 129,
+                "seatDepth": 105,
+                "backHeight": 145,
+                "pullDistance": 54,
+                "deskHeight": 222,
+                "entryLeft": "entry_left",
+                "entryRight": "entry_right"
+              }
+            }
+          },
+          "atmosphere": {
+            "lighting": "quiet-library",
+            "ambient": []
+          }
+        }
+      }
+    },
+    "characters": {
+      "Kevin": {
+        "name": "Kevin",
+        "version": 3,
+        "rig": {
+          "version": 2,
+          "preset": "cartoon-v1",
+          "style": "manga",
+          "finish": "polished",
+          "palette": {
+            "skin": "#dca678",
+            "hair": "#222321",
+            "shirt": "#f5f1e8",
+            "trim": "#bd3543"
+          },
+          "appearance": {
+            "age": "teen",
+            "hair": "tousled",
+            "glasses": "none",
+            "outfit": "uniform",
+            "face": "kevin"
+          }
+        },
+        "expressions": {}
+      },
+      "Mei": {
+        "name": "Mei",
+        "version": 6,
+        "rig": {
+          "version": 2,
+          "preset": "cartoon-v1",
+          "style": "manga",
+          "finish": "polished",
+          "palette": {
+            "skin": "#efc6a3",
+            "hair": "#292b31",
+            "shirt": "#bb3d46"
+          },
+          "appearance": {
+            "age": "teen",
+            "hair": "long",
+            "glasses": "none",
+            "outfit": "uniform",
+            "face": "round"
+          }
+        },
+        "expressions": {}
+      },
+      "Hepting": {
+        "name": "Mr. Hepting",
+        "version": 7,
+        "rig": {
+          "version": 2,
+          "preset": "cartoon-v1",
+          "style": "manga",
+          "finish": "polished",
+          "palette": {
+            "skin": "#e5b495",
+            "hair": "#514038",
+            "shirt": "#376975",
+            "glasses": "#328fbd",
+            "beard": "#514239"
+          },
+          "appearance": {
+            "age": "adult",
+            "hair": "cropped",
+            "glasses": "round",
+            "outfit": "teacher",
+            "facialHair": "full"
+          }
+        },
+        "expressions": {}
+      }
+    }
+  },
+  "script": "story 2\nlabel practice\nscene interview\nambience hall\nshow Kevin worried at entry_left\nshow Mei neutral at interviewer\nlook Mei Kevin\nlook Kevin at visitor_chair\ncamera wide cut\nI: Last Monday a new kid ate his lunch standing up. By the time I'd cleared a chair, he'd finished his noodles.\nlook Kevin Mei\nKevin: One empty place at each club table. That's all I'm asking the council for. I can explain it in twelve seconds.\nMei: You've spent four minutes outside an empty room.\n# acting Kevin feign-innocence subtle\nKevin: I have twelve very good seconds.\n# acting Mei recover-composure subtle\nMei: Whatever happens, don't look nervous.\n# gesture find-footing\nreact Kevin shrug\nI: A minute ago I knew how to sit down.\nchair Kevin visitor_chair sit exhausted from left\nMei: That's a convincing argument for sending you home early.\nchair Kevin visitor_chair stand relaxed from left\nKevin: Good. Too casual. I felt that one go.\nchoice rehearsal\noption official \"Try the chair as if you already have the job.\" -> official\noption polite \"Try to take up as little room as possible.\" -> polite\nlabel official\nchair Kevin visitor_chair sit confident from left\n# acting Mei polite-disbelief subtle\nMei: Am I supposed to stand until you give me permission?\nKevin: You may carry on with your sandwich.\ngoto practice_end\nlabel polite\nchair Kevin visitor_chair sit nervous from left\n# acting Mei suppress-laugh subtle\nMei: Kevin. Nobody has your test results.\nKevin: Oh, good. What did I come in for?\ngoto practice_end\nlabel practice_end\nchair Kevin visitor_chair stand relaxed from left\nlook Kevin Mei\nMei: Try this. Forget the panel. It's Monday. I'm the kid with the noodles.\nlook Kevin at visitor_chair\nchair Kevin visitor_chair sit relaxed from left\nKevin: There's room here. Put your tray down first, I'll get your bag.\n# acting Mei genuine-delight subtle\nMei: There. Tell him that.\nlabel interview\nscene interview\nambience none\nshow Kevin worried at entry_left\nshow Hepting neutral at interviewer\nlook Kevin Hepting\nlook Hepting Kevin\ncamera wide cut\nHepting: Come in, Kevin. Please, take a seat.\nchair Kevin visitor_chair hesitate nervous from left\nI: My knees are waiting for instructions. Unfortunately, I am in charge.\n# acting Hepting lean-in subtle\nHepting: Would you like me to move the chair?\nchoice trouble\noption honest \"Tell him what your knees are waiting for.\" -> knees\noption purpose \"Tell him why you keep noticing the chair.\" -> noodles\nlabel knees\n# acting Kevin nervous-smile subtle\nKevin: I practised sitting. There was a version I liked. I can't remember how it ends.\n# acting Hepting suppress-laugh subtle\nHepting: I'll refrain from taking minutes.\ngoto admission\nlabel noodles\nlook Kevin at visitor_chair\nKevin: From this side of the table you can see the empty chair. From the door you mostly see the people who might say no.\nlook Hepting at visitor_chair\nHepting: I'd been looking at it from here.\ngoto admission\nlabel admission\nlook Kevin Hepting\nlook Hepting Kevin\n# acting Kevin recover-composure subtle\nKevin: I'm nervous. I really want that kid to come back on Friday.\n# acting Hepting embarrassed-pride subtle\nHepting: Before my first teaching interview, I practised shaking hands with a doorknob.\n# acting Kevin sudden-realization subtle\nKevin: Did it go well?\nHepting: My sister opened the door. I followed it halfway into the bathroom.\nchair Kevin visitor_chair sit relaxed from left\nI: I want to know what his sister said. By the time I ask, I'm sitting down.\nchair Kevin visitor_chair lean relaxed from left\nKevin: At lunch, someone on the inside could pull out the spare chair. That's better than a sign, isn't it?\nlook Hepting Kevin\n# acting Hepting genuine-delight subtle\nHepting: Could you show the other club captains on Friday?\n# acting Kevin embarrassed-pride subtle\nKevin: Yes. And I sat down.\nHepting: You did.\nlook Kevin Hepting\nHepting: Wonderful. Now, would you mind standing up and telling me a little about yourself?\nlook Kevin at visitor_chair\n# acting Kevin deadpan subtle\nI: I look at the chair. We were getting on so well.\nend\n"
+}

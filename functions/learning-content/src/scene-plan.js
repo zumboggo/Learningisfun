@@ -17,6 +17,69 @@ export const CHOREOGRAPHY={
  'shared-glance':{face:'suppress-laugh',listener:'suppress-laugh',gaze:'partner',shot:'two',reason:'End on the look the two actors exchange.'},
  'wait':{face:'deadpan',listener:'lean-in',reason:'Hold the existing shot through the silence.'},
 };
+// The second authoring pass is opt-in. Previously published plans keep their exact cues.
+const physicalAct=/\b(?:I|she|he|they) (?:pick(?:s)? up|lift(?:s)?|open(?:s)?|clos(?:e|es))\b|(?:我|她|他)(?:轻轻|慢慢)?(?:把|拿起|打开|合上|放回)/i;
+const actions=[
+ ['pickup',/\bpick(?:s)? up\b|\blift(?:s)?\b|拿起|拿了起来|捡起|拾起/i],
+ ['open',/\bopens?\b|打开|翻开/i],['close',/\bcloses?\b|合上|关上/i],['return',/\bputs? .+ back\b|放回/i]
+];
+const objectWords={book:/\bbook\b|(?:那|一|这)本书|把书|书本/i,notebook:/\bnotebook\b|笔记本|本子/i,
+ note:/\b(?:note|slip|folded paper)\b|纸条|字条|便条/i,pencil:/\bpencil\b|铅笔/i,door:/\bdoor\b|门把|门/i};
+const readingRecipes={
+ 'avoid-attention':{face:'feign-innocence',gaze:'down',reason:'A lowered gaze keeps the attempted escape small.'},
+ 'mistake':{face:'instant-regret',gaze:'object',shot:'medium',reason:'Hold the discovery on the face that registers it.'},
+ 'pretend-understanding':{face:'pretend-understanding',listener:'polite-disbelief',gaze:'partner',reason:'Let the listener notice the performance.'},
+ 'stay-calm':{face:'recover-composure',reason:'Let the actor collect themself before the next line.'},
+ 'quiet-help':{face:'nervous-smile',listener:'lean-in',reason:'Keep the small offer and its recipient visible.'},
+ 'wait-for-answer':{face:'deadpan',gaze:'partner',reason:'Stay in the current frame while the listener waits.'},
+ 'hide-excitement':{face:'suppress-laugh',reason:'Hold back the smile until the next beat.'},
+ 'reconsider':{face:'reluctant-agreement',listener:'lean-in',reason:'Let the change of mind unfold before the reply.'},
+ 'suspect':{face:'growing-suspicion',gaze:'partner',reason:'The listener studies the speaker before answering.'},
+ 'belief':{face:'sudden-realization',reason:'The new evidence is visible in the listener’s eyes.'},
+ 'shared-response':{face:'recover-composure',listener:'lean-in',gaze:'partner',reason:'The answer is also an offer. Give both faces room when the geography allows it.'}
+};
+const meaning=[
+ ['mistake',/\b(?:my mistake|made a mistake|got it wrong|the wrong (?:name|page|number)|mixed (?:it|them) up)\b|弄错|搞错|看错|写反|记错/i,8],
+ ['pretend-understanding',/pretend(?:s|ed)? to understand|nod(?:s|ded)? as (?:if|though)|假装(?:听懂|明白)|装懂/i,6],
+ ['avoid-attention',/hop(?:e|ing) (?:nobody|no one) (?:sees|notices)|slip(?:s)? out|悄悄(?:走|溜)|别让.+看见/i,4],
+ ['stay-calm',/steady (?:my|his|her) breathing|keep (?:my|her|his) voice steady|让自己冷静|装作没事/i,5],
+ ['quiet-help',/left (?:it|this) .{0,18}for you|saved .{0,15}(?:for you|your place)|给你留|替你(?:留|占)|给她留的/i,6],
+ ['wait-for-answer',/can wait|waiting for .{0,20}apolog|等[他她]道歉|等.*开口|停在半空/i,4],
+ ['hide-excitement',/trying not to grin|hold back a grin|忍住笑|藏不住.{0,4}高兴/i,4],
+ ['reconsider',/changed (?:my|her|his) mind|on second thought|又想了想|改主意/i,6],
+ ['suspect',/something doesn.t add up|doesn.t sound right|不太对劲|有点可疑/i,6],
+ ['belief',/you were right|telling the truth|原来.{0,10}(没骗|是真的)|你说得对/i,7],
+ ['admission',/afraid to|scared to|never (?:told|asked)|couldn.t (?:tell|ask|go)|don.t know (?:if|what happens)|我不敢|没敢|一直没说/i,7],
+ ['discover',/原来|竟然|才明白|turns out|only then .{0,10}underst/i,7],
+ ['shared-response',/^\s*(?:neither (?:do|can|have|did) I|so (?:do|did|am|have) I|me too|we can .+ together|I.ll (?:come|go|stay) with you)\b|^(?:我也|咱们一起|我陪你)/i,4]
+];
+function interpret(n){
+ const match=meaning.find(([,re])=>re.test(n.text));
+ if(match)return match;
+ // A name for an activity, an object cover and a polite promise to wait carry
+ // different meanings from a confession, an attempt to hide, or an interruption.
+ if(/\bkeep it (?:here|there|on|under|in)\b|\bI took (?:attendance|notes|part|care|a (?:bus|walk|seat|look))\b|\b(?:the|its|book.s) cover\b|\b(?:can|could|will) wait\b/i.test(n.text))return;
+ return patterns.find(([,re])=>re.test(n.text));
+}
+function narratedAction(n,set,lead,available){
+ if(n.actor!=='I'||!physicalAct.test(n.text)||/[“「『"]/.test(n.text))return;
+ for(const clause of n.text.split(/[。；，,.!！?？]/)){
+  if(/(?:didn.t|doesn.t|couldn.t|不|没|想|要|想要|try to|tries to|want to)/i.test(clause))continue;
+  const action=actions.find(([,re])=>re.test(clause))?.[0];if(!action)continue;
+  const matches=Object.entries(set?.objects||{}).filter(([id,obj])=>objectWords[obj.kind]?.test(clause)||clause.toLowerCase().includes(id.toLowerCase()));
+  if(matches.length!==1)continue;
+  const first=/^\s*(?:I\b|我)/i.test(clause),third=/^\s*(?:she\b|he\b|她|他)/i.test(clause);
+  const actor=first?lead:third&&available.length===2?available.find(id=>id!==lead):undefined;
+  if(actor)return {actor,action,object:matches[0][0]};
+ }
+}
+function separateOpening(set,actors,lead,partner){
+ const a=actors[lead],b=actors[partner],mark=set?.marks?.[a?.mark],other=set?.marks?.[b?.mark];
+ if(!mark||!other||b.rest||b.activity||Math.abs(mark.x-other.x)>6||Math.abs(mark.y-other.y)>12)return;
+ const alternatives=Object.entries(set.marks).filter(([id,m])=>id!==a.mark&&m.scale>=.55&&m.y>=66&&m.y<=94&&Math.abs(m.x-mark.x)>=15&&Math.abs(m.x-mark.x)<=40);
+ const distance=([,m])=>Math.abs(Math.abs(m.x-mark.x)-24)+Math.abs(m.y-mark.y);
+ alternatives.sort((a,b)=>distance(a)-distance(b));return alternatives[0]?.[0];
+}
 // Literal evidence is deliberately conservative. An event with an explicit intent wins.
 const patterns=[
  ['apology',/\b(sorry|forgive|apologi[sz]e|my fault)\b|对不起|抱歉/i,8],
@@ -75,7 +138,8 @@ function renderScript(lines,insertions){
  return lines.flatMap((line,i)=>[...(insertions.get(i+1)||[]),line]).join('\n');
 }
 export function directScene(pack,plan={}){
- if(plan.version!==undefined&&plan.version!==1)throw Error('Unsupported scene plan version');
+ if(plan.version!==undefined&&![1,2].includes(plan.version))throw Error('Unsupported scene plan version');
+ const prose=plan.version===2;
  const basic=pack.script.replace(/\r/g,''),lines=basic.split('\n'),story=checked(basic,pack);
  const narration=story.nodes.filter(n=>n.type==='say');
  const roles=plan.roles||{},events=plan.events||[],refinements=plan.refinements||{};
@@ -94,40 +158,51 @@ export function directScene(pack,plan={}){
  }
  for(const event of events){const line=lineOf(event.at);if(mapped.has(line))throw Error('Combine the directions for line '+line+' into one event.');mapped.set(line,event);}
  const candidates=narration.map(n=>{
-  const event=mapped.get(n.line),match=patterns.find(([,re])=>re.test(n.text));
+  const event=mapped.get(n.line),match=prose?interpret(n):patterns.find(([,re])=>re.test(n.text));
   const intent=event?.intent||match?.[0];
   return {n,event,intent,score:(event?.turn?100:match?.[2]||0)};
  });
  const turn=candidates.filter(c=>c.intent&&c.score>=5).sort((a,b)=>b.score-a.score||a.n.line-b.n.line)[0];
  for(const [index,{n,event,intent}] of candidates.entries()){
   // Most lines need only the shot, props and posture from the preceding beat.
-  if(!intent&&!event&&!(!index&&roles.lead))continue;
-  if(intent&&!Object.hasOwn(CHOREOGRAPHY,intent)&&!Object.hasOwn(DRAMATIC,intent)&&!Object.hasOwn(INTENTIONS,intent))throw Error('Unknown dramatic intention '+intent);
+  if(!intent&&!event&&!(!index&&(roles.lead||prose))&&!(prose&&n.actor==='I'&&physicalAct.test(n.text)))continue;
+  if(intent&&!Object.hasOwn(CHOREOGRAPHY,intent)&&!Object.hasOwn(DRAMATIC,intent)&&!Object.hasOwn(INTENTIONS,intent)&&!(prose&&Object.hasOwn(readingRecipes,intent)))throw Error('Unknown dramatic intention '+intent);
   const prior=renderScript(lines,auto);
   const offset=[...auto].filter(([k])=>k<n.line).reduce((sum,[,a])=>sum+a.length,0);
   const variants=contexts(pack,prior,n.line+offset);
   if(!variants.length){warnings.push({line:n.line,message:'No sampled route reaches this beat.'});continue;}
   const state=variants[0],available=Object.keys(state.stage.actors).filter(id=>variants.every(v=>v.stage.actors[id])&&pack.assets.characters[id]?.rig?.preset==='cartoon-v1');
+  const set=pack.assets.backgrounds[state.stage.background]?.stage;
+  const inferred=prose&&!event?.action?narratedAction(n,set,roles.lead||available[0],available):undefined;
   const actor=event?.actor||(available.includes(n.actor)?n.actor:available.includes(roles.lead)?roles.lead:available[0]);
   if(!available.includes(actor)){warnings.push({line:n.line,message:'Actor unavailable on at least one incoming route.'});continue;}
   const partner=event?.partner||[roles.partner,roles.lead,...available].find(id=>id!==actor&&available.includes(id));
   if(event?.partner&&(!available.includes(partner)||partner===actor))throw Error('Unavailable scene partner at line '+n.line);
-  const set=pack.assets.backgrounds[state.stage.background]?.stage,recipe=CHOREOGRAPHY[intent],commands=[];
-  const target=event?.object||Object.keys(set?.objects||{}).find(k=>n.text.toLowerCase().includes(k.toLowerCase()));
+  const recipe=CHOREOGRAPHY[intent]||(prose?readingRecipes[intent]:undefined),commands=[];
+  const separation=prose&&!index&&partner?separateOpening(set,state.stage.actors,actor,partner):undefined;
+  if(separation)commands.push('place '+partner+' at '+separation);
+  const target=event?.object||inferred?.object||Object.keys(set?.objects||{}).find(k=>n.text.toLowerCase().includes(k.toLowerCase()));
   const strength=event?.intensity||((plan.purpose==='reconciliation'||turn?.n.line!==n.line)?'subtle':'normal');
   if(!['subtle','normal','strong'].includes(strength))throw Error('Invalid performance intensity at line '+n.line);
   const camera=state.stage.camera,explicit=variants.some(v=>v.cues?.some(c=>c.type==='camera'));
-  const shot=event?.shot||((!index&&partner)?'two':recipe?.shot);
+  const last=index?candidates[index-1]:undefined;
+  const contiguous=last&&lines.slice(last.n.line,n.line-1).every(l=>!l.trim()||staging.test(l.trim())||l.trim().startsWith('#'));
+  const followsReveal=prose&&contiguous&&intent==='shared-response'&&last&&['admission','discover','mistake','belief'].includes(last.intent)&&
+   last.n.actor!==n.actor&&partner&&['medium','close','listener','extreme'].includes(camera?.shot)&&
+   Math.abs((set?.marks?.[state.stage.actors[actor].mark]?.x??0)-(set?.marks?.[state.stage.actors[partner].mark]?.x??0))>=12;
+  const shot=event?.shot||(followsReveal?'two':!index&&partner?'two':recipe?.shot);
   if(shot&&!explicit){
    const both=shot==='two'||shot==='shoulder',focus=shot==='listener'?partner:actor;
-   const physicalBeat=!!event?.action;
+   const physicalBeat=!!(event?.action||inferred?.action);
    const framing=physicalBeat&&partner?'two':shot;
    const needsPair=framing==='two'||framing==='shoulder';
    if((!needsPair||partner)&&(!both||partner)&&focus&&(camera?.shot!==framing||camera.actor!==(needsPair?actor:focus))){
     commands.push('camera '+framing+(framing==='wide'?'':needsPair?' '+actor+' '+partner:' '+focus)+(framing==='medium'?' over 0.5':' cut'));
    }
   }
-  const move=physical(event,actor,partner,set);commands.push(...move);
+  try{commands.push(...physical(event?.action?event:inferred,event?.action?actor:inferred?.actor||actor,partner,set));}
+  catch(e){if(!inferred)throw e;warnings.push({line:n.line,message:e.message});}
+  if(prose&&n.actor==='I'&&/(?:hand|fingers?) (?:hangs?|stops?) (?:there|midair|in midair)|手停在半空/i.test(n.text)&&!inferred)commands.push('react '+actor+' reach');
   if(recipe){
    if(recipe.gaze==='object'&&target&&set?.objects?.[target])commands.push('look '+actor+' at '+target);
    else if(recipe.gaze==='partner'&&partner)commands.push('look '+actor+' '+partner);
@@ -148,7 +223,7 @@ export function directScene(pack,plan={}){
   auto.set(n.line,cues);
   try{checked(renderScript(lines,auto),pack);}
   catch(e){auto.delete(n.line);warnings.push({line:n.line,message:e.message,omitted:cues});continue;}
-  decisions.push({line:n.line,text:n.text,actor,partner,intent:intent||'establish',basis:event?'author event':intent?'dialogue':'initial placement',reason:recipe?.reason||'Establish or sustain the character’s attention.',cues});
+  decisions.push({line:n.line,text:n.text,actor,partner,intent:intent||(inferred?'physical action':'establish'),basis:event?'author event':inferred?'narrated action':intent?'dialogue':'initial placement',reason:recipe?.reason||'Establish or sustain the character’s attention.',cues});
  }
  for(const [k,v] of auto)refined.set(k,v);
  for(const [at,cues] of Object.entries(refinements)){
@@ -161,7 +236,7 @@ export function directScene(pack,plan={}){
  const signature=s=>JSON.stringify(s.nodes.filter(n=>['say','act','choice','chance','if','goto','label','end'].includes(n.type)).map(n=>JSON.parse(JSON.stringify(n,(k,v)=>k==='line'?undefined:v))));
  const expected=signature(story);
  for(const version of [automatic,cut])if(signature(checked(version,pack))!==expected)throw Error('Direction must preserve text, choices and outcomes.');
- return {basic,automatic,refined:cut,report:{version:1,purpose:plan.purpose||'scene',sourceBeats:narration.length,events:events.length,
+ return {basic,automatic,refined:cut,report:{version:prose?2:1,purpose:plan.purpose||'scene',sourceBeats:narration.length,events:events.length,
   generatedDirections:decisions.reduce((sum,d)=>sum+d.cues.length,0),correctedBeats:corrections.length,
   turningPoint:turn?{line:turn.n.line,text:turn.n.text,intent:turn.intent,basis:turn.event?.turn?'author event':'dialogue'}:null,decisions,corrections,warnings}};
 }

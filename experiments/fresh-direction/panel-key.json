@@ -1,0 +1,20 @@
+{
+  "attendance": [
+    "intents",
+    "solo",
+    "basic",
+    "reviewed"
+  ],
+  "bookmark": [
+    "solo",
+    "intents",
+    "basic",
+    "reviewed"
+  ],
+  "mandarin": [
+    "basic",
+    "reviewed",
+    "solo",
+    "intents"
+  ]
+}

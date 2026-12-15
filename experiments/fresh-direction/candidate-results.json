@@ -1,0 +1,409 @@
+{
+  "attendance": {
+    "sourceHash": "0f2d2e638fcacbd3abbf00ea9eb29f9425b5b87d0796ca16bc28ee6381f4b492",
+    "before": {
+      "version": 1,
+      "purpose": "scene",
+      "sourceBeats": 12,
+      "events": 0,
+      "generatedDirections": 5,
+      "correctedBeats": 0,
+      "turningPoint": {
+        "line": 7,
+        "text": "Thirty names. I took attendance without interrupting a single person.",
+        "intent": "admission",
+        "basis": "dialogue"
+      },
+      "decisions": [
+        {
+          "line": 7,
+          "text": "Thirty names. I took attendance without interrupting a single person.",
+          "actor": "Kevin",
+          "partner": "Mei",
+          "intent": "admission",
+          "basis": "dialogue",
+          "reason": "Let the admission land before the listener answers.",
+          "cues": [
+            "look Kevin down",
+            "# acting Kevin recover-composure",
+            "# acting Mei lean-in subtle"
+          ]
+        },
+        {
+          "line": 11,
+          "text": "I pick up the slip. My name is on the back, under ABSENT.",
+          "actor": "Kevin",
+          "partner": "Mei",
+          "intent": "discover",
+          "basis": "dialogue",
+          "reason": "Follow the change of attention to the object.",
+          "cues": [
+            "camera medium Kevin over 0.5",
+            "# acting Kevin sudden-realization subtle"
+          ]
+        }
+      ],
+      "corrections": [],
+      "warnings": []
+    },
+    "candidate": {
+      "version": 2,
+      "purpose": "scene",
+      "sourceBeats": 12,
+      "events": 0,
+      "generatedDirections": 4,
+      "correctedBeats": 0,
+      "turningPoint": {
+        "line": 11,
+        "text": "I pick up the slip. My name is on the back, under ABSENT.",
+        "intent": "discover",
+        "basis": "dialogue"
+      },
+      "decisions": [
+        {
+          "line": 11,
+          "text": "I pick up the slip. My name is on the back, under ABSENT.",
+          "actor": "Kevin",
+          "partner": "Mei",
+          "intent": "discover",
+          "basis": "narrated action",
+          "reason": "Follow the change of attention to the object.",
+          "cues": [
+            "camera two Kevin Mei cut",
+            "object note pickup Kevin",
+            "look Kevin at note",
+            "# acting Kevin sudden-realization"
+          ]
+        }
+      ],
+      "corrections": [],
+      "warnings": []
+    },
+    "script": "story 2\nlabel register\nscene class\nshow Kevin neutral at note_reader\nshow Mei neutral at friend_desk\ncamera wide cut\nKevin: Thirty names. I took attendance without interrupting a single person.\nMei: A perfect morning for the thirty-first person.\nKevin: Which person?\nMei: The one holding the list.\ncamera two Kevin Mei cut\nobject note pickup Kevin\nlook Kevin at note\n# acting Kevin sudden-realization\nI: I pick up the slip. My name is on the back, under ABSENT.\nchoice response\noption evidence \"Offer proof that I'm here.\" -> prove\noption system \"Defend the system.\" -> defend\nlabel prove\nKevin: I can produce two eyewitnesses.\nMei: You can produce one. I'm not counting you twice.\ngoto fix\nlabel defend\nKevin: The system kept me from giving myself special treatment.\nMei: Very fair. You may want to tell your mother.\ngoto fix\nlabel fix\nKevin: Can I just put myself down as late?\nMei: What time did you arrive?\nKevin: Before me, apparently.\nend\n"
+  },
+  "bookmark": {
+    "sourceHash": "14ae0eef1775c002eb17b6ae38a83a63d9693baec849dec6701832deeff2567d",
+    "before": {
+      "version": 1,
+      "purpose": "scene",
+      "sourceBeats": 13,
+      "events": 0,
+      "generatedDirections": 9,
+      "correctedBeats": 0,
+      "turningPoint": {
+        "line": 8,
+        "text": "Your father always asked me to keep it here on Fridays.",
+        "intent": "reluctant-share",
+        "basis": "dialogue"
+      },
+      "decisions": [
+        {
+          "line": 8,
+          "text": "Your father always asked me to keep it here on Fridays.",
+          "actor": "Yeyul",
+          "partner": "Lin",
+          "intent": "reluctant-share",
+          "basis": "dialogue",
+          "reason": "Both hands need to stay inside the frame.",
+          "cues": [
+            "camera two Yeyul Lin cut",
+            "look Yeyul Lin",
+            "# acting Yeyul reluctant-agreement",
+            "# acting Lin lean-in subtle"
+          ]
+        },
+        {
+          "line": 10,
+          "text": "I lift the book. There's a dent in the cover where Dad used to press his thumb.",
+          "actor": "Lin",
+          "partner": "Yeyul",
+          "intent": "conceal",
+          "basis": "dialogue",
+          "reason": "Look at the evidence before trying to look innocent.",
+          "cues": [
+            "look Lin at book",
+            "# acting Lin feign-innocence subtle",
+            "# acting Yeyul polite-disbelief subtle"
+          ]
+        },
+        {
+          "line": 17,
+          "text": "My pencil has an excellent eraser. We can wait.",
+          "actor": "Yeyul",
+          "partner": "Lin",
+          "intent": "interruption",
+          "basis": "dialogue",
+          "reason": "The listener starts to answer, then holds back.",
+          "cues": [
+            "# acting Yeyul try-to-interrupt subtle",
+            "# acting Lin deadpan subtle"
+          ]
+        }
+      ],
+      "corrections": [],
+      "warnings": []
+    },
+    "candidate": {
+      "version": 2,
+      "purpose": "scene",
+      "sourceBeats": 13,
+      "events": 0,
+      "generatedDirections": 10,
+      "correctedBeats": 0,
+      "turningPoint": {
+        "line": 24,
+        "text": "I don't know what happens after page forty.",
+        "intent": "admission",
+        "basis": "dialogue"
+      },
+      "decisions": [
+        {
+          "line": 7,
+          "text": "You can put the book back now.",
+          "actor": "Lin",
+          "partner": "Yeyul",
+          "intent": "establish",
+          "basis": "initial placement",
+          "reason": "Establish or sustain the character’s attention.",
+          "cues": [
+            "place Yeyul at room_center"
+          ]
+        },
+        {
+          "line": 10,
+          "text": "I lift the book. There's a dent in the cover where Dad used to press his thumb.",
+          "actor": "Lin",
+          "partner": "Yeyul",
+          "intent": "physical action",
+          "basis": "narrated action",
+          "reason": "Establish or sustain the character’s attention.",
+          "cues": [
+            "object book pickup Lin"
+          ]
+        },
+        {
+          "line": 17,
+          "text": "My pencil has an excellent eraser. We can wait.",
+          "actor": "Yeyul",
+          "partner": "Lin",
+          "intent": "wait-for-answer",
+          "basis": "dialogue",
+          "reason": "Stay in the current frame while the listener waits.",
+          "cues": [
+            "look Yeyul Lin",
+            "# acting Yeyul deadpan subtle"
+          ]
+        },
+        {
+          "line": 24,
+          "text": "I don't know what happens after page forty.",
+          "actor": "Lin",
+          "partner": "Yeyul",
+          "intent": "admission",
+          "basis": "dialogue",
+          "reason": "Let the admission land before the listener answers.",
+          "cues": [
+            "look Lin down",
+            "# acting Lin recover-composure",
+            "# acting Yeyul lean-in subtle"
+          ]
+        },
+        {
+          "line": 25,
+          "text": "Neither do I.",
+          "actor": "Yeyul",
+          "partner": "Lin",
+          "intent": "shared-response",
+          "basis": "dialogue",
+          "reason": "The answer is also an offer. Give both faces room when the geography allows it.",
+          "cues": [
+            "look Yeyul Lin",
+            "# acting Yeyul recover-composure subtle",
+            "# acting Lin lean-in subtle"
+          ]
+        }
+      ],
+      "corrections": [],
+      "warnings": []
+    },
+    "script": "story 2\nlabel return\nscene library\nshow Lin neutral at reading_table\nshow Yeyul neutral at reader\ncamera wide cut\nplace Yeyul at room_center\nLin: You can put the book back now.\nYeyul: Your father always asked me to keep it here on Fridays.\nLin: I know. I came last Friday too. I got as far as the door.\nobject book pickup Lin\nI: I lift the book. There's a dent in the cover where Dad used to press his thumb.\nYeyul: Would you like me to take his name off the card?\nchoice answer\noption leave \"Leave the name.\" -> name\noption add \"Ask for another line.\" -> space\nlabel name\nLin: Could you leave him there a little longer?\nlook Yeyul Lin\n# acting Yeyul deadpan subtle\nYeyul: My pencil has an excellent eraser. We can wait.\ngoto friday\nlabel space\nLin: Is there room for two?\nYeyul: If I write small.\ngoto friday\nlabel friday\nlook Lin down\n# acting Lin recover-composure\n# acting Yeyul lean-in subtle\nLin: I don't know what happens after page forty.\nlook Yeyul Lin\n# acting Yeyul recover-composure subtle\n# acting Lin lean-in subtle\nYeyul: Neither do I.\nLin: Are you here on Fridays?\nYeyul: I'll get the other chair.\nend\n"
+  },
+  "mandarin": {
+    "sourceHash": "937bf8b3505040c9439e1199d0d69d2bf664c1623f4fb7849346e6d6820f65e6",
+    "before": {
+      "version": 1,
+      "purpose": "scene",
+      "sourceBeats": 12,
+      "events": 0,
+      "generatedDirections": 7,
+      "correctedBeats": 0,
+      "turningPoint": {
+        "line": 23,
+        "text": "她把书拿了起来。原来，那本书是替我占座的。",
+        "intent": "discover",
+        "basis": "dialogue"
+      },
+      "decisions": [
+        {
+          "line": 15,
+          "text": "等一下，你去哪？",
+          "actor": "Mei",
+          "partner": "Lin",
+          "intent": "interruption",
+          "basis": "dialogue",
+          "reason": "The listener starts to answer, then holds back.",
+          "cues": [
+            "# acting Mei try-to-interrupt subtle",
+            "# acting Lin deadpan subtle"
+          ]
+        },
+        {
+          "line": 23,
+          "text": "她把书拿了起来。原来，那本书是替我占座的。",
+          "actor": "Lin",
+          "partner": "Mei",
+          "intent": "discover",
+          "basis": "dialogue",
+          "reason": "Follow the change of attention to the object.",
+          "cues": [
+            "camera medium Lin over 0.5",
+            "# acting Lin sudden-realization"
+          ]
+        },
+        {
+          "line": 26,
+          "text": "我坐下来。她把书打开，我们一起看。",
+          "actor": "Lin",
+          "partner": "Mei",
+          "intent": "acceptance",
+          "basis": "dialogue",
+          "reason": "Resolve the exchange in a held pose.",
+          "cues": [
+            "look Lin Mei",
+            "# acting Lin reluctant-agreement subtle",
+            "# acting Mei recover-composure subtle"
+          ]
+        }
+      ],
+      "corrections": [],
+      "warnings": []
+    },
+    "candidate": {
+      "version": 2,
+      "purpose": "scene",
+      "sourceBeats": 12,
+      "events": 0,
+      "generatedDirections": 15,
+      "correctedBeats": 0,
+      "turningPoint": {
+        "line": 23,
+        "text": "她把书拿了起来。原来，那本书是替我占座的。",
+        "intent": "discover",
+        "basis": "dialogue"
+      },
+      "decisions": [
+        {
+          "line": 9,
+          "text": "有。我给她留的。",
+          "actor": "Mei",
+          "partner": "Lin",
+          "intent": "quiet-help",
+          "basis": "dialogue",
+          "reason": "Keep the small offer and its recipient visible.",
+          "cues": [
+            "# acting Mei nervous-smile subtle",
+            "# acting Lin lean-in subtle"
+          ]
+        },
+        {
+          "line": 10,
+          "text": "我的手停在半空。",
+          "actor": "Lin",
+          "partner": "Mei",
+          "intent": "wait-for-answer",
+          "basis": "dialogue",
+          "reason": "Stay in the current frame while the listener waits.",
+          "cues": [
+            "react Lin reach",
+            "look Lin Mei",
+            "# acting Lin deadpan subtle"
+          ]
+        },
+        {
+          "line": 15,
+          "text": "等一下，你去哪？",
+          "actor": "Mei",
+          "partner": "Lin",
+          "intent": "interruption",
+          "basis": "dialogue",
+          "reason": "The listener starts to answer, then holds back.",
+          "cues": [
+            "# acting Mei try-to-interrupt subtle",
+            "# acting Lin deadpan subtle"
+          ]
+        },
+        {
+          "line": 23,
+          "text": "她把书拿了起来。原来，那本书是替我占座的。",
+          "actor": "Lin",
+          "partner": "Mei",
+          "intent": "discover",
+          "basis": "narrated action",
+          "reason": "Follow the change of attention to the object.",
+          "cues": [
+            "camera two Lin Mei cut",
+            "object book pickup Mei",
+            "look Lin at book",
+            "# acting Lin sudden-realization"
+          ]
+        },
+        {
+          "line": 26,
+          "text": "我坐下来。她把书打开，我们一起看。",
+          "actor": "Lin",
+          "partner": "Mei",
+          "intent": "acceptance",
+          "basis": "narrated action",
+          "reason": "Resolve the exchange in a held pose.",
+          "cues": [
+            "object book open",
+            "look Lin Mei",
+            "# acting Lin reluctant-agreement subtle",
+            "# acting Mei recover-composure subtle"
+          ]
+        }
+      ],
+      "corrections": [],
+      "warnings": []
+    },
+    "script": "story 2\nlabel arrival\nscene library\nshow Lin neutral at room_center\nshow Mei neutral at reading_table\ncamera wide cut\nI: 我走过去，看见桌子上有一本书。\nLin: 这里有人吗？\n# acting Mei nervous-smile subtle\n# acting Lin lean-in subtle\nMei: 有。我给她留的。\nreact Lin reach\nlook Lin Mei\n# acting Lin deadpan subtle\nI: 我的手停在半空。\nchoice response\noption leave \"那我去那边坐。\" -> leave\noption ask \"她什么时候来？\" -> ask\nlabel leave\n# acting Mei try-to-interrupt subtle\n# acting Lin deadpan subtle\nMei: 等一下，你去哪？\ngoto truth\nlabel ask\nMei: 她已经到了。\ngoto truth\nlabel truth\nLin: 谁啊？我怎么没看见？\nMei: 是你啊。你昨天说，一个人看书没意思。\ncamera two Lin Mei cut\nobject book pickup Mei\nlook Lin at book\n# acting Lin sudden-realization\nI: 她把书拿了起来。原来，那本书是替我占座的。\nLin: 那书呢？它也要坐吗？\nMei: 它今天坐得比你久。让它站一会儿吧！\nobject book open\nlook Lin Mei\n# acting Lin reluctant-agreement subtle\n# acting Mei recover-composure subtle\nI: 我坐下来。她把书打开，我们一起看。\nend\n"
+  },
+  "unseen": {
+    "sourceHash": "e89dd08fcf733d9a2c0b32322bac86ee02982734c725e3fe58dc04ea0fc34282",
+    "before": {
+      "version": 1,
+      "purpose": "scene",
+      "sourceBeats": 5,
+      "events": 0,
+      "generatedDirections": 0,
+      "correctedBeats": 0,
+      "turningPoint": null,
+      "decisions": [],
+      "corrections": [],
+      "warnings": []
+    },
+    "candidate": {
+      "version": 2,
+      "purpose": "scene",
+      "sourceBeats": 5,
+      "events": 0,
+      "generatedDirections": 0,
+      "correctedBeats": 0,
+      "turningPoint": null,
+      "decisions": [],
+      "corrections": [],
+      "warnings": []
+    },
+    "script": "story 2\nscene class\nshow Mei neutral at friend_desk\nshow Kevin neutral at note_reader\ncamera wide cut\nMei: Kevin, your speech is upside down.\nKevin: I can read it that way.\nMei: Then why are you shaking?\nKevin: Because I wrote the first line for you.\nMei: Hand me the paper. I'll start.\nend\n"
+  }
+}

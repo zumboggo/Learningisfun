@@ -85,7 +85,7 @@ function StageEditor({pack,frame,onApply,onClose}:{pack:StoryPackage,frame:Frame
     channel.onmessage=({data})=>{
       if(typeof data?.key!=='string')return
       const k=data.key
-      if(!(k.startsWith('face:')&&Object.hasOwn(performanceCatalogue.faces,k.slice(5))||Object.hasOwn(performanceCatalogue.dramatic,k)||Object.hasOwn(cues.everyday,k)||
+      if(!(/^chair:[A-Za-z][\w-]*:(cycle|sit|hesitate|lean|stand):(relaxed|confident|nervous|exhausted):(left|right):(auto|kevin|mei|hepting|neutral)$/.test(k)||k.startsWith('face:')&&Object.hasOwn(performanceCatalogue.faces,k.slice(5))||Object.hasOwn(performanceCatalogue.dramatic,k)||Object.hasOwn(cues.everyday,k)||
         /^object:[A-Za-z][\w-]*:(?:(?:offer|withdraw|give|poised|write|turn|examine|return)|pickup(?::(?:left|right))?|operate:(?:open|closed)(?::(?:left|right))?|slide:[A-Za-z][\w-]*)$/.test(k)))return
       setCue(k);setPlaying(false)
       if(['normal','subtle','strong'].includes(data.intensity))setIntensity(data.intensity)
@@ -95,8 +95,8 @@ function StageEditor({pack,frame,onApply,onClose}:{pack:StoryPackage,frame:Frame
   },[studioId])
   const [playing,setPlaying]=useState(false)
   const cues=useMemo(()=>catalogue(),[])
-  const advanced=cue.startsWith('face:')||Object.hasOwn(performanceCatalogue.dramatic,cue)||cue.startsWith('object:')
-  const pair=Object.hasOwn(cues.sequences,cue)||advanced
+  const advanced=cue.startsWith('face:')||Object.hasOwn(performanceCatalogue.dramatic,cue)||cue.startsWith('object:')||cue.startsWith('chair:')
+  const pair=Object.hasOwn(cues.sequences,cue)||(advanced&&!cue.startsWith('chair:'))
   const [intensity,setIntensity]=useState<'normal'|'subtle'|'strong'>('normal')
   const held=Object.entries(frame.state.stage.objects||{}).filter(([,o])=>o.holder===lead)
   const objectOptions=held.flatMap(([id,o])=>{
@@ -110,6 +110,7 @@ function StageEditor({pack,frame,onApply,onClose}:{pack:StoryPackage,frame:Frame
   for(const [id,obj] of Object.entries(frame.state.stage.objects||{})){
     const def=pack.assets.backgrounds[frame.state.stage.background||'']?.stage?.objects?.[id];
     if(obj.holder||!def)continue;
+    if(def.furniture)objectOptions.push({key:'chair:'+id+':sit:relaxed:left:auto',label:'Sit in '+id});
     if(def.surface&&!['chair','door'].includes(def.kind))objectOptions.push({key:'object:'+id+':pickup',label:'Pick up '+id});
     if(def.kind==='door')for(const value of ['open','closed'])objectOptions.push({key:'object:'+id+':operate:'+value,label:'Move '+id+' '+value});
   }
@@ -131,12 +132,12 @@ function StageEditor({pack,frame,onApply,onClose}:{pack:StoryPackage,frame:Frame
         <optgroup label="Dramatic direction">{Object.entries(performanceCatalogue.dramatic).map(([key,r])=><option key={key} value={key}>{r.label}</option>)}</optgroup>
         <optgroup label="Facial acting and listening">{Object.entries(performanceCatalogue.faces).map(([key,r])=><option key={key} value={'face:'+key}>{r.label}</option>)}</optgroup>
         {objectOptions.length>0&&<optgroup label="Object contact">{objectOptions.map(o=><option key={o.key} value={o.key}>{o.label}</option>)}</optgroup>}
-        {cue.startsWith('object:')&&!objectOptions.some(o=>o.key===cue)&&<option value={cue}>{cue.split(':').slice(1).join(' · ')} (studio)</option>}
+        {(cue.startsWith('object:')||cue.startsWith('chair:'))&&!objectOptions.some(o=>o.key===cue)&&<option value={cue}>{cue.split(':').slice(1).join(' · ')} (studio)</option>}
         <optgroup label="Everyday gestures">{Object.keys(cues.everyday).map(k=><option key={k} value={k}>{k.replaceAll('-',' ')}</option>)}</optgroup>
         <optgroup label="Four-line sequences">{Object.keys(cues.sequences).map(k=><option key={k}>{k}</option>)}</optgroup>
       </select></label>
       <label>Lead<select value={lead} onChange={e=>{setLead(e.target.value);if(e.target.value===partner)setPartner(lead)}}>{ids.map(id=><option key={id}>{id}</option>)}</select></label>
-      {advanced&&!cue.startsWith('object:')&&<label>Intensity<select value={intensity} onChange={e=>setIntensity(e.target.value as typeof intensity)}>
+      {advanced&&!cue.startsWith('object:')&&!cue.startsWith('chair:')&&<label>Intensity<select value={intensity} onChange={e=>setIntensity(e.target.value as typeof intensity)}>
         {['subtle','normal','strong'].map(v=><option key={v}>{v}</option>)}</select></label>}
       {pair&&ids.length>1&&<label>Partner<select value={partner} onChange={e=>setPartner(e.target.value)}>{ids.filter(id=>id!==lead).map(id=><option key={id}>{id}</option>)}</select></label>}
     </div>

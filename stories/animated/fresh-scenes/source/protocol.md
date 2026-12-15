@@ -1,0 +1,7 @@
+# Fresh-scene review protocol
+
+Before opening the first directed cut, freeze each source story, cast, set, intention plan and the production director at Learning is Fun commit 33674eec21ed8142e0dd8e5c938545bb82ce0d52. Record SHA-256 digests. Run the frozen director twice per scene, once with the script alone, once with the author's events. Preserve both outputs. A visual refinement may change directions only. Keep dialogue, both choice branches, cast and outcomes identical for all four cuts. A Mandarin phone edition delivers language support separately.
+
+Present the four performances in independently shuffled order for each scene. Use the same reader choices and sample times across cuts. Hide both the answer key and diagnostic instructions during the independent review. The reviewer records their first preference, any ties, visible evidence and uncertainty before seeing the identities. Inspect emotional clarity, physical plausibility, character identity, timing, engagement, cinematography, wordless clarity, gesture variety and listening. Treat an independent AI judgment as one model's observation. Human choice is available on the page; nothing is submitted.
+
+Preserve pre-tuning outputs and first judgments before changing the candidate director. Seek an additional scene from someone who has not seen the candidate. Apply the locked candidate once. Report findings separately from development examples. Elapsed authoring is wall clock recorded at milestones; overlapping work is not equivalent to staff-hours.

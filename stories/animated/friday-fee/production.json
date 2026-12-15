@@ -1,0 +1,12 @@
+{
+ "title":"The Friday Fee",
+ "description":"An overdue book can be returned for the price of one true sentence. Nobody said who had to say it.",
+ "notice":"An original reading-room story starring Jordan and Lin.",
+ "purpose":"Turn an ordinary overdue-book transaction into a decision about how to let another person help.",
+ "voice":"Intimate character drama. A child would rather be seen as forgetful than admit why she kept returning to the same page.",
+ "castObjectives":{"Lin":"Return her brother's book without having to pretend she finished it.","Jordan":"Keep the reading club's silly rule without making a confession the price of getting in."},
+ "scenes":[
+  {"id":"debts","set":"library-entrance","location":"entrance","cast":["Lin","Jordan"],"turn":"Does the sentence have to be mine?"},
+  {"id":"ledger","set":"reading-room","location":"library","cast":["Lin","Jordan"],"turn":"I used to move the bookmark for him."}
+ ]
+}

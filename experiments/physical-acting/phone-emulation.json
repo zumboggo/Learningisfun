@@ -1,0 +1,197 @@
+{
+  "environment": "Desktop Chromium at 390 × 844 CSS pixels; local HTTP server",
+  "browser": "148.0.7778.96",
+  "cold": {
+    "schema": 1,
+    "device": "Desktop / emulated viewport",
+    "mode": "Online",
+    "navigation": "navigate",
+    "transferBytes": 946369,
+    "decodedBytes": 946069,
+    "viewport": [
+      390,
+      844
+    ],
+    "reducedMotion": false,
+    "priorOpening": false,
+    "onlineAtOpen": true,
+    "localFile": false,
+    "cachedNavigation": false,
+    "restoredOpening": null,
+    "fileBytes": 946069,
+    "readyMs": 104,
+    "soakSeconds": 8,
+    "touchToNextPaintMs": [
+      28
+    ],
+    "results": [
+      {
+        "scene": "walk",
+        "durationMs": 4016,
+        "frames": 241,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "p99Ms": 17.2,
+        "worstMs": 17.5,
+        "over50ms": 0,
+        "heapStart": 10000000,
+        "heapEnd": 10000000,
+        "firstHalfP95": 16.8,
+        "lastHalfP95": 16.8
+      },
+      {
+        "scene": "chair",
+        "durationMs": 24616,
+        "frames": 1476,
+        "medianMs": 16.7,
+        "p95Ms": 17.2,
+        "p99Ms": 17.6,
+        "worstMs": 33.3,
+        "over50ms": 0,
+        "heapStart": 10000000,
+        "heapEnd": 10000000,
+        "firstHalfP95": 17.2,
+        "lastHalfP95": 17.2
+      },
+      {
+        "scene": "handoff",
+        "durationMs": 3016,
+        "frames": 181,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "p99Ms": 17.3,
+        "worstMs": 17.5,
+        "over50ms": 0,
+        "heapStart": 10000000,
+        "heapEnd": 10000000,
+        "firstHalfP95": 16.8,
+        "lastHalfP95": 16.8
+      },
+      {
+        "scene": "face",
+        "durationMs": 3001,
+        "frames": 180,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "p99Ms": 17.3,
+        "worstMs": 17.3,
+        "over50ms": 0,
+        "heapStart": 10000000,
+        "heapEnd": 10000000,
+        "firstHalfP95": 16.7,
+        "lastHalfP95": 16.7
+      },
+      {
+        "scene": "three",
+        "durationMs": 4016,
+        "frames": 241,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "p99Ms": 17.3,
+        "worstMs": 17.7,
+        "over50ms": 0,
+        "heapStart": 10000000,
+        "heapEnd": 10000000,
+        "firstHalfP95": 16.7,
+        "lastHalfP95": 16.8
+      },
+      {
+        "scene": "rapid",
+        "durationMs": 3016,
+        "frames": 181,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "p99Ms": 17.2,
+        "worstMs": 17.4,
+        "over50ms": 0,
+        "heapStart": 10000000,
+        "heapEnd": 10000000,
+        "firstHalfP95": 16.8,
+        "lastHalfP95": 16.8,
+        "restored": true
+      },
+      {
+        "scene": "pause",
+        "durationMs": 4016,
+        "frames": 241,
+        "medianMs": 16.7,
+        "p95Ms": 17,
+        "p99Ms": 17.6,
+        "worstMs": 17.7,
+        "over50ms": 0,
+        "heapStart": 10000000,
+        "heapEnd": 10000000,
+        "firstHalfP95": 17,
+        "lastHalfP95": 17,
+        "pauseObserved": true,
+        "resumeObserved": true
+      },
+      {
+        "scene": "hold",
+        "durationMs": 8016,
+        "frames": 481,
+        "medianMs": 16.7,
+        "p95Ms": 17.4,
+        "p99Ms": 17.6,
+        "worstMs": 17.7,
+        "over50ms": 0,
+        "heapStart": 10000000,
+        "heapEnd": 10000000,
+        "firstHalfP95": 17.2,
+        "lastHalfP95": 17.5
+      }
+    ]
+  },
+  "warm": {
+    "schema": 1,
+    "device": "Unspecified",
+    "mode": "Online",
+    "navigation": "reload",
+    "transferBytes": 946369,
+    "decodedBytes": 946069,
+    "viewport": [
+      390,
+      844
+    ],
+    "reducedMotion": false,
+    "priorOpening": true,
+    "onlineAtOpen": true,
+    "localFile": false,
+    "cachedNavigation": true,
+    "restoredOpening": {
+      "scene": "rapid",
+      "readerSteps": 10
+    },
+    "fileBytes": 946069,
+    "readyMs": 85,
+    "soakSeconds": 8,
+    "touchToNextPaintMs": [],
+    "results": []
+  },
+  "offline": {
+    "schema": 1,
+    "device": "Unspecified",
+    "mode": "Offline",
+    "navigation": "reload",
+    "transferBytes": 0,
+    "decodedBytes": 946069,
+    "viewport": [
+      390,
+      844
+    ],
+    "reducedMotion": false,
+    "priorOpening": true,
+    "onlineAtOpen": false,
+    "localFile": false,
+    "cachedNavigation": true,
+    "restoredOpening": {
+      "scene": "rapid",
+      "readerSteps": 10
+    },
+    "fileBytes": 946069,
+    "readyMs": 62,
+    "soakSeconds": 8,
+    "touchToNextPaintMs": [],
+    "results": []
+  }
+}

@@ -353,7 +353,15 @@ export function directPerformance(pack:StoryPackage,frame:Frame,lead:string,part
   for(const alternative of review.frames.filter(f=>f.line===frame.line)){
     if(alternative.current.type!=='say')throw Error('Choose a dialogue or narration line.')
     const [kind,id,action,parameter,hand]=key.split(':')
-    if(kind==='object'){
+    if(kind==='chair'){
+      const set=pack.assets.backgrounds[alternative.state.stage.background||'']?.stage;
+      const stations=Object.entries(set?.objects||{}).filter(([,def])=>(def as {furniture?:unknown}).furniture);
+      const object=stations.find(([name])=>name===id)?.[0]||(stations.length===1?stations[0][0]:'');
+      if(!object||!alternative.state.stage.actors[lead])throw Error('Stage a compatible actor and chair station on every path.');
+      if(alternative.state.cues?.some(c=>c.type==='chair'))throw Error('This beat already has a chair performance.');
+      const profile=key.split(':')[5]||'auto';
+      groups.add('chair '+lead+' '+object+' '+action+' '+parameter+' from '+hand+(profile==='auto'?'':' as '+profile));
+    }else if(kind==='object'){
       const item=alternative.state.stage.objects?.[id]
       const set=pack.assets.backgrounds[alternative.state.stage.background||'']?.stage,def=set?.objects?.[id]
       if(!item||!def||!alternative.state.stage.actors[lead])throw Error('Choose an onstage actor and object on every path.')

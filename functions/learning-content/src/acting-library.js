@@ -279,6 +279,18 @@ const conversationalClips = {
   hands:{left:'cup',right:'cup'},pose:{...left(114,242,-74),...right(128,245,95),head:11,torso:4},
   accents:[[.16,{...left(92,277,-52),...right(148,281,56),head:-3,torso:0}],[.34,{head:0,torso:0}],[.53,{}],[.70,{head:-2,torso:1}]]
  },
+ 'find-footing': {
+  fallback:'shrug',description:'Move weight onto one planted foot, catch the second shift and settle.',
+  pose:{bodyDrop:7,pelvisX:12,torso:-4,head:2,...left(71,307,-8),...right(166,310,6)},
+  accents:[[.14,{bodyDrop:3,pelvisX:-3,torso:1}],[.36,{}],[.49,{pelvisX:10,head:0}],
+   [.67,{bodyDrop:5,pelvisX:-9,torso:3,head:-2}],[.81,{bodyDrop:3,pelvisX:-5,torso:1}]]
+ },
+ 'catch-breath': {
+  fallback:'sigh',description:'Brace after exertion, take one breath, and rise as the hands loosen.',
+  pose:{bodyDrop:27,pelvisX:3,torso:14,head:9,...left(76,319),...right(160,320)},
+  accents:[[.16,{bodyDrop:12,torso:8,head:4}],[.34,{}],[.50,{bodyDrop:23,head:3,torso:11}],
+   [.62,{bodyDrop:27,head:8,torso:14}],[.78,{bodyDrop:12,torso:5,head:1}]]
+ },
  'shoulder-release': {
   fallback:'sigh',description:'Brace, roll one shoulder loose, then soften through the other arm.',
   pose:{...left(58,303,-15),...right(173,310,12),head:6,torso:3},

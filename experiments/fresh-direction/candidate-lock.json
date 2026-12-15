@@ -1,0 +1,15 @@
+{
+  "lockedAt": "2026-12-15T02:26:23.507Z",
+  "baseline": "33674eec21ed8142e0dd8e5c938545bb82ce0d52",
+  "hashes": {
+    "functions/learning-content/src/scene-plan.js": "aca5aca656e6ed6581ba2555ce2e73bcd544a9989a968f932b3925e9cc593d32",
+    "functions/learning-content/src/scene-plan.d.ts": "2cd6ff83f0c248f45870ef77acb4b0c08d93dff6c4ebfaf0038905173b9e41b4",
+    "functions/learning-content/src/scene-plan-checks.mjs": "6a7f40c848c047fd3c792af279c4c71e977b5e6ac1716cc73f451afc4412dc25",
+    "experiments/fresh-direction/blind-review.md": "ad5c77f50c0adbac4798ee27e6cbe6708e5e41ae800792d172e312a06b68477c"
+  },
+  "decisions": [
+    "An opt-in prose pass interprets limited Mandarin and English evidence, rejects selected idioms and negated physical narration, keeps object ownership distinct from the person realizing its meaning, and separates overlapping initial silhouettes.",
+    "Consider a two-shot on a directly adjacent supportive reply to a reveal when the prior frame isolated a face and both actors have visibly separated marks. Keep other existing compositions.",
+    "No dialogue, outcomes, actor identity or language support is removed. Frozen trial editions remain unchanged."
+  ]
+}

@@ -15,7 +15,7 @@ if (positionals.length > 1 || values.package && !positionals[0]) {
   throw Error('Use export-perfect-excuse.mjs [OUTPUT.html] or --package OUTPUT.json');
 }
 const edition = values.edition;
-if (!['perfect-excuse','the-emergency','after-you','empty-chair'].includes(edition)) throw Error('Unknown demo edition');
+if (!['perfect-excuse','the-emergency','after-you','empty-chair','the-interview'].includes(edition)) throw Error('Unknown demo edition');
 const output = resolve(positionals[0] ?? resolve(root, 'dist',offlineEditionPath(edition)));
 const pack = await loadExcusePackage({
   readText: path => readFile(publicFile(path), 'utf8'),

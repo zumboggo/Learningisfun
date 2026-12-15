@@ -1,0 +1,15 @@
+{
+  "title": "The Friday Fee",
+  "description": "An overdue book can be returned for the price of one true sentence. Nobody said who had to say it.",
+  "notice": "An original reading-room story starring Jordan and Lin.",
+  "script": "story 2\nlabel production_debts\nlabel overdue\nscene entrance\nshow Lin neutral at left_jamb\nshow Jordan neutral at right_jamb\ncamera two Lin Jordan cut\nJordan: Four hundred and two days. That's a club record.\nLin: What's the fine?\nJordan: One true sentence. Mrs. Gu paid hers with “I skipped the map pages.”\nlook Lin down\n# acting Lin feign-innocence\nLin: Does the sentence have to be mine?\nchoice fee\noption borrow \"Try to borrow a truth.\" -> borrowed\noption pay \"Pay with a number.\" -> number\nlabel borrowed\nLin: Could I use Mrs. Gu's? Those maps really are terrible.\nJordan: Then we'd have to put both your names on her expedition.\ngoto doorway\nlabel number\nLin: Four hundred and two is more than four hundred and one.\nJordan: Ouch. Mathematically you've got us.\ngoto doorway\nlabel doorway\n# acting Jordan nervous-smile subtle\n# acting Lin lean-in subtle\nJordan: Come inside. The book can wait for a better sentence.\ngoto production_ledger\nlabel production_ledger\nlabel record\nscene library\nshow Lin neutral at reading_table\nshow Jordan neutral at room_center\ncamera wide cut\nobject book pickup Lin\nI: I lift the book. A blue ribbon sticks out at page eleven.\nJordan: Only eleven pages?\ncamera medium Lin over 0.55\nlook Lin at book\n# acting Lin fading-smile subtle\n# acting Jordan lean-in subtle\nLin: I used to move the bookmark for him.\nJordan: Your brother?\nLin: He liked walking past and seeing how far we'd got. We were always on eleven.\ncamera two Lin Jordan over 0.75\nlook Lin Jordan\nlook Jordan Lin\n# acting Jordan nervous-smile subtle\nJordan: Can I pay this one?\nLin: What's your sentence?\nJordan: Nobody here has ever asked me to read page twelve.\nlook Lin Jordan\n# acting Lin recover-composure subtle\n# acting Jordan lean-in subtle\nLin: I just did.\nend\n",
+  "premise": "A school library charges a late fee of one true sentence. A student holding the oldest overdue book is the only person in the room with nothing to say.",
+  "sets": {
+    "entrance": "library-entrance",
+    "library": "reading-room"
+  },
+  "cast": [
+    "Lin",
+    "Jordan"
+  ]
+}

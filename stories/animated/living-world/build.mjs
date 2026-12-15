@@ -19,7 +19,7 @@ const definition={
   notice:'An original story in three editions. Each edition uses the same dialogue and decisions.',
   set:'reading-room',location:'library',cast:['Kevin','Mei']},
 };
-async function actor(id){
+export async function vectorActor(id){
  const {name,version,rig}=await json(resolve(publicRoot,'stories/animated/rigs/'+id.toLowerCase()+'-cartoon.json'));
  // StoryStage's classroomIdentity() draws these three approved vector designs.
  // Leave out older photographic and hybrid fallbacks that this player never reads.
@@ -39,7 +39,7 @@ export async function packFor(id){
   const {note,...priorObjects}=room.stage.objects;
   backgrounds.yesterday={...room,stage:{...room.stage,objects:priorObjects,atmosphere:{...room.stage.atmosphere,lighting:'bright-afternoon'}}};
  }
- const characters=Object.fromEntries(await Promise.all(d.cast.map(async id=>[id,await actor(id)])));
+ const characters=Object.fromEntries(await Promise.all(d.cast.map(async id=>[id,await vectorActor(id)])));
  return {format:2,title:d.title,description:d.description,notice:d.notice,profile:'standalone',assessmentMode:'none',quiz:[],
   script:await story(id),assets:{backgrounds,characters}};
 }

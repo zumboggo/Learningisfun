@@ -1,0 +1,5 @@
+# Native phone rehearsal
+
+The checked-in report comes from a fresh local desktop Chromium context at a phone-sized viewport. It records one eight-scene run, then a warm reload and an offline reload of the saved reader step. The device list is a label for a human-operated test. The frame counter samples real browser paints across the native scene. A pointer event changes the response button's appearance immediately; the sample ends on the following paint opportunity. The interval distribution includes other work on the browser thread.
+
+Build the diagnostic with `node scripts/export-phone-rehearsal.mjs /tmp/phone-check`, serve that directory over local HTTP, and run `node experiments/physical-acting/phone.mjs http://127.0.0.1:8000/ report.json`. Set `PLAYWRIGHT_MODULE` to an existing local Playwright installation. The production diagnostic itself runs in a browser without Playwright. Select the five-minute reading hold on hardware to investigate sustained performance. [Run the diagnostic](https://zumboggo.github.io/Learningisfun/stories/shared/phase-five/phone-check/)

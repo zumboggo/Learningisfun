@@ -1,0 +1,231 @@
+{
+  "destination": "standalone",
+  "matches": 170,
+  "results": [
+    {
+      "kind": "location",
+      "id": "reading-room",
+      "name": "The reading room",
+      "version": 1,
+      "source": "stories/animated/sets/reading-room/set.json",
+      "provenance": "Destination location pack",
+      "assetBytes": 205307,
+      "requirements": [
+        "bookshelf",
+        "window",
+        "reading_table",
+        "room_center",
+        "foreground_left",
+        "reader",
+        "table_end",
+        "writer",
+        "aisle",
+        "ceiling"
+      ],
+      "fallback": "Keep the previous readable pose",
+      "destinations": [
+        "standalone"
+      ],
+      "example": "scene reading-room",
+      "terms": [
+        "book",
+        "pencil",
+        "notebook"
+      ]
+    },
+    {
+      "kind": "location",
+      "id": "quiet-classroom",
+      "name": "The quiet classroom",
+      "version": 1,
+      "source": "stories/animated/sets/quiet-classroom/set.json",
+      "provenance": "Destination location pack",
+      "assetBytes": 238364,
+      "requirements": [
+        "doorway",
+        "student_desk_left",
+        "teacher_desk",
+        "window",
+        "bookshelf",
+        "room_center",
+        "foreground_left",
+        "desk_side",
+        "note_reader",
+        "friend_desk",
+        "beside_friend",
+        "front_aisle",
+        "rear_aisle"
+      ],
+      "fallback": "Keep the previous readable pose",
+      "destinations": [
+        "standalone"
+      ],
+      "example": "scene quiet-classroom",
+      "terms": [
+        "note",
+        "notebook",
+        "chair",
+        "door",
+        "morning-classroom"
+      ]
+    },
+    {
+      "kind": "expression",
+      "id": "look-to-ceiling",
+      "name": "Search the ceiling",
+      "version": 1,
+      "source": "facial-performance.js",
+      "provenance": "Shared episode runtime library",
+      "assetBytes": 0,
+      "requirements": [
+        "staged cartoon-v1 actor"
+      ],
+      "fallback": "Keep the previous readable pose",
+      "destinations": [
+        "standalone"
+      ],
+      "terms": [
+        "Thinking",
+        "The eyes find a high point. The chin follows; the thought never arrives."
+      ],
+      "example": "# acting ACTOR look-to-ceiling subtle"
+    },
+    {
+      "kind": "gesture",
+      "id": "lose-train-of-thought",
+      "name": "lose train of thought",
+      "version": 1,
+      "source": "acting-library.js",
+      "provenance": "Shared episode runtime library",
+      "assetBytes": 0,
+      "requirements": [
+        "staged cartoon-v1 actor"
+      ],
+      "fallback": "Keep the previous readable pose",
+      "destinations": [
+        "standalone"
+      ],
+      "terms": [
+        "Start a confident gesture, search sideways for the missing word, then deflate."
+      ],
+      "example": "# gesture lose-train-of-thought\nreact ACTOR shrug"
+    },
+    {
+      "kind": "furniture",
+      "id": "interview-room/visitor_chair",
+      "name": "visitor_chair",
+      "version": 1,
+      "source": "stories/animated/sets/interview-room/set.json",
+      "provenance": "Object registered in the Library interview alcove location pack",
+      "assetBytes": 0,
+      "requirements": [
+        "interview-room",
+        "chair"
+      ],
+      "fallback": "Keep the previous readable pose",
+      "destinations": [
+        "standalone"
+      ],
+      "constraints": {
+        "kind": "chair",
+        "home": "chair",
+        "depth": 58,
+        "surface": null,
+        "chairStation": {
+          "seatHeight": 129,
+          "seatDepth": 105,
+          "backHeight": 145,
+          "pullDistance": 54,
+          "deskHeight": 245,
+          "entryLeft": "entry_left",
+          "entryRight": "entry_right"
+        }
+      },
+      "terms": [
+        "chair",
+        "sit",
+        "stand",
+        "weight",
+        "knees",
+        "seating",
+        "chair cycle",
+        "lean"
+      ],
+      "example": "chair ACTOR visitor_chair cycle relaxed from left"
+    },
+    {
+      "kind": "object",
+      "id": "classroom-morning/notebook",
+      "name": "notebook",
+      "version": 1,
+      "source": "stories/animated/sets/classroom-morning/set.json",
+      "provenance": "Object registered in the Morning classroom location pack",
+      "assetBytes": 0,
+      "requirements": [
+        "classroom-morning",
+        "student_desk_left"
+      ],
+      "fallback": "Keep the previous readable pose",
+      "destinations": [
+        "standalone"
+      ],
+      "constraints": {
+        "kind": "notebook",
+        "home": "student_desk_left",
+        "depth": 62,
+        "surface": null
+      },
+      "terms": [
+        "notebook"
+      ],
+      "example": "look ACTOR at notebook"
+    },
+    {
+      "kind": "location",
+      "id": "interview-room",
+      "name": "Library interview alcove",
+      "version": 1,
+      "source": "stories/animated/sets/interview-room/set.json",
+      "provenance": "Destination location pack",
+      "assetBytes": 130392,
+      "requirements": [
+        "entry_left",
+        "entry_right",
+        "chair",
+        "interviewer",
+        "observer",
+        "threshold"
+      ],
+      "fallback": "Keep the previous readable pose",
+      "destinations": [
+        "standalone"
+      ],
+      "example": "scene interview-room",
+      "terms": [
+        "visitor_chair",
+        "quiet-library"
+      ]
+    },
+    {
+      "kind": "expression",
+      "id": "fading-smile",
+      "name": "Let a smile disappear",
+      "version": 1,
+      "source": "facial-performance.js",
+      "provenance": "Shared episode runtime library",
+      "assetBytes": 0,
+      "requirements": [
+        "staged cartoon-v1 actor"
+      ],
+      "fallback": "Keep the previous readable pose",
+      "destinations": [
+        "standalone"
+      ],
+      "terms": [
+        "Changing course",
+        "Hold the old smile through the bad news, then release it slowly."
+      ],
+      "example": "# acting ACTOR fading-smile subtle"
+    }
+  ]
+}

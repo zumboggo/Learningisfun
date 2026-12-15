@@ -26,9 +26,9 @@ export async function findProductionAssets({root,load,query,kind,destination='st
   for(const [id,object] of Object.entries(data.objects||{})){
    const fixture=['door','chair','drawer','shelf'].includes(object.kind);
    add(fixture?'furniture':'object',f.name+'/'+id,id,{source,provenance:'Object registered in the '+set.name+' location pack',requirements:[f.name,object.mark],
-    constraints:{kind:object.kind,home:object.mark,depth:object.depth,surface:object.surface||null},
-    terms:[object.kind,...(object.surface?['surface','pickup','return','examine','reach']:[])],
-    example:object.kind==='door'?'object '+id+' open':object.surface?'object '+id+' pickup ACTOR':'look ACTOR at '+id});
+    constraints:{kind:object.kind,home:object.mark,depth:object.depth,surface:object.surface||null,...(object.furniture?{chairStation:object.furniture}:{})},
+    terms:[object.kind,...(object.furniture?['sit','stand','weight','knees','seating','chair cycle','lean']:[]),...(object.surface?['surface','pickup','return','examine','reach']:[])],
+    example:object.furniture?'chair ACTOR '+id+' cycle relaxed from left':object.kind==='door'?'object '+id+' open':object.surface?'object '+id+' pickup ACTOR':'look ACTOR at '+id});
   }
  }
  const rigDir=join(art,'rigs');

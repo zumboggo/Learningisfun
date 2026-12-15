@@ -1,3 +1,4 @@
+import {EmptyChair} from './ChairStation';
 import {LIGHTING_PRESETS,planTravel,walkRoute,windowExposure,type StageAtmosphere} from '../../../functions/learning-content/src/stage-world.js';
 import {useHingeContact} from './physical-contact';
 import {Fragment,useLayoutEffect,useRef,useState,type CSSProperties,type RefObject} from 'react';
@@ -46,6 +47,12 @@ export function Scenery({set,state,frame,duration,still}:{set:StageSet;state:Sto
   })}
   {Object.entries(state.stage.objects??{}).map(([id,item])=>{
    const obj=set.objects?.[id],p=objectLocation(set,id,state);
+   if(obj?.furniture){
+    const occupied=Object.entries(state.stage.actors).some(([actor,a])=>a.chair?.object===id&&
+     (a.chair.phase!=='away'||state.cues?.some(c=>c.type==='chair'&&c.actor===actor&&c.object===id)));
+    if(occupied)return null;
+    return <div key={id} style={{position:'absolute',...placementStyle(set.marks[obj.mark]),zIndex:obj.depth,pointerEvents:'none'}}><EmptyChair station={obj.furniture} id={id} side={item.chairSide||obj.furniture.side||'left'}/></div>;
+   }
    if(!obj||!p||item.holder||obj.surface||obj.kind==='door')return null;
    return <svg key={id} data-stage-object={id} data-state={item.state} role="img" aria-label={obj.kind==='pencil'?'pencil':item.state+' '+obj.kind} viewBox="0 0 100 48"
     style={{position:'absolute',pointerEvents:'none',width:p.scale*16+'cqh',height:p.scale*7.68+'cqh',left:p.x+'%',top:p.y+'%',zIndex:p.depth,transform:'translate(-50%,-100%)'}}>

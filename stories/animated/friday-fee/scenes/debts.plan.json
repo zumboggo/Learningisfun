@@ -1,0 +1,1 @@
+{"roles":{"lead":"Lin","partner":"Jordan"},"purpose":"Deflect a rule that makes Lin feel exposed.","events":[{"at":"Does the sentence have to be mine?","actor":"Lin","intent":"avoid-attention","turn":true},{"at":"Come inside. The book can wait for a better sentence.","actor":"Jordan","intent":"quiet-help"}]}

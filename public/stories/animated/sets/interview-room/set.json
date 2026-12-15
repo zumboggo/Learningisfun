@@ -1,0 +1,20 @@
+{
+  "name": "Library interview alcove",
+  "src": "stories/animated/sets/library-entrance/room.webp",
+  "stage": {
+    "marks": {
+      "entry_left": {"x":25,"y":93,"scale":0.79,"depth":60},
+      "entry_right": {"x":77,"y":93,"scale":0.79,"depth":60},
+      "chair": {"x":51,"y":93,"scale":0.79,"depth":60},
+      "interviewer": {"x":71,"y":85,"scale":0.68,"depth":49},
+      "observer": {"x":17,"y":83,"scale":0.65,"depth":43},
+      "threshold": {"x":50,"y":69,"scale":0.48,"depth":22}
+    },
+    "layers": [],
+    "objects": {
+      "visitor_chair": {"kind":"chair","mark":"chair","x":51,"y":93,"depth":58,
+        "furniture":{"seatHeight":129,"seatDepth":105,"backHeight":145,"pullDistance":54,"deskHeight":222,"entryLeft":"entry_left","entryRight":"entry_right"}}
+    },
+    "atmosphere":{"lighting":"quiet-library","ambient":[]}
+  }
+}

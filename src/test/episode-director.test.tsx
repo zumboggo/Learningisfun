@@ -2,7 +2,7 @@ import {it,expect,afterEach} from 'vitest'
 import {cleanup,fireEvent,render,screen} from '@testing-library/react'
 import {readFileSync} from 'node:fs'
 import {compileStory} from '../../functions/learning-content/src/story-engine.js'
-import {reviewEpisode,directingBrief,sequences,catalogue} from '../components/animated/episode-director'
+import {reviewEpisode,directingBrief,sequences,catalogue,directPerformance} from '../components/animated/episode-director'
 import DirectorBoard from '../components/animated/DirectorBoard'
 
 const seven=JSON.parse(readFileSync('public/stories/animated/seven-days-to-make-someone-laugh/episode.json','utf8'))
@@ -112,4 +112,14 @@ it('renders actual cast, filters the sheet and jumps to the script without savin
   expect(line).toBe(176)
   fireEvent.click(screen.getByText('Phone framing'))
   expect(screen.getByText('Wide framing')).toBeTruthy()
+})
+
+it('inserts a rehearsed chair into a compatible speaking beat and preserves the original line',()=>{
+  const interview=JSON.parse(readFileSync('public/stories/shared/phase-five/the-interview.json','utf8'))
+  const pack={...interview,script:['story 2','scene interview','show Kevin neutral at entry_left','I: Wait here.','end'].join('\n')}
+  const frame=reviewEpisode(pack).frames[0]
+  const result=directPerformance(pack,frame,'Kevin','','chair:visitor_chair:sit:nervous:left:auto')
+  expect(result.script).toContain('chair Kevin visitor_chair sit nervous from left\nI: Wait here.')
+  expect(reviewEpisode({...pack,script:result.script}).errors).toEqual([])
+  expect(()=>directPerformance(pack,frame,'Kevin','','chair:visitor_chair:stand:nervous:left:auto')).toThrow()
 })

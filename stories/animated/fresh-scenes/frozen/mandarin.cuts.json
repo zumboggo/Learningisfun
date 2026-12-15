@@ -1,0 +1,154 @@
+{
+  "solo": {
+    "script": "story 2\nlabel arrival\nscene library\nshow Lin neutral at room_center\nshow Mei neutral at reading_table\ncamera wide cut\nI: 我走过去，看见桌子上有一本书。\nLin: 这里有人吗？\nMei: 有。我给她留的。\nI: 我的手停在半空。\nchoice response\noption leave \"那我去那边坐。\" -> leave\noption ask \"她什么时候来？\" -> ask\nlabel leave\n# acting Mei try-to-interrupt subtle\n# acting Lin deadpan subtle\nMei: 等一下，你去哪？\ngoto truth\nlabel ask\nMei: 她已经到了。\ngoto truth\nlabel truth\nLin: 谁啊？我怎么没看见？\nMei: 是你啊。你昨天说，一个人看书没意思。\ncamera medium Lin over 0.5\n# acting Lin sudden-realization\nI: 她把书拿了起来。原来，那本书是替我占座的。\nLin: 那书呢？它也要坐吗？\nMei: 它今天坐得比你久。让它站一会儿吧！\nlook Lin Mei\n# acting Lin reluctant-agreement subtle\n# acting Mei recover-composure subtle\nI: 我坐下来。她把书打开，我们一起看。\nend\n",
+    "report": {
+      "version": 1,
+      "purpose": "scene",
+      "sourceBeats": 12,
+      "events": 0,
+      "generatedDirections": 7,
+      "correctedBeats": 0,
+      "turningPoint": {
+        "line": 23,
+        "text": "她把书拿了起来。原来，那本书是替我占座的。",
+        "intent": "discover",
+        "basis": "dialogue"
+      },
+      "decisions": [
+        {
+          "line": 15,
+          "text": "等一下，你去哪？",
+          "actor": "Mei",
+          "partner": "Lin",
+          "intent": "interruption",
+          "basis": "dialogue",
+          "reason": "The listener starts to answer, then holds back.",
+          "cues": [
+            "# acting Mei try-to-interrupt subtle",
+            "# acting Lin deadpan subtle"
+          ]
+        },
+        {
+          "line": 23,
+          "text": "她把书拿了起来。原来，那本书是替我占座的。",
+          "actor": "Lin",
+          "partner": "Mei",
+          "intent": "discover",
+          "basis": "dialogue",
+          "reason": "Follow the change of attention to the object.",
+          "cues": [
+            "camera medium Lin over 0.5",
+            "# acting Lin sudden-realization"
+          ]
+        },
+        {
+          "line": 26,
+          "text": "我坐下来。她把书打开，我们一起看。",
+          "actor": "Lin",
+          "partner": "Mei",
+          "intent": "acceptance",
+          "basis": "dialogue",
+          "reason": "Resolve the exchange in a held pose.",
+          "cues": [
+            "look Lin Mei",
+            "# acting Lin reluctant-agreement subtle",
+            "# acting Mei recover-composure subtle"
+          ]
+        }
+      ],
+      "corrections": [],
+      "warnings": []
+    }
+  },
+  "intents": {
+    "script": "story 2\nlabel arrival\nscene library\nshow Lin neutral at room_center\nshow Mei neutral at reading_table\ncamera wide cut\nI: 我走过去，看见桌子上有一本书。\nLin: 这里有人吗？\nMei: 有。我给她留的。\n# acting Lin deadpan subtle\n# acting Mei lean-in subtle\nI: 我的手停在半空。\nchoice response\noption leave \"那我去那边坐。\" -> leave\noption ask \"她什么时候来？\" -> ask\nlabel leave\n# acting Mei try-to-interrupt subtle\n# acting Lin deadpan subtle\nMei: 等一下，你去哪？\ngoto truth\nlabel ask\nMei: 她已经到了。\ngoto truth\nlabel truth\nLin: 谁啊？我怎么没看见？\ncamera medium Lin over 0.5\n# acting Lin sudden-realization\n# acting Mei deadpan subtle\nMei: 是你啊。你昨天说，一个人看书没意思。\ncamera two Mei Lin cut\nobject book pickup Mei\nlook Mei at book\n# acting Mei sudden-realization subtle\nI: 她把书拿了起来。原来，那本书是替我占座的。\nLin: 那书呢？它也要坐吗？\nMei: 它今天坐得比你久。让它站一会儿吧！\nobject book open\nlook Mei Lin\n# acting Mei reluctant-agreement subtle\n# acting Lin recover-composure subtle\nI: 我坐下来。她把书打开，我们一起看。\nend\n",
+    "report": {
+      "version": 1,
+      "purpose": "misunderstanding",
+      "sourceBeats": 12,
+      "events": 4,
+      "generatedDirections": 15,
+      "correctedBeats": 0,
+      "turningPoint": {
+        "line": 22,
+        "text": "是你啊。你昨天说，一个人看书没意思。",
+        "intent": "notice",
+        "basis": "author event"
+      },
+      "decisions": [
+        {
+          "line": 10,
+          "text": "我的手停在半空。",
+          "actor": "Lin",
+          "partner": "Mei",
+          "intent": "wait",
+          "basis": "author event",
+          "reason": "Hold the existing shot through the silence.",
+          "cues": [
+            "# acting Lin deadpan subtle",
+            "# acting Mei lean-in subtle"
+          ]
+        },
+        {
+          "line": 15,
+          "text": "等一下，你去哪？",
+          "actor": "Mei",
+          "partner": "Lin",
+          "intent": "interruption",
+          "basis": "dialogue",
+          "reason": "The listener starts to answer, then holds back.",
+          "cues": [
+            "# acting Mei try-to-interrupt subtle",
+            "# acting Lin deadpan subtle"
+          ]
+        },
+        {
+          "line": 22,
+          "text": "是你啊。你昨天说，一个人看书没意思。",
+          "actor": "Lin",
+          "partner": "Mei",
+          "intent": "notice",
+          "basis": "author event",
+          "reason": "Stay with the person who first registers the evidence.",
+          "cues": [
+            "camera medium Lin over 0.5",
+            "# acting Lin sudden-realization",
+            "# acting Mei deadpan subtle"
+          ]
+        },
+        {
+          "line": 23,
+          "text": "她把书拿了起来。原来，那本书是替我占座的。",
+          "actor": "Mei",
+          "partner": "Lin",
+          "intent": "discover",
+          "basis": "author event",
+          "reason": "Follow the change of attention to the object.",
+          "cues": [
+            "camera two Mei Lin cut",
+            "object book pickup Mei",
+            "look Mei at book",
+            "# acting Mei sudden-realization subtle"
+          ]
+        },
+        {
+          "line": 26,
+          "text": "我坐下来。她把书打开，我们一起看。",
+          "actor": "Mei",
+          "partner": "Lin",
+          "intent": "acceptance",
+          "basis": "author event",
+          "reason": "Resolve the exchange in a held pose.",
+          "cues": [
+            "object book open",
+            "look Mei Lin",
+            "# acting Mei reluctant-agreement subtle",
+            "# acting Lin recover-composure subtle"
+          ]
+        }
+      ],
+      "corrections": [],
+      "warnings": []
+    }
+  }
+}

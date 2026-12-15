@@ -1,0 +1,34 @@
+{
+  "roles": {
+    "lead": "Lin",
+    "partner": "Jordan"
+  },
+  "purpose": "Turn a transaction into company.",
+  "events": [
+    {
+      "at": "I used to move the bookmark for him.",
+      "intent": "admission",
+      "actor": "Lin",
+      "turn": true
+    },
+    {
+      "at": "I just did.",
+      "intent": "shared-response",
+      "actor": "Lin"
+    }
+  ],
+  "refinements": {
+    "I used to move the bookmark for him.": [
+      "camera medium Lin over 0.55",
+      "look Lin at book",
+      "# acting Lin fading-smile subtle",
+      "# acting Jordan lean-in subtle"
+    ],
+    "Can I pay this one?": [
+      "camera two Lin Jordan over 0.75",
+      "look Lin Jordan",
+      "look Jordan Lin",
+      "# acting Jordan nervous-smile subtle"
+    ]
+  }
+}

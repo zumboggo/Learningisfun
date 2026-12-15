@@ -1,3 +1,4 @@
+import {chairEndPhase,chairRigProfile} from './chair-motion.js';
 import {LIGHTING_PRESETS,walkRoute} from './stage-world.js';
 import {initialStageObjects,STAGE_CAMERAS,OBJECT_RIGS,nearHand,stageErrors,stageX} from './cinematic-stage.js';
 import {SCENE_BEATS,expandSceneBeat} from './scene-beats.js';
@@ -37,6 +38,9 @@ export function compileStory(source,assets={}) {
   if(version===2&&(m=s.match(new RegExp(`^(walk|place|look) (${id}) (at|to) (${id})$`)))){
    if(!assets.characters?.[m[2]]||m[3]!== (m[1]==='walk'?'to':'at'))error(line,'Use walk Actor to mark, place Actor at mark, or look Actor at mark');
    add({type:m[1]==='look'?'lookAt':m[1],actor:m[2],mark:m[4]},line);continue;
+  }
+  if(version===2&&(m=s.match(new RegExp(`^chair (${id}) (${id}) (cycle|sit|hesitate|lean|stand)(?: (relaxed|confident|nervous|exhausted))?(?: from (left|right))?(?: as (neutral|kevin|mei|hepting))?$`)))){
+   add({type:'chair',actor:m[1],object:m[2],action:m[3],style:m[4],side:m[5],profile:m[6]},line);continue;
   }
   if(version===2&&(m=s.match(new RegExp(`^object (${id}) (pickup|catch) (${id})(?: (left|right))?$`)))){
    add({type:'object',object:m[1],action:m[2],actor:m[3],hand:m[4]},line);continue;
@@ -161,16 +165,37 @@ export function compileStory(source,assets={}) {
  }
  const edges=i=>{const n=nodes[i];return n.type==='end'?[]:n.type==='choice'?n.options.map(o=>labels[o.target]):['if','chance'].includes(n.type)?[labels[n.target],labels[n.otherwise]]:n.type==='goto'?[labels[n.target]]:[i+1];};
  if(!errors.length){const reached=new Set(),active=new Set();const visit=i=>{if(i>=nodes.length){error(lines.length,'A path falls off the script without end');return;}if(active.has(i)){error(nodes[i].line,'Loops are not supported; reconnect branches farther ahead');return;}if(reached.has(i))return;reached.add(i);active.add(i);edges(i).forEach(visit);active.delete(i);};if(nodes.length)visit(0);else error(1,'Add a story');nodes.forEach((n,i)=>{if(!reached.has(i))error(n.line,'Unreachable content');});}
- const staged=n=>['act','perform','prop','express','look','orient','activity','scroll','walk','place','lookAt','object'].includes(n.type)||n.type==='camera'&&['two','action','listener',...STAGE_CAMERAS].includes(n.shot);
+ const staged=n=>['act','perform','prop','express','look','orient','activity','scroll','walk','place','lookAt','object','chair'].includes(n.type)||n.type==='camera'&&['two','action','listener',...STAGE_CAMERAS].includes(n.shot);
  if(!errors.length&&nodes.some(n=>staged(n)||n.mark)){
   const incoming=nodes.map(()=>[]);nodes.forEach((_,i)=>edges(i).forEach(j=>incoming[j].push(i)));
   const cache=new Map();
   const after=i=>{if(cache.has(i))return cache.get(i);const parents=incoming[i].map(after);let visible=parents.length?new Map([...parents[0]].filter(([a,pos])=>parents.every(p=>p.get(a)===pos))):new Map();const n=nodes[i];
-   for(const p of parents)for(const [key,holder] of p)if((key.startsWith('@object:')||key.startsWith('@state:'))&&parents.some(other=>other.get(key)!==holder))visible.set(key,'@uncertain');
+   for(const p of parents)for(const [key,holder] of p)if((key.startsWith('@object:')||key.startsWith('@state:')||key.startsWith('@chair:'))&&parents.some(other=>other.get(key)!==holder))visible.set(key,'@uncertain');
    if(staged(n)){for(const a of [n.actor,n.targetActor,n.otherActor,n.type==='look'&&!['auto','front','away','down'].includes(n.value)?n.value:null].filter(Boolean))if(!visible.has(a))error(n.line,'Show '+a+' in a distinct position on every path before this action');}
    const set=sets[visible.get('@background')],obj=set?.objects?.[n.object];
    if(n.mark&&!Object.hasOwn(set?.marks??{},n.mark)&&!(n.type==='lookAt'&&Object.hasOwn(set?.objects??{},n.mark)))error(n.line,'Unknown mark on this path: '+n.mark);
    if(n.object&&!Object.hasOwn(set?.objects??{},n.object))error(n.line,'Unknown object on this path: '+n.object);
+   if(n.type==='chair'){
+    const scene=nodes[visible.get('@scene')];
+    if(scene&&obj?.furniture){
+     scene.chairLayouts??={};
+     const earlier=scene.chairLayouts[n.object],layout=n.side||earlier||obj.furniture.side||'left';
+     if(earlier&&earlier!==layout)error(n.line,'Start a new scene before reversing the chair and desk layout');
+     else scene.chairLayouts[n.object]=layout;
+    }
+    if(!obj?.furniture||obj.kind!=='chair')error(n.line,'Choose a chair with a seat station and desk targets');
+    if(assets.characters?.[n.actor]?.rig?.preset!=='cartoon-v1')error(n.line,'Chair acting requires a cartoon-v1 actor');
+    const key='@chair:'+n.object,held=visible.get(key),[who,phase,side]=(held||'').split('/');
+    if(held&&(who!==n.actor||held==='@uncertain'))error(n.line,'Free the chair on every path before using it');
+    if([...visible].some(([k,v])=>(k.startsWith('@object:')&&(v===n.actor||v==='@uncertain'))||(k.startsWith('@chair:')&&k!==key&&v?.startsWith(n.actor+'/'))))error(n.line,'Free both hands and leave the previous chair first');
+    if((['stand','lean'].includes(n.action))!==(phase==='seated'))error(n.line,'Sit before leaning or standing. Stand before starting another sit.');
+    if(held&&n.side&&n.side!==side)error(n.line,'Keep the same chair side until the actor leaves');
+    const end=chairEndPhase(n.action);
+    if(end==='away')visible.delete(key);else visible.set(key,[n.actor,end,n.side||side||obj?.furniture?.side||'left'].join('/'));
+   }
+   if(n.type==='move'||n.type==='show'||n.type==='walk'||n.type==='place'||n.type==='rest'){
+    for(const [k,v] of visible)if(k.startsWith('@chair:')&&v?.startsWith(n.actor+'/'))visible.delete(k);
+   }
    if(n.type==='object'&&obj){
     const key='@object:'+n.object,holder=visible.get(key);
     const rig=OBJECT_RIGS[obj.kind],offerKey='@offer:'+n.object;
@@ -216,19 +241,19 @@ export function compileStory(source,assets={}) {
    }
    if(n.type==='scroll'&&n.actor&&assets.backgrounds?.[visible.get('@background')]?.loop!=='mirror')error(n.line,'Scrolling requires the current background to declare loop: mirror');
    if(n.type==='ensemble')visible=new Map([...visible].filter(([a])=>a.startsWith('@')||n.actors.includes(a)));
-   if(n.type==='scene')visible=new Map([['@background',n.asset]]);
+   if(n.type==='scene')visible=new Map([['@background',n.asset],['@scene',i]]);
    if(['walk','place'].includes(n.type))visible.set(n.actor,n.mark);
    if(n.type==='show'||n.type==='move'&&visible.has(n.actor)&&['far-left','left','center','right','far-right'].includes(n.action)){const position=n.position||n.action;for(const [a,p]of visible)if(!a.startsWith('@')&&p===position)visible.delete(a);visible.set(n.actor,position);}
    if(n.type==='move'&&n.action==='exit')visible.delete(n.actor);
    cache.set(i,visible);return visible;};nodes.forEach((_,i)=>after(i));
  }
- return {errors,story:errors.length?undefined:{version,nodes,labels,variables,...(Object.keys(sets).length?{sets}: {})}};
+ return {errors,story:errors.length?undefined:{version,nodes,labels,variables,...(nodes.some(n=>n.type==='chair')?{chairProfiles:Object.fromEntries(Object.entries(assets.characters||{}).map(([id,c])=>[id,chairRigProfile(id,c)]))}:{}),...(Object.keys(sets).length?{sets}: {})}};
 }
 export function initialStoryState(story,seed=1){return {cursor:0,variables:Object.fromEntries(Object.entries(story.variables).map(([k,v])=>[k,v.initial])),stage:{background:null,actors:{},...(story.version===2?{camera:{shot:'auto'}}:{})},history:[],events:[],seed:seed>>>0,ended:false};}
 export function settleStory(story,state){const s=structuredClone(state);s.cues=[];let steps=0;while(!s.ended&&steps++<10000){const n=story.nodes[s.cursor];if(!n)throw Error('Invalid story position');if(['say','choice','act'].includes(n.type)){if(n.type==='act'){const a=s.stage.actors[n.actor],b=s.stage.actors[n.targetActor];if(!a||n.targetActor&&!b)throw Error('Action characters must be on stage');if(ACTIONS[n.action]?.prop){a.prop=ACTIONS[n.action].prop;if(a.activity?.kind==='eat'||a.activity?.kind==='train'&&a.prop!=='sword')delete a.activity;}if(b){const set=story.sets?.[s.stage.background];a.facing=stageX(a,set)<stageX(b,set)?1:-1;b.facing=-a.facing;}}if(story.version===2&&n.type==='say'&&s.stage.actors[n.actor]&&n.emotion)s.stage.actors[n.actor].expression=n.emotion;return s;}
  if(n.type==='end'){s.ended=true;return s;}
  if(['scene','show','move','effect','react','camera','perform','sound'].includes(n.type))s.cues.push(n);
- if(n.type==='scene'){s.stage={background:n.asset,actors:{},...(story.sets?.[n.asset]?{objects:initialStageObjects(story.sets[n.asset])}:{}),...(story.version===2?{camera:{shot:'auto'}}:{})};}
+ if(n.type==='scene'){s.stage={background:n.asset,actors:{},...(story.sets?.[n.asset]?{objects:initialStageObjects(story.sets[n.asset])}:{}),...(story.version===2?{camera:{shot:'auto'}}:{})};for(const [id,side] of Object.entries(n.chairLayouts||{}))s.stage.objects[id].chairSide=side;}
  if(n.type==='show'||n.type==='move'&&n.action==='exit'||n.type==='rest'||n.type==='prop'){for(const [id,a] of Object.entries(s.stage.actors))if(id===n.actor||a.activity?.targetActor===n.actor)delete a.activity;}
  if(n.type==='show'){for(const [id,a] of Object.entries(s.stage.actors))if(id!==n.actor&&a.position===n.position){delete s.stage.actors[id];s.cues.push({type:'move',actor:id,action:'exit'});}s.stage.actors[n.actor]={expression:n.expression,position:n.position,facing:1,...(n.mark?{mark:n.mark}:{})};}
  if(n.type==='ensemble')s.stage.actors=Object.fromEntries(Object.entries(s.stage.actors).filter(([id])=>n.actors.includes(id)));
@@ -255,6 +280,25 @@ export function settleStory(story,state){const s=structuredClone(state);s.cues=[
   a.mark=n.mark;a.position=n.mark;
  }
  if(n.type==='lookAt'){s.stage.actors[n.actor].gazeMark=n.mark;delete s.stage.actors[n.actor].gaze;}
+ if(n.type==='chair'){
+  const a=s.stage.actors[n.actor],set=story.sets[s.stage.background],station=set.objects[n.object];
+  const prior=a.chair?.object===n.object?a.chair:undefined,fromPhase=prior?.phase||'away';
+  const side=n.side||prior?.side||s.stage.objects[n.object].chairSide||station.furniture.side||'left',entry=side==='left'?station.furniture.entryLeft:station.furniture.entryRight;
+  const origin=fromPhase==='away'&&a.mark?a.mark:prior?.origin||entry;
+  const phase=chairEndPhase(n.action),style=n.style||prior?.style||'relaxed';
+  const profile=n.profile||prior?.profile||story.chairProfiles?.[n.actor]||'neutral';
+  a.chair={object:n.object,phase,side,style,profile,origin};
+  a.position=a.mark=phase==='away'?origin:station.mark;
+  a.facing=side==='left'?1:-1;
+  delete a.activity; delete a.rest;
+  s.stage.objects[n.object].chairSide=side;
+  s.cues=s.cues.filter(c=>c.type!=='chair'||c.actor!==n.actor&&c.object!==n.object);
+  s.cues.push({...n,...a.chair,fromPhase,fromStyle:prior?.style});
+ }
+ if(['show','move','place','walk','rest'].includes(n.type)&&s.stage.actors[n.actor]){
+  delete s.stage.actors[n.actor].chair;
+  s.cues=s.cues.filter(c=>c.type!=='chair'||c.actor!==n.actor);
+ }
  if(n.type==='object'){
   const item=s.stage.objects[n.object];
   const set=story.sets[s.stage.background],actors=s.stage.actors;

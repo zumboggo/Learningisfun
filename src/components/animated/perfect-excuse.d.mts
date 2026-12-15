@@ -1,5 +1,5 @@
 import type {StoryPackage} from '../../../functions/learning-content/src/story-engine.js';
-export type Edition = 'perfect-excuse' | 'the-emergency' | 'after-you' | 'empty-chair';
+export type Edition = 'perfect-excuse' | 'the-emergency' | 'after-you' | 'empty-chair' | 'the-interview';
 export type AssetIO = {
   readText(path: string): Promise<string>;
   readJson(path: string): Promise<unknown>;

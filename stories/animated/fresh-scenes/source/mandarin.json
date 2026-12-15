@@ -1,0 +1,9 @@
+{
+ "title":"给谁留的？","description":"一本书占着座位。林想知道，另一个人什么时候来。","set":"reading-room","location":"library","cast":["Lin","Mei"],"purpose":"misunderstanding","turn":"是你啊。你昨天说，一个人看书没意思。","positions":{"Lin":"room_center","Mei":"reading_table"},
+ "events":[
+   {"at":"我的手停在半空。","intent":"wait","actor":"Lin"},
+   {"at":"是你啊。你昨天说，一个人看书没意思。","intent":"notice","actor":"Lin","partner":"Mei","turn":true},
+   {"at":"她把书拿了起来。原来，那本书是替我占座的。","intent":"discover","action":"pickup","actor":"Mei","object":"book"},
+   {"at":"我坐下来。她把书打开，我们一起看。","intent":"acceptance","action":"open","actor":"Mei","object":"book"}
+ ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "bookmark",
+  "title": "Page Forty",
+  "description": "Lin returns a book from a Friday that never came.",
+  "language": "en",
+  "set": "reading-room",
+  "location": "library",
+  "cast": [
+    "Lin",
+    "Yeyul"
+  ],
+  "sample": [
+    "I know. I came last Friday too. I got as far as the door.",
+    "I lift the book. There's a dent in the cover where Dad used to press his thumb.",
+    "Neither do I."
+  ],
+  "counts": {
+    "solo": 9,
+    "intents": 19,
+    "edits": 6
+  },
+  "scripts": {
+    "basic": "story 2\nlabel return\nscene library\nshow Lin neutral at reading_table\nshow Yeyul neutral at reader\ncamera wide cut\nLin: You can put the book back now.\nYeyul: Your father always asked me to keep it here on Fridays.\nLin: I know. I came last Friday too. I got as far as the door.\nI: I lift the book. There's a dent in the cover where Dad used to press his thumb.\nYeyul: Would you like me to take his name off the card?\nchoice answer\noption leave \"Leave the name.\" -> name\noption add \"Ask for another line.\" -> space\nlabel name\nLin: Could you leave him there a little longer?\nYeyul: My pencil has an excellent eraser. We can wait.\ngoto friday\nlabel space\nLin: Is there room for two?\nYeyul: If I write small.\ngoto friday\nlabel friday\nLin: I don't know what happens after page forty.\nYeyul: Neither do I.\nLin: Are you here on Fridays?\nYeyul: I'll get the other chair.\nend\n",
+    "solo": "story 2\nlabel return\nscene library\nshow Lin neutral at reading_table\nshow Yeyul neutral at reader\ncamera wide cut\nLin: You can put the book back now.\ncamera two Yeyul Lin cut\nlook Yeyul Lin\n# acting Yeyul reluctant-agreement\n# acting Lin lean-in subtle\nYeyul: Your father always asked me to keep it here on Fridays.\nLin: I know. I came last Friday too. I got as far as the door.\nlook Lin at book\n# acting Lin feign-innocence subtle\n# acting Yeyul polite-disbelief subtle\nI: I lift the book. There's a dent in the cover where Dad used to press his thumb.\nYeyul: Would you like me to take his name off the card?\nchoice answer\noption leave \"Leave the name.\" -> name\noption add \"Ask for another line.\" -> space\nlabel name\nLin: Could you leave him there a little longer?\n# acting Yeyul try-to-interrupt subtle\n# acting Lin deadpan subtle\nYeyul: My pencil has an excellent eraser. We can wait.\ngoto friday\nlabel space\nLin: Is there room for two?\nYeyul: If I write small.\ngoto friday\nlabel friday\nLin: I don't know what happens after page forty.\nYeyul: Neither do I.\nLin: Are you here on Fridays?\nYeyul: I'll get the other chair.\nend\n",
+    "intents": "story 2\nlabel return\nscene library\nshow Lin neutral at reading_table\nshow Yeyul neutral at reader\ncamera wide cut\nLin: You can put the book back now.\ncamera two Yeyul Lin cut\nlook Yeyul Lin\n# acting Yeyul reluctant-agreement subtle\n# acting Lin lean-in subtle\nYeyul: Your father always asked me to keep it here on Fridays.\nlook Lin down\n# acting Lin recover-composure subtle\n# acting Yeyul lean-in subtle\nLin: I know. I came last Friday too. I got as far as the door.\ncamera two Lin Yeyul cut\nobject book pickup Lin\nlook Lin at book\n# acting Lin sudden-realization subtle\nI: I lift the book. There's a dent in the cover where Dad used to press his thumb.\nYeyul: Would you like me to take his name off the card?\nchoice answer\noption leave \"Leave the name.\" -> name\noption add \"Ask for another line.\" -> space\nlabel name\nLin: Could you leave him there a little longer?\n# acting Yeyul try-to-interrupt subtle\n# acting Lin deadpan subtle\nYeyul: My pencil has an excellent eraser. We can wait.\ngoto friday\nlabel space\nLin: Is there room for two?\nYeyul: If I write small.\ngoto friday\nlabel friday\nlook Lin down\n# acting Lin recover-composure subtle\n# acting Yeyul lean-in subtle\nLin: I don't know what happens after page forty.\nYeyul: Neither do I.\nLin: Are you here on Fridays?\nlook Yeyul Lin\n# acting Yeyul reluctant-agreement subtle\n# acting Lin recover-composure subtle\nYeyul: I'll get the other chair.\nend\n",
+    "reviewed": "story 2\nlabel return\nscene library\nshow Lin neutral at reading_table\nshow Yeyul neutral at reader\ncamera wide cut\nplace Yeyul at room_center\nlook Yeyul Lin\nlook Lin at book\nLin: You can put the book back now.\ncamera two Lin Yeyul over 0.6\n# acting Yeyul search-memory subtle\nYeyul: Your father always asked me to keep it here on Fridays.\nlook Lin down\n# acting Lin recover-composure subtle\n# acting Yeyul lean-in subtle\nLin: I know. I came last Friday too. I got as far as the door.\ncamera wide over 0.6\nobject book pickup Lin\nlook Lin at book\n# acting Lin fading-smile subtle\nI: I lift the book. There's a dent in the cover where Dad used to press his thumb.\nYeyul: Would you like me to take his name off the card?\nchoice answer\noption leave \"Leave the name.\" -> name\noption add \"Ask for another line.\" -> space\nlabel name\nLin: Could you leave him there a little longer?\nlook Yeyul Lin\n# acting Yeyul lean-in subtle\nYeyul: My pencil has an excellent eraser. We can wait.\ngoto friday\nlabel space\nLin: Is there room for two?\nYeyul: If I write small.\ngoto friday\nlabel friday\ncamera medium Lin over 0.6\nlook Lin at book\n# acting Lin quiet-disappointment subtle\nLin: I don't know what happens after page forty.\ncamera two Lin Yeyul over 0.65\nlook Yeyul Lin\nlook Lin Yeyul\n# acting Yeyul recover-composure subtle\nYeyul: Neither do I.\nLin: Are you here on Fridays?\nlook Yeyul Lin\n# acting Yeyul reluctant-agreement subtle\n# acting Lin recover-composure subtle\nYeyul: I'll get the other chair.\nend\n"
+  }
+}

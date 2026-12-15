@@ -1,3 +1,4 @@
+import {chairErrors} from './chair-motion.js';
 import {worldErrors} from './stage-world.js';
 // Portable geometry and continuity for optional Story 2 scenery. No DOM or player dependencies.
 const within=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
@@ -37,6 +38,7 @@ export function stageErrors(set){
  const objects=set.objects??{};
  if(!table(objects))return [...errors,'Stage objects must be a dictionary'];
  for(const [id,o] of Object.entries(objects)){
+  if(o?.furniture!==undefined){if(o.kind!=='chair'||o.surface)errors.push('A seat station requires a freestanding chair');else errors.push(...chairErrors(o.furniture,set));}
   if(!identifier(id)||!o||!Object.hasOwn(OBJECT_RIGS,o.kind)||!Object.hasOwn(set.marks,o.mark)||
     o.surface!==undefined&&(!table(o.surface)||o.surface.angle!==undefined&&!within(o.surface.angle,-180,180)||o.surface.scale!==undefined&&!within(o.surface.scale,.25,3))||
     o.on!==undefined&&(o.kind!=='book'||objects[o.on]?.kind!=='book-stack')||

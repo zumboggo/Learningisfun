@@ -1,0 +1,740 @@
+[
+  {
+    "id": "attendance",
+    "cut": "intents",
+    "time": 0,
+    "phase": "prepare",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 245.87643432617188,
+      "y": 557.7538452148438
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "intents",
+    "time": 330,
+    "phase": "reach",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 245.87643432617188,
+      "y": 557.7538452148438
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "intents",
+    "time": 620,
+    "phase": "reach",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 245.87643432617188,
+      "y": 557.7538452148438
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "intents",
+    "time": 950,
+    "phase": "grip",
+    "owner": "Kevin",
+    "count": 1,
+    "error": 0.006783244938617249,
+    "surfaceTarget": {
+      "x": 245.87643432617188,
+      "y": 557.7538452148438
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "intents",
+    "time": 1110,
+    "phase": "lift",
+    "owner": "Kevin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 245.87643432617188,
+      "y": 557.7538452148438
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "intents",
+    "time": 1290,
+    "phase": "lift",
+    "owner": "Kevin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 245.87643432617188,
+      "y": 557.7538452148438
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "intents",
+    "time": 1560,
+    "phase": "lift",
+    "owner": "Kevin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 245.87643432617188,
+      "y": 557.7538452148438
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "intents",
+    "time": 1980,
+    "phase": "held",
+    "owner": "Kevin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 245.87643432617188,
+      "y": 557.7538452148438
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "intents",
+    "time": 2140,
+    "phase": "held",
+    "owner": "Kevin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 245.87643432617188,
+      "y": 557.7538452148438
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "reviewed",
+    "time": 0,
+    "phase": "prepare",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 342.296875,
+      "y": 380.890625
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "reviewed",
+    "time": 330,
+    "phase": "reach",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 342.296875,
+      "y": 380.890625
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "reviewed",
+    "time": 620,
+    "phase": "reach",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 342.296875,
+      "y": 380.890625
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "reviewed",
+    "time": 950,
+    "phase": "grip",
+    "owner": "Kevin",
+    "count": 1,
+    "error": 0.00395553183392231,
+    "surfaceTarget": {
+      "x": 342.296875,
+      "y": 380.890625
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "reviewed",
+    "time": 1110,
+    "phase": "lift",
+    "owner": "Kevin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 342.296875,
+      "y": 380.890625
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "reviewed",
+    "time": 1290,
+    "phase": "lift",
+    "owner": "Kevin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 342.296875,
+      "y": 380.890625
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "reviewed",
+    "time": 1560,
+    "phase": "lift",
+    "owner": "Kevin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 342.296875,
+      "y": 380.890625
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "reviewed",
+    "time": 1980,
+    "phase": "held",
+    "owner": "Kevin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 342.296875,
+      "y": 380.890625
+    },
+    "issues": []
+  },
+  {
+    "id": "attendance",
+    "cut": "reviewed",
+    "time": 2140,
+    "phase": "held",
+    "owner": "Kevin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 342.296875,
+      "y": 380.890625
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "intents",
+    "time": 0,
+    "phase": "prepare",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 463.42559814453125,
+      "y": 558.299560546875
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "intents",
+    "time": 330,
+    "phase": "reach",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 463.42559814453125,
+      "y": 558.299560546875
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "intents",
+    "time": 620,
+    "phase": "reach",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 463.42559814453125,
+      "y": 558.299560546875
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "intents",
+    "time": 950,
+    "phase": "grip",
+    "owner": "Lin",
+    "count": 1,
+    "error": 0.01960639784337323,
+    "surfaceTarget": {
+      "x": 463.42559814453125,
+      "y": 558.299560546875
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "intents",
+    "time": 1110,
+    "phase": "lift",
+    "owner": "Lin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 463.42559814453125,
+      "y": 558.299560546875
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "intents",
+    "time": 1290,
+    "phase": "lift",
+    "owner": "Lin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 463.42559814453125,
+      "y": 558.299560546875
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "intents",
+    "time": 1560,
+    "phase": "lift",
+    "owner": "Lin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 463.42559814453125,
+      "y": 558.299560546875
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "intents",
+    "time": 1980,
+    "phase": "held",
+    "owner": "Lin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 463.42559814453125,
+      "y": 558.299560546875
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "intents",
+    "time": 2140,
+    "phase": "held",
+    "owner": "Lin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 463.42559814453125,
+      "y": 558.299560546875
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "reviewed",
+    "time": 0,
+    "phase": "prepare",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "reviewed",
+    "time": 330,
+    "phase": "reach",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "reviewed",
+    "time": 620,
+    "phase": "reach",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "reviewed",
+    "time": 950,
+    "phase": "grip",
+    "owner": "Lin",
+    "count": 1,
+    "error": 0.013037744501479227,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "reviewed",
+    "time": 1110,
+    "phase": "lift",
+    "owner": "Lin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "reviewed",
+    "time": 1290,
+    "phase": "lift",
+    "owner": "Lin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "reviewed",
+    "time": 1560,
+    "phase": "lift",
+    "owner": "Lin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "reviewed",
+    "time": 1980,
+    "phase": "held",
+    "owner": "Lin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "bookmark",
+    "cut": "reviewed",
+    "time": 2140,
+    "phase": "held",
+    "owner": "Lin",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "intents",
+    "time": 0,
+    "phase": "prepare",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 663.82177734375,
+      "y": 562.4851684570312
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "intents",
+    "time": 330,
+    "phase": "reach",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 663.82177734375,
+      "y": 562.4851684570312
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "intents",
+    "time": 620,
+    "phase": "reach",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 663.82177734375,
+      "y": 562.4851684570312
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "intents",
+    "time": 950,
+    "phase": "grip",
+    "owner": "Mei",
+    "count": 1,
+    "error": 0.02105559799357288,
+    "surfaceTarget": {
+      "x": 663.82177734375,
+      "y": 562.4851684570312
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "intents",
+    "time": 1110,
+    "phase": "lift",
+    "owner": "Mei",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 663.82177734375,
+      "y": 562.4851684570312
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "intents",
+    "time": 1290,
+    "phase": "lift",
+    "owner": "Mei",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 663.82177734375,
+      "y": 562.4851684570312
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "intents",
+    "time": 1560,
+    "phase": "lift",
+    "owner": "Mei",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 663.82177734375,
+      "y": 562.4851684570312
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "intents",
+    "time": 1980,
+    "phase": "held",
+    "owner": "Mei",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 663.82177734375,
+      "y": 562.4851684570312
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "intents",
+    "time": 2140,
+    "phase": "held",
+    "owner": "Mei",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 663.82177734375,
+      "y": 562.4851684570312
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "reviewed",
+    "time": 0,
+    "phase": "prepare",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "reviewed",
+    "time": 330,
+    "phase": "reach",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "reviewed",
+    "time": 620,
+    "phase": "reach",
+    "owner": "set",
+    "count": 1,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "reviewed",
+    "time": 950,
+    "phase": "grip",
+    "owner": "Mei",
+    "count": 1,
+    "error": 0.013037744501479227,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "reviewed",
+    "time": 1110,
+    "phase": "lift",
+    "owner": "Mei",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "reviewed",
+    "time": 1290,
+    "phase": "lift",
+    "owner": "Mei",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "reviewed",
+    "time": 1560,
+    "phase": "lift",
+    "owner": "Mei",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "reviewed",
+    "time": 1980,
+    "phase": "held",
+    "owner": "Mei",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  },
+  {
+    "id": "mandarin",
+    "cut": "reviewed",
+    "time": 2140,
+    "phase": "held",
+    "owner": "Mei",
+    "count": 1,
+    "error": 0,
+    "surfaceTarget": {
+      "x": 622.46875,
+      "y": 377.0625
+    },
+    "issues": []
+  }
+]

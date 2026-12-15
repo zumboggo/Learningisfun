@@ -1,0 +1,143 @@
+{
+  "solo": {
+    "script": "story 2\nlabel register\nscene class\nshow Kevin neutral at note_reader\nshow Mei neutral at friend_desk\ncamera wide cut\nlook Kevin down\n# acting Kevin recover-composure\n# acting Mei lean-in subtle\nKevin: Thirty names. I took attendance without interrupting a single person.\nMei: A perfect morning for the thirty-first person.\nKevin: Which person?\nMei: The one holding the list.\ncamera medium Kevin over 0.5\n# acting Kevin sudden-realization subtle\nI: I pick up the slip. My name is on the back, under ABSENT.\nchoice response\noption evidence \"Offer proof that I'm here.\" -> prove\noption system \"Defend the system.\" -> defend\nlabel prove\nKevin: I can produce two eyewitnesses.\nMei: You can produce one. I'm not counting you twice.\ngoto fix\nlabel defend\nKevin: The system kept me from giving myself special treatment.\nMei: Very fair. You may want to tell your mother.\ngoto fix\nlabel fix\nKevin: Can I just put myself down as late?\nMei: What time did you arrive?\nKevin: Before me, apparently.\nend\n",
+    "report": {
+      "version": 1,
+      "purpose": "scene",
+      "sourceBeats": 12,
+      "events": 0,
+      "generatedDirections": 5,
+      "correctedBeats": 0,
+      "turningPoint": {
+        "line": 7,
+        "text": "Thirty names. I took attendance without interrupting a single person.",
+        "intent": "admission",
+        "basis": "dialogue"
+      },
+      "decisions": [
+        {
+          "line": 7,
+          "text": "Thirty names. I took attendance without interrupting a single person.",
+          "actor": "Kevin",
+          "partner": "Mei",
+          "intent": "admission",
+          "basis": "dialogue",
+          "reason": "Let the admission land before the listener answers.",
+          "cues": [
+            "look Kevin down",
+            "# acting Kevin recover-composure",
+            "# acting Mei lean-in subtle"
+          ]
+        },
+        {
+          "line": 11,
+          "text": "I pick up the slip. My name is on the back, under ABSENT.",
+          "actor": "Kevin",
+          "partner": "Mei",
+          "intent": "discover",
+          "basis": "dialogue",
+          "reason": "Follow the change of attention to the object.",
+          "cues": [
+            "camera medium Kevin over 0.5",
+            "# acting Kevin sudden-realization subtle"
+          ]
+        }
+      ],
+      "corrections": [],
+      "warnings": []
+    }
+  },
+  "intents": {
+    "script": "story 2\nlabel register\nscene class\nshow Kevin neutral at note_reader\nshow Mei neutral at friend_desk\ncamera wide cut\nlook Kevin down\n# acting Kevin recover-composure subtle\n# acting Mei lean-in subtle\nKevin: Thirty names. I took attendance without interrupting a single person.\nMei: A perfect morning for the thirty-first person.\nKevin: Which person?\ncamera medium Mei over 0.5\nlook Mei at note\n# acting Mei sudden-realization subtle\n# acting Kevin deadpan subtle\nMei: The one holding the list.\ncamera two Kevin Mei cut\nobject note pickup Kevin\nlook Kevin at note\n# acting Kevin sudden-realization\nI: I pick up the slip. My name is on the back, under ABSENT.\nchoice response\noption evidence \"Offer proof that I'm here.\" -> prove\noption system \"Defend the system.\" -> defend\nlabel prove\nKevin: I can produce two eyewitnesses.\nMei: You can produce one. I'm not counting you twice.\ngoto fix\nlabel defend\nKevin: The system kept me from giving myself special treatment.\nMei: Very fair. You may want to tell your mother.\ngoto fix\nlabel fix\nlook Kevin down\n# acting Kevin recover-composure subtle\n# acting Mei lean-in subtle\nKevin: Can I just put myself down as late?\nMei: What time did you arrive?\nlook Kevin Mei\n# acting Kevin suppress-laugh subtle\n# acting Mei suppress-laugh subtle\nKevin: Before me, apparently.\nend\n",
+    "report": {
+      "version": 1,
+      "purpose": "comedy",
+      "sourceBeats": 12,
+      "events": 4,
+      "generatedDirections": 17,
+      "correctedBeats": 0,
+      "turningPoint": {
+        "line": 11,
+        "text": "I pick up the slip. My name is on the back, under ABSENT.",
+        "intent": "discover",
+        "basis": "author event"
+      },
+      "decisions": [
+        {
+          "line": 7,
+          "text": "Thirty names. I took attendance without interrupting a single person.",
+          "actor": "Kevin",
+          "partner": "Mei",
+          "intent": "admission",
+          "basis": "dialogue",
+          "reason": "Let the admission land before the listener answers.",
+          "cues": [
+            "look Kevin down",
+            "# acting Kevin recover-composure subtle",
+            "# acting Mei lean-in subtle"
+          ]
+        },
+        {
+          "line": 10,
+          "text": "The one holding the list.",
+          "actor": "Mei",
+          "partner": "Kevin",
+          "intent": "notice",
+          "basis": "author event",
+          "reason": "Stay with the person who first registers the evidence.",
+          "cues": [
+            "camera medium Mei over 0.5",
+            "look Mei at note",
+            "# acting Mei sudden-realization subtle",
+            "# acting Kevin deadpan subtle"
+          ]
+        },
+        {
+          "line": 11,
+          "text": "I pick up the slip. My name is on the back, under ABSENT.",
+          "actor": "Kevin",
+          "partner": "Mei",
+          "intent": "discover",
+          "basis": "author event",
+          "reason": "Follow the change of attention to the object.",
+          "cues": [
+            "camera two Kevin Mei cut",
+            "object note pickup Kevin",
+            "look Kevin at note",
+            "# acting Kevin sudden-realization"
+          ]
+        },
+        {
+          "line": 24,
+          "text": "Can I just put myself down as late?",
+          "actor": "Kevin",
+          "partner": "Mei",
+          "intent": "admission",
+          "basis": "author event",
+          "reason": "Let the admission land before the listener answers.",
+          "cues": [
+            "look Kevin down",
+            "# acting Kevin recover-composure subtle",
+            "# acting Mei lean-in subtle"
+          ]
+        },
+        {
+          "line": 26,
+          "text": "Before me, apparently.",
+          "actor": "Kevin",
+          "partner": "Mei",
+          "intent": "shared-glance",
+          "basis": "author event",
+          "reason": "End on the look the two actors exchange.",
+          "cues": [
+            "look Kevin Mei",
+            "# acting Kevin suppress-laugh subtle",
+            "# acting Mei suppress-laugh subtle"
+          ]
+        }
+      ],
+      "corrections": [],
+      "warnings": []
+    }
+  }
+}

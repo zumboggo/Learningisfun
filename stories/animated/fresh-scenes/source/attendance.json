@@ -1,0 +1,12 @@
+{
+  "title":"Present Company", "set":"quiet-classroom", "location":"class", "cast":["Kevin","Mei"],
+  "description":"Kevin's attendance system has worked perfectly for everyone he can see.",
+  "purpose":"comedy", "turn":"I pick up the slip. My name is on the back, under ABSENT.",
+  "positions":{"Kevin":"note_reader","Mei":"friend_desk"},
+  "events":[
+    {"at":"The one holding the list.","intent":"notice","actor":"Mei","object":"note"},
+    {"at":"I pick up the slip. My name is on the back, under ABSENT.","intent":"discover","actor":"Kevin","object":"note","action":"pickup","turn":true},
+    {"at":"Can I just put myself down as late?","intent":"admission","actor":"Kevin"},
+    {"at":"Before me, apparently.","intent":"shared-glance","actor":"Kevin"}
+  ]
+}

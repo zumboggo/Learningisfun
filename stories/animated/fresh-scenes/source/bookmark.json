@@ -1,0 +1,12 @@
+{
+  "title":"Page Forty", "set":"reading-room", "location":"library", "cast":["Lin","Yeyul"],
+  "description":"Lin returns a book from a Friday that never came.",
+  "purpose":"reconciliation","turn":"I don't know what happens after page forty.",
+  "positions":{"Lin":"reading_table","Yeyul":"reader"},
+  "events":[
+    {"at":"I know. I came last Friday too. I got as far as the door.","intent":"admission","actor":"Lin"},
+    {"at":"I lift the book. There's a dent in the cover where Dad used to press his thumb.","intent":"discover","actor":"Lin","object":"book","action":"pickup"},
+    {"at":"I don't know what happens after page forty.","intent":"admission","actor":"Lin","turn":true},
+    {"at":"I'll get the other chair.","intent":"acceptance","actor":"Yeyul"}
+  ]
+}

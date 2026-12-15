@@ -1,0 +1,28 @@
+{
+  "id": "mandarin",
+  "title": "给谁留的？",
+  "description": "一本书占着座位。林想知道，另一个人什么时候来。",
+  "language": "zh",
+  "set": "reading-room",
+  "location": "library",
+  "cast": [
+    "Lin",
+    "Mei"
+  ],
+  "sample": [
+    "我的手停在半空。",
+    "她把书拿了起来。原来，那本书是替我占座的。",
+    "我坐下来。她把书打开，我们一起看。"
+  ],
+  "counts": {
+    "solo": 7,
+    "intents": 15,
+    "edits": 4
+  },
+  "scripts": {
+    "basic": "story 2\nlabel arrival\nscene library\nshow Lin neutral at room_center\nshow Mei neutral at reading_table\ncamera wide cut\nI: 我走过去，看见桌子上有一本书。\nLin: 这里有人吗？\nMei: 有。我给她留的。\nI: 我的手停在半空。\nchoice response\noption leave \"那我去那边坐。\" -> leave\noption ask \"她什么时候来？\" -> ask\nlabel leave\nMei: 等一下，你去哪？\ngoto truth\nlabel ask\nMei: 她已经到了。\ngoto truth\nlabel truth\nLin: 谁啊？我怎么没看见？\nMei: 是你啊。你昨天说，一个人看书没意思。\nI: 她把书拿了起来。原来，那本书是替我占座的。\nLin: 那书呢？它也要坐吗？\nMei: 它今天坐得比你久。让它站一会儿吧！\nI: 我坐下来。她把书打开，我们一起看。\nend\n",
+    "solo": "story 2\nlabel arrival\nscene library\nshow Lin neutral at room_center\nshow Mei neutral at reading_table\ncamera wide cut\nI: 我走过去，看见桌子上有一本书。\nLin: 这里有人吗？\nMei: 有。我给她留的。\nI: 我的手停在半空。\nchoice response\noption leave \"那我去那边坐。\" -> leave\noption ask \"她什么时候来？\" -> ask\nlabel leave\n# acting Mei try-to-interrupt subtle\n# acting Lin deadpan subtle\nMei: 等一下，你去哪？\ngoto truth\nlabel ask\nMei: 她已经到了。\ngoto truth\nlabel truth\nLin: 谁啊？我怎么没看见？\nMei: 是你啊。你昨天说，一个人看书没意思。\ncamera medium Lin over 0.5\n# acting Lin sudden-realization\nI: 她把书拿了起来。原来，那本书是替我占座的。\nLin: 那书呢？它也要坐吗？\nMei: 它今天坐得比你久。让它站一会儿吧！\nlook Lin Mei\n# acting Lin reluctant-agreement subtle\n# acting Mei recover-composure subtle\nI: 我坐下来。她把书打开，我们一起看。\nend\n",
+    "intents": "story 2\nlabel arrival\nscene library\nshow Lin neutral at room_center\nshow Mei neutral at reading_table\ncamera wide cut\nI: 我走过去，看见桌子上有一本书。\nLin: 这里有人吗？\nMei: 有。我给她留的。\n# acting Lin deadpan subtle\n# acting Mei lean-in subtle\nI: 我的手停在半空。\nchoice response\noption leave \"那我去那边坐。\" -> leave\noption ask \"她什么时候来？\" -> ask\nlabel leave\n# acting Mei try-to-interrupt subtle\n# acting Lin deadpan subtle\nMei: 等一下，你去哪？\ngoto truth\nlabel ask\nMei: 她已经到了。\ngoto truth\nlabel truth\nLin: 谁啊？我怎么没看见？\ncamera medium Lin over 0.5\n# acting Lin sudden-realization\n# acting Mei deadpan subtle\nMei: 是你啊。你昨天说，一个人看书没意思。\ncamera two Mei Lin cut\nobject book pickup Mei\nlook Mei at book\n# acting Mei sudden-realization subtle\nI: 她把书拿了起来。原来，那本书是替我占座的。\nLin: 那书呢？它也要坐吗？\nMei: 它今天坐得比你久。让它站一会儿吧！\nobject book open\nlook Mei Lin\n# acting Mei reluctant-agreement subtle\n# acting Lin recover-composure subtle\nI: 我坐下来。她把书打开，我们一起看。\nend\n",
+    "reviewed": "story 2\nlabel arrival\nscene library\nshow Lin neutral at room_center\nshow Mei neutral at reading_table\ncamera wide cut\nI: 我走过去，看见桌子上有一本书。\nLin: 这里有人吗？\nMei: 有。我给她留的。\ncamera medium Lin over 0.55\n# gesture fidget\nreact Lin shrug\n# acting Lin nervous-smile subtle\nI: 我的手停在半空。\nchoice response\noption leave \"那我去那边坐。\" -> leave\noption ask \"她什么时候来？\" -> ask\nlabel leave\n# acting Mei try-to-interrupt subtle\n# acting Lin deadpan subtle\nMei: 等一下，你去哪？\ngoto truth\nlabel ask\nMei: 她已经到了。\ngoto truth\nlabel truth\nLin: 谁啊？我怎么没看见？\ncamera medium Lin over 0.5\n# acting Lin sudden-realization\n# acting Mei deadpan subtle\nMei: 是你啊。你昨天说，一个人看书没意思。\ncamera wide over 0.45\nobject book pickup Mei\nlook Lin at book\nlook Mei Lin\n# acting Lin sudden-realization subtle\nI: 她把书拿了起来。原来，那本书是替我占座的。\nwalk Lin to writer\nlook Lin Mei\n# acting Lin suppress-laugh subtle\nLin: 那书呢？它也要坐吗？\nMei: 它今天坐得比你久。让它站一会儿吧！\ncamera two Lin Mei over 0.6\nrest Lin seated\nobject book open\nlook Lin at book\nlook Mei at book\n# acting Mei genuine-delight subtle\nI: 我坐下来。她把书打开，我们一起看。\nend\n"
+  }
+}
