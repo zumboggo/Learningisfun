@@ -57,24 +57,65 @@
 .kg-completed-total strong {
   font: 400 clamp(2.6rem, 7vw, 4rem)/1 'Newsreader', Georgia, serif;
 }
-.kg-milestone-progress progress { display: block; margin: 14px 0 10px; }
-.kg-milestone-steps {
+.kg-next-badge { margin: 14px 0 0; }
+.kg-milestone-progress .kg-next-badge label { display: block; margin: 0 0 4px; font-size: .85rem; }
+.kg-next-badge progress { display: block; }
+.kg-badges {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
-  margin: 0;
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
 }
-.kg-milestone-steps li {
-  padding: 6px 4px;
-  border: 1px solid light-dark(#c7d8c8, #68836f);
-  border-radius: 10px;
+.kg-badges li {
+  --badge-accent: #44786b;
+  --badge-color: #cde9d8;
   text-align: center;
 }
-.kg-milestone-steps .kg-milestone-reached {
-  border-color: transparent;
-  background: light-dark(#d4e6d3, #385642);
+.kg-badges li:nth-child(2) { --badge-accent: #9b6727; --badge-color: #f9de99; }
+.kg-badges li:nth-child(3) { --badge-accent: #4976a4; --badge-color: #d9eaff; }
+.kg-badges li:nth-child(4) { --badge-accent: #8260a0; --badge-color: #e7d7f9; }
+.kg-badges li:nth-child(5) { --badge-accent: #a25350; --badge-color: #ffdad4; }
+.kg-badges li:nth-child(6) { --badge-accent: #94691c; --badge-color: #ffe8a2; }
+.kg-badge-medal {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 12px;
+  color: inherit;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.kg-badge-medal::before, .kg-badge-medal::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+.kg-badge-medal::before {
+  inset: 0;
+  border: 2px dashed light-dark(#a6b5aa, #83968a);
+  border-radius: 50%;
+}
+.kg-badge-earned .kg-badge-medal { color: #183029; }
+.kg-badge-earned .kg-badge-medal::before {
+  border: 2px solid var(--badge-accent);
+  background: linear-gradient(145deg, #fff9e8, var(--badge-color) 70%);
+  box-shadow: inset 0 0 0 2px #fffc;
+}
+.kg-badge-earned .kg-badge-medal::after {
+  inset: 34px 6px -7px;
+  z-index: -2;
+  background: var(--badge-accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 74% 76%, 55% 100%, 55% 0, 45% 0, 45% 100%, 25% 76%, 0 100%);
+}
+.kg-badges small { color: inherit; font-size: .75rem; }
+.kg-badges .kg-badge-earned small { font-weight: 650; }
+@media (max-width: 600px) {
+  .kg-badges { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
 }
 .kg-milestone-progress ol + p { padding-top: 14px; }
 

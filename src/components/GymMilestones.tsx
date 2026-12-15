@@ -2,20 +2,28 @@ import {useEffect, useRef, type CSSProperties} from 'react';
 import {gymMilestones} from '../../functions/learning-content/src/gym-milestones.js';
 
 export type GymMilestone = (typeof gymMilestones)[number];
-const finalMilestone = gymMilestones[2];
+const apLangBonusGoal = gymMilestones[2];
+const badgeGoals = [10, 30, 50, 75, 100, 150];
 
 export function GymMilestoneProgress({completed, apLangBonus}: {completed?: number; apLangBonus: boolean}) {
   if (completed === undefined) return <p>Completion total is temporarily unavailable.</p>;
-  const next = gymMilestones.find(goal => goal > completed);
-  const remaining = Math.max(0, finalMilestone - completed);
+  const nextBadge = badgeGoals.find(goal => goal > completed);
+  const remaining = Math.max(0, apLangBonusGoal - completed);
 
   return <section className="kg-milestone-progress" aria-label="Training milestones">
     <p className="kg-completed-total"><strong>{completed}</strong> distinct {completed === 1 ? 'prompt' : 'prompts'} completed</p>
-    <progress aria-label="Progress toward 30 distinct prompts" value={Math.min(completed, finalMilestone)} max={finalMilestone}/>
-    <ol className="kg-milestone-steps">
-      {gymMilestones.map(goal => <li key={goal} className={completed >= goal ? 'kg-milestone-reached' : ''}>
-        <strong>{goal}</strong><small>{completed >= goal ? 'Reached' : goal === next ? 'Next' : 'Upcoming'}</small>
-      </li>)}
+    {nextBadge !== undefined && <div className="kg-next-badge">
+      <label htmlFor="kg-badge-progress">Next badge at {nextBadge} prompts</label>
+      <progress id="kg-badge-progress" value={completed} max={nextBadge}/>
+    </div>}
+    <ol className="kg-badges" role="list" aria-label="Prompt badges">
+      {badgeGoals.map(goal => {
+        const earned = completed >= goal;
+        return <li key={goal} className={earned ? 'kg-badge-earned' : undefined}>
+          <strong className="kg-badge-medal">{goal}</strong>
+          <small>{earned ? 'Earned' : goal === nextBadge ? 'Next' : 'Locked'}</small>
+        </li>;
+      })}
     </ol>
     {apLangBonus && <p>{remaining
       ? `Complete ${remaining} more distinct ${remaining === 1 ? 'prompt' : 'prompts'} for the full AP Lang bonus of 3 percentage points.`
@@ -52,7 +60,7 @@ export function GymMilestoneCelebration({milestone, apLangBonus, onContinue}: {
     </div>
     <div className="kg-celebration-message">
       <h2 id="kg-celebration-title" ref={heading} tabIndex={-1}>Congratulations! You have completed {milestone} distinct prompts.</h2>
-      {apLangBonus && milestone === finalMilestone && <p>You’ve earned the full AP Lang bonus of 3 percentage points!</p>}
+      {apLangBonus && milestone === apLangBonusGoal && <p>You’ve earned the full AP Lang bonus of 3 percentage points!</p>}
       <button onClick={onContinue}>Continue training</button>
     </div>
   </section>;

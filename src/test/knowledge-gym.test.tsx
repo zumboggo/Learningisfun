@@ -155,7 +155,8 @@ it.each([10,20,30])('shows the account total and celebrates the %i-prompt milest
  fireEvent.click(screen.getByRole('button',{name:'Train Now'}));
  const training=screen.getByRole('dialog',{name:'Knowledge Gym training'});
  fireEvent.click(within(training).getByRole('button',{name:'Progress'}));
- expect(within(training).getByLabelText('Progress toward 30 distinct prompts')).toHaveValue(milestone-1);
+ const badgeBefore=milestone===10?10:30;
+ expect(within(training).getByLabelText(`Next badge at ${badgeBefore} prompts`)).toHaveValue(milestone-1);
  expect(within(training).getByText(String(milestone-1))).toBeVisible();
  expect(createOscillator).not.toHaveBeenCalled();
  fireEvent.click(within(training).getByRole('button',{name:'Return to practice'}));
@@ -171,7 +172,37 @@ it.each([10,20,30])('shows the account total and celebrates the %i-prompt milest
  else expect(within(training).queryByText(/AP Lang bonus/)).toBeNull();
  fireEvent.click(within(training).getByRole('button',{name:'Continue training'}));
  fireEvent.click(within(training).getByRole('button',{name:'Progress'}));
- expect(within(training).getByLabelText('Progress toward 30 distinct prompts')).toHaveValue(milestone);
- expect(within(training).getAllByText('Reached')).toHaveLength(milestone/10);
+ const badgeAfter=milestone===30?50:30;
+ expect(within(training).getByLabelText(`Next badge at ${badgeAfter} prompts`)).toHaveValue(milestone);
+ expect(within(within(training).getByRole('list',{name:'Prompt badges'})).getAllByText('Earned')).toHaveLength(milestone===30?2:1);
  expect(within(training).queryByText(/Congratulations/)).toBeNull();
+});
+
+it.each([
+ {total:49, earned:2, next:50},
+ {total:75, earned:4, next:100},
+ {total:149, earned:5, next:150},
+ {total:150, earned:6, next:undefined},
+])('shows $earned earned badges when the saved account total is $total',async ({total,earned,next})=>{
+ request.mockImplementation(async ({action})=>{
+  if(action==='gymLibrary')return {items:[{id:'lit',name:'World Literature'}]};
+  if(action==='gymTrainRead')return {items:[],state:{version:1,cards:{},attempts:[]},completedCount:total};
+  return {training:true,trainingOnly:true};
+ });
+ open();
+ const progress=await screen.findByRole('button',{name:'Progress'});
+ await waitFor(()=>expect(progress).toBeEnabled());
+ fireEvent.click(progress);
+ const badges=within(screen.getByRole('list',{name:'Prompt badges'}));
+ expect(badges.getAllByRole('listitem').map(badge=>Number(badge.querySelector('strong')?.textContent))).toEqual([10,30,50,75,100,150]);
+ expect(badges.getAllByText('Earned')).toHaveLength(earned);
+ if(next){
+  expect(badges.getByText(String(next)).closest('li')).toHaveTextContent('Next');
+  expect(screen.getByLabelText(`Next badge at ${next} prompts`)).toHaveValue(total);
+ }else{
+  expect(badges.queryByText('Locked')).toBeNull();
+  expect(screen.queryByRole('progressbar')).toBeNull();
+ }
+ expect(screen.queryByText(/Congratulations/)).toBeNull();
+ expect(request.mock.calls.every(([body])=>['gymLibrary','gymRead','gymTrainRead'].includes(body.action))).toBe(true);
 });
