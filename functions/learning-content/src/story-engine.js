@@ -1,3 +1,4 @@
+import {ANIMAL_END,animalError} from './animal-motion.js';
 import {containerEnd,containerError} from './seated-illustration.js';
 import {chairEndPhase,chairRigProfile} from './chair-motion.js';
 import {LIGHTING_PRESETS,walkRoute} from './stage-world.js';
@@ -39,6 +40,9 @@ export function compileStory(source,assets={}) {
   if(version===2&&(m=s.match(new RegExp(`^(walk|place|look) (${id}) (at|to) (${id})$`)))){
    if(!assets.characters?.[m[2]]||m[3]!== (m[1]==='walk'?'to':'at'))error(line,'Use walk Actor to mark, place Actor at mark, or look Actor at mark');
    add({type:m[1]==='look'?'lookAt':m[1],actor:m[2],mark:m[4]},line);continue;
+  }
+  if(version===2&&(m=s.match(new RegExp(`^animal (${id}) (${id}) (${id}) (notice|brace|dodge|settle|discard|lift|handle)$`)))){
+   add({type:'animal',actor:m[1],animal:m[2],object:m[3],action:m[4]},line);continue;
   }
   if(version===2&&(m=s.match(new RegExp(`^container (${id}) (${id}) (indicate|take|open|sip|set-down)$`)))){
    add({type:'container',actor:m[1],object:m[2],action:m[3]},line);continue;
@@ -133,7 +137,7 @@ export function compileStory(source,assets={}) {
    const validArgs=pair||qualified?parts.length===2:parts.length<=1&&
      (!['listener','track','extreme','push','insert','reveal'].includes(shot)||parts.length===1)&&(shot!=='pullback'||!parts.length);
    if(!validArgs)error(line,'Use the actors, object or feature required for this camera shot');
-   if(detail&&!['face','eye','eyes','mouth','hands','right-hand','left-hand','jar','lid','desk','upper-body'].includes(parts[1]))error(line,'Choose a supported detail anchor');
+   if(detail&&!['face','eye','eyes','mouth','hands','right-hand','left-hand','jar','lid','desk','upper-body','animal','carrier','near-miss','tin','handle','packing','departure'].includes(parts[1]))error(line,'Choose a supported detail anchor');
    if(negative&&!['left','right'].includes(parts[1]))error(line,'Choose the side to leave open: left or right');
    const targets=pair?parts:parts.slice(0,1);
    if(shot!=='insert'&&targets.some(a=>!assets.characters?.[a])||pair&&parts[0]===parts[1])error(line,'Camera targets must be known distinct characters');
@@ -178,16 +182,33 @@ export function compileStory(source,assets={}) {
  }
  const edges=i=>{const n=nodes[i];return n.type==='end'?[]:n.type==='choice'?n.options.map(o=>labels[o.target]):['if','chance'].includes(n.type)?[labels[n.target],labels[n.otherwise]]:n.type==='goto'?[labels[n.target]]:[i+1];};
  if(!errors.length){const reached=new Set(),active=new Set();const visit=i=>{if(i>=nodes.length){error(lines.length,'A path falls off the script without end');return;}if(active.has(i)){error(nodes[i].line,'Loops are not supported; reconnect branches farther ahead');return;}if(reached.has(i))return;reached.add(i);active.add(i);edges(i).forEach(visit);active.delete(i);};if(nodes.length)visit(0);else error(1,'Add a story');nodes.forEach((n,i)=>{if(!reached.has(i))error(n.line,'Unreachable content');});}
- const staged=n=>['act','perform','prop','express','look','orient','activity','scroll','walk','place','lookAt','object','chair','container'].includes(n.type)||n.type==='camera'&&['two','action','listener',...STAGE_CAMERAS].includes(n.shot);
+ const staged=n=>['act','perform','prop','express','look','orient','activity','scroll','walk','place','lookAt','object','chair','container','animal'].includes(n.type)||n.type==='camera'&&['two','action','listener',...STAGE_CAMERAS].includes(n.shot);
  if(!errors.length&&nodes.some(n=>staged(n)||n.mark)){
   const incoming=nodes.map(()=>[]);nodes.forEach((_,i)=>edges(i).forEach(j=>incoming[j].push(i)));
   const cache=new Map();
   const after=i=>{if(cache.has(i))return cache.get(i);const parents=incoming[i].map(after);let visible=parents.length?new Map([...parents[0]].filter(([a,pos])=>parents.every(p=>p.get(a)===pos))):new Map();const n=nodes[i];
-   for(const p of parents)for(const [key,holder] of p)if((key.startsWith('@object:')||key.startsWith('@state:')||key.startsWith('@chair:')||key.startsWith('@vessel:'))&&parents.some(other=>other.get(key)!==holder))visible.set(key,'@uncertain');
+   for(const p of parents)for(const [key,holder] of p)if((key.startsWith('@object:')||key.startsWith('@state:')||key.startsWith('@chair:')||key.startsWith('@vessel:')||key.startsWith('@carrier:'))&&parents.some(other=>other.get(key)!==holder))visible.set(key,'@uncertain');
    if(staged(n)){for(const a of [n.actor,n.targetActor,n.otherActor,n.type==='look'&&!['auto','front','away','down'].includes(n.value)?n.value:null].filter(Boolean))if(!visible.has(a))error(n.line,'Show '+a+' in a distinct position on every path before this action');}
    const set=sets[visible.get('@background')],obj=set?.objects?.[n.object];
    if(n.mark&&!Object.hasOwn(set?.marks??{},n.mark)&&!(n.type==='lookAt'&&Object.hasOwn(set?.objects??{},n.mark)))error(n.line,'Unknown mark on this path: '+n.mark);
    if(n.object&&!Object.hasOwn(set?.objects??{},n.object))error(n.line,'Unknown object on this path: '+n.object);
+   const carrierHeld=(actor)=>actor&&[...visible].some(([k,v])=>k.startsWith('@carrier:')&&v?.startsWith(actor+'/'));
+   if(n.type==='show'&&Object.values(set?.objects||{}).some(o=>o.carrier?.animal===n.actor))error(n.line,'The carrier station already stages this animal');
+   if(n.type==='show'&&carrierHeld(n.actor))error(n.line,'Move the existing carrier handler with walk');
+   if(n.type==='animal'){
+    const def=obj?.carrier,key='@carrier:'+n.object,history=visible.get(key);
+    const [owner,phase='free']=String(history||'').split('/');
+    if(obj?.kind!=='carrier'||!def||def.animal!==n.animal||assets.characters?.[n.animal]?.rig?.preset!=='cat-v1')error(n.line,'Register the companion cat and its carrier station');
+    if(assets.characters?.[n.actor]?.rig?.preset!=='cartoon-v1')error(n.line,'Carrier handling requires a cartoon-v1 performer');
+    if(visible.get(n.actor)!==(n.action==='handle'?def?.exit:obj?.mark))error(n.line,'Place the handler at the correct packing or exit mark');
+    if([...visible].some(([k,v])=>
+     k.startsWith('@object:')&&(v===n.actor||v==='@uncertain')||
+     (k.startsWith('@chair:')||k.startsWith('@carrier:')&&k!==key)&&v?.startsWith(n.actor+'/')))error(n.line,'Free both hands before handling the animal and carrier');
+    if(history==='@uncertain'||owner&&owner!==n.actor)error(n.line,'Keep the same handler and carrier state on every path');
+    const invalid=animalError(n.action,phase);if(invalid)error(n.line,invalid);
+    visible.set(key,[n.actor,ANIMAL_END[n.action]].join('/'));
+   }
+   if((n.type==='walk'||n.type==='place'||n.type==='move')&&[...visible].some(([k,v])=>k.startsWith('@carrier:')&&v?.startsWith(n.actor+'/')&&!v.endsWith('/carried')))error(n.line,'Finish packing and lift the carrier before moving its handler');
    if(n.type==='container'){
     const rig=assets.characters?.[n.actor]?.rig, key='@vessel:'+n.object,history=visible.get(key);
     if(obj?.kind!=='jar'||rig?.preset!=='seated-illustration-v1'||rig.drawing?.container?.id!==n.object)error(n.line,'Register the container and its seated performer at this station');
@@ -202,6 +223,7 @@ export function compileStory(source,assets={}) {
     visible.set(key,[n.actor,end.open?'open':'closed',end.held?'held':'free'].join('/'));
    }
    if(n.type==='chair'){
+    if(carrierHeld(n.actor))error(n.line,'Set the carrier aside before using a seat station');
     const scene=nodes[visible.get('@scene')];
     if(scene&&obj?.furniture){
      scene.chairLayouts??={};
@@ -223,6 +245,8 @@ export function compileStory(source,assets={}) {
     for(const [k,v] of visible)if(k.startsWith('@chair:')&&v?.startsWith(n.actor+'/'))visible.delete(k);
    }
    if(n.type==='object'&&obj){
+    if(carrierHeld(n.actor)||carrierHeld(visible.get('@object:'+n.object)))error(n.line,'Finish the carried interaction before using another prop');
+    if(['carrier','door-handle','bin'].includes(obj.kind))error(n.line,'Use the registered animal interaction at this station');
     if(obj.kind==='jar')error(n.line,'Use container commands for a registered jar and lid');
     const key='@object:'+n.object,holder=visible.get(key);
     const rig=OBJECT_RIGS[obj.kind],offerKey='@offer:'+n.object;
@@ -307,6 +331,14 @@ export function settleStory(story,state){const s=structuredClone(state);s.cues=[
   a.mark=n.mark;a.position=n.mark;
  }
  if(n.type==='lookAt'){s.stage.actors[n.actor].gazeMark=n.mark;delete s.stage.actors[n.actor].gaze;}
+ if(n.type==='animal'){
+  const item=s.stage.objects[n.object],prior=item.pet;
+  s.stage.actors[n.actor].carrier=n.object;
+  item.pet={actor:n.actor,animal:n.animal,phase:ANIMAL_END[n.action],discarded:!!prior?.discarded||n.action==='discard'};
+  item.state=['boxed','carried','at-door'].includes(item.pet.phase)?'closed':'open';
+  s.cues=s.cues.filter(c=>c.type!=='animal'||c.object!==n.object);
+  s.cues.push({...n,from:prior?.phase||'free',wasDiscarded:!!prior?.discarded});
+ }
  if(n.type==='container'){
   const item=s.stage.objects[n.object],from={open:item.state==='open',held:!!item.vessel?.held};
   const end=containerEnd(n.action,from);

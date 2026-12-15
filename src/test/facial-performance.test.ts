@@ -26,6 +26,16 @@ describe('reader-controlled facial performances',()=>{
    expect(sampleIntention(cue,end,profile)).toEqual(sampleIntention(cue,end+300_000,profile));
   }
  });
+ it('lets the same joke surface through different limbs at different times',()=>{
+  const cue={intention:'dry-amusement',intensity:'normal' as const};
+  const young=sampleIntention(cue,560,PERFORMANCE_PROFILES['quick-thinking']);
+  const still=sampleIntention(cue,560,PERFORMANCE_PROFILES.deliberate);
+  expect(young.raise).toBeGreaterThan(.65);
+  expect(still.raise).toBe(0);
+  expect(still.look).toBeGreaterThan(.7);
+  expect(still.smile).toBeLessThan(young.smile);
+  expect(sampleIntention(cue,1650,PERFORMANCE_PROFILES.deliberate).smile).toBeGreaterThan(.3);
+ });
  it('preserves a full deliberate blink and schedules different deliveries of the same thought',()=>{
   const cue={intention:'deadpan',intensity:'subtle' as const};
   for(const profile of Object.values(PERFORMANCE_PROFILES)){

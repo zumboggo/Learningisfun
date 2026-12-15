@@ -101,6 +101,7 @@ function planRows(beats,story){
   const match=turns.filter(n=>typeof b?.at==='number'?n.line===b.at:n.text===b?.at);
   if(match.length!==1)throw Error('Use exact visible text or a unique numeric source line for '+JSON.stringify(b?.at));
   if(rows.has(match[0].line))throw Error('Combine the directions at line '+match[0].line);
+  if(b.signal!==undefined&&!['eyes','mouth','hand','posture','pair','object','stillness'].includes(b.signal))throw Error('Choose a visible reaction signal.');
   if(b.sequence!==undefined&&!Object.hasOwn(CONVERSATION_SEQUENCES,b.sequence))throw Error('Unknown conversation sequence '+b.sequence);
   if(b.relation!==undefined&&!Object.hasOwn(relationships,b.relation))throw Error('Unknown evidence relationship '+b.relation);
   if(b.timing!==undefined&&!timings.includes(b.timing)||b.framing!==undefined&&!framings.includes(b.framing))throw Error('Unknown conversation timing or framing.');
@@ -170,7 +171,22 @@ export function directConversation(pack,plan={}){
   let framing=explicit?.framing||(confidence==='possible'?'hold':recipe.framing);
   const set=pack.assets.backgrounds[ctx.background]?.stage,object=explicit?.object;
   if(object&&!Object.hasOwn(set?.objects||{},object)){framing='hold';warn('The named object is absent on an incoming route. Holding the composition.');}
-  const composition=wantedFraming(framing,ctx,actor,listener,object&&Object.hasOwn(set?.objects||{},object)?object:null);
+  let composition=wantedFraming(framing,ctx,actor,listener,object&&Object.hasOwn(set?.objects||{},object)?object:null);
+  const signal=explicit?.signal;
+  if(signal){
+   beat.signal=signal;
+   // Choose one composition for the whole change of mind. Hands and posture need
+   // room to travel. Close coverage is reserved for genuinely facial evidence.
+   if(!explicit.framing){
+    if(signal==='eyes'||signal==='mouth')composition='close '+target;
+    if(signal==='hand'||signal==='posture')composition='medium '+target;
+    if(signal==='pair'&&listener)composition=wantedFraming('two',ctx,actor,listener);
+    if(signal==='stillness')composition=ctx.camera||null;
+    if(signal==='object'&&set?.objects?.[object])composition='insert '+object;
+   }
+   if(signal==='object'&&!set?.objects?.[object])warn('The visual evidence needs a registered object. Check the held composition.');
+   beat.composition=composition||ctx.camera||'wide';
+  }
   if(framing==='return'&&!composition)warn('No common earlier wide or pair composition survived all branches. Hold here.');
   if(framing==='insert'&&!object)warn('Register and name the significant object before requesting an insert.');
   const camera=!ctx.cameraSet&&composition&&ctx.camera!==composition?'camera '+composition+' cut':null;
@@ -184,7 +200,7 @@ export function directConversation(pack,plan={}){
   // Existing manually directed faces take precedence. All face comments stay adjacent to the readable line.
   const hasActing=lines.slice(start,n.line-1).some(l=>l.trim().split(/\s+/).slice(0,3).join(' ')==='# acting '+target);
   if(!hasActing){
-   const face=actingDirection(target,performance,explicit?.intensity||'subtle',delay);
+   const face=actingDirection(target,performance,explicit?.intensity||(['posture','hand'].includes(signal)?'normal':'subtle'),delay);
    add(n.line,face);cues.push(face);
   }
   beat.timing=timing;beat.delayMs=delay;beat.framing=camera?framing:'hold';

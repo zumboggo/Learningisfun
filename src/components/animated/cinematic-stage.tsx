@@ -1,3 +1,4 @@
+import {EmptyCarrier,ExitFixture,FixedPackingBin} from './CompanionStation';
 import {EmptyChair} from './ChairStation';
 import {LIGHTING_PRESETS,planTravel,walkRoute,windowExposure,type StageAtmosphere} from '../../../functions/learning-content/src/stage-world.js';
 import {useHingeContact} from './physical-contact';
@@ -26,7 +27,7 @@ export function objectLocation(set:StageSet,id:string,state:StoryState){
   y:mark.y+(def.y-origin.y)*mark.scale/origin.scale,depth:item.mark===def.mark?def.depth:mark.depth+1,scale:mark.scale};
 }
 
-export function Scenery({set,state,frame,duration,still}:{set:StageSet;state:StoryState;frame:Framing;duration:number;still:boolean}){
+export function Scenery({set,state,frame,duration,still,characters={}}:{characters?:Record<string,any>;set:StageSet;state:StoryState;frame:Framing;duration:number;still:boolean}){
  const activeDoor=set.layers?.find(l=>l.hinge)?.when?.object;
  const liveHinge=useHingeContact(activeDoor);
  return <>
@@ -47,6 +48,13 @@ export function Scenery({set,state,frame,duration,still}:{set:StageSet;state:Sto
   })}
   {Object.entries(state.stage.objects??{}).map(([id,item])=>{
    const obj=set.objects?.[id],p=objectLocation(set,id,state);
+   if(obj?.kind==='carrier'||obj?.kind==='bin'||obj?.kind==='door-handle'){
+    const station=obj.kind==='carrier'?obj:Object.values(set.objects||{}).find(o=>o.carrier?.bin===id);
+    const entry=station?.carrier,owner=station&&Object.entries(state.stage.objects||{}).find(([k])=>set.objects?.[k]===station)?.[1].pet;
+    const performer=owner&&state.stage.actors[owner.actor],palette=entry&&characters[entry.animal]?.rig?.palette;
+    if(obj.kind==='carrier'&&(owner||!palette)||obj.kind==='bin'&&performer?.mark===station?.mark)return null;
+    return <div key={id} data-physical-fixture={id} style={{position:'absolute',...placementStyle(set.marks[obj.mark]),zIndex:obj.depth,pointerEvents:'none'}}>{obj.kind==='door-handle'?<ExitFixture/>:obj.kind==='bin'?<FixedPackingBin/>:<EmptyCarrier palette={palette}/>}</div>;
+   }
    if(obj?.furniture){
     const occupied=Object.entries(state.stage.actors).some(([actor,a])=>a.chair?.object===id&&
      (a.chair.phase!=='away'||state.cues?.some(c=>c.type==='chair'&&c.actor===actor&&c.object===id)));

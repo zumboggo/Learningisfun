@@ -1,3 +1,5 @@
+import {PERFORMANCE_PROFILES} from './facial-performance.js';
+import {catRigError} from './animal-motion.js';
 import {illustrationError} from './seated-illustration.js';
 import {STAGE_CAMERAS} from './cinematic-stage.js';
 /** Closed, versioned vocabulary shared by parser, renderer, studio and authoring tools. */
@@ -131,9 +133,10 @@ export const ACTING_DESCRIPTIONS={
 };
 export function packageAssetEntries(pack){return [...Object.values(pack.assets?.backgrounds||{}).flatMap(b=>[b,...(b.stage?.layers||[])]),...Object.values(pack.assets?.characters||{}).flatMap(c=>[...Object.values(c.expressions||{}),...Object.values(c.rig?.parts||{}),...(c.rig?.head?[c.rig.head]:[]),...Object.values(c.rig?.views||{})]),...(pack.assets?.music?[pack.assets.music]:[])];}
 export function validateRig(rig){
+ if(rig?.preset==='cat-v1')return catRigError(rig);
  if(rig?.preset==='seated-illustration-v1')return illustrationError(rig);
  if(rig?.handDressings&&(!['cartoon-v1'].includes(rig.preset)||typeof rig.handDressings!=='object'||Array.isArray(rig.handDressings)||Object.entries(rig.handDressings).some(([side,d])=>!['left','right'].includes(side)||d!=='tape')))return 'Use a supported left or right hand dressing';
- if(rig?.performanceProfile&&!['guarded','measured','neutral','kevin','mei','hepting'].includes(rig.performanceProfile))return 'Unknown performance profile';
+ if(rig?.performanceProfile&&!Object.hasOwn(PERFORMANCE_PROFILES,rig.performanceProfile))return 'Unknown performance profile';
  if(rig?.version===2&&rig.preset==='cartoon-v1'){if(rig.style!==undefined&&!['manga','simple'].includes(rig.style))return 'Cartoon style must be simple or manga';if(!rig.palette||Object.keys(rig.palette).some(k=>!['skin','hair','shirt','glasses','beard','trim'].includes(k))||Object.values(rig.palette).some(v=>typeof v!=='string'||!/^#[0-9a-fA-F]{6}$/.test(v)))return 'Cartoon palette accepts only skin, hair, shirt, glasses, beard and trim hex colours';if(rig.appearance!==undefined&&(typeof rig.appearance!=='object'||rig.appearance===null||Array.isArray(rig.appearance)||Object.entries(rig.appearance).some(([k,v])=>!Object.hasOwn(CHARACTER_OPTIONS,k)||!CHARACTER_OPTIONS[k].includes(v))))return 'Cartoon appearance must use the shared age, hair, glasses, outfit, face, eyes and facialHair options';if(rig.parts)return 'Cartoon rigs use continuous vector shapes, not image parts';
   if(rig.finish!==undefined&&!['polished','hybrid'].includes(rig.finish))return 'Character finish must be polished or hybrid';
   if(rig.finish==='hybrid'&&!rig.head)return 'Hybrid characters require an embedded head';

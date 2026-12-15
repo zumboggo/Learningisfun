@@ -43,6 +43,11 @@ export async function findProductionAssets({root,load,query,kind,destination='st
   const stagedViews=hasRear?['back','rear-three-quarter']:[];
   add('turnaround',id,c.name+' views',{...base,assetBytes:0,terms:[...authored,...stagedViews],requirements:[id],constraints:{embeddedViews:authored,sharedRearViews:stagedViews,contact:'Keep the working side visible during hand contact'},example:'orient ACTOR three-quarter',fallback:'Use the supported rig angle or the front view'});
  }
+ for(const file of rigs.filter(n=>n.endsWith('.json')&&!n.endsWith('-cartoon.json'))){
+  const buf=await readFile(join(rigDir,file)),animal=JSON.parse(buf);
+  if(animal.rig?.preset==='cat-v1')add('character',file.slice(0,-5),animal.name,{version:animal.version,source:'stories/animated/rigs/'+file,assetBytes:buf.length,provenance:animal.provenance,requirements:['registered carrier and handler'],terms:['cat','animal','orange tabby','Victor'],example:'animal ACTOR CAT carrier notice'});
+ }
+ for(const [id,p] of Object.entries(facial.PERFORMANCE_PROFILES||{}))add('profile',id,p.label,{source:'facial-performance.js',terms:['character delivery',p.delivery,p.listener],requirements:['articulated character'],example:'rig.performanceProfile = '+JSON.stringify(id)});
  const actors=['staged cartoon-v1 actor'];
  for(const [id,p] of Object.entries(facial.INTENTIONS))add('expression',id,p.label,{terms:[p.category,p.description],requirements:actors,example:facial.actingDirection('ACTOR',id,'subtle'),source:'facial-performance.js'});
  for(const [id,p] of Object.entries(acting.EVERYDAY))add('gesture',id,id.replaceAll('-',' '),{terms:[p.description],requirements:actors,example:acting.everydayCommand('ACTOR',id),source:'acting-library.js'});

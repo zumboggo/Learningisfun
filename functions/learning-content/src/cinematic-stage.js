@@ -1,3 +1,4 @@
+import {carrierError} from './animal-motion.js';
 import {chairErrors} from './chair-motion.js';
 import {worldErrors} from './stage-world.js';
 // Portable geometry and continuity for optional Story 2 scenery. No DOM or player dependencies.
@@ -22,6 +23,9 @@ export const OBJECT_RIGS={
  book:{portable:true,grip:24,slot:'paper'},
  'book-stack':{portable:true,grip:24,slot:'stack'},
  note:{portable:true,grip:16,slot:'paper'},
+ carrier:{portable:false,grip:0,slot:'fixture'},
+ bin:{portable:false,grip:0,slot:'fixture'},
+ 'door-handle':{portable:false,grip:0,slot:'fixture'},
  jar:{portable:false,grip:0,slot:'fixture'},
  chair:{portable:false,grip:0,slot:'fixture'},
  door:{portable:false,grip:0,slot:'fixture'}
@@ -39,6 +43,7 @@ export function stageErrors(set){
  const objects=set.objects??{};
  if(!table(objects))return [...errors,'Stage objects must be a dictionary'];
  for(const [id,o] of Object.entries(objects)){
+  if(o?.kind==='carrier'){const problem=carrierError(set,o);if(problem)errors.push(problem);}
   if(o?.furniture!==undefined){if(o.kind!=='chair'||o.surface)errors.push('A seat station requires a freestanding chair');else errors.push(...chairErrors(o.furniture,set));}
   if(!identifier(id)||!o||!Object.hasOwn(OBJECT_RIGS,o.kind)||!Object.hasOwn(set.marks,o.mark)||
     o.surface!==undefined&&(!table(o.surface)||o.surface.angle!==undefined&&!within(o.surface.angle,-180,180)||o.surface.scale!==undefined&&!within(o.surface.scale,.25,3))||

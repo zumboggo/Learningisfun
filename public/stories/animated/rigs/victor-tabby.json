@@ -1,0 +1,19 @@
+{
+  "name": "维克多 · Victor",
+  "version": 1,
+  "provenance": "Native articulated ginger tabby. Orange striped coat, pale chin and bib, ringed tail and dark handled carrier follow the approved art from Super Supportive episodes 26, 27 and 29.",
+  "expressions": {},
+  "rig": {
+    "version": 1,
+    "preset": "cat-v1",
+    "palette": {
+      "fur": "#d58d53",
+      "shadow": "#965d3d",
+      "stripe": "#865338",
+      "cream": "#f1d9ad",
+      "ink": "#503c32",
+      "eye": "#a6ae77",
+      "nose": "#ad7866"
+    }
+  }
+}

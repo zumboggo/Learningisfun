@@ -58,12 +58,35 @@ export const INTENTIONS = {
    stage(420,'Give them time',{look:.85,lids:-.12}),stage(1120,'Consider their answer',{look:.95,tilt:.27,chin:-.21,lids:-.22}),stage(1860,'Receive it',{look:.78,smile:.21,chin:.15,brace:-.18})),
  'wait-for-answer': clip('Wait for more','Conversation','A questioning look outlasts the reply. Awareness slowly returns.',
    stage(380,'Expect another word',{look:1,left:.52,right:.36,chin:.24,lean:.30}),stage(1170,'Still waiting',{look:1,open:.18,brace:.21,left:.42}),stage(2010,'Come back to the room',{look:.17,lids:-.15,lift:-.34,chin:-.20,lean:-.18})),
+ 'expectation-falls':clip('That is all?','Changing course','Lean into the promised answer. The eyebrows stay up after the shoulders and waiting hand fall.',
+   stage(340,'Ready for the answer',{lean:.8,chin:.43,left:.65,right:.6,raise:.48,open:.15}),stage(790,'The answer is over',{lean:.60,lids:.72,raise:.48,open:.48}),
+   stage(1320,'Lose height',{lean:-.65,chin:-.85,shoulder:-.88,raise:.03,open:.18}),stage(1810,'Look back for more',{left:.92,right:.1,tilt:-.35,lean:-.34,shoulder:-.58})),
+ 'weigh-an-answer':clip('Turn an idea over','Conversation','Hold, taste the lip, then incline the head on two uneven arcs.',
+   stage(390,'Consider',{look:.45,lids:-.21}),stage(650,'Taste',{lick:1,chin:.28,look:.12}),stage(1010,'First possibility',{tilt:-.77,chin:.16,lift:-.25}),
+   stage(1450,'Other possibility',{tilt:.87,look:.3}),stage(1900,'Test it again',{tilt:-.38,lids:-.24}),stage(2240,'Answer',{look:.88,chin:.24})),
+ 'receive-kindness':clip('Caught off guard by kindness','Changing course','An instinctive brace gives way to a genuine opening.',
+   stage(360,'Brace',{brace:.68,lean:-.45,lids:.65}),stage(750,'Meet the other person',{look:.97,open:.35,left:.6}),stage(1420,'Allow it',{shoulder:-.74,hand:-.6,smile:.71,lids:-.17,lean:.30}),stage(1950,'Stay open',{smile:.30,chin:.23,look:.78})),
+ 'scratch-and-tease':clip('Find the joke','Conversation','The eyes drop before the free hand rises to the hair. A smile starts before the hand comes home.',
+   stage(280,'Buy time',{look:-.7,lift:-.78,tilt:.36,shoulder:.28}),stage(780,'Reach the nape',{nape:1,shoulder:.85,tilt:.76,look:-.64,chin:-.36}),
+   stage(1010,'Scratch',{nape:.94,shoulder:.84,tilt:.69,look:-.16}),stage(1220,'Find the idea',{nape:1,shoulder:.78,tilt:.65,right:.76,smile:.34,asym:.68}),
+   stage(1500,'Check the listener',{nape:.91,look:.98,smile:.69,asym:.90,tilt:.45}),stage(1930,'Lower the hand',{nape:.18,look:1,smile:.59,lean:.45}),stage(2370,'Deliver',{look:.87,right:.47,smile:.43,lean:.35})),
+ 'dry-amusement':clip('A joke kept almost private','Listening','The eyes hold while the face betrays a brief private response.',
+   stage(470,'Listen',{look:.88}),stage(910,'Hold the thought',{look:.82,lids:-.48,right:.30,tilt:.28}),stage(1510,'Let it show',{smile:.53,asym:.57,cheek:.55,tilt:-.34}),stage(2130,'Settle',{look:.73,smile:.15,lids:-.12})),
+ 'laugh-break':clip('A laugh gets through','Changing course','An intake, a single snort and a late recovery of the shoulders.',
+   stage(300,'Try to hold it',{hand:.62,brace:.55,raise:.31,lids:-.4,cheek:.7,smile:.44}),stage(570,'Break',{raise:.72,chin:-.91,lean:.93,lids:-.95,shoulder:1,open:.86,smile:.99,tilt:.62}),
+   stage(920,'Catch a breath',{raise:.56,shoulder:-.83,chin:.46,tilt:.62,smile:.89,cheek:.68,lean:-.46}),stage(1540,'Settle',{raise:.17,shoulder:-.22,look:.9,smile:.69,tilt:.23})),
+ 'recover-dignity':clip('Recover your dignity','Changing course','Catch breath, straighten, then check whether anyone saw.',
+   stage(340,'Catch breath',{lean:.67,shoulder:.71,open:.42,chin:-.68}),stage(870,'Stand a little taller',{shoulder:-.56,chin:.65,look:-.65}),stage(1480,'Look back',{look:.85,smile:.20,asym:.66})),
+ 'caught-mid-motion':clip('Stopped at the threshold','Listening','The moving body arrests first. The eyes return, then the head follows and holds.',
+   stage(180,'Stop',{brace:1,shoulder:.70,lids:.66}),stage(400,'Eyes return',{look:1,brace:.77,lids:.72}),stage(840,'Turn and wait',{tilt:-.79,left:.68,right:.54,chin:.26,open:.38,look:1}),stage(2200,'Hold',{tilt:-.79,left:.68,right:.54,chin:.26,open:.38,look:1})),
  'recover-composure': clip('Recover composure','Changing course','Look down, take a measured breath, and manage a smaller, honest smile.',
    stage(420,'Look down',{lift:-.9,left:.45,right:.39,smile:-.38,chin:-.65}),stage(910,'Collect yourself',{lids:-.78,open:.12,chin:.25}),stage(1530,'Try again',{look:1,smile:.48,cheek:.38,chin:.29})),
 };
 
 // Controls are bounded. Profiles affect the delivery of an intention, never the art.
 export const PERFORMANCE_PROFILES = {
+ 'quick-thinking':{label:'Quick thinking',delivery:'hands-first',tempo:.90,amplitude:1,brow:1.05,lean:1.05,asymmetry:.14,voice:1,gesture:1.05,posture:.30,listener:'wait-for-answer'},
+ deliberate:{label:'Deliberate',delivery:'gaze-first',tempo:1.12,amplitude:.88,brow:.56,lean:.56,asymmetry:.04,voice:.82,gesture:.55,posture:0,listener:'quiet-appraisal'},
  guarded:{label:'Guarded',tempo:1.1,amplitude:.94,brow:.89,lean:.88,asymmetry:.08,voice:.95,gesture:.9,posture:.24,listener:'wait-for-answer'},
  measured:{label:'Measured',tempo:1.26,amplitude:.69,brow:.51,lean:.47,asymmetry:.03,voice:.82,gesture:.65,posture:0,listener:'quiet-appraisal'},
  neutral:{label:'Balanced',tempo:1,amplitude:1,brow:1,lean:1,asymmetry:0,voice:1,gesture:1,posture:0,listener:'lean-in'},
@@ -71,7 +94,7 @@ export const PERFORMANCE_PROFILES = {
  mei:{label:'Mei',tempo:1.14,amplitude:.89,brow:1.29,lean:.68,asymmetry:.22,voice:1.08,gesture:.85,posture:-.65,listener:'polite-disbelief'},
  hepting:{label:'Mr. Hepting',tempo:1.09,amplitude:1.02,brow:1.03,lean:1.13,asymmetry:.03,voice:1.12,gesture:1.03,posture:.55,listener:'lean-in'},
 };
-export const FACE_REST = {left:0,right:0,lids:0,look:0,lift:0,smile:0,open:0,asym:0,cheek:0,tilt:0,chin:0,lean:0,brace:0,hand:0,raise:0};
+export const FACE_REST = {left:0,right:0,lids:0,look:0,lift:0,smile:0,open:0,asym:0,cheek:0,tilt:0,chin:0,lean:0,brace:0,hand:0,raise:0,nape:0,shoulder:0,lick:0};
 const strength={subtle:.62,normal:1,strong:1.19};
 const clamp=(n,min=-1,max=1)=>Math.max(min,Math.min(max,n));
 export function actingDirection(actor,intention,intensity='normal',delayMs=0){
@@ -90,13 +113,21 @@ export function actingAt(lines,node){
  }
  return result;
 }
+// An actor can communicate the same thought by taking a different route through the pose.
+const privateAmusement={
+ 'hands-first':[stage(300,'Hand starts first',{raise:.66,look:-.3,right:.66}),stage(670,'Suppress the grin',{raise:.84,nape:.30,lids:-.39,smile:.84,asym:.81,lean:.56}),stage(1280,'Catch the listener’s eye',{look:1,raise:.25,shoulder:.56,smile:.67}),stage(2130,'Settle',{look:.78,smile:.28,tilt:.28})],
+ 'gaze-first':[stage(475,'Give no answer yet',{look:.98}),stage(885,'Consider the joke',{look:.76,lids:-.95,tilt:-.75,chin:.53}),stage(1170,'Let the silence hang',{look:.76,lids:-.95,tilt:-.75,chin:.53}),stage(1600,'Small private admission',{tilt:.57,lids:-.35,smile:.72,asym:.61,chin:.24}),stage(2130,'Settle',{look:.85,smile:.38,tilt:.36,chin:.18})],
+};
+const expectantYouth=[stage(340,'Ready to start',{lean:.8,chin:.51,raise:.46,left:.78,right:.54}),stage(820,'Hold the question',{look:1,raise:.53,lean:.85,open:.24,shoulder:.48}),stage(1460,'Wait',{look:1,raise:.37,chin:.36,left:.82,lean:.54}),stage(2010,'Listen',{look:1,raise:.26,left:.66,chin:.32,lean:.43})];
 export function sampleIntention(cue,elapsed,profile=PERFORMANCE_PROFILES.neutral){
  const clip=INTENTIONS[cue?.intention];
  if(!clip||!Array.isArray(clip.stages))return {...FACE_REST};
  // Keep exact authored boundaries stable after a tempo multiply/divide round trip.
  const ms=Math.round(Math.max(0,elapsed-(cue.delayMs||0))/profile.tempo*1e6)/1e6;
  let previous={at:0,pose:FACE_REST};
- const next=clip.stages.find(stage=>{if(stage.at>=ms)return true;previous=stage;return false})||previous;
+ const stages=cue.intention==='dry-amusement'&&privateAmusement[profile.delivery]||
+  cue.intention==='wait-for-answer'&&profile.delivery==='hands-first'&&expectantYouth||clip.stages;
+ const next=stages.find(stage=>{if(stage.at>=ms)return true;previous=stage;return false})||previous;
  const fraction=next.at===previous.at?1:clamp((ms-previous.at)/(next.at-previous.at),0,1);
  const t=fraction*fraction*(3-2*fraction),gain=strength[cue.intensity]||1;
  const pose={};

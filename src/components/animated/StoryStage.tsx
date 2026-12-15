@@ -1,3 +1,4 @@
+import {AnimalOperator} from './CompanionStation';
 import {IllustratedStationContext} from './SeatedIllustration';
 import {deskTouchAt} from './conversation-contact';
 import ChairActor from './ChairStation';
@@ -18,8 +19,8 @@ import {armGeometry} from './character-geometry';
 import {ACTIONS,POSES,everydayAt} from '../../../functions/learning-content/src/acting-library.js';
 export default function StoryStage({pack,state:incoming,restoreChair=false,current,speaking,reduced,responses={},motionPaused,onMotionPause,hideMotionControl=false,actingStyle='polished',rehearsalMs,chairOverlay=false}:{restoreChair?:boolean;chairOverlay?:boolean;rehearsalMs?:number;pack:StoryPackage;state:StoryState;current:any;speaking:boolean;reduced:boolean;responses?:Record<string,string>;motionPaused?:boolean;onMotionPause?:(paused:boolean)=>void;hideMotionControl?:boolean;actingStyle?:'classic'|'polished'}){
  // Hosts know whether this mount is a restored bookmark or a new reveal.
- const state=useMemo(()=>restoreChair&&incoming.cues?.some(c=>['chair','container','walk'].includes(c.type))?
-  {...incoming,cues:incoming.cues.filter(c=>!['chair','container','walk'].includes(c.type))}:incoming,[incoming,restoreChair]);
+ const state=useMemo(()=>restoreChair&&incoming.cues?.some(c=>['chair','container','walk','animal'].includes(c.type))?
+  {...incoming,cues:incoming.cues.filter(c=>!['chair','container','walk','animal'].includes(c.type))}:incoming,[incoming,restoreChair]);
  const markedLines=useMemo(()=>(/# (acting|touch) /.test(pack.script))?pack.script.split(/\r?\n/):[],[pack.script]);
  const deskTouch=deskTouchAt(markedLines,current?.line);
  const directions=actingStyle==='polished'&&markedLines.length?actingAt(markedLines,current):{};
@@ -141,7 +142,7 @@ export default function StoryStage({pack,state:incoming,restoreChair=false,curre
 
     <ContactStage world={worldRef} set={set} state={state} paused={paused||hidden||current?.type==='choice'} reduced={reduced} rehearsalMs={rehearsalMs}>
     {atmosphere&&<LocationAtmosphere settings={atmosphere} paused={suspended} reduced={reduced} timeMs={rehearsalMs}/>}
-    {set&&<Scenery set={set} state={state} frame={frame} duration={duration} still={reduced||paused}/>}
+    {set&&<Scenery set={set} characters={pack.assets.characters} state={state} frame={frame} duration={duration} still={reduced||paused}/>}
     {actors.map(([id,a])=>{const c=pack.assets.characters[id],asset=c.expressions[a.expression]||c.expressions.neutral;
      const target=a.gaze&&!['auto','away','down','front'].includes(a.gaze)?a.gaze:(performance?.actor===id?performance.targetActor:speaker&&speaker!==id?speaker:actors.find(([other])=>other!==id)?.[0]);
      const targetActor=state.stage.actors[target||''],point=a.gazeMark||'',mark=set?.marks[a.mark??''];
@@ -166,9 +167,13 @@ export default function StoryStage({pack,state:incoming,restoreChair=false,curre
      const vesselStage={cue:vesselCue,surface:!!vessel&&set?.objects?.[vesselId]?.mark===a.mark,state:{open:vessel?.state==='open',held:!!vessel?.vessel?.held},reflection:camera?.shot==='detail'&&camera?.actor===id&&(camera as any).anchor==='eye'};
      const actingTime=restoreChair&&rehearsalMs===undefined?60000:rehearsalMs;
      const drawing=performance?.action==='mounted-charge'&&performance.actor===id?<MountedActor character={c} emotion={a.expression} reduced={reduced} active={!!responses[id]} performanceKey={state.cursor}/>:c.rig?<PuppetActor deskTouch={deskTouch?.actor===id?deskTouch:undefined} facialDirection={directions[id]} listenerTone={actors.length===2&&listening?current?.emotion:undefined} rehearsalMs={actingTime} actingStyle={actingStyle} orientation={occupied?'front':a.orientation} turn={turn} listening={listening} idlePaused={paused||hidden||state.ended} activity={walks[id]||a.activity} activityPaused={!enabled(id)} gazeX={gazeX} gazeY={gazeY} character={c} actorId={id} performanceKey={training&&(id===training[0]||id===training[1].activity?.targetActor)?0:state.cursor} emotion={a.expression} talking={speaking&&id===speaker} gesture={id===speaker?current.gesture:undefined} rest={a.rest} prop={held||a.prop} response={allResponses[id]||current?.beatResponses?.[id]||(reduced&&current?.type==='act'?(id===current.actor?ACTIONS[current.action]?.actor:id===current.targetActor?ACTIONS[current.action]?.target:undefined):undefined)} reduced={reduced}/>:<img src={asset?.src} alt={`${c.name} — ${a.expression}`} onError={e=>{e.currentTarget.style.opacity='0';}}/>;
+     const carrierId=a.carrier,carrier=carrierId?state.stage.objects?.[carrierId]:undefined,animal=carrier?.pet;
+     const carrierDef=carrierId?set?.objects?.[carrierId]:undefined;
+     const companion=animal?pack.assets.characters[animal.animal]:undefined;
+     const animalCue=animal&&state.cues?.findLast(n=>n.type==='animal'&&n.actor===id&&n.object===carrierId);
      const puppet=c.rig?.preset==='seated-illustration-v1'?<IllustratedStationContext.Provider value={vesselStage}>{drawing}</IllustratedStationContext.Provider>:drawing;
      return <div data-fixed-facing={c.rig?.handDressings||c.rig?.preset==='seated-illustration-v1'?true:undefined} data-mark={a.mark} data-actor={id} data-window-source={atmosphere?.windowLight?.side} data-rest={a.rest} data-expression={a.expression} data-gaze={a.gaze||'auto'} data-impact={c.impact} style={{zIndex:performance?.actor===id?2:undefined,...(usingChair&&set?placementStyle(set.marks[station!.mark],atmosphere,a.facing):mark?placementStyle(mark,atmosphere,a.facing):{}),...(resolved==='shoulder'&&camera?.actor===id?{visibility:'hidden'}:{})}} key={id} className={`story-actor position-${a.position} ${c.rig?'has-rig':''} ${performance?.action==='mounted-charge'&&performance.actor===id?'is-mounted':''}`}>
-     {usingChair&&set&&a.chair&&station?.furniture?<ChairActor hold={a.chair} cue={chairCue} station={station.furniture} anchor={set.marks[station.mark]}
+     {animal&&companion&&carrierDef?<AnimalOperator hold={animal} cue={animalCue} atPacking={a.mark===carrierDef.mark} actor={id} beat={state.cursor} palette={companion.rig.palette} paused={paused||hidden||current?.type==='choice'} reduced={reduced} manual={rehearsalMs}>{puppet}</AnimalOperator>:usingChair&&set&&a.chair&&station?.furniture?<ChairActor hold={a.chair} cue={chairCue} station={station.furniture} anchor={set.marks[station.mark]}
       origin={set.marks[a.chair.origin]||set.marks[station.mark]} actor={id} cursor={state.cursor} paused={paused||hidden||current?.type==='choice'} reduced={reduced} manual={rehearsalMs} overlay={chairOverlay}>{puppet}</ChairActor>
       :<div className="story-facing" style={{transform:`scaleX(${artFacing})`}}>{puppet}</div>}
      {!modern&&<span>{c.name}</span>}

@@ -48,7 +48,7 @@ export default function StoryPlayer({pack,mediaUrls,initial,onProgress,onReplay,
  const [state,setState]=useState<StoryState>(()=>{if(!story)return null as any;let s=settleStory(story,initialStoryState(story,initial?.seed||1));for(const step of initial?.steps||[])s=advanceStory(story,s,step);
   // A saved reader step owns the committed furniture pose. Starting a fresh
   // transition here would visibly rewind the chair each time a reader reopens it.
-  if(initial?.steps.length&&s.cues?.some(c=>c.type==='chair'||c.type==='container'))return {...s,cues:s.cues.filter(c=>c.type!=='chair'&&c.type!=='container')};
+  if(initial?.steps.length&&s.cues?.some(c=>c.type==='chair'||c.type==='container'||c.type==='animal'))return {...s,cues:s.cues.filter(c=>c.type!=='chair'&&c.type!=='container'&&c.type!=='animal')};
   return s;});
  const [viewStep,setViewStep]=useState(initial?.steps.length||0);
  const [answers,setAnswers]=useState<number[]>([-1,-1,-1,-1]),[showHistory,setShowHistory]=useState(false),[busy,setBusy]=useState(false),[music,setMusic]=useState(false),[jump,setJump]=useState('');

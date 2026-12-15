@@ -1,0 +1,94 @@
+{
+  "name": "Consulate reception \u00b7 departure",
+  "src": "stories/animated/sets/consulate-predawn/room.webp",
+  "stage": {
+    "marks": {
+      "offer": {
+        "x": 44,
+        "y": 94,
+        "scale": 0.79,
+        "depth": 65
+      },
+      "visitor": {
+        "x": 33,
+        "y": 94,
+        "scale": 0.79,
+        "depth": 65
+      },
+      "desk_guard": {
+        "x": 69,
+        "y": 92,
+        "scale": 0.84,
+        "depth": 60
+      },
+      "step_back": {
+        "x": 35,
+        "y": 95,
+        "scale": 0.79,
+        "depth": 66
+      },
+      "door": {
+        "x": 16,
+        "y": 91,
+        "scale": 0.75,
+        "depth": 62
+      },
+      "packing": {
+        "x": 34,
+        "y": 95,
+        "scale": 0.81,
+        "depth": 69
+      }
+    },
+    "objects": {
+      "jar": {
+        "kind": "jar",
+        "mark": "desk_guard",
+        "x": 64,
+        "y": 58,
+        "depth": 61,
+        "state": "open"
+      },
+      "carrier": {
+        "kind": "carrier",
+        "mark": "packing",
+        "x": 30,
+        "y": 92,
+        "depth": 68,
+        "carrier": {
+          "animal": "Victor",
+          "exit": "door",
+          "bin": "wastebasket",
+          "handle": "exit_handle"
+        },
+        "state": "open"
+      },
+      "wastebasket": {
+        "kind": "bin",
+        "mark": "packing",
+        "x": 21,
+        "y": 91,
+        "depth": 67
+      },
+      "exit_handle": {
+        "kind": "door-handle",
+        "mark": "door",
+        "x": 13,
+        "y": 57,
+        "depth": 60
+      }
+    },
+    "layers": [],
+    "atmosphere": {
+      "lighting": "predawn",
+      "ambient": [],
+      "windowLight": {
+        "x": 4,
+        "y": 55,
+        "width": 65,
+        "height": 44,
+        "side": "left"
+      }
+    }
+  }
+}

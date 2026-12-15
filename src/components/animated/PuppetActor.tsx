@@ -1,3 +1,4 @@
+import SoloCat from './CompanionCat';
 import SeatedIllustration from './SeatedIllustration';
 import type {FacialDirection} from '../../../functions/learning-content/src/facial-performance.js';
 import CartoonActor from './CartoonActor';
@@ -40,4 +41,4 @@ function LegacyPuppetActor({character,emotion='neutral',talking=false,gesture,re
  </svg>;
 }
 
-export default function PuppetActor(props:Parameters<typeof LegacyPuppetActor>[0]){return props.character.rig?.preset==='seated-illustration-v1'?<SeatedIllustration {...props}/>:props.character.rig?.preset==='cartoon-v1'?<CartoonActor {...props}/>:<LegacyPuppetActor {...props}/>;}
+export default function PuppetActor(props:Parameters<typeof LegacyPuppetActor>[0]){return props.character.rig?.preset==='cat-v1'?<SoloCat character={props.character}/>:props.character.rig?.preset==='seated-illustration-v1'?<SeatedIllustration {...props}/>:props.character.rig?.preset==='cartoon-v1'?<CartoonActor {...props}/>:<LegacyPuppetActor {...props}/>;}
