@@ -1,0 +1,264 @@
+{
+  "device": "Desktop Chromium, Android emulation, S23 Ultra-sized viewport",
+  "release": "ef2905c245aed0763a0ed6fc6f14378063f97704",
+  "measurements": {
+    "reader": {
+      "version": "native-motion-7.1",
+      "mode": "reader",
+      "packageReadyMs": 1503,
+      "startToFirstFrameMs": 59,
+      "heapMiB": {
+        "before": 78,
+        "after": 78
+      },
+      "shots": [
+        {
+          "episode": "Super Supportive · Episode 31 · 就那么几滴",
+          "shot": "opening",
+          "frames": 179,
+          "elapsedMs": 3000,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.2,
+            "p99": 18.6,
+            "over33": 1,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 31 · 就那么几滴",
+          "shot": "lid_open",
+          "frames": 205,
+          "elapsedMs": 3417,
+          "timing": {
+            "median": 16.7,
+            "p95": 17.9,
+            "p99": 18.3,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 31 · 就那么几滴",
+          "shot": "sip",
+          "frames": 229,
+          "elapsedMs": 3817,
+          "timing": {
+            "median": 16.7,
+            "p95": 18,
+            "p99": 18.4,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 31 · 就那么几滴",
+          "shot": "reflection",
+          "frames": 181,
+          "elapsedMs": 3017,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.3,
+            "p99": 18.4,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 32 · 就这样？",
+          "shot": "head_scratch",
+          "frames": 179,
+          "elapsedMs": 3000,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.5,
+            "p99": 18.7,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 32 · 就这样？",
+          "shot": "resist",
+          "frames": 247,
+          "elapsedMs": 4116,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.3,
+            "p99": 18.5,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 32 · 就这样？",
+          "shot": "near_miss",
+          "frames": 184,
+          "elapsedMs": 3065,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.2,
+            "p99": 18.5,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 32 · 就这样？",
+          "shot": "interrupted",
+          "frames": 180,
+          "elapsedMs": 3000,
+          "timing": {
+            "median": 16.7,
+            "p95": 18,
+            "p99": 18.5,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        }
+      ],
+      "viewport": [
+        412,
+        915
+      ],
+      "pixelRatio": 3.5
+    },
+    "rehearsal": {
+      "version": "native-motion-7.1",
+      "mode": "rehearsal",
+      "packageReadyMs": 1503,
+      "startToFirstFrameMs": 12,
+      "heapMiB": {
+        "before": 78,
+        "after": 78
+      },
+      "shots": [
+        {
+          "episode": "Super Supportive · Episode 31 · 就那么几滴",
+          "shot": "opening",
+          "frames": 181,
+          "elapsedMs": 3017,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.6,
+            "p99": 18.7,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 31 · 就那么几滴",
+          "shot": "lid_open",
+          "frames": 204,
+          "elapsedMs": 3400,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.4,
+            "p99": 18.7,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 31 · 就那么几滴",
+          "shot": "sip",
+          "frames": 229,
+          "elapsedMs": 3816,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.2,
+            "p99": 18.6,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 31 · 就那么几滴",
+          "shot": "reflection",
+          "frames": 181,
+          "elapsedMs": 3017,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.4,
+            "p99": 18.6,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 32 · 就这样？",
+          "shot": "head_scratch",
+          "frames": 181,
+          "elapsedMs": 3017,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.2,
+            "p99": 18.7,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 32 · 就这样？",
+          "shot": "resist",
+          "frames": 247,
+          "elapsedMs": 4117,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.4,
+            "p99": 18.6,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 32 · 就这样？",
+          "shot": "near_miss",
+          "frames": 184,
+          "elapsedMs": 3067,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.2,
+            "p99": 18.6,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        },
+        {
+          "episode": "Super Supportive · Episode 32 · 就这样？",
+          "shot": "interrupted",
+          "frames": 181,
+          "elapsedMs": 3016,
+          "timing": {
+            "median": 16.7,
+            "p95": 18.3,
+            "p99": 18.5,
+            "over33": 0,
+            "long50": 0,
+            "stall100": 0
+          }
+        }
+      ],
+      "viewport": [
+        412,
+        915
+      ],
+      "pixelRatio": 3.5
+    }
+  }
+}
