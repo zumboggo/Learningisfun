@@ -26,7 +26,8 @@ it('runs a teacher-only pilot with saved answers, feedback, and isolated schedul
  fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'Criticism of filming the kindness prompted the post.'}});
  fireEvent.click(screen.getByText('Get feedback'));
  await screen.findByText('You identified the criticism. Keep distinguishing it from purpose.');
- fireEvent.click(screen.getByRole('button',{name:'Good'}));
+ expect(screen.getByText('Good')).toBeVisible();
+ fireEvent.click(screen.getByRole('button',{name:'Next question'}));
  await screen.findByText('A good place to pause.');
  expect(storage.put).toHaveBeenCalledWith({key:'gym-pilot:v1:learner:class',value:expect.stringContaining('rhetoric-exigence')});
  const saved=storage.put.mock.calls.map(([v])=>JSON.parse(v.value)).find(v=>v.attempts?.length===1);expect(saved.cards['rhetoric-exigence']).toBeTruthy();
@@ -63,7 +64,7 @@ it('offers seven areas to students and uses server-saved reviews without teacher
  await screen.findByRole('dialog',{name:'Knowledge Gym training'});
  expect(screen.queryByText('Teacher self-review')).toBeNull();
  fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'It rained; we stayed inside.'}});fireEvent.click(screen.getByText('Get feedback'));
- await screen.findByText('Your semicolon separates two complete clauses.');fireEvent.click(screen.getByRole('button',{name:'Easy'}));
+ await screen.findByText('Your semicolon separates two complete clauses.');fireEvent.click(screen.getByRole('button',{name:'Change rating'}));fireEvent.click(screen.getByRole('button',{name:'Easy'}));
  await screen.findByText('A good place to pause.');expect(request).toHaveBeenCalledWith(expect.objectContaining({action:'gymTrainRate',rating:4}));
  fireEvent.click(screen.getByText('Finish training'));fireEvent.click(screen.getByRole('button',{name:'Progress'}));
  expect(screen.getByText('Repairing a comma splice')).toBeInTheDocument();
@@ -205,4 +206,91 @@ it.each([
  }
  expect(screen.queryByText(/Congratulations/)).toBeNull();
  expect(request.mock.calls.every(([body])=>['gymLibrary','gymRead','gymTrainRead'].includes(body.action))).toBe(true);
+});
+
+describe('Train Now question controls',()=>{
+ const items=['First','Second','Third','Fourth'].map((skill,n)=>({
+  id:'task-'+n,track:'skill-'+n,variant:'one',area:n===3?'ideas':'clarity',
+  kind:'writing',skill,prompt:skill+' question',hint:'Look for a subject.',criteria:['Clear'],
+ }));
+ const state={version:1,cards:{},attempts:[]};
+ async function start(){
+  request.mockImplementation(async b=>{
+   if(b.action==='gymLibrary')return {items:[{id:'class',name:'World Literature'}]};
+   if(b.action==='gymTrainRead')return {items,state,completedCount:0};
+   if(b.action==='gymTrainAssess')return {verdict:'demonstrated',feedback:'A clear sentence.',criteria:[{result:'met',evidence:'It'}]};
+   if(b.action==='gymTrainRate')return {state,completedCount:1};
+   return {training:true,trainingOnly:true};
+  });
+  open();
+  await waitFor(()=>expect(screen.getByText('Train Now')).toBeEnabled());
+  fireEvent.click(screen.getByRole('button',{name:/Write clear, correct sentences/}));
+  fireEvent.click(screen.getByText('Train Now'));
+ }
+ it('preserves multiple skipped drafts and hints, stays in focus and never submits or awards credit',async()=>{
+  await start();
+  fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'My first draft'}});
+  fireEvent.click(screen.getByText('A small hint'));
+  await screen.findByText(/Supported practice/);
+  fireEvent.click(screen.getByText('Skip'));
+  await screen.findByText('Second question');
+  fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'Second draft'}});
+  fireEvent.click(screen.getByText('Randomize'));
+  await screen.findByText('Third question');
+  fireEvent.click(screen.getByText('Randomize'));
+  expect(screen.getByText(/last available question/)).toBeVisible();
+  expect(screen.getByText('Third question')).toBeVisible();
+  fireEvent.click(screen.getByText('Skip'));
+  await screen.findByText('A good place to pause.');
+  fireEvent.click(screen.getByText('Finish training'));
+  expect(screen.getByText('Resume Second')).toBeVisible();
+  fireEvent.click(screen.getByText('Resume First'));
+  expect(screen.getByLabelText('Your answer')).toHaveValue('My first draft');
+  expect(screen.getByText(/Supported practice/)).toBeVisible();
+  expect(request.mock.calls.every(([b])=>['gymLibrary','gymRead','gymTrainRead','gymTrainHelp'].includes(b.action))).toBe(true);
+  await waitFor(()=>expect(JSON.parse(storage.put.mock.calls.at(-1)![0].value).draft?.answer).toBe('My first draft'));
+  const saved=JSON.parse(storage.put.mock.calls.at(-1)![0].value);
+  expect(saved.parkedDrafts['task-1'].answer).toBe('Second draft');
+  expect(saved.cards).toEqual({});
+  expect(saved.attempts).toEqual([]);
+ });
+ it('uses feedback for a one-tap default and keeps rating changes separate from assessing',async()=>{
+  await start();
+  fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'It is clear.'}});
+  fireEvent.click(screen.getByText('Get feedback'));
+  await screen.findByText('Good');
+  expect(request.mock.calls.filter(([b])=>b.action==='gymTrainRate')).toHaveLength(0);
+  const next=screen.getByRole('button',{name:'Next question'});
+  expect(next).toHaveFocus();
+  fireEvent.click(next);
+  await screen.findByText('Second question');
+  expect(request).toHaveBeenCalledWith(expect.objectContaining({action:'gymTrainRate',rating:3,itemId:'task-0'}));
+  fireEvent.click(screen.getByText('A small hint'));
+  await screen.findByText(/Supported practice/);
+  fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'It is clear too.'}});
+  fireEvent.click(screen.getByText('Get feedback'));
+  await screen.findByText('Hard');
+  fireEvent.click(screen.getByText('Change rating'));
+  expect(screen.queryByRole('button',{name:'Good'})).toBeNull();
+  expect(screen.queryByRole('button',{name:'Easy'})).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'Again'}));
+  await screen.findByText('Third question');
+  expect(request).toHaveBeenCalledWith(expect.objectContaining({action:'gymTrainRate',rating:1,itemId:'task-1'}));
+  expect(request.mock.calls.filter(([b])=>b.action==='gymTrainAssess')).toHaveLength(2);
+  expect(request.mock.calls.filter(([b])=>b.action==='gymTrainRate')).toHaveLength(2);
+ });
+ it('rechecks stale empty drafts and lets a learner intentionally review solved examples',async()=>{
+  storage.get.mockResolvedValue({value:JSON.stringify({...state,draft:{itemId:items[0].id,requestId:'old',answer:'',supported:false}})});
+  const evidence=Object.fromEntries(items.map(i=>[i.track,{days:['2025-01-01'],variants:['one']}]));
+  request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Language'}]}:
+   b.action==='gymTrainRead'?{items,state:{...state,evidence}}:{training:true,trainingOnly:true});
+  open();
+  await waitFor(()=>expect(screen.getByText('Train Now')).toBeEnabled());
+  fireEvent.click(screen.getByText('Train Now'));
+  expect(screen.getByText('A good place to pause.')).toBeVisible();
+  fireEvent.click(screen.getByText('Finish training'));
+  fireEvent.click(screen.getByRole('checkbox',{name:/Include questions/}));
+  fireEvent.click(screen.getByText('Train Now'));
+  expect(screen.getByText('First question')).toBeVisible();
+ });
 });

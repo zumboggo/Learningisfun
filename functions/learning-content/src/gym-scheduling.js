@@ -12,41 +12,94 @@ export function readPilot(json) { if (!json)
     if (!Number.isFinite(c.due.getTime()) || !Number.isFinite(c.stability) || !Number.isFinite(c.reps))
         throw Error('Saved schedule could not be read. It has been preserved.');
 } return v; }
-export function choosePilot(bank, state, now = new Date(), recent = []) {
-    const tracks = [...new Set(bank.map(i => i.track))];
-    const prerequisites = { 'rhetoric-context-versus-exigence': ['rhetoric-context', 'rhetoric-exigence'], 'rhetoric-message-versus-purpose': ['rhetoric-message', 'rhetoric-purpose'], 'rhetoric-audience-values': ['rhetoric-audience'] };
-    const eligible = tracks.filter(t => !recent.slice(-2).includes(t) && (prerequisites[t] || []).every(p => (state.evidence?.[p]?.days?.length || state.attempts.some(a => a.track === p && a.feedback.verdict === 'demonstrated'))));
-    const due = eligible.filter(t => state.cards[t] && pilotCard(state.cards[t]).due <= now).sort((a, b) => pilotCard(state.cards[a]).due.getTime() - pilotCard(state.cards[b]).due.getTime());
-    // A first mixed workout begins with a concrete, familiar word-choice task.
-    // Respect filtered banks, existing schedules, and all previous practice.
-    if (!state.attempts.length && !Object.keys(state.cards).length && !Object.keys(state.evidence || {}).length) {
-        const warmup = bank.find(i => i.id === 'writing-21-use-v1-1' && eligible.includes(i.track));
+// Gym practice is once per skill per school day, even when a short FSRS step
+// falls inside the same workout. The underlying card and its due date are intact.
+const day = 86400000, shanghaiOffset = 8 * 3600000;
+const dayOf = at => Math.floor((new Date(at).getTime() + shanghaiOffset) / day);
+export function pilotReviewDate(card) {
+    if (!card.last_review) return card.due;
+    const nextDay = (dayOf(card.last_review) + 1) * day - shanghaiOffset;
+    return new Date(Math.max(card.due.getTime(), nextDay));
+}
+
+const prerequisites = {
+    'rhetoric-context-versus-exigence': ['rhetoric-context', 'rhetoric-exigence'],
+    'rhetoric-message-versus-purpose': ['rhetoric-message', 'rhetoric-purpose'],
+    'rhetoric-audience-values': ['rhetoric-audience'],
+};
+export function solvedPilotItem(item, state) {
+    // Server evidence retains successful variants after the 200-answer window.
+    return !!state.evidence?.[item.track]?.variants.includes(item.variant) ||
+        state.attempts.some(a => a.itemId === item.id && a.rating >= Rating.Good);
+}
+
+export function choosePilot(bank, state, now = new Date(), recent = [], {randomize = false, includeSolved = false} = {}) {
+    const today = dayOf(now);
+    const practiced = state.attempts.filter(a => dayOf(a.at) === today);
+    const excluded = new Set([...recent, ...practiced.map(a => a.track)]);
+    const byTrack = new Map();
+    for (const item of bank) {
+        if (excluded.has(item.track) || (!includeSolved && solvedPilotItem(item, state))) continue;
+        if (!byTrack.has(item.track)) byTrack.set(item.track, []);
+        byTrack.get(item.track).push(item);
+    }
+
+    const demonstrated = track => state.evidence?.[track]?.days.length ||
+        state.attempts.some(a => a.track === track && a.feedback.verdict === 'demonstrated');
+    const fresh = [], due = [];
+    for (const [track, variants] of byTrack) {
+        if (!(prerequisites[track] || []).every(demonstrated)) continue;
+        const last = state.attempts.findLast(a => a.track === track);
+        const card = state.cards[track] && pilotCard(state.cards[track]);
+        if (card && pilotReviewDate(card) > now) continue;
+        if (!card && !last) fresh.push(track);
+        else due.push({
+            track, at: card ? card.due.getTime() : Date.parse(last.at),
+            unseen: variants.some(i => !state.attempts.some(a => a.itemId === i.id) && !solvedPilotItem(i, state)),
+        });
+    }
+
+    if (!randomize && !state.attempts.length && !Object.keys(state.cards).length && !Object.keys(state.evidence || {}).length) {
+        const warmup = bank.find(i => i.id === 'writing-21-use-v1-1' && fresh.includes(i.track));
         if (warmup) return {item: warmup, reason: 'A quick word-choice warm-up'};
     }
-    const fresh = eligible.filter(t => !state.cards[t]);
-    // FSRS owns review timing. Fresh work rotates across areas; due work comes first.
-    const areaHistory=state.attempts.map(a=>bank.find(i=>i.track===a.track)).filter(Boolean).map(gymArea);
-    const freshAreas=[...new Set(fresh.map(t=>gymArea(bank.find(i=>i.track===t))))];
-    freshAreas.sort((a,b)=>areaHistory.lastIndexOf(a)-areaHistory.lastIndexOf(b));
-    const newTrack=fresh.find(t=>gymArea(bank.find(i=>i.track===t))===freshAreas[0]);
-    const track=due[0]||newTrack,reason=due.length?'Ready to revisit':'A small new challenge';
-    if (!track)
-        return null;
-    const variants = bank.filter(i => i.track === track), last = state.attempts.findLast(a => a.track === track);
+
+    // Skips don't consume a slot. Reopening the gym doesn't reset the mix.
+    const reviewSlot = randomize ? Math.random() < 1/3 : practiced.length % 3 === 2;
+    const review = due.length > 0 && (!fresh.length || reviewSlot);
+    if (!review && !fresh.length) return null;
+    const pick = list => list[randomize ? Math.floor(Math.random() * list.length) : 0];
+    let track;
+    if (review) {
+        const unseen = due.filter(d => d.unseen);
+        const options = unseen.length ? unseen : due;
+        track = pick(options.sort((a,b) => a.at - b.at)).track;
+    } else {
+        const areas = new Map(bank.map(i => [i.track, gymArea(i)]));
+        const history = state.attempts.map(a => areas.get(a.track));
+        fresh.sort((a,b) => history.lastIndexOf(areas.get(a)) - history.lastIndexOf(areas.get(b)));
+        track = pick(fresh);
+    }
+    const variants = byTrack.get(track);
+    const last = state.attempts.findLast(a => a.track === track);
     const rhetoric = state.attempts.filter(a => a.track.startsWith('rhetoric-'));
     const recentSources = rhetoric.slice(-2).map(a => a.variant);
-    // Rotate across the entire history, not just the last example for this skill.
-    // Avoid immediate source repetition; then prefer under-practiced and unseen sources.
-    const rank = (i) => [
+    const rank = i => [
+        Number(solvedPilotItem(i, state)),
+        Number(state.attempts.some(a => a.itemId === i.id)),
         Number(i.variant === last?.variant), Number(recentSources.includes(i.variant)),
         state.attempts.filter(a => a.track === track && a.variant === i.variant).length,
         rhetoric.filter(a => a.variant === i.variant).length,
         rhetoric.findLastIndex(a => a.variant === i.variant),
     ];
-    variants.sort((a, b) => { const ra = rank(a), rb = rank(b); for (let j = 0; j < ra.length; j++)
-        if (ra[j] !== rb[j])
-            return ra[j] - rb[j]; return 0; });
-    return { item: variants[0], reason };
+    const compare = (a,b) => {
+        const ra = rank(a), rb = rank(b);
+        for (let j = 0; j < ra.length; j++) if (ra[j] !== rb[j]) return ra[j] - rb[j];
+        return 0;
+    };
+    variants.sort(compare);
+    const item = pick(variants.filter(i => compare(i, variants[0]) === 0));
+    return {item, reason: review ? 'Ready to revisit' : 'A small new challenge'};
 }
 export function recordPilot(state, item, attempt) {
     if (state.attempts.some(a => a.id === attempt.id))

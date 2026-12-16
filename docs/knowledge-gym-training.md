@@ -4,7 +4,7 @@ Shipped direction, December 7, 2026. The new training loop is available to authe
 
 ## Student experience
 
-One primary Train Now button starts a mixed workout. Students can optionally select one of seven areas for that visit. Due reviews take priority; unseen tracks rotate across areas in mixed mode. An area filter never deletes or resets schedules in the other areas. Drafts are parked when switching focus and restored on returning. Practice stays fullscreen with one short prompt and answer area; My growth lives outside the question.
+One primary Train Now button starts a mixed workout. Students can optionally select one of seven areas for that visit. When both are available, each day starts with two new skills followed by a due review. New skills rotate across areas in mixed mode. An area filter never deletes or resets schedules in the other areas. Drafts are parked when switching focus and restored on returning. Practice stays fullscreen with one short prompt and answer area; My growth lives outside the question.
 
 The seven areas are Understand a writer’s choices; Develop and test ideas; Use and explain evidence; Organize and revise writing; Write clear, correct sentences; Shape sentences for effect; Choose precise, purposeful language.
 
@@ -12,7 +12,11 @@ All 60 supplied writing focuses have stable numbered tracks and two original, di
 
 ## Retention and evidence
 
-Browser and backend share `gym-scheduling.js`, using ts-fsrs 5.4.1, 90% requested retention, one/five-minute learning and relearning steps, and the standard long maximum interval of 36,500 days. This upper bound is not a promised interval: actual next dates come from each review history. Due dates remain visible, and successful skills are never retired. Future-due skills are not automatically drilled early. Again/Hard/Good/Easy record how retrieval felt; unsuccessful answers always receive Again, supported successes receive at most Hard, and uncertain feedback leaves the schedule unchanged.
+Browser and backend share `gym-scheduling.js`, using ts-fsrs 5.4.1, 90% requested retention, one/five-minute learning and relearning steps, and the standard long maximum interval of 36,500 days. This upper bound is not a promised interval: actual next dates come from each review history. The question picker also waits until the next Shanghai calendar day before offering an answered skill again, including after a short learning step or a reload. It keeps the original FSRS card intact. Good and Easy remove that exact example from the default workout. A different example can still appear when the skill is due. Students can opt into solved examples on the training screen, which allows continued practice after exhausting a small bank.
+
+**Skip** sets the skill aside for the rest of this workout. **Randomize** draws another eligible skill within the selected focus, favouring new work two to one when both groups are available. Neither action submits an answer, records a rating, changes the schedule, or earns bonus credit. Local drafts retain the original request ID and any recorded help. Students can resume them from the training screen.
+
+The existing verified AI judgment, recorded help and practice history determine the suggested rating. An unsuccessful answer receives Again. Meeting the criteria with help defaults to Hard. Independent success defaults to Good, rising to Easy after a previous independent success on a different day. Students can accept with **Next question** or change the rating within the existing limits. Uncertain feedback goes to review and leaves the schedule unchanged. The suggestion adds no AI request and does not measure how hard recall felt.
 
 Independent successful days and source diversity are reported separately from retention. Counts with a + are lower bounds from compact historical evidence, not exact lifetime totals. A three-day/two-example milestone is provisional practice evidence, not whole-standard mastery. Definition recall does not confer success on reading or composition tracks. Existing broad weekly evidence is not converted into individual writing achievements.
 
@@ -48,4 +52,4 @@ Saved, unrated answers and recovered feedback appear for the student and in the 
 
 ## Gentler first question — December 8, 2026
 
-A first mixed workout opens with the existing precise-verb task about an exhausted runner, before rhetorical terminology. An untouched, empty first-question draft adopts this warm-up on launch; written answers, hints, feedback, and prior practice are preserved. Explicit area choices still constrain selection, and returning learners keep their due-review priorities.
+A first mixed workout opens with the existing precise-verb task about an exhausted runner, before rhetorical terminology. An untouched, empty first-question draft adopts this warm-up on launch; written answers, hints, feedback, and prior practice are preserved. Explicit area choices still constrain selection, and returning learners keep their saved schedules.
