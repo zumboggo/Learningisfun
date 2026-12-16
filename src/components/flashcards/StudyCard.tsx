@@ -3,6 +3,7 @@ import { Markdown } from '../common/Markdown';
 import { useSwipeCard, type SwipeDir } from '@/hooks/useSwipeCard';
 import type { FlashcardCard, ReviewRating } from '@/types';
 import './study.css';
+import "./themes.css";
 
 export const ratingControls = [
   {rating:'again', direction:'left', label:'Again', arrow:'←'},
@@ -12,17 +13,17 @@ export const ratingControls = [
 ] as const;
 
 type Props = {
-  card: FlashcardCard; next?: FlashcardCard; title: string; position: string; mastery: string;
+  memoryAid?:string; timer?:React.ReactNode; sensitivity?:number; card: FlashcardCard; next?: FlashcardCard; title: string; position: string; mastery: string;
   revealed: boolean; leaving: ReviewRating | null; disabled: boolean; browse: boolean;
   onReveal: () => void; onRate: (rating: ReviewRating) => void; onBrowse: () => void;
 };
-export function StudyCard({card,next,title,position,mastery,revealed,leaving,disabled,browse,onReveal,onRate,onBrowse}: Props) {
+export function StudyCard({memoryAid,timer,sensitivity=48,card,next,title,position,mastery,revealed,leaving,disabled,browse,onReveal,onRate,onBrowse}: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [scrollable,setScrollable] = useState(false);
   const swipe = useSwipeCard(revealed && !disabled && !browse, (dir:SwipeDir) => {
     const control = ratingControls.find(item => item.direction === dir);
     if (control) onRate(control.rating);
-  });
+  },sensitivity);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -47,13 +48,13 @@ export function StudyCard({card,next,title,position,mastery,revealed,leaving,dis
         <div ref={box} data-scrollable={scrollable} tabIndex={scrollable ? 0 : undefined} className="book-reading">
           <div key={revealed?'answer':'prompt'} className={revealed?'book-answer':'book-prompt'} data-long={front.length>32}>
             <Markdown content={front} className={revealed?'book-reminder':''}/>
-            {revealed && <><Markdown content={card.backMarkdown || card.back}/>{card.hint && <p className="book-hint"><strong>Hint</strong> {card.hint}</p>}</>}
+            {revealed && <><Markdown content={card.backMarkdown || card.back}/>{memoryAid && <p className="book-hint"><strong>My memory aid</strong> {memoryAid}</p>}{card.hint && <p className="book-hint"><strong>Hint</strong> {card.hint}</p>}</>}
           </div>
         </div>
         {!revealed ? <button type="button" className="book-reveal" onClick={onReveal}>Reveal answer</button> :
           browse ? <button className="book-reveal" onClick={onBrowse}>Next card</button> :
-          <div className="book-mastery"><span aria-hidden="true">{[0,1,2].map(n=><i key={n} data-filled={n<level}/>)}</span>{mastery}</div>}
-      </article>
+          mastery && <div className="book-mastery"><span aria-hidden="true">{[0,1,2].map(n=><i key={n} data-filled={n<level}/>)}</span>{mastery}</div>}
+      {timer}</article>
       <div className="book-cues" aria-hidden="true">{ratingControls.map(item=><span key={item.rating} data-cue={item.direction}>{item.arrow} {item.label}</span>)}</div>
     </div>
   </div>;

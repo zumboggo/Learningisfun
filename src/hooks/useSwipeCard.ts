@@ -3,7 +3,7 @@ import { SwipeMotion, type SwipeDir } from './swipeMotion';
 
 export type { SwipeDir } from './swipeMotion';
 
-export function useSwipeCard(enabled: boolean, onSwipe: (direction: SwipeDir) => void) {
+export function useSwipeCard(enabled: boolean, onSwipe: (direction: SwipeDir) => void, threshold=48) {
   const cardRef = useRef<HTMLDivElement>(null);
   const tracking = useRef<{ id: number; motion: SwipeMotion } | null>(null);
 
@@ -32,7 +32,7 @@ export function useSwipeCard(enabled: boolean, onSwipe: (direction: SwipeDir) =>
   function read(e: PointerEvent<HTMLDivElement>) {
     const gesture = tracking.current;
     if (!gesture || gesture.id !== e.pointerId) return;
-    return gesture.motion.read(e.clientX, e.clientY, e.timeStamp, 48);
+    return gesture.motion.read(e.clientX, e.clientY, e.timeStamp, threshold);
   }
   return { cardRef, handlers: {
     onPointerDown(e: PointerEvent<HTMLDivElement>) {
@@ -48,7 +48,7 @@ export function useSwipeCard(enabled: boolean, onSwipe: (direction: SwipeDir) =>
       el.dataset.dragging = 'true';
       el.dataset.direction = gesture.distance > 5 ? gesture.direction : '';
       el.style.setProperty('--drag', `translate3d(${gesture.dx}px,${gesture.dy}px,0) rotate(${Math.max(-8,Math.min(8,gesture.dx*.04))}deg)`);
-      el.style.setProperty('--amount', String(Math.min(1,gesture.distance/48)));
+      el.style.setProperty('--amount', String(Math.min(1,gesture.distance/threshold)));
     },
     onPointerUp(e: PointerEvent<HTMLDivElement>) {
       const gesture = read(e);

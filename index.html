@@ -11,6 +11,20 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icons/fold-leaf-apple-v1-180.png" />
+    <style>
+      html[data-study-loading] :is(body,.book-opening,.student-shell,.teacher-shell){background:#151c19;color:#e4e8e1}
+      html[data-study-loading=oled] :is(body,.book-opening,.student-shell,.teacher-shell){background:#000}
+    </style>
+    <script>
+      try {
+        if (/^#\/decks\/[^/]+\/review/.test(location.hash)) {
+          const theme=sessionStorage.getItem('lif:study:paint')||'app';
+          if (['oled','midnight','forest'].includes(theme)||(['app','minimal'].includes(theme)&&matchMedia('(prefers-color-scheme:dark)').matches))
+            document.documentElement.dataset.studyLoading=theme;
+        }
+        window.addEventListener('hashchange',()=>{if(!/^#\/decks\/[^/]+\/review/.test(location.hash))delete document.documentElement.dataset.studyLoading;});
+      } catch {}
+    </script>
     <title>Learning is Fun</title>
   </head>
   <body class="bg-white text-gray-900 antialiased">

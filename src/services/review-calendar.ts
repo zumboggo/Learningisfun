@@ -46,7 +46,8 @@ export async function loadReviewCalendar(userId: string) {
   const byDeck = new Map<string,number>();
   const assignments = await db.deck_assignments.where('classId').anyOf(ids).toArray();
   for (const a of assignments) byDeck.set(a.deckId,(byDeck.get(a.deckId) || 0) | (byClass.get(a.classId) || EVERY_DAY));
-  return (deckId: string) => user?.reviewDays || byDeck.get(deckId) || EVERY_DAY;
+  const personalDays=user?.reviewDays || [...byClass.values()].reduce((mask,days)=>mask|days,0) || EVERY_DAY;
+  return Object.assign((deckId:string)=>user?.reviewDays || byDeck.get(deckId) || EVERY_DAY,{personalDays});
 }
 
 export async function reviewForecast(userId:string, deckIds:string[], selected?:Set<string>) {
@@ -58,14 +59,22 @@ export async function reviewForecast(userId:string, deckIds:string[], selected?:
   ]);
   const now=Date.now(), today=startOfDay(now);
   const eligible=new Set(cards.filter(c=>!selected || selected.has(c.$id)).map(c=>c.$id));
-  for (const note of notes) if(note.suspended || Date.parse(note.buriedUntil || '')>now) eligible.delete(note.cardId);
+  const buried=new Map<string,number>();
+  for(const note of notes){
+    if(note.suspended)eligible.delete(note.cardId);
+    const until=Date.parse(note.buriedUntil||'');
+    if(until>now)buried.set(note.cardId,until);
+  }
+  const mask=deckIds.reduce((days,id)=>days|calendar(id),0) || EVERY_DAY;
+  const week=Array.from({length:7},(_,i)=>{const d=new Date(today);d.setDate(d.getDate()+i);return {time:d.getTime(),count:0,planned:isStudyDay(mask,d)}});
+  const counts=new Map(week.map(d=>[d.time,d]));
   let due=0, overdue=0, next=Infinity;
   for(const state of states) {
     if(!eligible.has(state.cardId))continue;
-    const time=reviewTime(state,calendar(state.deckId));
+    const time=Math.max(reviewTime(state,calendar(state.deckId)),buried.get(state.cardId)||0);
+    const day=counts.get(startOfDay(time));if(day)day.count++;
     if(time<=now) {due++;if(time<today)overdue++;}
     else next=Math.min(next,time);
   }
-  const mask=deckIds.reduce((days,id)=>days|calendar(id),0) || EVERY_DAY;
-  return {due,overdue,next,mask};
+  return {due,overdue,next,mask,week};
 }

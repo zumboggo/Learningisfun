@@ -44,7 +44,7 @@ import { JoinClassPage } from '@/pages/JoinClassPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 
 import { FlashcardReviewPage } from '@/pages/FlashcardReviewPage';
-import { DecksListPage } from '@/pages/DecksListPage';
+const DecksListPage=lazy(()=>import('@/pages/DecksListPage').then(m=>({default:m.DecksListPage})));
 import { DiscussionsListPage } from '@/pages/DiscussionsListPage';
 import { DiscussionPage } from '@/pages/DiscussionPage';
 import { QuizzesPage } from '@/pages/QuizzesPage';
@@ -190,7 +190,7 @@ export default function App() {
           <Route path="/texts/:textId/present" element={<FullscreenTeacherRoute><TextPresentPage /></FullscreenTeacherRoute>} />
           <Route path="/peer-reviews/:activityId" element={<ProtectedRoute><PeerReviewPage /></ProtectedRoute>} />
 
-          <Route path="/decks" element={<ProtectedRoute><DecksListPage /></ProtectedRoute>} />
+          <Route path="/decks" element={<ProtectedRoute><Suspense fallback={<p role="status" className="p-4">Opening flashcards…</p>}><DecksListPage /></Suspense></ProtectedRoute>} />
           <Route path="/decks/:deckId/review" element={<ProtectedRoute><FlashcardReviewPage /></ProtectedRoute>} />
           <Route path="/decks/:deckId/present" element={<FullscreenTeacherRoute><DeckPresentPage /></FullscreenTeacherRoute>} />
           <Route path="/decks/import" element={<ProtectedRoute><ImportDeckPage /></ProtectedRoute>} />

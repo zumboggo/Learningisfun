@@ -30,6 +30,14 @@ export function Modal({ open, onClose, title, children, panelClassName = 'sm:max
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onCloseRef.current();
+      if(event.key==='Tab' && panelRef.current){
+        const panel=panelRef.current;
+        const nodes=[...panel.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),textarea:not(:disabled),select:not(:disabled),summary,[tabindex="0"]')].filter(n=>n.getClientRects().length);
+        const edge=event.shiftKey?nodes[0]:nodes.at(-1);
+        if(document.activeElement===edge || !panel.contains(document.activeElement) || event.shiftKey && document.activeElement===panel){
+          event.preventDefault();(event.shiftKey?nodes.at(-1):nodes[0])?.focus();
+        }
+      }
     };
     document.addEventListener('keydown', onKeyDown);
 

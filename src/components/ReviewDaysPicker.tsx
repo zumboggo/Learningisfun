@@ -1,7 +1,8 @@
+import {observeSchedule} from '@/services/study-schedule-history';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db/schema';
-import { EVERY_DAY, WEEKDAYS, frequencyPresets, reviewDaysLabel } from '@/services/review-calendar';
+import { EVERY_DAY, WEEKDAYS, frequencyPresets, reviewDaysLabel,loadReviewCalendar } from '@/services/review-calendar';
 import { executeLearningContent } from '@/services/learning-content.service';
 
 export function ReviewDaysPicker({value,onChange,inherit=false}:{value:number;onChange:(mask:number)=>void;inherit?:boolean}) {
@@ -34,6 +35,7 @@ export function PersonalReviewSchedule({userId}:{userId:string}) {
     try {
       await executeLearningContent({action:'saveMyReviewDays',reviewDays:draft});
       await db.users.update(userId,{reviewDays:draft});
+      void loadReviewCalendar(userId).then(c=>observeSchedule(userId,c.personalDays)).catch(()=>{});
       setDraft(null);setMessage('Schedule saved.');
     } catch {setMessage('Could not save your schedule. Check your connection and try again.');}
     finally {setBusy(false);}

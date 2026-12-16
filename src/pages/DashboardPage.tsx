@@ -1,3 +1,8 @@
+import {lazy,Suspense} from 'react';
+import {useStudyPreferences} from '@/services/study-preferences';
+import {observeSchedule} from '@/services/study-schedule-history';
+const StudyCalendar=lazy(()=>import('@/components/flashcards/StudyCalendar'));
+import {PreferencesButton} from '@/components/flashcards/PreferencesButton';
 import {getDeckStudySettings,remainingNewCards} from '@/services/flashcard.service';
 import {useReviewClock} from '@/hooks/useReviewClock';
 import {loadReviewCalendar, reviewTime, isStudyDay} from '@/services/review-calendar';
@@ -84,19 +89,6 @@ function useCountUp(value: number, durationMs = 500): number {
   return displayed;
 }
 
-function heatLevel(minutes: number, activityCount: number): number {
-  if (activityCount === 0) return 0;
-  if (minutes >= 20) return 4;
-  if (minutes >= 10) return 3;
-  if (minutes >= 3) return 2;
-  return 1;
-}
-
-function friendlyDate(dateStr: string): string {
-  const d = new Date(dateStr + 'T00:00:00');
-  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-}
-
 function MilestoneJourney({ learningCards, longTermCards, leveledUpThisWeek }: { learningCards: number; longTermCards: number; leveledUpThisWeek: number }) {
   const nextMilestone = WORD_MILESTONES.find(m => m > learningCards) ?? WORD_MILESTONES[WORD_MILESTONES.length - 1];
   const previousMilestone = [...WORD_MILESTONES].reverse().find(m => m <= learningCards) ?? 0;
@@ -138,58 +130,15 @@ function TodayStat({ value, label, tone }: { value: number; label: string; tone:
   return <div className={`rounded-xl px-3 py-3 text-center ${styles[tone]}`}><strong className="block text-2xl leading-none">{value}</strong><span className="mt-1 block text-xs font-semibold">{label}</span></div>;
 }
 
-function ProgressHeatmap({ days, longestStreak }: {
-  days: Array<{ date: string; studySeconds: number; activityCount: number }>;
-  longestStreak: number;
-}) {
-  const totalMinutes = days.reduce((sum, day) => sum + day.studySeconds, 0) / 60;
-  const activeDays = days.filter(day => day.activityCount > 0).length;
-  const weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-  return (
-    <div className="progress-heatmap">
-      <div className="heatmap-with-labels">
-        <div className="heatmap-weekdays" aria-hidden="true">
-          {weekdayLabels.map(label => <span key={label}>{label}</span>)}
-        </div>
-        <div className="heatmap-grid">
-          {days.map(day => {
-            const minutes = day.studySeconds / 60;
-            const level = heatLevel(minutes, day.activityCount);
-            return (
-              <span
-                key={day.date}
-                className={`heat-cell heat-${level}`}
-                title={`${friendlyDate(day.date)}: ${minutes.toFixed(1)} min, ${day.activityCount} events`}
-              />
-            );
-          })}
-        </div>
-      </div>
-      <div className="heatmap-caption">
-        <span>{activeDays} study days</span>
-        <span>{totalMinutes.toFixed(0)} min tracked</span>
-        <span>Best: {longestStreak}d</span>
-      </div>
-    </div>
-  );
-}
-
-function getEncouragement(flashcardsToday: number, knownCards: number): string | null {
-  if (flashcardsToday >= 60) return `You reviewed ${flashcardsToday} cards today. That's 2x your daily flashcard goal.`;
-  if (flashcardsToday >= 30) return `Daily flashcard goal reached: ${flashcardsToday} cards reviewed.`;
-  if (knownCards >= 50) return `Great work — you've mastered ${knownCards} words!`;
-  return null;
-}
-
 function StudentDashboard() {
   const { user } = useAuth();
+  const prefs=useStudyPreferences(user?.$id);
+  const [progressOpen,setProgressOpen]=useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [joinError, setJoinError] = useState('');
   const [showJoin, setShowJoin] = useState(false);
   const [joining, setJoining] = useState(false);
   const [statsExpanded, setStatsExpanded] = useState(false);
-  const [encouragement, setEncouragement] = useState<string | null>(null);
   const [studySessionSize, setStudySessionSize] = useState(30);
   const [nickname, setNickname] = useState(user?.name || '');
   const [savingNickname, setSavingNickname] = useState(false);
@@ -219,6 +168,10 @@ function StudentDashboard() {
 
   const studentDecks=useLiveQuery(()=>user?getStudentDecks(user.$id):[],[user?.$id]);
   const reviewMinute=useReviewClock();
+  const observedMask=useLiveQuery(async()=>{
+    if(user)return (await loadReviewCalendar(user.$id)).personalDays;
+  },[user?.$id]);
+  useEffect(()=>{if(user&&observedMask)void observeSchedule(user.$id,observedMask)},[user?.$id,observedMask,new Date(reviewMinute*60000).toDateString()]);
   const coreQueue=useLiveQuery(async()=>{
     if(!user||!allAssignedDeckIds?.length)return {due:0,overdue:0,newCount:0,finished:0};
     const decks=(await db.flashcard_decks.bulkGet(allAssignedDeckIds)).filter((d):d is FlashcardDeck=>!!d&&d.status==='published'&&d.type!=='personal');
@@ -309,16 +262,16 @@ function StudentDashboard() {
     const todayEvents = events.filter(e => e.reviewedAt.slice(0, 10) === today);
     const todaySessions = sessions.filter(s => s.startedAt.slice(0, 10) === today);
     const flashcardsToday = todayEvents.length;
-    const studySecondsToday = todaySessions.reduce((sum, s) => sum + (s.activeSeconds || 0), 0) + todayEvents.length * 5;
+    const studySecondsToday = todaySessions.reduce((sum, s) => sum + (s.activeSeconds || 0), 0);
 
     const weekCutoff = new Date(Date.now() - 7 * 86400000).toISOString();
     const weekEvents = events.filter(e => e.reviewedAt >= weekCutoff);
     const weekSessions = sessions.filter(s => s.startedAt >= weekCutoff);
-    const studySecondsWeek = weekSessions.reduce((sum, s) => sum + (s.activeSeconds || 0), 0) + weekEvents.length * 5;
+    const studySecondsWeek = weekSessions.reduce((sum, s) => sum + (s.activeSeconds || 0), 0);
     const cardsWeek = weekEvents.length;
 
     const cardsAll = events.length;
-    const studySecondsAll = sessions.reduce((sum, s) => sum + (s.activeSeconds || 0), 0) + events.length * 5;
+    const studySecondsAll = sessions.reduce((sum, s) => sum + (s.activeSeconds || 0), 0);
 
     // Build heatmap
     const heatmap = buildStudyHeatmap(events, sessions, 84);
@@ -378,16 +331,6 @@ function StudentDashboard() {
       decks: decks.sort((a, b) => b.assignment.assignedAt.localeCompare(a.assignment.assignedAt)),
     };
   }, [user?.$id, classIds]);
-
-  useEffect(() => {
-    if (!progress) return;
-    const msg = getEncouragement(progress.flashcardsToday, progress.knownCards);
-    if (msg && msg !== encouragement) {
-      setEncouragement(msg);
-      const timer = window.setTimeout(() => setEncouragement(null), 5000);
-      return () => window.clearTimeout(timer);
-    }
-  }, [progress?.flashcardsToday, progress?.knownCards]);
 
   const handleJoin = async () => {
     if (!user || !joinCode.trim()) return;
@@ -452,7 +395,7 @@ function StudentDashboard() {
             Learning <span>is fun</span>
           </h1>
           <p className="student-home-hero-tagline">Let's grow a little stronger everyday.</p>
-          <MilestoneJourney learningCards={stats.familiarCards + stats.knownCards} longTermCards={stats.knownCards} leveledUpThisWeek={stats.movedThisWeek} />
+          {prefs.celebration!=='off'&&<MilestoneJourney learningCards={stats.familiarCards + stats.knownCards} longTermCards={stats.knownCards} leveledUpThisWeek={stats.movedThisWeek} />}
         </div>
         <img
           className="student-home-hero-illustration"
@@ -462,10 +405,6 @@ function StudentDashboard() {
       </section>
 
       <KnowledgeGymEntry />
-      {encouragement && (
-        <div className="student-encouragement" role="status">{encouragement}</div>
-      )}
-
       <Modal open={showJoin} onClose={() => setShowJoin(false)} title="Join a class">
         <div className="space-y-4">
           {joinError && <div className="bg-red-50 text-red-700 text-sm p-3 rounded-lg">{joinError}</div>}
@@ -532,7 +471,7 @@ function StudentDashboard() {
 
       {user?.role === 'student' && <CopyworkPanel />}
 
-      <details className="student-progress-details">
+      <details className="student-progress-details" onToggle={e=>setProgressOpen(e.currentTarget.open)}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4">
           <span><strong className="block text-slate-950">Your progress</strong><span className="text-sm text-slate-500">Learning stages, study days, and detailed patterns</span></span>
           <span className="text-sm font-semibold text-slate-500" aria-hidden="true">View ▾</span>
@@ -543,8 +482,7 @@ function StudentDashboard() {
             <DeckMakeup decks={stats.deckMakeup} />
           </section>
           <section className="student-progress-divider">
-            <div className="student-section-head"><h2 className="student-title">Study days</h2><span className="text-sm font-bold text-slate-700">{stats.currentStreak > 0 ? `${stats.currentStreak} in a row` : `${stats.studyHeatmap.filter(day => day.activityCount > 0).length} days so far`}</span></div>
-            {stats.studyHeatmap.some(d => d.activityCount > 0) ? <ProgressHeatmap days={stats.studyHeatmap} longestStreak={stats.longestStreak} /> : <p className="py-4 text-center text-sm text-slate-400">Review your first card to begin your study history.</p>}
+            {progressOpen&&user&&<Suspense fallback={<p>Opening study history…</p>}><StudyCalendar key={user.$id} owner={user.$id}/></Suspense>}
           </section>
           <section className="student-progress-divider">
             <h2 className="student-title">Long-term memory</h2>
@@ -583,14 +521,14 @@ function StudentDashboard() {
             <StatRow label="Cards in long-term memory" value={stats.knownCards} />
             <StatRow label="Cards learning" value={stats.familiarCards} />
             <StatRow label="Cards new" value={stats.newCards} />
-            <StatRow label="Current streak" value={`${stats.currentStreak} days`} />
-            <StatRow label="Longest streak" value={`${stats.longestStreak} days`} />
+            {prefs.streaks&&<StatRow label="Current streak" value={`${stats.currentStreak} days`} />}
+            {prefs.streaks&&<StatRow label="Longest streak" value={`${stats.longestStreak} days`} />}
           </StatList>
         )}
       </div>
 
       <div className="student-section">
-        <h2 className="student-title">Settings</h2>
+        <h2 className="student-title">Settings</h2><PreferencesButton/>
         <div className="student-card mt-3 space-y-3 p-4">
           <div><h3 className="text-sm font-semibold text-slate-800">Class nickname</h3><p className="text-xs text-slate-500">Choose a school-appropriate name. You can change it once every 24 hours.</p></div>
           <div className="flex flex-col gap-2 sm:flex-row"><input aria-label="Class nickname" value={nickname} maxLength={24} disabled={Boolean(localProfile && nextNicknameChangeAt(localProfile))} onChange={event => { setNickname(event.target.value); setNicknameMessage(''); }} className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2" /><Button size="sm" loading={savingNickname} disabled={Boolean(localProfile && nextNicknameChangeAt(localProfile)) || !nickname.trim() || nickname === localProfile?.name} onClick={() => void saveNickname()}>Save nickname</Button></div>
@@ -820,7 +758,7 @@ function buildStudyHeatmap(
   for (const event of events) {
     const key = event.reviewedAt.slice(0, 10);
     const entry = map.get(key);
-    if (entry) { entry.activityCount++; entry.studySeconds += 5; }
+    if (entry) { entry.activityCount++;  }
   }
   for (const session of sessions) {
     const key = session.startedAt.slice(0, 10);

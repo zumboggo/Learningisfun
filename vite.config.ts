@@ -55,6 +55,7 @@ export default defineConfig({
         globIgnores: ['stories/**', 'icons/icon-*.png', 'favicon.svg'],
         navigateFallbackDenylist: [/\/stories\//, /\.pdf$/i],
         runtimeCaching: [
+          {urlPattern:/\/images\/study\/[^/]+\.webp$/,handler:"CacheFirst",options:{cacheName:"study-scenes-v1",expiration:{maxEntries:4}}},
           {
             urlPattern: /\/assets\/pdf\.worker\.min-[^/]+\.mjs$/,
             handler: 'CacheFirst',

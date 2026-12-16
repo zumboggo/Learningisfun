@@ -1,0 +1,135 @@
+.pref-modal {
+  color: #203a2a;
+  background: #fcfbf6;
+  color-scheme: light;
+}
+.pref-modal h2 {
+  font:
+    1.5rem Georgia,
+    serif;
+}
+.pref-modal > div:first-child {
+  z-index: 2;
+}
+.pref-content {
+  display: grid;
+  gap: 0.8rem;
+}
+.pref-content > p,
+.pref-section p,
+.pref-section output {
+  font-size: 0.87rem;
+  color: #4c6052;
+}
+.pref-presets {
+  display: flex;
+  padding: 4px;
+  border-radius: 14px;
+  background: #e9ede3;
+  gap: 3px;
+}
+.pref-presets button {
+  flex: 1;
+  min-height: 42px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+}
+.pref-presets [aria-pressed='true'] {
+  background: #fffef7;
+  color: #24422d;
+  box-shadow: 0 1px 4px #26362930;
+  font-weight: 650;
+}
+.study-preview {
+  border-radius: 14px;
+  padding: 14px 20px 19px;
+}
+.study-preview .book-stack {
+  height: clamp(13rem, 28vh, 18rem);
+}
+.study-preview .book-prompt {
+  font-size: calc(1.9rem * var(--prompt-scale));
+  letter-spacing: -0.02em;
+}
+.study-preview .book-answer {
+  font-size: calc(1rem * var(--answer-scale));
+}
+.pref-section {
+  border-bottom: 1px solid #d7dfd3;
+}
+.pref-section summary,
+.pref-section details summary {
+  padding: 0.7rem 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.pref-section > div,
+.pref-section details[open] {
+  display: grid;
+  gap: 0.65rem;
+  padding-bottom: 0.7rem;
+}
+.pref-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  font-size: 0.92rem;
+}
+.pref-field select,
+.pref-field input:not([type='range']) {
+  min-height: 40px;
+  max-width: 65%;
+  padding: 0.3rem;
+  border: 1px solid #b9c7b8;
+  border-radius: 6px;
+  background: #fff;
+}
+.pref-field input[type='range'] {
+  width: 100%;
+  accent-color: #346443;
+}
+.pref-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 40px;
+}
+.pref-toggle input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: #346443;
+}
+.pref-footer {
+  position: sticky;
+  bottom: -1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fcfbf6;
+  padding: 0.65rem 0;
+  border-top: 1px solid #d2dccf;
+}
+.pref-save,
+.pref-test {
+  padding: 0.55rem 0.85rem;
+  border-radius: 9px;
+  min-height: 44px;
+}
+.pref-save {
+  background: #254c35;
+  color: #fff;
+}
+.pref-test {
+  background: #eef2e9;
+  color: #284c35;
+}
+.pref-reset {
+  text-align: left;
+  text-decoration: underline;
+  font-size: 0.85rem;
+}
+.pref-field input[readonly] {
+  max-width: 6rem;
+}

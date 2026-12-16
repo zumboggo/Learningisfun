@@ -843,7 +843,10 @@ export async function addPersonalNote(
   personalExample: string,
 ): Promise<void> {
   const id = `${userId}_${cardId}`;
-  await db.student_deck_notes.put({ $id: id, userId, cardId, personalNote, personalExample });
+  await db.transaction('rw',db.student_deck_notes,async()=>{
+    const existing=await db.student_deck_notes.get(id);
+    await db.student_deck_notes.put({...existing,$id:id,userId,cardId,personalNote,personalExample});
+  });
 }
 
 export async function getPersonalNote(userId: string, cardId: string): Promise<StudentDeckNote | undefined> {
@@ -896,7 +899,10 @@ export async function syncDecksFromServer(classIds: string[], userId: string): P
         .map(assignment => assignment.$id);
       if (staleAssignmentIds.length) await db.deck_assignments.bulkDelete(staleAssignmentIds);
     }
-    for (const preference of catalog.preferences) await db.student_deck_notes.put(preference);
+    for (const preference of catalog.preferences) {
+      const local=await db.student_deck_notes.get(preference.$id);
+      await db.student_deck_notes.put({...preference,personalNote:local?.personalNote??preference.personalNote,personalExample:local?.personalExample??preference.personalExample});
+    }
     return true;
     });
   } catch { return false; }

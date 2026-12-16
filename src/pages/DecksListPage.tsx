@@ -1,3 +1,6 @@
+import {lazy,Suspense} from 'react';
+const StudyInsights=lazy(()=>import('@/components/flashcards/StudyInsights'));
+import {PreferencesButton} from '@/components/flashcards/PreferencesButton';
 import {PersonalReviewSchedule} from '@/components/ReviewDaysPicker';
 import TeacherSection from '@/components/teachers/TeacherSection';
 import {ensureDeckCards} from '@/services/flashcard-cache';
@@ -37,6 +40,7 @@ export function DecksListPage() {
   const [openingEditorId, setOpeningEditorId] = useState('');
   const [exportingDeckId, setExportingDeckId] = useState('');
   const [actionError, setActionError] = useState('');
+  const [toolsOpen,setToolsOpen]=useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshMessage, setRefreshMessage] = useState('');
   const refreshDecks = async () => {
@@ -280,7 +284,7 @@ export function DecksListPage() {
       <div className="mb-4 flex flex-wrap items-center gap-3"><Button variant="secondary" size="sm" disabled={refreshing} onClick={() => void refreshDecks()}>{refreshing ? 'Refreshing…' : 'Refresh decks'}</Button><span className="text-sm text-slate-500">Words update Fridays after 09:00 China time, or when you next come online.</span>{refreshMessage && <span role="status" className="text-sm">{refreshMessage}</span>}</div>
       {actionError && <p className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{actionError}</p>}
 
-      {user?.role==='student' && <PersonalReviewSchedule userId={user.$id}/>}
+      {user?.role==='student' && <PersonalReviewSchedule userId={user.$id}/>}<details className="mb-3 rounded-lg border p-3" onToggle={e=>setToolsOpen(e.currentTarget.open)}><summary>Study tools</summary><PreferencesButton/>{toolsOpen&&user?.role==='student'&&decks&&<Suspense fallback={null}><StudyInsights key={user.$id} owner={user.$id} decks={decks} selected={[...(selectedDeckIds||[])]}/></Suspense>}</details>
       {user && decks && <StudentVocabularyChooser userId={user.$id} decks={decks} limit={sessionSize} teacher={isTeacher}/>}
       {!isTeacher && personalDecks.length > 0 && (
         <details className="mb-6"><summary className="cursor-pointer text-sm text-slate-500">Custom study · my personal decks</summary>

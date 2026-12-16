@@ -44,3 +44,17 @@ it('reopening a set cannot renew its new allowance and undo restores the slot',a
   await undoLastCardReview(user,first[0].$id,'review-p1');
   expect(await buildFlashcardQueue(user,deck)).toHaveLength(1);
 });
+
+it('forecasts selected, eligible cards through the week and keeps earlier work separate',async()=>{
+  vi.spyOn(Date,'now').mockReturnValue(at(16,12).getTime());
+  await db.users.put({$id:'forecast-u',reviewDays:18} as User);
+  const make=(id:string,day:number)=>({...state('fc-'+id,day),$id:'forecast-'+id,deckId:'fc-deck',userId:'forecast-u'});
+  const states=[make('overdue',12),make('thursday',15),make('buried',12),make('suspended',15),make('omitted',15)];
+  await db.flashcard_cards.bulkPut(states.map(s=>({$id:s.cardId,deckId:s.deckId}) as FlashcardCard));
+  await db.student_card_state.bulkPut(states);
+  for(const name of ['buried','suspended'])await db.student_deck_notes.put({$id:'forecast-'+name,userId:'forecast-u',cardId:'fc-'+name,personalNote:'',personalExample:'',suspended:name==='suspended',buriedUntil:name==='buried'?at(18).toISOString():null});
+  const result=await reviewForecast('forecast-u',['fc-deck'],new Set(states.slice(0,4).map(s=>s.cardId)));
+  expect(result.overdue).toBe(1);expect(result.week.map(d=>d.count)).toEqual([0,1,1,0,0,0,0]);
+  expect(result.week.map(d=>d.planned)).toEqual([false,true,false,false,false,true,false]);
+  expect((await db.student_card_state.get('forecast-thursday'))!.dueDate).toBe(states[1].dueDate);
+});

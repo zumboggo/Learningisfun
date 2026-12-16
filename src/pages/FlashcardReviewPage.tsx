@@ -1,3 +1,8 @@
+import {Suspense} from 'react';
+import {FocusTimer} from '@/components/flashcards/FocusTimer';
+import {StudyPreferences} from '@/components/flashcards/PreferencesButton';
+import {Milestone} from '@/components/flashcards/Milestone';
+import {normalizedKey,savePreferences,setDeckFocus,studyStyle,useDeckFocus,useStudyPreferences} from '@/services/study-preferences';
 import {useReviewClock} from '@/hooks/useReviewClock';
 import {reviewForecast,reviewDaysLabel,loadReviewCalendar} from '@/services/review-calendar';
 import {ensureDeckCards} from '@/services/flashcard-cache';
@@ -100,18 +105,39 @@ export function FlashcardReviewPage() {
   const locked = useRef(false);
   const [leaving,setLeaving] = useState<ReviewRating | null>(null);
   const [menu,setMenu] = useState(false);
-  const [buttons,setButtons] = useState(() => {
-    try {return localStorage.getItem('lif:review:buttons') !== 'hidden';} catch {return true;}
-  });
-  const [guide,setGuide] = useState(() => {
-    try {return !localStorage.getItem('lif:review:swipe-guide');} catch {return true;}
-  });
+  const prefs=useStudyPreferences(user?.$id);
+  const [preferencesOpen,setPreferencesOpen]=useState(false);
+  const [handlingAccess,setHandlingAccess]=useState(false);
+  const focusDeck=cards[currentIndex]?.deckId || deckId || '';
+  const deckOverride=useDeckFocus(user?.$id||'',focusDeck);
+  const focusEnabled=deckOverride??prefs.focus;
+  const motion=prefs.reduce?'none':prefs.animation;
+  const themed={'data-preset':prefs.preset,'data-theme':prefs.theme,'data-font':prefs.font,'data-motion':motion,style:studyStyle(prefs)};
+  useEffect(()=>{
+    if(!sessionStarted)return;
+    try{sessionStorage.setItem('lif:study:paint',prefs.theme)}catch{/* Optional first paint hint. */}
+    document.documentElement.removeAttribute('data-study-loading');
+  },[sessionStarted,prefs.theme]);
   const [states,setStates] = useState(new Map<string,StudentCardState>());
   const [reportingCard, setReportingCard] = useState<FlashcardCard | null>(null);
   const [reportReason, setReportReason] = useState('');
   const [controlMessage, setControlMessage] = useState('');
   const cardStartedAt = useRef(Date.now());
   const activeSecondsRef = useRef(0);
+  const lastInteraction=useRef(Date.now());
+  useEffect(()=>{
+    if(!sessionStarted||sessionComplete)return;
+    // A long unattended gap is unknown thinking time. Only credit observed foreground intervals.
+    function activity(){
+      const now=Date.now(),gap=now-Math.max(lastInteraction.current,cardStartedAt.current);
+      if(gap>CARD_TIME_CAP_SECONDS*1000)cardStartedAt.current+=gap;
+      lastInteraction.current=now;
+    }
+    window.addEventListener('pointerdown',activity,true);
+    window.addEventListener('keydown',activity,true);
+    window.addEventListener('scroll',activity,true);
+    return()=>{window.removeEventListener('pointerdown',activity,true);window.removeEventListener('keydown',activity,true);window.removeEventListener('scroll',activity,true)};
+  },[sessionStarted,sessionComplete]);
   const studySessionIdRef = useRef('');
   const sessionCategoryRef = useRef(new Map<string, Phase>());
   const autoStartedRef = useRef(false);
@@ -135,33 +161,35 @@ export function FlashcardReviewPage() {
     };
   }, [owner]);
 
-  useEffect(() => {
-    let hiddenAt = document.hidden ? Date.now() : 0;
-    const visibility = () => {
-      if (document.hidden) hiddenAt = Date.now();
-      else if (hiddenAt) {
-        cardStartedAt.current += Date.now() - Math.max(cardStartedAt.current,hiddenAt);
-        hiddenAt = 0;
+  // Exclude overlapping pauses once, even when the app is hidden with a dialog open.
+  const studyPaused=menu||preferencesOpen||Boolean(reportingCard)||handlingAccess;
+  const pauseStart=useRef<number|null>(null);
+  useEffect(()=>{
+    function sync(){
+      if(document.hidden||studyPaused){pauseStart.current??=Date.now();return}
+      if(pauseStart.current!==null){
+        cardStartedAt.current+=Math.max(0,Date.now()-Math.max(cardStartedAt.current,pauseStart.current));
+        pauseStart.current=null;
       }
-    };
-    document.addEventListener('visibilitychange', visibility);
-    return () => document.removeEventListener('visibilitychange', visibility);
-  }, []);
+    }
+    sync();document.addEventListener('visibilitychange',sync);
+    return()=>document.removeEventListener('visibilitychange',sync);
+  },[studyPaused]);
 
   const minute = useReviewClock();
   const [forecastScope,setForecastScope] = useState<{decks:string[];cards?:Set<string>}>();
-  const forecast=useLiveQuery(()=>user && forecastScope && !isParent
-    ? reviewForecast(user.$id,forecastScope.decks,forecastScope.cards) : undefined,[user?.$id,forecastScope,minute,isParent]);
+  const forecast=useLiveQuery(()=>user && forecastScope && !isParent && (!sessionStarted||sessionComplete)
+    ? reviewForecast(user.$id,forecastScope.decks,forecastScope.cards) : undefined,[user?.$id,forecastScope,minute,isParent,sessionStarted,sessionComplete]);
   const forecastText=forecast ? `${forecast.due} due · ${forecast.overdue} overdue · ${reviewDaysLabel(forecast.mask)}` : '';
 
   const currentCard = cards[currentIndex];
-
+  const memoryAid=useLiveQuery(async()=>owner&&currentCard&&showAnswer?(await db.student_deck_notes.get(owner+'_'+currentCard.$id))?.personalNote:'',[owner,currentCard?.$id,showAnswer]);
   const prepareSession = async (mode: StudyMode, practiceIds?: Set<string>) => {
     if (!user) return;
     if (!combinedDeckIds.length) {setEmptyMessage(category?`No ${CATEGORY_LABELS[category]} cards have been assigned yet.`:'No cards have been assigned to this class yet.');return;}
     let selection:VocabularySelection|null=null;
-    if(searchParams.get('selection')==='vocabulary'){
-      try{selection=JSON.parse(sessionStorage.getItem('vocabulary-session:'+user.$id)||'null');}catch{/* fail closed */}
+    if(['vocabulary','challenges'].includes(searchParams.get('selection')||'')){
+      try{selection=JSON.parse(sessionStorage.getItem((searchParams.get('selection')==='challenges'?'challenge-session:':'vocabulary-session:')+user.$id)||'null');}catch{/* fail closed */}
       if(!selection||selection.userId!==user.$id||!Array.isArray(selection.cardIds)||!Array.isArray(selection.deckIds)){setEmptyMessage('This selection expired. Return to Cards and choose what to study again.');return;}
     }
     if(category){
@@ -285,9 +313,10 @@ export function FlashcardReviewPage() {
   });
 
   function handleRate(rating:ReviewRating) {
-    if (!user || !currentCard || isParent || !showAnswer || sessionComplete || menu || reportingCard) return;
+    if (!user || !currentCard || isParent || !showAnswer || sessionComplete || menu || preferencesOpen || reportingCard) return;
     void runAction(async()=>{
-      const elapsed = Math.min(CARD_TIME_CAP_SECONDS,Math.max(1,Math.round((Date.now()-cardStartedAt.current)/1000)));
+      const duration=Math.max(0,Math.round((Date.now()-cardStartedAt.current)/1000));
+      const elapsed=Math.min(CARD_TIME_CAP_SECONDS,duration);
       const previousState = states.get(currentCard.$id);
       const phase = sessionCategoryRef.current.get(currentCard.$id) || 'new';
       const point = {cards,index:currentIndex,lap:lapCount,phase,state:previousState,reviewId:crypto.randomUUID(),elapsed};
@@ -310,9 +339,10 @@ export function FlashcardReviewPage() {
       setCardTimes(old=>[...old,{cardId:currentCard.$id,rating,elapsedSeconds:elapsed}]);
       setReviewedCount(n=>n+1);
       setUndoPoint(point);
+      if(prefs.haptics)navigator.vibrate?.(10);
       setLeaving(rating);
-      if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-        await new Promise(resolve => setTimeout(resolve,205));
+      if (motion!=='none' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+        await new Promise(resolve => setTimeout(resolve,motion==='quiet'?85:205));
       const queue=repeat?[...cards,currentCard]:[...cards];
       // Keep short learning steps in the pass while other cards are ready.
       // If all remaining steps are in the future the learner can leave.
@@ -374,14 +404,19 @@ export function FlashcardReviewPage() {
   }
   useEffect(()=>{
     const keydown=(e:KeyboardEvent)=>{
-      if(!sessionStarted||sessionComplete||menu||reportingCard||locked.current||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+      if(!sessionStarted||sessionComplete||menu||preferencesOpen||reportingCard||locked.current||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
       const target=e.target instanceof Element?e.target:null;
-      if(target?.closest('input,textarea,select,[contenteditable=true]'))return;
-      if(!showAnswer&&(e.code==='Space'||e.key==='Enter')){
-        if(target?.closest('button,a,summary'))return;
+      if(target?.closest('input,textarea,select,[contenteditable=true],[role=dialog]'))return;
+      const key=normalizedKey(e.key);
+      if(key===prefs.keys.pause){e.preventDefault();setMenu(true);return}
+      if(key===prefs.keys.undo&&undoPoint){e.preventDefault();undoLast();return}
+      if(key===prefs.keys.exit){e.preventDefault();void handleExit();return}
+      if(!showAnswer&&(key===prefs.keys.reveal||key==='Enter')){
+        if(target?.closest('button,a,summary')&&(key==='Space'||key==='Enter'))return;
         e.preventDefault();setShowAnswer(true);
-      } else if(showAnswer&&!isParent&&/^[1-4]$/.test(e.key)){
-        e.preventDefault();handleRate(ratingControls[Number(e.key)-1].rating);
+      } else if(showAnswer&&!isParent){
+        const item=ratingControls.find(item=>prefs.keys[item.rating]===key);
+        if(item){e.preventDefault();handleRate(item.rating)}
       }
     };
     window.addEventListener('keydown',keydown);return()=>window.removeEventListener('keydown',keydown);
@@ -464,10 +499,11 @@ export function FlashcardReviewPage() {
     const difficult = new Set(cardTimes.filter(t=>t.rating==='again'||t.rating==='hard').map(t=>t.cardId));
     const practice = queueMode==='unlimited';
     const completed = practice ? new Set(cardTimes.map(t=>t.cardId)).size : sessionFinished;
-    return <section className="book-study book-receipt">
-      <LivingBook size={58}/><h2>{practice?'Practice complete':'Session complete'}</h2>
+    return <section className="book-study book-receipt" {...themed}>
+      {prefs.celebration!=='off'&&<LivingBook size={58}/>}<h2>{practice?'Practice complete':'Session complete'}</h2>
       <p>{practice?completed:new Set(cardTimes.map(t=>t.cardId)).size} {new Set(cardTimes.map(t=>t.cardId)).size===1?'card':'cards'} {practice?'practised':'reviewed'} · {Math.floor(activeSeconds/60)}m {activeSeconds%60}s focused</p>
       {!practice && forecastText && <p>{forecastText}{forecast && !forecast.due && Number.isFinite(forecast.next) ? ' · Next review '+new Date(forecast.next).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : ''}</p>}
+      {user&&!practice&&!isParent&&reviewedCount>0&&prefs.celebration!=='off'&&<Milestone owner={user.$id} cleared={forecast?.due===0} level={prefs.celebration}/>}
       {practice&&<p>Unlimited practice leaves due dates unchanged.</p>}
       <details><summary>Review details</summary><div className="grid grid-cols-4 gap-2 py-3">{ratingControls.map(item=><div key={item.rating}><b>{cardTimes.filter(t=>t.rating===item.rating).length}</b> {item.label}</div>)}</div></details>
       {controlMessage&&<p role="status">{controlMessage}</p>}{emptyMessage&&<p role="status">{emptyMessage}</p>}
@@ -485,25 +521,31 @@ export function FlashcardReviewPage() {
   const unlimited=queueMode==='unlimited';
   const label=isParent?'Browse':unlimited?'Unlimited practice':'Scheduled review';
   const position=isParent||unlimited?`${currentIndex+1} / ${cards.length}`:label;
-  return <section className="book-study">
-    <header className="book-tools"><button disabled={busy} onClick={()=>void handleExit()}>{unlimited?'Finish practice':'Exit session'}</button><div>
-      {undoPoint&&<button disabled={busy} onClick={undoLast}>Undo</button>}
+  return <section className="book-study" {...themed} data-flow={prefs.flow} data-left={prefs.leftHand} onFocusCapture={e=>setHandlingAccess(!!(e.target as Element).closest('.book-reading'))} onBlurCapture={()=>setHandlingAccess(false)}>
+    <header className="book-tools">{!prefs.flow&&<button disabled={busy} onClick={()=>void handleExit()}>{unlimited?'Finish practice':'Exit session'}</button>}<div>
+      {undoPoint&&!prefs.flow&&<button disabled={busy} onClick={undoLast}>Undo</button>}
       <button aria-label="Study controls" disabled={busy} onClick={()=>setMenu(true)}>Controls</button></div></header>
     <div className="book-title"><LivingBook size={28}/><h1>{title}</h1></div>
-    <div className="book-counts" aria-label="Session progress">{isParent||unlimited?<span>{label}{unlimited?` · Round ${lapCount+1} · ${reviewedCount} ratings`:''}</span>:<>
+    {prefs.counters&&<div className="book-counts" aria-label="Session progress">{isParent||unlimited?<span>{label}{unlimited?` · Round ${lapCount+1} · ${reviewedCount} ratings`:''}</span>:<>
       <span className="groups">{(['new','learning','review'] as const).map(group=><span key={group}><b>{phaseCounts[group]}</b> {group}</span>)}</span>
-      <span className="book-leaves">{[1,2,3,4,5,6].map(n=><i key={n} aria-hidden="true" data-filled={sessionCardCount>0 && sessionFinished*6>=n*sessionCardCount}/>)}<span>{sessionFinished} / {sessionCardCount} done</span></span></>}</div>
-    {currentCard&&<StudyCard key={currentCard.$id+':'+currentIndex+':'+lapCount} card={currentCard} next={cards[currentIndex+1]} title={label} position={isParent||unlimited?position:''} mastery={mastery}
-      revealed={showAnswer} disabled={busy||menu||!!reportingCard} leaving={leaving} browse={isParent} onReveal={()=>setShowAnswer(true)} onRate={handleRate} onBrowse={browseNext}/>}
-    {!isParent&&buttons&&<div className="book-ratings" aria-label="Choose a rating">{ratingControls.map((r,i)=><button key={r.rating} disabled={!showAnswer||busy} aria-label={r.label+', keyboard '+(i+1)} onClick={()=>handleRate(r.rating)}><span>{r.arrow}</span>{r.label}</button>)}</div>}
-    {!isParent&&guide&&<p className="book-guide">Reveal, then swipe. ← Again · ↑ Hard · → Good · ↓ Easy <button onClick={()=>{setGuide(false);try{localStorage.setItem('lif:review:swipe-guide','seen')}catch{/* Optional preference. */}}}>Got it</button></p>}
+      <span className="book-leaves">{[1,2,3,4,5,6].map(n=><i key={n} aria-hidden="true" data-filled={sessionCardCount>0 && sessionFinished*6>=n*sessionCardCount}/>)}<span>{sessionFinished} / {sessionCardCount} done</span></span></>}</div>}
+    {currentCard&&<StudyCard key={currentCard.$id+':'+currentIndex+':'+lapCount} card={currentCard} next={cards[currentIndex+1]} title={label} position={isParent||unlimited?position:''} mastery={prefs.mastery?mastery:''} sensitivity={{light:32,standard:48,firm:72}[prefs.sensitivity]}
+      timer={!isParent&&!showAnswer&&focusEnabled?<FocusTimer key={currentIndex+':'+prefs.seconds} paused={busy||menu||preferencesOpen||!!reportingCard||handlingAccess} seconds={prefs.seconds} style={prefs.timer} expiry={prefs.expiry} onReveal={()=>setShowAnswer(true)} arrival={motion==='none'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:motion==='expressive'?280:motion==='quiet'?80:180}/>:undefined}
+      memoryAid={memoryAid} revealed={showAnswer} disabled={busy||menu||preferencesOpen||!!reportingCard} leaving={leaving} browse={isParent} onReveal={()=>setShowAnswer(true)} onRate={handleRate} onBrowse={browseNext}/>}
+    {!isParent&&<div className="book-ratings" data-concealed={!prefs.buttons||prefs.flow} aria-label="Choose a rating">{ratingControls.map(r=><button key={r.rating} disabled={!showAnswer||busy} aria-label={r.label+', keyboard '+prefs.keys[r.rating]} onClick={()=>handleRate(r.rating)}><span>{r.arrow}</span>{r.label}</button>)}</div>}
+    {!isParent&&prefs.guide&&!prefs.flow&&<p className="book-guide">Reveal, then swipe. ← Again · ↑ Hard · → Good · ↓ Easy <button onClick={()=>user&&savePreferences(user.$id,{...prefs,guide:false})}>Got it</button></p>}
     {controlMessage&&!reportingCard&&<p role="status" className="book-message">{controlMessage}</p>}
     {menu&&<Modal open title="Study controls" onClose={()=>setMenu(false)}><div className="book-actions">
-      {!isParent&&<><label><input type="checkbox" checked={buttons} onChange={e=>{setButtons(e.target.checked);try{localStorage.setItem('lif:review:buttons',e.target.checked?'shown':'hidden')}catch{/* Optional preference. */}}}/> Show rating buttons</label>
-      <p className="text-sm">Space or Enter reveals. Keys 1–4 rate Again, Hard, Good and Easy.</p>
+      {user&&<><button onClick={()=>{setMenu(false);setPreferencesOpen(true)}}>Study preferences</button>
+      <label><input type="checkbox" checked={prefs.flow} onChange={e=>savePreferences(user.$id,{...prefs,flow:e.target.checked})}/> Flow Mode</label>
+      {!isParent&&<label><input type="checkbox" checked={focusEnabled} onChange={e=>{if(deckOverride===undefined)savePreferences(user.$id,{...prefs,focus:e.target.checked});else setDeckFocus(user.$id,focusDeck,e.target.checked?'on':'off')}}/> Speed Focus</label>}</>}
+      {prefs.flow&&<><button onClick={()=>{setMenu(false);void handleExit()}}>Finish session</button>{undoPoint&&<button onClick={()=>{setMenu(false);undoLast()}}>Undo</button>}</>}
+      {!isParent&&<>
+      <button onClick={()=>{if(user&&currentCard)void db.app_metadata.put({key:'challenge-pin:'+user.$id+':'+currentCard.$id,value:'1'}).then(()=>{setMenu(false);setControlMessage('Pinned to My challenge cards.')})}}>Pin to My challenge cards</button>
       <button onClick={()=>skipCurrentCard('bury')}>Bury until tomorrow</button><button onClick={()=>skipCurrentCard('suspend')}>Suspend card</button>
       <button onClick={()=>{setMenu(false);setReportingCard(currentCard);}}>Report a card</button></>}
       <button onClick={()=>setMenu(false)}>Return to card</button></div></Modal>}
+    {preferencesOpen&&user&&<Suspense fallback={null}><StudyPreferences key={user.$id} owner={user.$id} student={user.role==='student'} deck={focusDeck} onClose={()=>setPreferencesOpen(false)}/></Suspense>}
     {reportingCard&&<Modal open title="Report a card" onClose={()=>setReportingCard(null)}><label>What needs correcting?<textarea className="my-3 w-full rounded border p-2" rows={4} value={reportReason} onChange={e=>setReportReason(e.target.value)}/></label>{controlMessage&&<p role="alert">{controlMessage}</p>}<Button disabled={busy||reportReason.trim().length<3} onClick={sendReport}>Send report</Button></Modal>}
   </section>;
 }

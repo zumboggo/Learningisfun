@@ -1,0 +1,109 @@
+.study-calendar,
+.study-insights {
+  color: #223e2b;
+}
+.history-controls,
+.forecast-days {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+}
+.history-controls select,
+.study-insights select,
+.study-insights textarea {
+  border: 1px solid #bbc9bb;
+  padding: 0.4rem;
+  border-radius: 7px;
+  background: #fff;
+  color: #233c2b;
+}
+.calendar-scroll {
+  overflow: auto;
+  padding: 4px;
+}
+.calendar-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 26px);
+  grid-auto-columns: 26px;
+  gap: 3px;
+  width: max-content;
+}
+.calendar-grid button {
+  border-radius: 6px;
+  font-size: 0.7rem;
+  color: #35503b;
+  background: #ecf0e9;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-grid [data-level='1'] {
+  background: #d3e5c5;
+  font-weight: 600;
+}
+.calendar-grid [data-level='2'] {
+  background: #a7ca93;
+  font-weight: 700;
+}
+.calendar-grid [data-level='3'] {
+  background: #40724a;
+  color: white;
+  font-weight: 700;
+}
+.calendar-grid [data-level='4'] {
+  background: #214a31;
+  color: white;
+  font-weight: 800;
+}
+.calendar-grid [aria-pressed='true'],
+.forecast-days [aria-pressed='true'] {
+  outline: 2px solid #87682c;
+  outline-offset: 1px;
+}
+.study-calendar p,
+.study-insights p {
+  margin: 0.6rem 0;
+  font-size: 0.88rem;
+}
+.study-insights {
+  padding: 0.75rem 0;
+}
+.study-insights summary {
+  cursor: pointer;
+  padding: 0.55rem 0;
+  font-weight: 600;
+}
+.forecast-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.forecast-days button {
+  border: 1px solid #bdcbbb;
+  border-radius: 8px;
+  background: #f5f6ed;
+  min-height: 52px;
+  font-size: 0.75rem;
+}
+.forecast-days strong {
+  display: block;
+}
+.study-insights button:not(.forecast-days button) {
+  min-height: 40px;
+  text-decoration: underline;
+  margin-right: 0.65rem;
+}
+.challenge-item {
+  border-top: 1px solid #d1decc;
+  padding: 0.4rem 0;
+}
+.challenge-item label,
+.challenge-item textarea {
+  display: block;
+  width: 100%;
+}
+.calendar-month{font:1.25rem Georgia,serif;margin:.4rem 0 .6rem}
+.calendar-weekdays,.calendar-grid[data-month=true]{width:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calendar-weekdays{font-size:.72rem;text-align:center;color:#526456;margin-bottom:.3rem}
+.calendar-grid[data-month=true]{grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:minmax(36px,auto)}
+.calendar-grid[data-month=true] button{font-size:.82rem}
+.calendar-day-detail{border-inline-start:3px solid #8ba17c;padding:.5rem .8rem;background:#f4f6f0;border-radius:4px}
