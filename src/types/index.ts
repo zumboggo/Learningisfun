@@ -185,6 +185,7 @@ export interface FlashcardDeck {
 }
 
 export interface FlashcardCard {
+  languageMedia?: string;
   $id: string;
   deckId: string;
   front: string;
@@ -209,6 +210,7 @@ export interface DeckAssignment {
 export type ReviewRating = 'again' | 'hard' | 'good' | 'easy';
 
 export interface CardReview {
+  presentation?: 'standard'|'audio'|'reverse';
   eventId?: string;
   previousRecord?: StudentCardState | null;
   $id: string;

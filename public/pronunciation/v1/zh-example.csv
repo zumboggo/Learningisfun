@@ -1,0 +1,4 @@
+word,meaning,language,translation_language,pinyin,part_of_speech,example,example_translation,audio_filename,meaning_audio_filename,example_audio_filename
+发现,to discover,zh-CN,en-US,fāxiàn,verb,我发现了一条小路。,I discovered a little path.,pronunciation/v1/d17f23354cc59dcbd3acbccc.mp3,pronunciation/v1/8afd799b738d0d742cfe647d.mp3,pronunciation/v1/e800929a4002778450d7b4e4.mp3
+犹豫,to hesitate,zh-CN,en-US,yóuyù,verb,她犹豫了一下才回答。,She hesitated for a moment before answering.,pronunciation/v1/c191eea5ec17dd2ada4bf60e.mp3,pronunciation/v1/3c8356191ab8a1f7e18fcbb5.mp3,pronunciation/v1/1295080ed7cf912570717795.mp3
+竟然,unexpectedly,zh-CN,en-US,jìngrán,adverb,他竟然记得我的名字。,"To my surprise, he remembered my name.",pronunciation/v1/211e5614ee53e31dd9ddf640.mp3,pronunciation/v1/db3983de338ae1a8be84a469.mp3,pronunciation/v1/9694911a9b3ab24ac056ce4f.mp3

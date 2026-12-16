@@ -1,5 +1,6 @@
 import {lazy,Suspense} from 'react';
 const StudyInsights=lazy(()=>import('@/components/flashcards/StudyInsights'));
+import {prepareSound} from '@/services/pronunciation';
 import {PreferencesButton} from '@/components/flashcards/PreferencesButton';
 import {PersonalReviewSchedule} from '@/components/ReviewDaysPicker';
 import TeacherSection from '@/components/teachers/TeacherSection';
@@ -19,6 +20,9 @@ import { AssignDeckModal } from '@/components/common/AssignDeckModal';
 import { classLabel } from '@/utils/helpers';
 import type { FlashcardCard, FlashcardDeck } from '@/types';
 
+import {MediaEditor} from '@/components/flashcards/MediaEditor';
+import {parseMedia} from '@/services/card-media';
+import {mediaUploader,type SelectedFiles} from '@/services/card-media-authoring';
 interface DeckEditorState {
   deck: FlashcardDeck;
   cards: FlashcardCard[];
@@ -180,6 +184,7 @@ export function DecksListPage() {
   const beginCombinedStudy = () => {
     const ids = [...(selectedDeckIds || [])];
     if (!ids.length) return;
+    prepareSound();
     navigate(`/decks/combined/review?decks=${encodeURIComponent(ids.join(','))}&limit=${sessionSize}&autostart=1`);
   };
   const beginCustomStudy = (preset?: CustomStudyPreset) => {
@@ -284,7 +289,7 @@ export function DecksListPage() {
       <div className="mb-4 flex flex-wrap items-center gap-3"><Button variant="secondary" size="sm" disabled={refreshing} onClick={() => void refreshDecks()}>{refreshing ? 'Refreshing…' : 'Refresh decks'}</Button><span className="text-sm text-slate-500">Words update Fridays after 09:00 China time, or when you next come online.</span>{refreshMessage && <span role="status" className="text-sm">{refreshMessage}</span>}</div>
       {actionError && <p className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{actionError}</p>}
 
-      {user?.role==='student' && <PersonalReviewSchedule userId={user.$id}/>}<details className="mb-3 rounded-lg border p-3" onToggle={e=>setToolsOpen(e.currentTarget.open)}><summary>Study tools</summary><PreferencesButton/>{toolsOpen&&user?.role==='student'&&decks&&<Suspense fallback={null}><StudyInsights key={user.$id} owner={user.$id} decks={decks} selected={[...(selectedDeckIds||[])]}/></Suspense>}</details>
+      {user?.role==='student' && <PersonalReviewSchedule userId={user.$id}/>}<details className="mb-3 rounded-lg border p-3" onToggle={e=>setToolsOpen(e.currentTarget.open)}><summary>Study tools</summary><PreferencesButton/> <Link className="underline" to="/practice/pronunciation/zh">Try multimedia flashcards</Link>{toolsOpen&&user?.role==='student'&&decks&&<Suspense fallback={null}><StudyInsights key={user.$id} owner={user.$id} decks={decks} selected={[...(selectedDeckIds||[])]}/></Suspense>}</details>
       {user && decks && <StudentVocabularyChooser userId={user.$id} decks={decks} limit={sessionSize} teacher={isTeacher}/>}
       {!isTeacher && personalDecks.length > 0 && (
         <details className="mb-6"><summary className="cursor-pointer text-sm text-slate-500">Custom study · my personal decks</summary>
@@ -367,8 +372,9 @@ function EditDeckModal({ deck, initialCards, creatorId, onClose }: {
 }) {
   const [title, setTitle] = useState(deck.title);
   const [description, setDescription] = useState(deck.description);
+  const [files,setFiles]=useState<SelectedFiles>({});
   const [rows, setRows] = useState<EditableRow[]>(() => initialCards.map(card => ({
-    clientId: card.$id,
+    clientId: card.$id,languageMedia:card.languageMedia,
     id: card.$id,
     front: card.frontMarkdown || card.front,
     back: card.backMarkdown || card.back,
@@ -397,10 +403,12 @@ function EditDeckModal({ deck, initialCards, creatorId, onClose }: {
     setSaving(true);
     setError('');
     try {
+      const upload=mediaUploader(files);
+      const cards=[];for(const row of rows){const {id,front,back,hint,tags}=row;cards.push({id,front,back,hint,tags,languageMedia:(await upload(deck.$id,parseMedia(row.languageMedia)))??(row.languageMedia!==undefined?'':undefined)});}
       await updateEntireDeck(deck.$id, creatorId, {
         title,
         description,
-        cards: rows.map(({ id, front, back, hint, tags }) => ({ id, front, back, hint, tags })),
+        cards,
       });
       onClose();
     } catch (cause) {
@@ -432,7 +440,7 @@ function EditDeckModal({ deck, initialCards, creatorId, onClose }: {
                 <tr key={row.clientId} className="align-top">
                   <td className="px-3 py-3 text-gray-400">{index + 1}</td>
                   <td className="p-2"><textarea aria-label={`Card ${index + 1} front`} rows={3} className="w-full resize-y rounded-lg border px-2 py-2" value={row.front} onChange={event => updateRow(row.clientId, { front: event.target.value })} /></td>
-                  <td className="p-2"><textarea aria-label={`Card ${index + 1} back`} rows={3} className="w-full resize-y rounded-lg border px-2 py-2" value={row.back} onChange={event => updateRow(row.clientId, { back: event.target.value })} /></td>
+                  <td className="p-2"><textarea aria-label={`Card ${index + 1} back`} rows={3} className="w-full resize-y rounded-lg border px-2 py-2" value={row.back} onChange={event => updateRow(row.clientId, { back: event.target.value })} /><MediaEditor owner={creatorId} deckId={deck.$id} cardId={row.id} front={row.front} back={row.back} files={files} onFiles={setFiles} value={parseMedia(row.languageMedia)} onChange={v=>updateRow(row.clientId,{languageMedia:JSON.stringify(v)})}/></td>
                   <td className="p-2"><textarea aria-label={`Card ${index + 1} hint`} rows={3} className="w-full resize-y rounded-lg border px-2 py-2" value={row.hint} onChange={event => updateRow(row.clientId, { hint: event.target.value })} /></td>
                   <td className="p-2"><textarea aria-label={`Card ${index + 1} tags`} rows={3} className="w-full resize-y rounded-lg border px-2 py-2" value={row.tags.join(', ')} onChange={event => updateRow(row.clientId, { tags: event.target.value.split(',').map(tag => tag.trim()).filter(Boolean) })} /></td>
                   <td className="p-2"><button type="button" aria-label={`Delete card ${index + 1}`} title="Delete card" className="rounded-lg px-3 py-2 text-xl text-red-500 hover:bg-red-50" onClick={() => setRows(current => current.filter(item => item.clientId !== row.clientId))}>×</button></td>

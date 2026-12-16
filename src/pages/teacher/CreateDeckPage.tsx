@@ -14,7 +14,11 @@ import { CsvDropzone } from '@/components/common/CsvDropzone';
 import { BackColumnSelect } from '@/components/common/BackColumnSelect';
 import type { CsvMapping, CsvPreview } from '@/types';
 
+import {MediaEditor,ImportMedia} from '@/components/flashcards/MediaEditor';
+import {csvMedia,parseMedia,type LanguageMedia} from '@/services/card-media';
+import {mediaUploader,type SelectedFiles} from '@/services/card-media-authoring';
 interface PendingCard {
+  media?:LanguageMedia;
   front: string;
   back: string;
   hint: string;
@@ -34,6 +38,7 @@ export function CreateDeckPage() {
   const [error, setError] = useState('');
 
   const [cards, setCards] = useState<PendingCard[]>([]);
+  const [media,setMedia]=useState<LanguageMedia>({}),[files,setFiles]=useState<SelectedFiles>({});
   const [front, setFront] = useState('');
   const [back, setBack] = useState('');
   const [hint, setHint] = useState('');
@@ -68,10 +73,10 @@ export function CreateDeckPage() {
       front: cardFormat==='cloze'?clozeFront:front.trim(),
       back: cardFormat==='cloze'?`${front.replace(/\{\{c\d+::(.*?)(?:::.*?)?\}\}/g,'**$1**')}\n\n${back}`.trim():back.trim(),
       hint: hint.trim(),
-      tags: parseTags(tags),
+      tags: parseTags(tags),media:cardFormat==='cloze'?{}:{...media,reverse:cardFormat==='reverse'||media.reverse},
     };
     if(cardFormat==='cloze'&&!clozeMatches.length)return;
-    setCards(prev => [...prev, first, ...(cardFormat==='reverse'?[{...first,front:first.back,back:first.front}]:[])]);
+    setCards(prev => [...prev, first]);setMedia({});
     setFront('');
     setBack('');
     setHint('');
@@ -102,6 +107,7 @@ export function CreateDeckPage() {
     const content = await readFileAsText(csvFile);
     const preview = parseCsvContent(content, csvMapping);
     const newCards = preview.rows.map(row => ({
+      media:csvMedia(row),
       front: row[csvMapping.front] || '',
       back: joinBackValues(row, csvMapping.back),
       hint: csvMapping.hint ? row[csvMapping.hint] || '' : '',
@@ -135,12 +141,13 @@ export function CreateDeckPage() {
 
     try {
       let deckId: string;
+      const upload=mediaUploader(files);
 
       if (importMode === 'new') {
         const deck = await createDeck(user.$id, title, description, isTeacher ? 'teacher' : 'personal');
         deckId = deck.$id;
         for (const c of cards) {
-          await addCard(deckId, c.front, c.back, { hint: c.hint, tags: c.tags });
+          await addCard(deckId, c.front, c.back, { hint: c.hint, tags: c.tags,languageMedia:await upload(deckId,c.media||{}) });
         }
         if (isTeacher) {
           await publishDeck(deckId, user.$id);
@@ -150,7 +157,7 @@ export function CreateDeckPage() {
         deckId = targetDeckId;
         await ensureDeckCards(user.$id,deckId);
         for (const c of cards) {
-          await addCard(deckId, c.front, c.back, { hint: c.hint, tags: c.tags });
+          await addCard(deckId, c.front, c.back, { hint: c.hint, tags: c.tags,languageMedia:await upload(deckId,c.media||{}) });
         }
         for (const classId of selectedClasses) {
           await assignDeck(deckId, classId, false, dailyTarget || null);
@@ -159,8 +166,8 @@ export function CreateDeckPage() {
         deckId = targetDeckId;
         await ensureDeckCards(user.$id,deckId);
         const existingCards = await db.flashcard_cards.where('deckId').equals(deckId).toArray();
-        const merged:EditableDeckCard[]=existingCards.map(card=>({id:card.$id,front:card.front,back:card.back,hint:card.hint||'',tags:card.tags||[]}));
-        for(const c of cards){const index=merged.findIndex(card=>card.front.trim().toLowerCase()===c.front.trim().toLowerCase());if(index>=0)merged[index]={...merged[index],back:c.back,hint:c.hint,tags:c.tags};else merged.push({...c});}
+        const merged:EditableDeckCard[]=existingCards.map(card=>({id:card.$id,front:card.front,back:card.back,languageMedia:card.languageMedia,hint:card.hint||'',tags:card.tags||[]}));
+        for(const c of cards){const index=merged.findIndex(card=>card.front.trim().toLowerCase()===c.front.trim().toLowerCase());const languageMedia=await upload(deckId,{...parseMedia(merged[index]?.languageMedia),...c.media});const row={front:c.front,back:c.back,hint:c.hint,tags:c.tags,languageMedia};if(index>=0)merged[index]={...merged[index],...row};else merged.push(row);}
         const currentDeck=await db.flashcard_decks.get(deckId);
         if(!currentDeck)throw new Error('Deck not found');
         await updateEntireDeck(deckId,user.$id,{title:currentDeck.title,description:currentDeck.description,cards:merged});
@@ -235,7 +242,7 @@ export function CreateDeckPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-2 mb-3 sm:grid-cols-2">
-            <select value={cardFormat} onChange={event=>setCardFormat(event.target.value as typeof cardFormat)} className="rounded-lg border px-3 py-2 text-sm sm:col-span-2"><option value="basic">Basic · front → back</option><option value="reverse">Basic + reverse card</option><option value="cloze">Cloze · use {'{{c1::answer}}'}</option></select>
+            <select value={cardFormat} onChange={event=>setCardFormat(event.target.value as typeof cardFormat)} className="rounded-lg border px-3 py-2 text-sm sm:col-span-2"><option value="basic">Basic · front → back</option><option value="reverse">Basic with reverse recall</option><option value="cloze">Cloze · use {'{{c1::answer}}'}</option></select>
             <input
               value={front}
               onChange={e => setFront(e.target.value)}
@@ -261,6 +268,7 @@ export function CreateDeckPage() {
                 placeholder="Tags, comma separated"
                 className="min-w-0 flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
               />
+              {cardFormat!=='cloze'&&<MediaEditor owner={user?.$id||''} value={media} onChange={setMedia} files={files} onFiles={setFiles} front={front} back={back}/>}
               <Button onClick={addManualCard} size="sm">Add</Button>
             </div>
           </div>
@@ -407,6 +415,7 @@ export function CreateDeckPage() {
                 />
               </div>
 
+              <ImportMedia rows={csvPreview.rows} files={files} onFiles={setFiles}/>
               <div className="max-h-40 overflow-y-auto border rounded-lg">
                 <table className="w-full text-sm">
                   <thead className="bg-gray-50">

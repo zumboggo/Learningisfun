@@ -141,13 +141,14 @@ export function joinBackValues(row: Record<string, string>, columns: string[]): 
 export function detectMapping(headers: string[]): CsvMapping | null {
   const lower = headers.map(h => h.toLowerCase().trim());
   const frontIdx = lower.findIndex(h => KNOWN_FRONT_HEADERS.includes(h));
-  const backIdx = lower.findIndex(h => KNOWN_BACK_HEADERS.includes(h));
+  const meaningIdx=lower.findIndex(h=>['back','meaning','definition','translation','answer'].includes(h));
+  const backIdx = meaningIdx>=0?meaningIdx:lower.findIndex(h => KNOWN_BACK_HEADERS.includes(h));
   const exampleIdx = lower.findIndex(h => KNOWN_EXAMPLE_HEADERS.includes(h));
   const optional = detectOptionalMappings(headers);
 
   if (frontIdx >= 0 && backIdx >= 0) {
     const back = [headers[backIdx]];
-    if (exampleIdx >= 0 && exampleIdx !== backIdx && exampleIdx !== frontIdx) {
+    if (!lower.some(h=>['language','pinyin','reverse'].includes(h)||h.endsWith('_filename')) && exampleIdx >= 0 && exampleIdx !== backIdx && exampleIdx !== frontIdx) {
       back.push(headers[exampleIdx]);
     }
     return { front: headers[frontIdx], back, ...optional };

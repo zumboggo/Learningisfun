@@ -1,3 +1,5 @@
+import {ImportMedia} from '@/components/flashcards/MediaEditor';
+import type {SelectedFiles} from '@/services/card-media-authoring';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,6 +13,7 @@ import type { CsvMapping, CsvPreview } from '@/types';
 export function ImportDeckPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [files,setFiles]=useState<SelectedFiles>({});
   const [title, setTitle] = useState('');
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [csvContent, setCsvContent] = useState<string | null>(null);
@@ -49,7 +52,7 @@ export function ImportDeckPage() {
     setLoading(true);
     setError('');
     try {
-      const { deck } = await importDeckFromCsv(user.$id, title.trim(), csvFile, csvMapping, 'personal');
+      const { deck } = await importDeckFromCsv(user.$id, title.trim(), csvFile, csvMapping, 'personal',files);
       navigate(`/decks/${deck.$id}/review`);
     } catch {
       setError('Failed to import deck');
@@ -87,6 +90,7 @@ export function ImportDeckPage() {
         {csvPreview && csvMapping && (
           <>
             <div className="bg-gray-50 rounded-lg p-3 text-sm">
+              <ImportMedia rows={csvPreview.rows} files={files} onFiles={setFiles}/>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <span className="text-gray-500">Cards found:</span>

@@ -13,11 +13,11 @@ export const ratingControls = [
 ] as const;
 
 type Props = {
-  memoryAid?:string; timer?:React.ReactNode; sensitivity?:number; card: FlashcardCard; next?: FlashcardCard; title: string; position: string; mastery: string;
+  content?:React.ReactNode; tools?:React.ReactNode; promptLength?:number; memoryAid?:string; timer?:React.ReactNode; sensitivity?:number; card: FlashcardCard; next?: FlashcardCard; title: string; position: string; mastery: string;
   revealed: boolean; leaving: ReviewRating | null; disabled: boolean; browse: boolean;
   onReveal: () => void; onRate: (rating: ReviewRating) => void; onBrowse: () => void;
 };
-export function StudyCard({memoryAid,timer,sensitivity=48,card,next,title,position,mastery,revealed,leaving,disabled,browse,onReveal,onRate,onBrowse}: Props) {
+export function StudyCard({content,tools,promptLength,memoryAid,timer,sensitivity=48,card,next,title,position,mastery,revealed,leaving,disabled,browse,onReveal,onRate,onBrowse}: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [scrollable,setScrollable] = useState(false);
   const swipe = useSwipeCard(revealed && !disabled && !browse, (dir:SwipeDir) => {
@@ -46,11 +46,12 @@ export function StudyCard({memoryAid,timer,sensitivity=48,card,next,title,positi
       }}>
         <div className="book-folio"><span>{title}</span><span>{position}</span></div>
         <div ref={box} data-scrollable={scrollable} tabIndex={scrollable ? 0 : undefined} className="book-reading">
-          <div key={revealed?'answer':'prompt'} className={revealed?'book-answer':'book-prompt'} data-long={front.length>32}>
-            <Markdown content={front} className={revealed?'book-reminder':''}/>
-            {revealed && <><Markdown content={card.backMarkdown || card.back}/>{memoryAid && <p className="book-hint"><strong>My memory aid</strong> {memoryAid}</p>}{card.hint && <p className="book-hint"><strong>Hint</strong> {card.hint}</p>}</>}
+          <div key={revealed?'answer':'prompt'} className={revealed?'book-answer':'book-prompt'} data-long={(promptLength??front.length)>32}>
+            {content??<><Markdown content={front} className={revealed?'book-reminder':''}/>
+            {revealed && <><Markdown content={card.backMarkdown || card.back}/>{memoryAid && <p className="book-hint"><strong>My memory aid</strong> {memoryAid}</p>}{card.hint && <p className="book-hint"><strong>Hint</strong> {card.hint}</p>}</>}</>}
           </div>
         </div>
+        {tools}
         {!revealed ? <button type="button" className="book-reveal" onClick={onReveal}>Reveal answer</button> :
           browse ? <button className="book-reveal" onClick={onBrowse}>Next card</button> :
           mastery && <div className="book-mastery"><span aria-hidden="true">{[0,1,2].map(n=><i key={n} data-filled={n<level}/>)}</span>{mastery}</div>}

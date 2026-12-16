@@ -1,3 +1,5 @@
+import {AudioPreferences,OfflinePack} from './AudioPreferences';
+import {setDeckAudio,useDeckAudio} from '@/services/study-preferences';
 import { useState } from 'react';
 import { Modal } from '../common/Modal';
 import { PersonalReviewSchedule } from '../ReviewDaysPicker';
@@ -45,14 +47,19 @@ export default function StudyPreferences({
   owner,
   student,
   deck,
-  onClose,
+  onClose, previewCards,
 }: {
   owner: string;
   student: boolean;
+  previewCards?:FlashcardCard[];
   deck?: string;
   onClose: () => void;
 }) {
   const saved = useStudyPreferences(owner);
+  const savedDeckAudio=useDeckAudio(owner,deck||'');
+  const [useOverride,setUseOverride]=useState(Boolean(savedDeckAudio));
+  const [deckAudio,setAudio]=useState(savedDeckAudio||saved.audio);
+  const [packOpen,openPack]=useState(false);
   const [draft, set] = useState(saved);
   const [back, setBack] = useState(false);
   const [tested, setTested] = useState('');
@@ -122,6 +129,7 @@ export default function StudyPreferences({
     );
   }
   function reset(section: keyof typeof sections) {
+    if(section==='Audio and recall'&&useOverride){setAudio(recommended.audio);return;}
     const next = { ...p };
     for (const k of sections[section]) Object.assign(next, { [k]: recommended[k] });
     set(next);
@@ -139,6 +147,7 @@ export default function StudyPreferences({
       JSON.stringify(p[k as keyof Preferences]) !== JSON.stringify(matching[k as keyof Preferences]),
   );
   const panels = {
+    'Audio and recall': <>{deck&&<label className="pref-toggle"><input type="checkbox" checked={useOverride} onChange={e=>setUseOverride(e.target.checked)}/> Customize audio for this deck</label>}<AudioPreferences value={useOverride?deckAudio:p.audio} onChange={v=>useOverride?setAudio(v):change('audio',v)}/>{deck&&<details onToggle={e=>openPack(e.currentTarget.open)}><summary>Offline audio</summary>{packOpen&&<OfflinePack owner={owner} deck={deck} cards={previewCards}/>}</details>}</>,
     Appearance: (
       <>
         {choose('theme', 'Study theme', themes)}
@@ -229,7 +238,7 @@ export default function StudyPreferences({
         {toggle('reduce', 'Reduce motion on this device')}
         <details>
           <summary>Keyboard &amp; controller</summary>
-          <p>Choose a field and press a key. Enter also reveals the answer.</p>
+          <p>Choose a field and press a key. Enter also reveals. Backspace clears a mapping. Apply to save on this device.</p>
           {(Object.keys(defaultKeys) as Action[]).map((action) => (
             <label className="pref-field" key={action}>
               {action}
@@ -242,6 +251,8 @@ export default function StudyPreferences({
                   e.preventDefault();
                   e.stopPropagation();
                   const key = normalizedKey(e.key);
+                  if(e.repeat)return;
+                  if(key==='Backspace'||key==='Delete'){change('keys',{...p.keys,[action]:''});setTested(action+' cleared');return;}
                   if (
                     !validKey(key) ||
                     e.ctrlKey ||
@@ -254,7 +265,7 @@ export default function StudyPreferences({
                     return;
                   }
                   change('keys', { ...p.keys, [action]: key });
-                  setTested('');
+                  setTested(key+' → '+action);
                 }}
               />
             </label>
@@ -276,6 +287,7 @@ export default function StudyPreferences({
           >
             Test a shortcut here
           </button>
+          <button onClick={()=>change('keys',{...defaultKeys})}>Restore default shortcuts</button>
           <output aria-live="polite">{tested}</output>
         </details>
       </>
@@ -348,7 +360,7 @@ export default function StudyPreferences({
         <div className="pref-footer">
           <button
             onClick={() => {
-              set({ ...recommended });
+              set({ ...recommended });setUseOverride(false);setAudio(recommended.audio);
               setOverride('inherit');
               setCustomTime(false);
               setSelected(null);
@@ -361,6 +373,7 @@ export default function StudyPreferences({
             onClick={() => {
               try {
                 savePreferences(owner, p);
+                if(deck)setDeckAudio(owner,deck,useOverride?deckAudio:undefined);
                 if (deck) setDeckFocus(owner, deck, override);
                 onClose();
               } catch {

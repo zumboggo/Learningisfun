@@ -65,6 +65,7 @@ const JoinClassPage = lazy(() => import('@/pages/JoinClassPage').then(module => 
 const DashboardPage = landingScreen(() => import('@/pages/DashboardPage').then(module => ({ default: module.DashboardPage })));
 
 const FlashcardReviewPage = lazy(() => import('@/pages/FlashcardReviewPage').then(module => ({ default: module.FlashcardReviewPage })));
+const PronunciationDemo=lazy(()=>import('@/pages/PronunciationDemo'));
 const DecksListPage=lazy(()=>import('@/pages/DecksListPage').then(m=>({default:m.DecksListPage})));
 const DiscussionsListPage = lazy(() => import('@/pages/DiscussionsListPage').then(module => ({ default: module.DiscussionsListPage })));
 const DiscussionPage = lazy(() => import('@/pages/DiscussionPage').then(module => ({ default: module.DiscussionPage })));
@@ -170,6 +171,7 @@ export default function App() {
         <RouteLoadBoundary>
         <Suspense fallback={<OpeningBook />}>
         <Routes>
+          <Route path="/practice/pronunciation/:locale" element={<Suspense fallback={<p>Opening practice deck…</p>}><PronunciationDemo/></Suspense>}/>
           <Route path="/quixote" element={<Suspense fallback={<p>Opening the book…</p>}><PublicQuixotePage/></Suspense>} />
           <Route path="/quixote/:slug" element={<Suspense fallback={<p>Opening the book…</p>}><PublicQuixotePage/></Suspense>} />
           <Route path="/ethics" element={<Suspense fallback={<p>Loading adventures…</p>}><PublicEthicsPage/></Suspense>} />

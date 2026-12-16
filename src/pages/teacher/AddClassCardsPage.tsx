@@ -9,7 +9,11 @@ import { parseTags } from '@/utils/helpers';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 
+import {MediaEditor} from '@/components/flashcards/MediaEditor';
+import {parseMedia} from '@/services/card-media';
+import {mediaUploader,type SelectedFiles} from '@/services/card-media-authoring';
 interface CardRow {
+  languageMedia?:string;
   front: string;
   back: string;
   tags: string;
@@ -35,6 +39,7 @@ export function AddClassCardsPage() {
   const navigate = useNavigate();
 
   const [rows, setRows] = useState<CardRow[]>([blankRow(), blankRow(), blankRow()]);
+  const [files,setFiles]=useState<SelectedFiles>({});
   const [target, setTarget] = useState(NEW_DECK);
   const [newDeckTitle, setNewDeckTitle] = useState('');
   const [dailyTarget, setDailyTarget] = useState(10);
@@ -163,9 +168,10 @@ export function AddClassCardsPage() {
         deckId = deck.$id;
       }
 
+      const upload=mediaUploader(files);
       for (const row of filledRows) {
         await addCard(deckId, row.front.trim(), row.back.trim(), {
-          tags: parseTags(row.tags),
+          ...(row.languageMedia?{languageMedia:await upload(deckId,parseMedia(row.languageMedia))}:{}),tags: parseTags(row.tags),
         });
       }
 
@@ -289,6 +295,7 @@ export function AddClassCardsPage() {
                         duplicateFlags[index] ? 'border-amber-400 bg-amber-50' : 'border-gray-200'
                       }`}
                     />
+                    <MediaEditor owner={user?.$id||''} value={parseMedia(row.languageMedia)} onChange={m=>setRows(old=>old.map((r,i)=>i===index?{...r,languageMedia:JSON.stringify(m)}:r))} front={row.front} back={row.back} files={files} onFiles={setFiles}/>
                     {duplicateFlags[index] && (
                       <p className="mt-1 text-xs text-amber-700">Already in this deck</p>
                     )}

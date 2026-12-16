@@ -70,7 +70,7 @@ export async function addCard(
   deckId: string,
   front: string,
   back: string,
-  options: { hint?: string; tags?: string[] } = {},
+  options: { hint?: string; tags?: string[]; languageMedia?:string } = {},
 ): Promise<FlashcardCard> {
   const existingCards = await db.flashcard_cards.where('deckId').equals(deckId).toArray();
   const sortOrder = existingCards.length;
@@ -80,6 +80,7 @@ export async function addCard(
     deckId,
     front,
     back,
+    ...(options.languageMedia ? {languageMedia:options.languageMedia} : {}),
     frontMarkdown: front,
     backMarkdown: back,
     hint: options.hint || '',
@@ -94,6 +95,7 @@ export async function addCard(
       deckId,
       front,
       back,
+      ...(card.languageMedia ? {languageMedia:card.languageMedia} : {}),
       frontMarkdown: card.frontMarkdown,
       backMarkdown: card.backMarkdown,
       hint: card.hint,
@@ -123,12 +125,15 @@ export async function importDeckFromCsv(
   file: File,
   mapping: CsvMapping,
   type: 'teacher' | 'personal' = 'personal',
+  files:import('./card-media-authoring').SelectedFiles={},
 ): Promise<{ deck: FlashcardDeck; cards: FlashcardCard[] }> {
   const content = await readFileAsText(file);
   const preview = parseCsvContent(content, mapping);
 
   const deck = await createDeck(creatorId, title, `Imported from ${file.name}`, type);
   const cards: FlashcardCard[] = [];
+  const {csvMedia}=await import('./card-media');
+  const upload=(await import('./card-media-authoring')).mediaUploader(files);
 
   for (const row of preview.rows) {
     const front = row[mapping.front] || '';
@@ -138,7 +143,7 @@ export async function importDeckFromCsv(
     const source = mapping.source ? row[mapping.source] || '' : '';
     if (source && !tags.includes(source)) tags.push(source);
     if (front && back) {
-      const card = await addCard(deck.$id, front, back, { hint, tags });
+      const card = await addCard(deck.$id, front, back, { hint, tags,languageMedia:await upload(deck.$id,csvMedia(row)) });
       cards.push(card);
     }
   }
@@ -366,6 +371,7 @@ export async function listFlashcardReports(classId: string) {
 export async function resolveFlashcardReport(reportId:string):Promise<void>{await executeLearningContent({action:'resolveFlashcardReport',reportId});}
 
 export interface EditableDeckCard {
+  languageMedia?:string;
   id?: string;
   front: string;
   back: string;
@@ -411,7 +417,7 @@ export async function reviewCard(
   cardId: string,
   deckId: string,
   rating: ReviewRating,
-  context: { lastInQueue?: boolean; reviewId?: string; classId?: string | null; sessionId?: string; elapsedSeconds?: number; requestRetention?: number } = {},
+  context: { presentation?: CardReview['presentation']; lastInQueue?: boolean; reviewId?: string; classId?: string | null; sessionId?: string; elapsedSeconds?: number; requestRetention?: number } = {},
 ): Promise<StudentCardState> {
   return db.transaction('rw', reviewTables, async () => {
     const reviewId = context.reviewId || generateId();
@@ -464,7 +470,7 @@ export async function reviewCard(
       syncStatus: 'local',
     };
 
-    await db.card_reviews.put({...review, eventId, previousRecord:stateRecord || null});
+    await db.card_reviews.put({...review, presentation:context.presentation, eventId, previousRecord:stateRecord || null});
     await addToQueue(userId, 'card_review', reviewId, 'create', review, hold);
 
     const sessionId = context.sessionId || `flashcards:${reviewId}`;

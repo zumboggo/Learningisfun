@@ -266,6 +266,7 @@ const COLLECTIONS = [
       TXT('back', { required: true }),
       TXT('frontMarkdown', { required: false }),
       TXT('backMarkdown', { required: false }),
+      TXT('languageMedia', {required:false}),
       S('hint', { required: false }),
       S('tags', { array: true, required: false }),
       INT('sortOrder', { required: true }),

@@ -1,5 +1,7 @@
 import { useMemo, useSyncExternalStore, type CSSProperties } from 'react';
 
+import {cleanAudio, defaultAudio, type AudioSettings} from './card-media';
+
 export const themes = {
   app: 'Follow app theme',
   book: 'Living Book',
@@ -27,9 +29,11 @@ export const defaultKeys = {
   undo: 'z',
   pause: 'p',
   exit: 'x',
+  replay:'6', example:'e', meaning:'m', previous:'ArrowLeft', next:'ArrowRight', flow:'5', listening:'l',
 };
 export type Action = keyof typeof defaultKeys;
 export type Preferences = {
+  audio:AudioSettings;
   preset: Preset;
   theme: keyof typeof themes;
   font: keyof typeof fonts;
@@ -58,6 +62,7 @@ export type Preferences = {
   keys: typeof defaultKeys;
 };
 export const recommended: Preferences = {
+  audio:defaultAudio,
   preset: 'Balanced',
   theme: 'app',
   font: 'literary',
@@ -86,6 +91,7 @@ export const recommended: Preferences = {
   keys: defaultKeys,
 };
 export const sections = {
+  'Audio and recall':['audio'],
   Appearance: ['theme', 'font', 'size', 'answerSize', 'spacing', 'leading', 'opacity', 'animation'],
   'Focus and timing': ['focus', 'seconds', 'timer', 'expiry', 'flow'],
   'Flashcard controls': ['buttons', 'guide', 'leftHand', 'sensitivity', 'haptics', 'keys', 'reduce'],
@@ -158,16 +164,17 @@ export function readPreferences(
         const item = v[k],
           range = ranges[k];
         if (k === 'keys') {
-          const values = Object.keys(defaultKeys).map((a) => item?.[a]);
+          const values = Object.entries(defaultKeys).map(([a,def]) => item?.[a] ?? (Object.values(item||{}).includes(def)?'':def));
           if (
-            values.every((s) => typeof s === 'string' && validKey(s)) &&
-            new Set(values).size === values.length &&
+            values.every((s) => typeof s === 'string' && (!s || validKey(s))) &&
+            new Set(values.filter(Boolean)).size === values.filter(Boolean).length &&
             !values.slice(1).includes('Enter')
           )
             out.keys = Object.fromEntries(
               Object.keys(defaultKeys).map((a, i) => [a, values[i]]),
             ) as typeof defaultKeys;
-        } else if (
+        } else if (k==='audio' && item && typeof item==='object') out.audio=cleanAudio(item);
+        else if (
           range
             ? Number.isFinite(item) && item >= range[0] && item <= range[1]
             : choices[k]
@@ -248,4 +255,14 @@ export function setDeckFocus(owner: string, deck: string, v: string) {
 }
 export function useDeckFocus(owner: string, deck: string) {
   return useSyncExternalStore(listen, () => deckFocus(owner, deck));
+}
+
+export function setDeckAudio(owner:string,deck:string,audio?:AudioSettings){
+  const key=keyFor(owner)+':audio:'+deck;
+  if(audio)localStorage.setItem(key,JSON.stringify(audio));else localStorage.removeItem(key);
+  window.dispatchEvent(new Event(change));
+}
+export function useDeckAudio(owner:string,deck:string){
+  const raw=useSyncExternalStore(listen,()=>get(keyFor(owner)+':audio:'+deck));
+  return useMemo(()=>{try{return raw?cleanAudio(JSON.parse(raw)):undefined;}catch{return undefined;}},[raw]);
 }
