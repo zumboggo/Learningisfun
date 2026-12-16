@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/common/Button';
 import { UNCONFIRMED_SIGN_OUT } from '@/services/auth.service';
 import { SIGN_OUT_LOCK } from '@/db/schema';
-import { getLastPage } from '@/utils/last-page';
+import { landingPage } from '@/utils/last-page';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -24,7 +24,7 @@ export function LoginPage() {
     setLoading(true);
     try {
       const signedIn = await login(email, password);
-      navigate(sharedReadingDestination(location.state)||getLastPage(signedIn.$id), { replace: true });
+      navigate(sharedReadingDestination(location.state)||landingPage(signedIn), { replace: true });
     } catch (err) {
       const message = err instanceof Error ? err.message : '';
       setError(/could not load|failed to fetch|network/i.test(message)

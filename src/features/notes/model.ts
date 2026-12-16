@@ -1,4 +1,5 @@
-export const NOTES_OWNER_ID = '6a7bc5ea003e7aecc810';
+import { PERSONAL_WORKSPACE_OWNER_ID } from '@/services/personal-workspace';
+export const NOTES_OWNER_ID = PERSONAL_WORKSPACE_OWNER_ID;
 export const canUseNotes = (user?: { $id: string } | null) => user?.$id === NOTES_OWNER_ID;
 export type NoteKind = 'block' | 'template' | 'task' | 'settings';
 export interface Operation { id: string; entity: string; kind: NoteKind; stamp: string; patch: Record<string, string | number | boolean | null>; baseText?: string }

@@ -1,0 +1,45 @@
+.outline-head,.unused-columns {display:none}
+@media screen and (max-width:760px) {
+ .phone-board {background:#fcfaf6;color:#172d43}
+ .phone-board main {padding:0 16px 24px}
+ .phone-board .compact-header {display:flex;flex-wrap:nowrap;align-items:center;padding:15px 0;margin:0 0 16px;border-bottom:1px solid #cfd5d7;gap:8px}
+ .phone-board .compact-header .brand {display:none}
+ .phone-board .board-picker {flex:1;min-width:0;padding:0;border:0}
+ .phone-board .compact-header #boards-toggle {width:100%;min-height:44px;max-width:100%;justify-content:flex-start;gap:6px;font-size:clamp(18px,5vw,23px)}
+ .phone-board #boards-toggle::before {content:'▦';color:#26624f;margin-right:3px}
+ .phone-board #current-board-name {min-width:0;max-width:100%;color:#142e45}
+ .phone-board .compact-header #boards-menu {left:0;right:auto;max-width:calc(100vw - 32px)}
+ .phone-board .compact-actions {width:auto;margin-left:auto;flex-wrap:nowrap}
+ .phone-board .compact-actions button {height:44px;min-width:44px;border-radius:11px}
+ .phone-board #options-toggle {font-size:20px;padding:2px 9px}
+ .phone-board .planning-sheet {display:flex;flex-direction:column;min-width:0;gap:16px;padding:0;border:0;aspect-ratio:auto;background:transparent}
+ .phone-board .board-scroll {overflow:visible;padding:0}
+ .phone-board .notes-column {display:block}
+ .phone-board:not(.renaming-board) #title {display:none}
+ .phone-board .notes-column #todo-list {min-height:0;padding:14px;background:white;border:1px solid #cfd5d7;border-radius:13px}
+ .phone-board .todo-heading {font-size:17px;margin-bottom:8px;color:#172e46}
+ .phone-board .topics-column {display:flex;flex-direction:column;gap:16px}
+ .phone-board #board {order:0;display:flex;flex-direction:column;gap:14px}
+ .phone-board .calendar-disclosure {order:1}
+ .phone-board .calendar-disclosure summary {min-height:44px;background:#eaf1f7;color:#173751;border-radius:9px}
+ .phone-board #footer-note {order:2;min-height:48px}
+ .phone-board #board .row {display:flex;gap:0;border:1px solid #d4d1c7;border-radius:13px;overflow:hidden;background:white;width:100%}
+ .phone-board .outline-head {display:flex;align-items:center;background:#f4f0e6;padding:0 5px}
+ .phone-board .outline-head button {height:46px;min-width:44px;padding:4px 8px;font-size:20px;border:0;background:transparent;color:#244c49}
+ .phone-board .outline-head .column-disclosure {flex:1;min-width:0;text-align:left;font-size:16px;font-weight:700;color:#172e46;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .column-disclosure::before {content:'⌄';display:inline-block;margin-right:10px;color:#29463e}
+ .column-disclosure[aria-expanded=false]::before {content:'›'}
+ .phone-board #board .row:not(.show-column-tools) .row-label,.phone-board #board .card.empty,.phone-board #board .folded-column>.card,.phone-board #board:not(.show-spare) .spare-column {display:none}
+ .phone-board #board .row-label {border:0;border-radius:0;height:auto;padding:8px}
+ .phone-board #board .row-label textarea {min-height:44px}
+ .phone-board .column-controls button,.phone-board .row-caption button {min-width:44px;min-height:44px}
+ .phone-board .row-caption {height:auto}
+ .phone-board #board .card:not(.empty) {height:auto;min-height:48px;padding:12px 14px;border:0;border-top:1px solid #dddeda;border-radius:0;background:white;line-height:1.4;font-size:16px;color:#17324a;text-align:left}
+ .phone-board #board .card .number {display:none}
+ .phone-board #board .card .preview {margin:0;font-size:inherit}
+ .phone-board .unused-columns {display:block;align-self:flex-start;min-height:44px;background:transparent;border:0;color:#506575;font-size:14px;padding:8px}
+ .phone-board .phone-board-tools #print-board {width:auto}
+ .phone-board .phone-board-tools #print-board::after {content:'Print board';margin-left:6px}
+ .phone-board .phone-board-tools #help-toggle {width:auto;text-align:left}
+ .phone-board .phone-board-tools #help-toggle::after {content:' Planning help'}
+}

@@ -1,3 +1,5 @@
+import mobileBoard from '@/features/planning/mobile-board.js?raw';
+import mobileStyles from '@/features/planning/mobile-board.css?raw';
 import { useNotes } from '@/features/notes/use-notes';
 import notesBridge from '@/features/planning/notes.js?raw';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -23,8 +25,8 @@ export function PlanningPage() {
   const canPlan = !!user && ['student', 'teacher', 'admin'].includes(user.role);
   const document = useMemo(() => {
     if (!userId || !canPlan) return '';
-    const script = `window.PLANNING_NOTES=${JSON.stringify(notesAllowed)};window.PLANNING_USER=${JSON.stringify(userId)};window.PLANNING_ORIGIN=${JSON.stringify(window.location.origin)};\n${editor}\n${merge}\n${sync}\n${notesBridge}`.replace(/<\/script/gi, '<\\/script');
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Planning</title><style>${styles}\n${teacherStyles}</style></head><body>${isTeacher ? markup : markup.replace(' brainstorming', ' planner')}<script>${script}</script></body></html>`;
+    const script = `window.PLANNING_NOTES=${JSON.stringify(notesAllowed)};window.PLANNING_USER=${JSON.stringify(userId)};window.PLANNING_ORIGIN=${JSON.stringify(window.location.origin)};\n${editor}\n${merge}\n${sync}\n${notesBridge}\n${isTeacher ? mobileBoard : ''}`.replace(/<\/script/gi, '<\\/script');
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Planning</title><style>${styles}\n${teacherStyles}\n${isTeacher ? mobileStyles : ''}</style></head><body>${isTeacher ? markup : markup.replace(' brainstorming', ' planner')}<script>${script}</script></body></html>`;
   }, [userId, canPlan, isTeacher, notesAllowed]);
 
   useEffect(() => {
@@ -67,5 +69,5 @@ export function PlanningPage() {
 
   if (!userId || !canPlan) return <Navigate to="/dashboard" replace />;
   return <iframe key={userId} ref={frame} srcDoc={document} title="Private planning boards"
-    allow="clipboard-write" className="w-full border-0" style={{ height: 'calc(100dvh - 130px)', minHeight: 540 }} />;
+    allow="clipboard-write" className={isTeacher ? 'planning-frame' : 'w-full border-0'} style={isTeacher ? undefined : { height: 'calc(100dvh - 130px)', minHeight: 540 }} />;
 }

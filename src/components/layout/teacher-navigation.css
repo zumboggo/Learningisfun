@@ -1,0 +1,51 @@
+.workbench {--navy:#102b4b;--sand:#fffdf8;--dock-space:calc(82px + env(safe-area-inset-bottom));min-height:100dvh;color:#162d44}
+.teacher-shell .workbench-head {position:sticky;top:0;z-index:30;background:var(--navy);color:white;padding:0;display:block}
+.workbench-bar {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px;padding:6px clamp(12px,3vw,36px)}
+.workbench-head .workbench-brand {display:flex;min-width:44px;min-height:44px;align-items:center;gap:10px;color:white;font:1.2rem Georgia,serif}
+.workbench-home {display:flex;align-items:center;gap:8px}
+.rail-trigger {display:none}
+.workbench-brand span {display:none}
+.workspace-switch {display:flex;border-radius:14px;border:1px solid #7d93aa;padding:2px;gap:2px}
+.workbench-head .workspace-switch a {display:grid;place-items:center;min-height:42px;padding:0 clamp(12px,4vw,26px);color:white;font-size:1rem;font-weight:600;border-radius:11px}
+.workbench-head .workspace-switch a[aria-current] {background:#e2effb;color:#102b4b}
+.workbench-title {font-size:1.05rem;font-weight:650}
+.account-trigger {display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:white}
+.account-trigger svg,.workbench-dock svg {width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.teacher-account:popover-open {position:fixed;inset:58px clamp(12px,3vw,36px) auto auto;margin:0;display:grid;min-width:210px;max-width:90vw;max-height:75dvh;overflow:auto;padding:10px;background:white;color:#102b4b;border:1px solid #b8c4cf;border-radius:14px;box-shadow:0 10px 35px #102b4b33}
+.teacher-account strong {padding:8px 12px}
+.teacher-account :is(a,button) {display:flex;align-items:center;min-height:44px;padding:8px 12px;color:#17334b;text-align:left;border-radius:8px}
+.teacher-account :is(a,button):hover {background:#eef4f9}
+.teacher-account span.inline-flex {align-items:stretch}
+.teacher-account button span.hidden {display:inline}
+.workbench-views {display:flex;align-items:stretch;gap:2px;padding:0 10px;overflow-x:auto;scrollbar-width:thin}
+.workbench-head .workbench-views a {position:relative;flex:1 0 auto;min-height:44px;display:grid;place-items:center;padding:6px 9px 9px;color:#e8eef6;white-space:nowrap;font-size:.94rem}
+.workbench-head .workbench-views a[aria-current] {font-weight:700;color:white}
+.workbench-views a[aria-current]::after {content:'';position:absolute;bottom:4px;left:16%;right:16%;height:3px;border-radius:3px;background:#efcf89}
+.workbench-content {min-width:0;padding-bottom:var(--dock-space)}
+.chinese-workspace .workbench-content {padding-bottom:env(safe-area-inset-bottom)}
+.workbench-content:has(>iframe.planning-frame) {height:calc(100dvh - 108px);min-height:220px}
+iframe.planning-frame {display:block;width:100%;height:100%;border:0}
+.workbench-dock {position:fixed;z-index:30;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));display:flex;align-items:stretch;max-width:470px;margin:auto;padding:5px;gap:2px;background:#fffefa;border:1px solid #cdd3d7;border-radius:21px;box-shadow:0 4px 18px #122b411a}
+.teacher-shell .workbench-dock a {display:flex;flex:1;min-width:0;min-height:52px;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.76rem;color:#374654;border-radius:15px}
+.teacher-shell .workbench-dock a[aria-current] {color:#102f51;background:#dceafa;font-weight:700}
+.workbench-head :focus-visible,.workbench-dock :focus-visible {outline:3px solid #dea83b;outline-offset:-3px}
+.chinese-home {max-width:760px;margin:auto;padding:clamp(20px,4vw,48px)}
+.chinese-home h2 {font-size:1.25rem;margin:32px 0 14px;font-weight:650}
+.chunky-link {display:inline-flex;gap:24px;align-items:center;border-radius:10px;margin-top:20px;padding:14px 20px;background:#183f58;color:white;font-weight:600}
+.chinese-stories {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px}
+.chinese-stories a {display:grid;border:1px solid #cfdae1;border-radius:12px;overflow:hidden;background:white}
+.chinese-stories img {width:100%;aspect-ratio:16/9;object-fit:cover}
+.chinese-stories strong {padding:12px}
+@media(min-width:800px) {
+  .workbench {--dock-space:0px;padding-left:148px}
+  .workbench.chinese-workspace,.workbench.sidebar-closed {padding-left:0}
+  .sidebar-closed .workbench-dock {display:none}
+  .rail-trigger {display:grid;place-items:center;width:44px;height:44px;border-radius:9px;color:white}
+  .rail-trigger:hover {background:#294461}
+  .workbench-brand span {display:inline}
+  .workbench-views {justify-content:center}
+  .workbench-head .workbench-views a {flex:0 1 auto;min-width:110px}
+  .workbench-dock {inset:0 auto 0 0;width:148px;max-width:none;flex-direction:column;justify-content:center;border-width:0 1px 0 0;border-radius:0;box-shadow:none;padding:12px;gap:6px}
+  .teacher-shell .workbench-dock a {flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:10px;padding:10px;font-size:.94rem}
+}
+@media print {.workbench {padding:0}.workbench [data-app-chrome] {display:none}}

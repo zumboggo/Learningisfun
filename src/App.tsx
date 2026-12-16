@@ -1,3 +1,4 @@
+import { ChineseWorkspace } from '@/pages/ChineseWorkspace';
 import { OpeningBook } from '@/components/common/LivingBook';
 import { ClassPollPage } from '@/pages/ClassPollPage';
 import {KnowledgeGymPage} from '@/pages/KnowledgeGymPage';
@@ -81,7 +82,7 @@ import { PlannerLessonPage } from '@/pages/PlannerLessonPage';
 import { PlannerPrintPage } from '@/pages/PlannerPrintPage';
 
 import type { ReactNode } from 'react';
-import { getLastPage } from '@/utils/last-page';
+import { landingPage } from '@/utils/last-page';
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const location=useLocation();
@@ -123,7 +124,7 @@ function PublicRoute({ children }: { children: ReactNode }) {
   const location=useLocation();
   const { user, loading } = useAuth();
   if (loading) return <OpeningBook />;
-  if (user) return <Navigate to={sharedReadingDestination(location.state)||"/dashboard"} replace />;
+  if (user) return <Navigate to={sharedReadingDestination(location.state)||landingPage(user)} replace />;
   return <>{children}</>;
 }
 
@@ -131,7 +132,7 @@ function HomeRoute() {
   const { user, loading } = useAuth();
   if (loading) return <OpeningBook />;
   if (!user) return <Navigate to="/login" replace />;
-  return <Navigate to={getLastPage(user.$id)} replace />;
+  return <Navigate to={landingPage(user)} replace />;
 }
 
 export default function App() {
@@ -204,6 +205,8 @@ export default function App() {
           <Route path="/game/create" element={<ProtectedRoute><TeacherRoute><Suspense fallback={<p>Opening studio…</p>}><LegacyEpisodeCreate /></Suspense></TeacherRoute></ProtectedRoute>} />
           <Route path="/game/play/:assignmentId" element={<ProtectedRoute><Suspense fallback={<p>Opening episode…</p>}><AnimatedEpisodePage /></Suspense></ProtectedRoute>} />
           <Route path="/game/examples/:slug" element={<ProtectedRoute><TeacherRoute><Suspense fallback={<p>Opening episode…</p>}><EpisodeExamplePage/></Suspense></TeacherRoute></ProtectedRoute>} />
+          <Route path="/chinese" element={<ProtectedRoute><ChineseWorkspace /></ProtectedRoute>} />
+          <Route path="/chinese/episodes/:slug" element={<ProtectedRoute><ChineseWorkspace><Suspense fallback={<p>Opening Mandarin story…</p>}><ChineseDemoPage/></Suspense></ChineseWorkspace></ProtectedRoute>} />
           <Route path="/game/chinese/:slug" element={<ProtectedRoute><TeacherRoute><Suspense fallback={<p>Opening Mandarin story…</p>}><ChineseDemoPage/></Suspense></TeacherRoute></ProtectedRoute>} />
           <Route path="/game" element={<ProtectedRoute><Suspense fallback={<p className="p-6">Opening Episodes…</p>}><GamePage /></Suspense></ProtectedRoute>} />
           <Route path="/classes/:classId/principles" element={<ProtectedRoute><Suspense fallback={<p className="p-6">Opening portfolio…</p>}><PrinciplesPortfolioPage /></Suspense></ProtectedRoute>} />

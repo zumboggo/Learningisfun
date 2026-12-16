@@ -48,7 +48,7 @@ export function DashboardPage() {
   const { user, isTeacher, isParent } = useAuth();
   if (!user) return null;
 
-  return isTeacher ? <Navigate to="/classes" replace /> : isParent ? <ParentDashboard /> : <StudentDashboard />;
+  return isTeacher ? <Navigate to="/brainstorming" replace /> : isParent ? <ParentDashboard /> : <StudentDashboard />;
 }
 
 function ParentDashboard() {

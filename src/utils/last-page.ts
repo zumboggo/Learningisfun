@@ -12,3 +12,7 @@ export function getLastPage(userId: string): string {
   const saved = localStorage.getItem(lastPageKey(userId));
   return saved && isRememberablePage(saved.split('?')[0]) ? saved : '/dashboard';
 }
+
+export function landingPage(user: { $id: string; role: string }) {
+  return user.role === 'teacher' || user.role === 'admin' ? '/brainstorming' : getLastPage(user.$id);
+}
