@@ -1,12 +1,37 @@
-import { ChineseWorkspace } from '@/pages/ChineseWorkspace';
+import { RouteLoadBoundary } from './components/common/RouteLoadBoundary';
 import { OpeningBook } from '@/components/common/LivingBook';
-import { ClassPollPage } from '@/pages/ClassPollPage';
-import {KnowledgeGymPage} from '@/pages/KnowledgeGymPage';
-import CreatePage, {LegacyEpisodeCreate} from './pages/CreatePage';
-import WorkshopPage from './pages/WorkshopPage';
-import PrivateEpisodeGate from './components/teachers/PrivateEpisodeGate';
-import PlannerAccess from './components/teachers/PlannerAccess';
-import TeacherAccessPage from './pages/TeacherAccessPage';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
+import { sharedReadingDestination } from '@/utils/text-share';
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { AppLayout } from '@/components/layout/AppLayout';
+import type { ReactNode } from 'react';
+import { landingPage } from '@/utils/last-page';
+
+// Start only the requested landing screen while the account check is in flight.
+function landingScreen(load: () => Promise<{ default: ComponentType }>) {
+  let ready: ComponentType | undefined;
+  let pending: ReturnType<typeof load> | undefined;
+  const preload = () => pending ??= load().then(module => {
+    ready = module.default;
+    return module;
+  });
+  const Deferred = lazy(preload);
+  return Object.assign(function LandingScreen() {
+    const Screen = ready ?? Deferred;
+    return <Screen />;
+  }, { preload });
+}
+
+const PlannerAccess = lazy(() => import('./components/teachers/PlannerAccess'));
+const PrivateEpisodeGate = lazy(() => import('./components/teachers/PrivateEpisodeGate'));
+const ChineseWorkspace = lazy(() => import('@/pages/ChineseWorkspace').then(module => ({ default: module.ChineseWorkspace })));
+const ClassPollPage = lazy(() => import('@/pages/ClassPollPage').then(module => ({ default: module.ClassPollPage })));
+const KnowledgeGymPage = lazy(() => import('@/pages/KnowledgeGymPage').then(module => ({ default: module.KnowledgeGymPage })));
+const CreatePage = lazy(() => import('./pages/CreatePage'));
+const LegacyEpisodeCreate = lazy(() => import('./pages/CreatePage').then(module => ({ default: module.LegacyEpisodeCreate })));
+const WorkshopPage = lazy(() => import('./pages/WorkshopPage'));
+const TeacherAccessPage = lazy(() => import('./pages/TeacherAccessPage'));
 const ChineseDemoPage = lazy(() => import('./pages/ChineseDemoPage'));
 const EpisodeExamplePage = lazy(() => import('@/pages/EpisodeExamplePage'));
 const PublicEpisodePage = lazy(() => import('@/pages/PublicEpisodePage'));
@@ -31,58 +56,56 @@ const GamePage = lazy(() => import('@/pages/GamePage'));
 const PrinciplesPortfolioPage = lazy(() => import('@/pages/PrinciplesPortfolioPage'));
 const EpisodePage = lazy(() => import('@/pages/EpisodePage'));
 const ClassGamePage = lazy(() => import('@/pages/ClassGamePage'));
-import { lazy, Suspense } from 'react';
 const TeachingStonePage = lazy(() => import('@/pages/TeachingStonePage'));
-import { sharedReadingDestination } from '@/utils/text-share';
-import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AuthProvider, useAuth } from '@/contexts/AuthContext';
-import { AppLayout } from '@/components/layout/AppLayout';
-import { LoginPage } from '@/pages/LoginPage';
-import { RegisterPage } from '@/pages/RegisterPage';
-import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage';
-import { ResetPasswordPage } from '@/pages/ResetPasswordPage';
-import { JoinClassPage } from '@/pages/JoinClassPage';
-import { DashboardPage } from '@/pages/DashboardPage';
+const LoginPage = lazy(() => import('@/pages/LoginPage').then(module => ({ default: module.LoginPage })));
+const RegisterPage = lazy(() => import('@/pages/RegisterPage').then(module => ({ default: module.RegisterPage })));
+const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPasswordPage').then(module => ({ default: module.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('@/pages/ResetPasswordPage').then(module => ({ default: module.ResetPasswordPage })));
+const JoinClassPage = lazy(() => import('@/pages/JoinClassPage').then(module => ({ default: module.JoinClassPage })));
+const DashboardPage = landingScreen(() => import('@/pages/DashboardPage').then(module => ({ default: module.DashboardPage })));
 
-import { FlashcardReviewPage } from '@/pages/FlashcardReviewPage';
+const FlashcardReviewPage = lazy(() => import('@/pages/FlashcardReviewPage').then(module => ({ default: module.FlashcardReviewPage })));
 const DecksListPage=lazy(()=>import('@/pages/DecksListPage').then(m=>({default:m.DecksListPage})));
-import { DiscussionsListPage } from '@/pages/DiscussionsListPage';
-import { DiscussionPage } from '@/pages/DiscussionPage';
-import { QuizzesPage } from '@/pages/QuizzesPage';
-import { QuizTakingPage } from '@/pages/QuizTakingPage';
-import { LessonsPage } from '@/pages/LessonsPage';
-import { NotesPage } from '@/pages/NotesPage';
-import { WritingPage } from '@/pages/WritingPage';
-import { LivePresentationPage } from '@/pages/LivePresentationPage';
-import { TextsPage } from '@/pages/TextsPage';
-import { TextReaderPage, TextPublicReaderPage } from '@/pages/TextReaderPage';
-import { ReadingDiscussionPage } from '@/pages/ReadingDiscussionPage';
-import { PeerReviewPage } from '@/pages/PeerReviewPage';
-import { StudentProgressPage } from '@/pages/StudentProgressPage';
-import { ClassesListPage } from '@/pages/ClassesListPage';
-import { ClassDetailPage } from '@/pages/ClassDetailPage';
-import { ClassSessionPage } from '@/pages/ClassSessionPage';
-import { TodayNotesPage } from '@/pages/TodayNotesPage';
-import { TextPresentPage } from '@/pages/teacher/TextPresentPage';
-import { ClassTimerPage } from '@/pages/teacher/ClassTimerPage';
+const DiscussionsListPage = lazy(() => import('@/pages/DiscussionsListPage').then(module => ({ default: module.DiscussionsListPage })));
+const DiscussionPage = lazy(() => import('@/pages/DiscussionPage').then(module => ({ default: module.DiscussionPage })));
+const QuizzesPage = lazy(() => import('@/pages/QuizzesPage').then(module => ({ default: module.QuizzesPage })));
+const QuizTakingPage = lazy(() => import('@/pages/QuizTakingPage').then(module => ({ default: module.QuizTakingPage })));
+const LessonsPage = lazy(() => import('@/pages/LessonsPage').then(module => ({ default: module.LessonsPage })));
+const NotesPage = lazy(() => import('@/pages/NotesPage').then(module => ({ default: module.NotesPage })));
+const WritingPage = lazy(() => import('@/pages/WritingPage').then(module => ({ default: module.WritingPage })));
+const LivePresentationPage = lazy(() => import('@/pages/LivePresentationPage').then(module => ({ default: module.LivePresentationPage })));
+const TextsPage = lazy(() => import('@/pages/TextsPage').then(module => ({ default: module.TextsPage })));
+const TextReaderPage = lazy(() => import('@/pages/TextReaderPage').then(module => ({ default: module.TextReaderPage })));
+const TextPublicReaderPage = lazy(() => import('@/pages/TextReaderPage').then(module => ({ default: module.TextPublicReaderPage })));
+const ReadingDiscussionPage = lazy(() => import('@/pages/ReadingDiscussionPage').then(module => ({ default: module.ReadingDiscussionPage })));
+const PeerReviewPage = lazy(() => import('@/pages/PeerReviewPage').then(module => ({ default: module.PeerReviewPage })));
+const StudentProgressPage = lazy(() => import('@/pages/StudentProgressPage').then(module => ({ default: module.StudentProgressPage })));
+const ClassesListPage = lazy(() => import('@/pages/ClassesListPage').then(module => ({ default: module.ClassesListPage })));
+const ClassDetailPage = lazy(() => import('@/pages/ClassDetailPage').then(module => ({ default: module.ClassDetailPage })));
+const ClassSessionPage = lazy(() => import('@/pages/ClassSessionPage').then(module => ({ default: module.ClassSessionPage })));
+const TodayNotesPage = lazy(() => import('@/pages/TodayNotesPage').then(module => ({ default: module.TodayNotesPage })));
+const TextPresentPage = lazy(() => import('@/pages/teacher/TextPresentPage').then(module => ({ default: module.TextPresentPage })));
+const ClassTimerPage = lazy(() => import('@/pages/teacher/ClassTimerPage').then(module => ({ default: module.ClassTimerPage })));
 
-import { ParticipationReportPage } from '@/pages/ParticipationReportPage';
-import { FlashcardAnalyticsPage } from '@/pages/FlashcardAnalyticsPage';
-import { ImportDeckPage } from '@/pages/ImportDeckPage';
-import { CreateClassPage } from '@/pages/teacher/CreateClassPage';
-import { AddClassCardsPage } from '@/pages/teacher/AddClassCardsPage';
+const ParticipationReportPage = lazy(() => import('@/pages/ParticipationReportPage').then(module => ({ default: module.ParticipationReportPage })));
+const FlashcardAnalyticsPage = lazy(() => import('@/pages/FlashcardAnalyticsPage').then(module => ({ default: module.FlashcardAnalyticsPage })));
+const ImportDeckPage = lazy(() => import('@/pages/ImportDeckPage').then(module => ({ default: module.ImportDeckPage })));
+const CreateClassPage = lazy(() => import('@/pages/teacher/CreateClassPage').then(module => ({ default: module.CreateClassPage })));
+const AddClassCardsPage = lazy(() => import('@/pages/teacher/AddClassCardsPage').then(module => ({ default: module.AddClassCardsPage })));
 
-import { CreateDeckPage } from '@/pages/teacher/CreateDeckPage';
-import { DeckPresentPage } from '@/pages/teacher/DeckPresentPage';
-import { TeacherSettingsPage } from '@/pages/TeacherSettingsPage';
-import { PlannerPage } from '@/pages/PlannerPage';
-import { PlanningPage } from '@/pages/teacher/PlanningPage';
-import { PlanningUnitsPage } from '@/pages/PlanningUnitsPage';
-import { PlannerLessonPage } from '@/pages/PlannerLessonPage';
-import { PlannerPrintPage } from '@/pages/PlannerPrintPage';
+const CreateDeckPage = lazy(() => import('@/pages/teacher/CreateDeckPage').then(module => ({ default: module.CreateDeckPage })));
+const DeckPresentPage = lazy(() => import('@/pages/teacher/DeckPresentPage').then(module => ({ default: module.DeckPresentPage })));
+const TeacherSettingsPage = lazy(() => import('@/pages/TeacherSettingsPage').then(module => ({ default: module.TeacherSettingsPage })));
+const PlannerPage = lazy(() => import('@/pages/PlannerPage').then(module => ({ default: module.PlannerPage })));
+const PlanningPage = landingScreen(() => import('@/pages/teacher/PlanningPage').then(module => ({ default: module.PlanningPage })));
+const PlanningUnitsPage = lazy(() => import('@/pages/PlanningUnitsPage').then(module => ({ default: module.PlanningUnitsPage })));
+const PlannerLessonPage = lazy(() => import('@/pages/PlannerLessonPage').then(module => ({ default: module.PlannerLessonPage })));
+const PlannerPrintPage = lazy(() => import('@/pages/PlannerPrintPage').then(module => ({ default: module.PlannerPrintPage })));
 
-import type { ReactNode } from 'react';
-import { landingPage } from '@/utils/last-page';
+
+const initialRoute = window.location.hash.slice(1).split('?')[0];
+if (initialRoute === '/brainstorming') void PlanningPage.preload().catch(() => {});
+if (initialRoute === '/dashboard') void DashboardPage.preload().catch(() => {});
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const location=useLocation();
@@ -94,7 +117,7 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
     return <Navigate to="/login" state={{from:location.pathname}} replace />;
   }
 
-  return <AppLayout>{children}</AppLayout>;
+  return <AppLayout><Suspense fallback={<OpeningBook />}>{children}</Suspense></AppLayout>;
 }
 
 function ReadingRoute() {
@@ -130,6 +153,11 @@ function PublicRoute({ children }: { children: ReactNode }) {
 
 function HomeRoute() {
   const { user, loading } = useAuth();
+  const destination = user && landingPage(user);
+  useEffect(() => {
+    if (destination === '/brainstorming') void PlanningPage.preload().catch(() => {});
+    if (destination === '/dashboard') void DashboardPage.preload().catch(() => {});
+  }, [destination]);
   if (loading) return <OpeningBook />;
   if (!user) return <Navigate to="/login" replace />;
   return <Navigate to={landingPage(user)} replace />;
@@ -139,6 +167,8 @@ export default function App() {
   return (
     <HashRouter>
       <AuthProvider>
+        <RouteLoadBoundary>
+        <Suspense fallback={<OpeningBook />}>
         <Routes>
           <Route path="/quixote" element={<Suspense fallback={<p>Opening the book…</p>}><PublicQuixotePage/></Suspense>} />
           <Route path="/quixote/:slug" element={<Suspense fallback={<p>Opening the book…</p>}><PublicQuixotePage/></Suspense>} />
@@ -239,6 +269,8 @@ export default function App() {
           <Route path="/" element={<HomeRoute />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
+        </Suspense>
+        </RouteLoadBoundary>
       </AuthProvider>
     </HashRouter>
   );

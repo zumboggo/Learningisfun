@@ -232,7 +232,7 @@ function setupTodoDrag(row,grip,index){
  const clear=()=>{origin=null;cardTarget=null;document.querySelectorAll('.todo-row').forEach(item=>item.classList.remove('todo-dragging','todo-over'));document.querySelectorAll('.todo-drop-target').forEach(item=>item.classList.remove('todo-drop-target'))};
  grip.onpointerdown=e=>{
   if(e.button!==0)return;
-  origin={x:e.clientX,y:e.clientY};target=index;cardTarget=null;moved=false;
+  delete grip.dataset.dragEnded;origin={x:e.clientX,y:e.clientY};target=index;cardTarget=null;moved=false;
   grip.setPointerCapture(e.pointerId);e.preventDefault();
  };
  grip.onpointermove=e=>{
@@ -244,14 +244,14 @@ function setupTodoDrag(row,grip,index){
    else if(e.clientY>bounds.bottom-28)list.scrollTop+=12;
   }
   if(e.clientY<48)window.scrollBy(0,-18);else if(e.clientY>window.innerHeight-48)window.scrollBy(0,18);
-  const hit=document.elementFromPoint(e.clientX,e.clientY),destination=hit?.closest('.todo-row'),card=hit?.closest('#board .card');
+  const hit=document.elementFromPoint(e.clientX,e.clientY),destination=hit?.closest('.todo-row'),card=hit?.closest('#board .card') || (document.body.classList.contains('phone-board') && hit?.closest('.outline-head')?.parentElement.querySelector('.card.empty'));
   document.querySelectorAll('.todo-row').forEach(item=>item.classList.remove('todo-over'));
   document.querySelectorAll('.todo-drop-target').forEach(item=>item.classList.remove('todo-drop-target'));
   cardTarget=card?Number(card.dataset.slot):null;target=index;
   if(card)card.classList.add('todo-drop-target');
   else if(destination&&list.contains(destination)){target=Number(destination.dataset.todo);destination.classList.add('todo-over')}
  };
- grip.onpointerup=()=>{if(!origin)return;const to=target,slot=cardTarget,wasMoved=moved;clear();if(wasMoved&&slot!==null)moveTodoToCard(index,slot);else moveTodo(index,to)};
+ grip.onpointerup=()=>{if(!origin)return;const to=target,slot=cardTarget,wasMoved=moved;clear();if(wasMoved)grip.dataset.dragEnded='true';if(wasMoved&&slot!==null)moveTodoToCard(index,slot);else moveTodo(index,to)};
  grip.onpointercancel=clear;grip.onlostpointercapture=clear;
  grip.onkeydown=e=>{
   if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;
@@ -261,14 +261,14 @@ function setupTodoDrag(row,grip,index){
 function renderTodos(focusIndex){
   mergeAdditionalNotes(state);ensureTaskIds(state,currentId);
   const list=$('#todo-list');list.replaceChildren();
-  const heading=document.createElement('h2');heading.className='todo-heading';heading.textContent='To-Do';list.append(heading);
+  const heading=document.createElement('h2');heading.className='todo-heading';heading.textContent='To-Do';list.append(heading);window.phoneTodoHeading?.(heading);
   const lines=(state.notes[0]||'').split('\n');
   state.todoChecked=lines.map((_,i)=>state.todoChecked?.[i]===true);
   lines.forEach((text,index)=>{
     const row=document.createElement('div');row.className='todo-row';row.dataset.todo=index;
     const grip=document.createElement('button');grip.type='button';grip.className='todo-grip';grip.textContent='⠿';
     grip.setAttribute('aria-label','Reorder task '+(index+1));grip.title='Drag to reorder or move into a card; use up and down arrow keys to reorder';
-    setupTodoDrag(row,grip,index);
+    setupTodoDrag(row,grip,index);window.phoneTodoMove?.(grip,index,text);
     const check=document.createElement('input');check.type='checkbox';check.checked=state.todoChecked[index]===true;
     check.setAttribute('aria-label','Complete task '+(index+1));
     const input=document.createElement('textarea');input.rows=1;input.value=text;input.placeholder='To do…';input.setAttribute('aria-label','Task '+(index+1));

@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
+import { readFile } from 'node:fs/promises'
 
 export default defineConfig({
   base: '/Learningisfun/',
@@ -14,7 +15,7 @@ export default defineConfig({
     privateEpisodeOutput(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['images/knowledge-gym/brain-day.webp'],
+      includeAssets: ['icons/fold-leaf-v1.svg'],
       manifest: {
         name: 'Learning is Fun',
         short_name: 'Learning',
@@ -51,10 +52,32 @@ export default defineConfig({
       },
       workbox: {
         cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['index.html', 'manifest.webmanifest', 'icons/fold-leaf*', 'assets/*.js', 'assets/*.css'],
+        manifestTransforms: [async entries => {
+          const html = await readFile(path.resolve('dist/index.html'), 'utf8');
+          return {
+            manifest: entries.filter(entry => !entry.url.startsWith('assets/') || html.includes('/Learningisfun/' + entry.url)),
+            warnings: [],
+          };
+        }],
         globIgnores: ['stories/**', 'icons/icon-*.png', 'favicon.svg'],
-        navigateFallbackDenylist: [/\/stories\//, /\.pdf$/i],
+        navigateFallbackDenylist: [/\/stories\//, /\/resources\//, /\.pdf$/i],
         runtimeCaching: [
+          {
+            urlPattern: ({sameOrigin, url}) => sameOrigin && [
+              '/Learningisfun/resources/ap-lang-exam-texts.html',
+              '/Learningisfun/images/knowledge-gym/brain-day.webp',
+              '/Learningisfun/images/student-hero-illustration.png',
+              '/Learningisfun/icons.svg',
+            ].includes(url.pathname),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'lif-public-resources-v1', cacheableResponse: { statuses: [200] } },
+          },
+          {
+            urlPattern: ({sameOrigin, url}) => sameOrigin && /^\/Learningisfun\/assets\/[\w.-]+-[\w-]+\.(js|css)$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'lif-feature-code-v1', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 400 } },
+          },
           {urlPattern:/\/images\/study\/[^/]+\.webp$/,handler:"CacheFirst",options:{cacheName:"study-scenes-v1",expiration:{maxEntries:4}}},
           {
             urlPattern: /\/assets\/pdf\.worker\.min-[^/]+\.mjs$/,

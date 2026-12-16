@@ -1,3 +1,4 @@
+.phone-card-grip,.todo-heading button,.phone-move-to-todo {display:none}
 .outline-head,.unused-columns {display:none}
 @media screen and (max-width:760px) {
  .phone-board {background:#fcfaf6;color:#172d43}
@@ -43,3 +44,25 @@
  .phone-board .phone-board-tools #help-toggle {width:auto;text-align:left}
  .phone-board .phone-board-tools #help-toggle::after {content:' Planning help'}
 }
+@media screen and (max-width:760px) {
+ .phone-board .phone-move-to-todo {display:inline-block}
+ .phone-board {background:#faf9f1;color:#123d28}
+ .phone-board main {padding-inline:14px}
+ .phone-board #current-board-name,.phone-board .outline-head .column-disclosure,.phone-board .todo-heading {color:#123d28}
+ .phone-board .planning-sheet,.phone-board .topics-column,.phone-board #board {gap:10px}
+ .phone-board .notes-column #todo-list {padding:5px 10px 6px;background:#fffefa;border-color:#becbb6}
+ .phone-board .todo-heading {display:flex;align-items:center;justify-content:space-between;margin:0;font-size:17px}
+ .phone-board .todo-heading button {display:block;background:transparent;border:0;width:44px;height:40px;color:#185635;font-size:21px}
+ .phone-board .todo-row {align-items:center;gap:7px;min-height:38px;border-top:1px solid #dce3d5}
+ .phone-board .todo-grip,.phone-board .phone-card-grip {width:28px;min-height:36px;color:#507259;display:grid;place-items:center;touch-action:none;cursor:grab}
+ .phone-board .todo-row input[type=checkbox] {width:18px;height:18px;margin:0;accent-color:#215d39}
+ .phone-board .todo-row textarea,.phone-board .todo-linked-text {font-size:16px;color:#193c29;background:transparent}
+ .phone-board #board .row {border-color:#c2cdbb;background:#fffefa}
+ .phone-board .outline-head,.phone-board .calendar-disclosure summary {background:#e7eddf;color:#173f28}
+ .phone-board .outline-head button {height:40px}
+ .phone-board #board .card:not(.empty) {display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;min-height:40px;padding:1px 10px;background:#fffefa;color:#193c29}
+ .phone-board #board .folded-column>.card:not(.empty) {display:none}
+ .phone-board .unused-columns {border:1px solid #c8d2c0;border-radius:9px;min-height:36px;color:#31513a}
+ .phone-board .calendar-disclosure summary {min-height:40px}
+}
+@media print {.phone-card-grip,.todo-heading button {display:none!important}}

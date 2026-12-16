@@ -5,7 +5,6 @@ import {executeLearningContent} from '@/services/learning-content.service';
 import {isWorkshopPath,workshopLocation,WORKSHOP_CLASS_ID,type WorkshopAccess} from '@/services/workshop-context';
 import {clearPrivateEpisodeMemory} from '@/services/private-episode-content';
 import {invalidateDeckCards} from '@/services/flashcard-cache';
-import { syncClassMaterials } from '@/services/class-material-refresh.service';
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
 import type { User, UserRole } from '@/types';
 import * as authService from '@/services/auth.service';
@@ -103,9 +102,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const isTeacher = !workshopLocation()&&(cachedUser?.role === 'teacher' || cachedUser?.role === 'admin');
     const scope=routeContentScope(window.location.hash.slice(1).split('?')[0],classIds);
     const selected=scope.domains.filter(domain=>domains.has(domain));
-    if(selected.length)await syncClassMaterials(scope.classIds, userId, isTeacher, force, selected);
+    if (selected.length) {
+      const { syncClassMaterials } = await import('@/services/class-material-refresh.service');
+      await syncClassMaterials(scope.classIds, userId, isTeacher, force, selected);
+    }
 
-    await refreshDueDeckCards(userId);
+    if (selected.includes('flashcards')) await refreshDueDeckCards(userId);
   }, []);
 
   useEffect(() => {

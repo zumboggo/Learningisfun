@@ -25,3 +25,24 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// The first visit can load route chunks before the new service worker takes control.
+// Ask Workbox to cache those already-used immutable resources for offline reopening.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const controller = navigator.serviceWorker.controller;
+    if (!controller) return;
+    const takeover = performance.now();
+    const cache = (entries: PerformanceEntry[]) => {
+      const urls = entries.filter(entry => entry.startTime < takeover).map(entry => new URL(entry.name))
+        .filter(url => url.origin === location.origin && /^\/Learningisfun\/assets\/[\w.-]+-[\w-]+\.(js|css)$/.test(url.pathname))
+        .map(url => url.href);
+      if (urls.length) controller.postMessage({ type: 'CACHE_URLS', payload: { urlsToCache: [...new Set(urls)] } });
+    };
+    cache(performance.getEntriesByType('resource'));
+    // Include imports already in flight when the service worker took over.
+    const observer = new PerformanceObserver(list => cache(list.getEntries()));
+    observer.observe({ entryTypes: ['resource'] });
+    window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
+  }, { once: true });
+}

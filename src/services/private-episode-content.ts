@@ -1,9 +1,9 @@
 import {executeLearningContent} from './learning-content.service';
-import {loadStoryCache,saveStoryCache} from './animated-stories';
 type Content=ReturnType<typeof import('../../functions/learning-content/src/episode-content.js')['contentForEpisode']>;
 const content=new Map<string,Content>(),envelopes=new Map<string,{html:string;entry:string;audio?:string}>();
 let activeOwner='';
 export async function loadPrivateEpisode(userId:string,classId:string,episode:string,version:number){if(activeOwner!==userId){content.clear();envelopes.clear();activeOwner=userId;}const key=episode+':'+version,cacheKey='private-episode:'+userId+':'+classId+':'+key;let envelope:{html:string;entry:string;logic:string;audio?:string};
+ const {loadStoryCache,saveStoryCache}=await import('./animated-stories');
  if(navigator.onLine){envelope=await executeLearningContent({action:'readPrivateEpisode',classId,episode,version});await saveStoryCache(cacheKey,envelope);}else{envelope=await loadStoryCache(cacheKey);if(!envelope)throw Error('Connect once to open this episode with your class account.');}
  const url=URL.createObjectURL(new Blob([envelope.logic],{type:'text/javascript'}));try{const module=await import(/* @vite-ignore */ url);if(module.content)content.set(key,module.content);}finally{URL.revokeObjectURL(url)}
  envelopes.set(key,envelope);
