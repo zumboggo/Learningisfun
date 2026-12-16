@@ -25,3 +25,33 @@ it('coalesces unsent session snapshots but keeps immutable review records',async
  await addToQueue('alice','flashcard_study_session','session','update',{$id:'session',cardsReviewed:5});
  const rows=await db.sync_queue.toArray();expect(rows).toHaveLength(1);expect(rows[0].payload).toMatchObject({cardsReviewed:5});expect(rows[0].operationType).toBe('create');
 });
+
+it('saves a repeated command once and undoes the schedule, analytics and pending uploads together', async () => {
+  const {reviewCard, undoLastCardReview, startFlashcardStudySession} = await import('@/services/flashcard.service');
+  const session = await startFlashcardStudySession('alice','fixture-deck');
+  const context = {reviewId:'fixture-command',sessionId:session.$id,elapsedSeconds:8};
+  const grade = () => reviewCard('alice','fixture-card','fixture-deck','easy',context);
+  const [a,b] = await Promise.all([grade(),grade()]);
+  expect(a).toEqual(b);
+  expect(a.reviewCount).toBe(1);
+  await processQueue();
+  expect(request).not.toHaveBeenCalled();
+  expect(await db.flashcard_study_sessions.get(session.$id)).toMatchObject({cardsReviewed:1,activeSeconds:8});
+  await undoLastCardReview('alice','fixture-card',context.reviewId);
+  expect(await db.student_card_state.get(a.$id)).toBeUndefined();
+  expect(await db.card_reviews.get(context.reviewId)).toBeUndefined();
+  expect(await db.flashcard_review_events.where('sessionId').equals(session.$id).count()).toBe(0);
+  await processQueue();
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(request.mock.calls[0][0].operations).toMatchObject([{entityType:'flashcard_study_session',payload:{cardsReviewed:0,easyCount:0,activeSeconds:0}}]);
+});
+
+it('rolls back every rating write when an analytics event cannot be saved', async () => {
+  const {reviewCard} = await import('@/services/flashcard.service');
+  const failure = vi.spyOn(db.flashcard_review_events,'put').mockRejectedValueOnce(new Error('Storage full'));
+  await expect(reviewCard('alice','atomic-card','fixture-deck','hard',{reviewId:'atomic-review'})).rejects.toThrow('Storage full');
+  failure.mockRestore();
+  expect(await db.student_card_state.get('alice_atomic-card')).toBeUndefined();
+  expect(await db.card_reviews.get('atomic-review')).toBeUndefined();
+  expect(await db.sync_queue.count()).toBe(0);
+});

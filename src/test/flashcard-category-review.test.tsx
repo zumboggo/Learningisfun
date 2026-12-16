@@ -5,10 +5,10 @@ const mock=vi.hoisted(()=>({ensure:vi.fn(async()=>{}),queue:vi.fn(),start:vi.fn(
 vi.mock('@/contexts/AuthContext',()=>({useAuth:()=>({user:mock.user,isTeacher:false,isParent:false})}));
 vi.mock('dexie-react-hooks',()=>({useLiveQuery:()=>undefined}));
 vi.mock('@/services/flashcard-cache',()=>({ensureDeckCards:mock.ensure}));
-vi.mock('@/db/schema',()=>({db:{flashcard_decks:{bulkGet:async()=>[{$id:'c',title:'Core Vocabulary',type:'teacher',status:'published'},{$id:'o',title:'Essay writing',type:'teacher',status:'published'}]},flashcard_cards:{where:()=>({anyOf:()=>({toArray:async()=>[{$id:'core',deckId:'c',front:'Core term',back:'Definition',tags:[]},{$id:'other',deckId:'o',front:'Essay term',back:'Definition',tags:[]}]})})},student_card_state:{where:()=>({equals:()=>({and:()=>({toArray:async()=>[]})})})}}}));
+vi.mock('@/db/schema',()=>({db:{class_members:{where:()=>({equals:()=>({toArray:async()=>[]})})},deck_assignments:{where:()=>({anyOf:()=>({toArray:async()=>[]})})},flashcard_decks:{bulkGet:async()=>[{$id:'c',title:'Core Vocabulary',type:'teacher',status:'published'},{$id:'o',title:'Essay writing',type:'teacher',status:'published'}]},flashcard_cards:{where:()=>({anyOf:()=>({toArray:async()=>[{$id:'core',deckId:'c',front:'Core term',back:'Definition',tags:[]},{$id:'other',deckId:'o',front:'Essay term',back:'Definition',tags:[]}]})})},student_card_state:{where:()=>({equals:()=>({and:()=>({toArray:async()=>[]})})})}}}));
 vi.mock('@/services/flashcard.service',()=>({buildFlashcardQueue:mock.queue,startFlashcardStudySession:mock.start,finishFlashcardStudySession:vi.fn(async()=>{}),getDeckProgress:vi.fn(),getDeckStudySettings:vi.fn(),filterCustomStudyCards:vi.fn(),reportFlashcard:vi.fn(),retentionForIntensity:vi.fn(),setCardStudyPreference:vi.fn(),undoLastCardReview:vi.fn(),reviewCard:vi.fn()}));
 import {FlashcardReviewPage} from '@/pages/FlashcardReviewPage';
-afterEach(()=>{cleanup();vi.clearAllMocks();});
+afterEach(()=>{cleanup();sessionStorage.clear();vi.clearAllMocks();});
 it('filters category cards before applying the review queue and keeps their original deck',async()=>{
  mock.queue.mockImplementation(async(_user,id,_mode,_limit,allowed)=>id==='o'&&allowed.has('other')?[{$id:'other',deckId:'o',front:'Essay term',back:'Definition',tags:[]}]:[]);
  render(<MemoryRouter initialEntries={['/decks/combined/review?decks=c,o&category=other&autostart=1']}><Routes><Route path="/decks/:deckId/review" element={<FlashcardReviewPage/>}/></Routes></MemoryRouter>);

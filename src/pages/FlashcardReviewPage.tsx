@@ -1,7 +1,7 @@
 import {ensureDeckCards} from '@/services/flashcard-cache';
 import {workshopReturn} from '@/services/workshop-context';
 import { CATEGORY_LABELS, FLASHCARD_CATEGORIES, deckVocabularyCategory, vocabularyBuckets, type FlashcardCategory, selectedVocabularyCards, type VocabularySelection } from '@/services/student-vocabulary';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -17,15 +17,16 @@ import {
   finishFlashcardStudySession,
   getDeckProgress,
   reviewCard,
+  masteryBucketForState,
   startFlashcardStudySession,
   type FlashcardQueueMode,
 } from '@/services/flashcard.service';
 import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/common/Modal';
-import { Markdown } from '@/components/common/Markdown';
+import { StudyCard, ratingControls } from '@/components/flashcards/StudyCard';
+import { LivingBook } from '@/components/common/LivingBook';
 import { shuffle } from '@/services/class-picker';
-import { useSwipeCard, type SwipeDir } from '@/hooks/useSwipeCard';
-import type { FlashcardCard, ReviewRating } from '@/types';
+import type { FlashcardCard, ReviewRating, StudentCardState } from '@/types';
 
 /**
  * 'unlimited' is a page-level mode, not a queue mode: it keeps dealing the whole
@@ -34,11 +35,14 @@ import type { FlashcardCard, ReviewRating } from '@/types';
  */
 type StudyMode = FlashcardQueueMode | 'unlimited';
 
-const RATING_BY_SWIPE: Record<SwipeDir, ReviewRating> = {
-  left: 'again',
-  up: 'hard',
-  right: 'good',
-  down: 'easy',
+type Phase = 'new' | 'learning' | 'review';
+function phaseOf(state?: StudentCardState): Phase {
+  if (state?.status === 'learning' || state?.status === 'relearning') return 'learning';
+  return state?.status === 'review' ? 'review' : 'new';
+}
+type UndoPoint = {
+  cards: FlashcardCard[]; index: number; lap: number; phase: Phase;
+  state?: StudentCardState; reviewId: string; elapsed: number;
 };
 
 const CARD_TIME_CAP_SECONDS = 60;
@@ -69,16 +73,7 @@ export function FlashcardReviewPage() {
     () => (deckId && !isCombined && user ? getDeckProgress(user.$id, deckId) : undefined),
     [deckId, isCombined, user?.$id],
   );
-  const classByDeck = useLiveQuery(async () => {
-    const result: Record<string, string> = {};
-    if (!combinedDeckIds.length || !user) return result;
-    const memberships = await db.class_members.where('userId').equals(user.$id).toArray();
-    for (const membership of memberships) {
-      const assignments = await db.deck_assignments.where('classId').equals(membership.classId).toArray();
-      for (const assignment of assignments) if (combinedDeckIds.includes(assignment.deckId) && !result[assignment.deckId]) result[assignment.deckId] = membership.classId;
-    }
-    return result;
-  }, [combinedDeckIds, user?.$id]);
+  const sessionClasses = useRef<Record<string,string>>({});
 
   const startingRef=useRef(false);
   const [starting,setStarting]=useState(false);
@@ -95,35 +90,64 @@ export function FlashcardReviewPage() {
   const [activeSeconds, setActiveSeconds] = useState(0);
   const [emptyMessage, setEmptyMessage] = useState('');
   const [cardTimes, setCardTimes] = useState<CardTimeRecord[]>([]);
-  const [sessionNewRemaining, setSessionNewRemaining] = useState(0);
-  const [sessionReviewRemaining, setSessionReviewRemaining] = useState(0);
   const [sessionFinished, setSessionFinished] = useState(0);
   const [sessionCardCount, setSessionCardCount] = useState(0);
-  const [lastReviewedCard, setLastReviewedCard] = useState<FlashcardCard | null>(null);
+  const [undoPoint, setUndoPoint] = useState<UndoPoint | null>(null);
+  const [busy,setBusy] = useState(false);
+  const locked = useRef(false);
+  const [leaving,setLeaving] = useState<ReviewRating | null>(null);
+  const [menu,setMenu] = useState(false);
+  const [buttons,setButtons] = useState(() => {
+    try {return localStorage.getItem('lif:review:buttons') !== 'hidden';} catch {return true;}
+  });
+  const [guide,setGuide] = useState(() => {
+    try {return !localStorage.getItem('lif:review:swipe-guide');} catch {return true;}
+  });
+  const [states,setStates] = useState(new Map<string,StudentCardState>());
   const [reportingCard, setReportingCard] = useState<FlashcardCard | null>(null);
   const [reportReason, setReportReason] = useState('');
   const [controlMessage, setControlMessage] = useState('');
   const cardStartedAt = useRef(Date.now());
   const activeSecondsRef = useRef(0);
   const studySessionIdRef = useRef('');
-  const inactivityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const sessionCategoryRef = useRef(new Map<string, 'new' | 'review'>());
-  const finishedCardIdsRef = useRef(new Set<string>());
+  const sessionCategoryRef = useRef(new Map<string, Phase>());
   const autoStartedRef = useRef(false);
 
+  const owner = user?.$id;
   useEffect(() => {
-    studySessionIdRef.current = studySessionId;
-  }, [studySessionId]);
+    if (!owner) return;
+    const key = 'lif:open-review:' + owner;
+    // A refresh can interrupt page teardown. Close the previous tab session
+    // from its committed totals before the learner starts another one.
+    let previous: string | null = null;
+    try { previous = sessionStorage.getItem(key); } catch { /* Optional recovery. */ }
+    if (previous) void db.flashcard_study_sessions.get(previous).then(async session => {
+      if (session && session.userId === owner && !session.endedAt)
+        await finishFlashcardStudySession(session.$id, owner, session.activeSeconds);
+      if (sessionStorage.getItem(key) === previous) sessionStorage.removeItem(key);
+    }).catch(() => {});
+    return () => {
+      const id = studySessionIdRef.current;
+      if (id) void finishFlashcardStudySession(id, owner, activeSecondsRef.current).catch(() => {});
+    };
+  }, [owner]);
 
-  useEffect(() => () => {
-    if (studySessionIdRef.current && user) {
-      void finishFlashcardStudySession(studySessionIdRef.current, user.$id, activeSecondsRef.current);
-    }
-  }, [user]);
+  useEffect(() => {
+    let hiddenAt = document.hidden ? Date.now() : 0;
+    const visibility = () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt) {
+        cardStartedAt.current += Date.now() - Math.max(cardStartedAt.current,hiddenAt);
+        hiddenAt = 0;
+      }
+    };
+    document.addEventListener('visibilitychange', visibility);
+    return () => document.removeEventListener('visibilitychange', visibility);
+  }, []);
 
   const currentCard = cards[currentIndex];
 
-  const prepareSession = async (mode: StudyMode) => {
+  const prepareSession = async (mode: StudyMode, practiceIds?: Set<string>) => {
     if (!user) return;
     if (!combinedDeckIds.length) {setEmptyMessage(category?`No ${CATEGORY_LABELS[category]} cards have been assigned yet.`:'No cards have been assigned to this class yet.');return;}
     let selection:VocabularySelection|null=null;
@@ -155,7 +179,8 @@ export function FlashcardReviewPage() {
     const matchingCards = customFilter || customTags.length
       ? filterCustomStudyCards(queues.flat(), existingStates, customTags, customFilter || 'all')
       : queues.flat();
-    const scopedCards=selection?selectedVocabularyCards(matchingCards,selection):matchingCards;
+    const scoped = selection ? selectedVocabularyCards(matchingCards,selection) : matchingCards;
+    const scopedCards = practiceIds ? scoped.filter(card=>practiceIds.has(card.$id)) : scoped;
     const sessionCards = shuffle(scopedCards).slice(0, mode === 'unlimited' ? Number.MAX_SAFE_INTEGER : sessionLimit);
     if (sessionCards.length === 0) {
       setEmptyMessage(
@@ -167,19 +192,28 @@ export function FlashcardReviewPage() {
     }
     setLapCount(0);
 
-    const categoryByCard = new Map<string, 'new' | 'review'>();
-    for (const card of sessionCards) categoryByCard.set(card.$id, stateByCard.has(card.$id) ? 'review' : 'new');
-    sessionCategoryRef.current = categoryByCard;
-    finishedCardIdsRef.current = new Set();
-    setSessionNewRemaining([...categoryByCard.values()].filter(category => category === 'new').length);
-    setSessionReviewRemaining([...categoryByCard.values()].filter(category => category === 'review').length);
+    sessionCategoryRef.current = new Map(sessionCards.map(card=>[card.$id, phaseOf(stateByCard.get(card.$id))]));
+    setStates(stateByCard);
+    setUndoPoint(null);
+    setControlMessage('');
     setSessionFinished(0);
     setSessionCardCount(sessionCards.length);
 
-    const studySession = isParent ? null : await startFlashcardStudySession(user.$id, sessionCards[0].deckId, classByDeck?.[sessionCards[0].deckId] || null);
+    const classes: Record<string,string> = {};
+    if (!isParent) {
+      const memberships = await db.class_members.where('userId').equals(user.$id).toArray();
+      const assignments = await db.deck_assignments.where('classId').anyOf(memberships.map(m => m.classId)).toArray();
+      for (const assignment of assignments) {
+        if (queueDeckIds.includes(assignment.deckId)) classes[assignment.deckId] ??= assignment.classId;
+      }
+    }
+    sessionClasses.current = classes;
+    const studySession = isParent ? null : await startFlashcardStudySession(user.$id, sessionCards[0].deckId, classes[sessionCards[0].deckId] || null);
     activeSecondsRef.current = 0;
     setActiveSeconds(0);
-    setStudySessionId(studySession?.$id || '');
+    studySessionIdRef.current = studySession?.$id || '';
+    if (studySession) try { sessionStorage.setItem('lif:open-review:' + user.$id, studySession.$id); } catch { /* Optional recovery. */ }
+    setStudySessionId(studySessionIdRef.current);
     setQueueMode(mode);
     setCards(sessionCards);
     setCurrentIndex(0);
@@ -192,10 +226,10 @@ export function FlashcardReviewPage() {
     cardStartedAt.current = Date.now();
   };
 
-  const startSession=async(mode:StudyMode)=>{
-    if(startingRef.current)return;
+  const startSession=async(mode:StudyMode, practiceIds?: Set<string>)=>{
+    if(startingRef.current || locked.current)return;
     startingRef.current=true;setStarting(true);setEmptyMessage('');
-    try{await prepareSession(mode);}catch(error){setEmptyMessage(error instanceof Error?error.message:'Could not start this study session. Please try again.');}
+    try{await finishSession();await prepareSession(mode,practiceIds);}catch(error){setEmptyMessage(error instanceof Error?error.message:'Could not start this study session. Please try again.');}
     finally{startingRef.current=false;setStarting(false);}
   };
 
@@ -205,153 +239,122 @@ export function FlashcardReviewPage() {
     void startSession(searchParams.get('mode')==='unlimited'?'unlimited':'mixed');
   }, [combinedDeckIds, searchParams, user]);
 
-  const finishSession = async () => {
-    if (!studySessionId || !user) return;
-    await finishFlashcardStudySession(studySessionId, user.$id, activeSecondsRef.current);
+  async function finishSession() {
+    if (!studySessionIdRef.current || !user) return;
+    await finishFlashcardStudySession(studySessionIdRef.current,user.$id,activeSecondsRef.current);
+    try { sessionStorage.removeItem('lif:open-review:' + user.$id); } catch { /* Optional recovery. */ }
+    studySessionIdRef.current = '';
     setStudySessionId('');
-  };
+    setUndoPoint(null);
+  }
 
-  const handleExit = async () => {
+  // All input paths take this lock synchronously, before the first database read.
+  async function runAction(action:() => Promise<void>) {
+    if (locked.current) return;
+    locked.current = true; setBusy(true);setControlMessage('');
+    try { await action(); }
+    catch (error) { setControlMessage(error instanceof Error ? error.message : 'Could not save this change. Please try again.'); }
+    finally { setLeaving(null);setBusy(false);locked.current=false; }
+  }
+
+  const handleExit = () => runAction(async()=>{
     await finishSession();
-    // Unlimited study never ends on its own, so finishing it deliberately still
-    // earns the summary screen.
-    if (queueMode === 'unlimited' && reviewedCount > 0) {
-      setSessionComplete(true);
-      return;
-    }
-    setSessionStarted(false);
-    setSessionComplete(false);
-  };
-
-  const handleRate = async (rating: ReviewRating) => {
-    if (!user || !currentCard) return;
-    if (inactivityTimerRef.current) {
-      clearTimeout(inactivityTimerRef.current);
-      inactivityTimerRef.current = null;
-    }
-    const rawElapsed = Math.round((Date.now() - cardStartedAt.current) / 1000);
-    const elapsedSeconds = Math.min(CARD_TIME_CAP_SECONDS, Math.max(1, rawElapsed));
-    activeSecondsRef.current += elapsedSeconds;
-    setActiveSeconds(activeSecondsRef.current);
-
-    setCardTimes(prev => [...prev, { cardId: currentCard.$id, rating, elapsedSeconds }]);
-
-    // The whole point of unlimited practice is that it leaves the schedule
-    // alone, so no review is written and no due date moves. The study session
-    // itself is still timed, so the minutes still count towards their streak.
-    let needsMorePractice = false;
-    if (queueMode !== 'unlimited') {
-      const deckSettings = await getDeckStudySettings(user.$id, currentCard.deckId);
-      const nextState = await reviewCard(user.$id, currentCard.$id, currentCard.deckId, rating, {
-        classId: classByDeck?.[currentCard.deckId] || null,
-        sessionId: studySessionId,
-        elapsedSeconds,
-        requestRetention: retentionForIntensity(deckSettings.intensity),
-      });
-      setLastReviewedCard(currentCard);
-      needsMorePractice = nextState.intervalDays < 1;
-      if (!needsMorePractice && !finishedCardIdsRef.current.has(currentCard.$id)) {
-        finishedCardIdsRef.current.add(currentCard.$id);
-        setSessionFinished(value => value + 1);
-        if (sessionCategoryRef.current.get(currentCard.$id) === 'new') setSessionNewRemaining(value => Math.max(0, value - 1));
-        else setSessionReviewRemaining(value => Math.max(0, value - 1));
-      }
-    }
-    setReviewedCount(prev => prev + 1);
-
-    const nextCards = needsMorePractice ? [...cards, currentCard] : cards;
-    if (needsMorePractice) setCards(nextCards);
-    if (currentIndex + 1 >= nextCards.length) {
-      if (queueMode === 'unlimited') {
-        // Reshuffle and keep going rather than ending the session.
-        setCards(prev => shuffle(prev));
-        setCurrentIndex(0);
-        setLapCount(prev => prev + 1);
-        setShowAnswer(false);
-        cardStartedAt.current = Date.now();
-        return;
-      }
-      await finishSession();
-      setSessionComplete(true);
-    } else {
-      setCurrentIndex(prev => prev + 1);
-      setShowAnswer(false);
-      cardStartedAt.current = Date.now();
-    }
-  };
-  const browseNext = () => { if (currentIndex >= cards.length - 1) setCurrentIndex(0); else setCurrentIndex(i=>i+1); setShowAnswer(false); };
-  const skipCurrentCard = async (kind:'bury'|'suspend') => {
-    if(!user||!currentCard)return;
-    const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);tomorrow.setHours(0,0,0,0);
-    await setCardStudyPreference(user.$id,currentCard.$id,kind==='bury'?{buriedUntil:tomorrow.toISOString()}:{suspended:true});
-    const remaining=cards.filter(card=>card.$id!==currentCard.$id);setCards(remaining);setControlMessage(kind==='bury'?'Card buried until tomorrow.':'Card suspended. You can restore it in deck settings.');
-    if(!remaining.length){await finishSession();setSessionComplete(true);}else{setCurrentIndex(index=>Math.min(index,remaining.length-1));setShowAnswer(false);}
-  };
-  const undoLast = async () => { if(!user||!lastReviewedCard)return;await undoLastCardReview(user.$id,lastReviewedCard.$id);setSessionComplete(false);setCards(current=>current.some(card=>card.$id===lastReviewedCard.$id)?current:[...current,lastReviewedCard]);setCurrentIndex(current=>Math.max(0,current-1));setReviewedCount(value=>Math.max(0,value-1));setSessionFinished(value=>Math.max(0,value-1));setShowAnswer(true);setControlMessage('Last answer undone. The previous schedule has been restored.');setLastReviewedCard(null); };
-  const sendReport = async()=>{if(!reportingCard||reportReason.trim().length<3)return;await reportFlashcard(reportingCard.$id,reportReason);setReportingCard(null);setReportReason('');setControlMessage('Card reported to your teacher.');};
-
-  const handleRateRef = useRef<(rating: ReviewRating) => Promise<void>>(async () => {});
-  handleRateRef.current = handleRate;
-
-  const dismissRef = useRef<((dir: SwipeDir) => void) | null>(null);
-
-  const handleSwipe = useCallback((dir: SwipeDir) => {
-    dismissRef.current?.(dir);
-  }, []);
-
-  const handleDismissed = useCallback((dir: SwipeDir) => {
-    void handleRateRef.current(RATING_BY_SWIPE[dir]);
-  }, []);
-
-  const swipeHandle = useSwipeCard({
-    enabled: sessionStarted && !sessionComplete && showAnswer && !isParent,
-    onSwipe: handleSwipe,
-    onDismissed: handleDismissed,
-    haptics: true,
+    setUndoPoint(null);
+    if (queueMode==='unlimited' && reviewedCount>0) setSessionComplete(true);
+    else {setSessionStarted(false);setSessionComplete(false);}
   });
 
-  dismissRef.current = swipeHandle.dismiss;
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (!sessionStarted || sessionComplete) return;
-      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
-      if (!showAnswer && event.code === 'Space') {
-        event.preventDefault();
-        setShowAnswer(true);
-        return;
+  function handleRate(rating:ReviewRating) {
+    if (!user || !currentCard || isParent || !showAnswer || sessionComplete || menu || reportingCard) return;
+    void runAction(async()=>{
+      const elapsed = Math.min(CARD_TIME_CAP_SECONDS,Math.max(1,Math.round((Date.now()-cardStartedAt.current)/1000)));
+      const previousState = states.get(currentCard.$id);
+      const phase = sessionCategoryRef.current.get(currentCard.$id) || 'new';
+      const point = {cards,index:currentIndex,lap:lapCount,phase,state:previousState,reviewId:crypto.randomUUID(),elapsed};
+      let repeat = false;
+      if (queueMode!=='unlimited') {
+        const settings=await getDeckStudySettings(user.$id,currentCard.deckId);
+        const next = await reviewCard(user.$id,currentCard.$id,currentCard.deckId,rating,{
+          reviewId:point.reviewId, lastInQueue:currentIndex === cards.length-1, classId:sessionClasses.current[currentCard.deckId] || null,
+          sessionId:studySessionId, elapsedSeconds:elapsed, requestRetention:retentionForIntensity(settings.intensity),
+        });
+        repeat=next.intervalDays<1;
+        setStates(old=>new Map(old).set(currentCard.$id,next));
+        if (repeat) sessionCategoryRef.current.set(currentCard.$id,phaseOf(next));
+        else {sessionCategoryRef.current.delete(currentCard.$id);setSessionFinished(n=>n+1);}
       }
-      if (!showAnswer) return;
-      const ratingByKey: Record<string, ReviewRating> = {
-        '1': 'again',
-        '2': 'hard',
-        '3': 'good',
-        '4': 'easy',
-      };
-      const rating = ratingByKey[event.key];
-      if (rating) {
-        event.preventDefault();
-        void handleRate(rating);
+      activeSecondsRef.current+=elapsed;
+      setActiveSeconds(activeSecondsRef.current);
+      setCardTimes(old=>[...old,{cardId:currentCard.$id,rating,elapsedSeconds:elapsed}]);
+      setReviewedCount(n=>n+1);
+      setUndoPoint(point);
+      setLeaving(rating);
+      if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+        await new Promise(resolve => setTimeout(resolve,205));
+      const queue=repeat?[...cards,currentCard]:cards;
+      if(repeat)setCards(queue);
+      if(currentIndex+1<queue.length)setCurrentIndex(currentIndex+1);
+      else if(queueMode==='unlimited'){setCards(shuffle(cards));setCurrentIndex(0);setLapCount(n=>n+1);}
+      else setSessionComplete(true);
+      setShowAnswer(false);cardStartedAt.current=Date.now();
+    });
+  }
+
+  const browseNext = () => { setCurrentIndex((currentIndex+1)%cards.length);setShowAnswer(false); };
+  function skipCurrentCard(kind:'bury'|'suspend') {
+    if(!user || !currentCard || isParent)return;
+    setMenu(false);
+    void runAction(async()=>{
+      const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);tomorrow.setHours(0,0,0,0);
+      await setCardStudyPreference(user.$id,currentCard.$id,kind==='bury'?{buriedUntil:tomorrow.toISOString()}:{suspended:true});
+      const remaining=cards.slice(currentIndex+1).filter(c=>c.$id!==currentCard.$id);
+      const practice=cards.filter(c=>c.$id!==currentCard.$id);
+      if (queueMode==='unlimited') {
+        setCards(practice);setCurrentIndex(practice.length?Math.max(0,practice.indexOf(remaining[0])):0);
+        if(!practice.length)setSessionComplete(true);
+      } else {
+        setCards(remaining);setCurrentIndex(0);if(!remaining.length)setSessionComplete(true);
+      }
+      sessionCategoryRef.current.delete(currentCard.$id);setSessionCardCount(n=>Math.max(0,n-1));
+      setUndoPoint(null);setShowAnswer(false);cardStartedAt.current=Date.now();
+      setControlMessage(kind==='bury'?'Card buried until tomorrow.':'Card suspended. Restore it in deck settings.');
+    });
+  }
+  function undoLast() {
+    if(!user || !undoPoint || isParent)return;
+    void runAction(async()=>{
+      const card=undoPoint.cards[undoPoint.index];
+      if(queueMode!=='unlimited') {
+        await undoLastCardReview(user.$id,card.$id,undoPoint.reviewId);
+        if (!sessionCategoryRef.current.has(card.$id))setSessionFinished(n=>Math.max(0,n-1));
+        sessionCategoryRef.current.set(card.$id,undoPoint.phase);
+        setStates(old=>{const restored=new Map(old);if(undoPoint.state)restored.set(card.$id,undoPoint.state);else restored.delete(card.$id);return restored;});
+      }
+      setCards(undoPoint.cards);setCurrentIndex(undoPoint.index);setLapCount(undoPoint.lap);
+      setReviewedCount(n=>Math.max(0,n-1));setCardTimes(old=>old.slice(0,-1));
+      activeSecondsRef.current=Math.max(0,activeSecondsRef.current-undoPoint.elapsed);setActiveSeconds(activeSecondsRef.current);
+      setSessionComplete(false);setShowAnswer(true);setUndoPoint(null);cardStartedAt.current=Date.now();
+      setControlMessage('Last answer undone.');
+    });
+  }
+  function sendReport() {
+    if (!reportingCard || reportReason.trim().length<3)return;
+    void runAction(async()=>{await reportFlashcard(reportingCard.$id,reportReason);setReportingCard(null);setReportReason('');setControlMessage('Card reported to your teacher.');});
+  }
+  useEffect(()=>{
+    const keydown=(e:KeyboardEvent)=>{
+      if(!sessionStarted||sessionComplete||menu||reportingCard||locked.current||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+      const target=e.target instanceof Element?e.target:null;
+      if(target?.closest('input,textarea,select,[contenteditable=true]'))return;
+      if(!showAnswer&&(e.code==='Space'||e.key==='Enter')){
+        if(target?.closest('button,a,summary'))return;
+        e.preventDefault();setShowAnswer(true);
+      } else if(showAnswer&&!isParent&&/^[1-4]$/.test(e.key)){
+        e.preventDefault();handleRate(ratingControls[Number(e.key)-1].rating);
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [sessionStarted, sessionComplete, showAnswer, currentCard?.$id, currentIndex, studySessionId]);
-
-  useEffect(() => {
-    if (!sessionStarted || sessionComplete || !showAnswer) return;
-    inactivityTimerRef.current = setTimeout(() => {
-      setCardTimes(prev => {
-        if (!currentCard) return prev;
-        const alreadyTimed = prev.some(t => t.cardId === currentCard.$id && t.elapsedSeconds >= CARD_TIME_CAP_SECONDS);
-        if (alreadyTimed) return prev;
-        return [...prev, { cardId: currentCard.$id, rating: 'good', elapsedSeconds: CARD_TIME_CAP_SECONDS }];
-      });
-    }, CARD_TIME_CAP_SECONDS * 1000);
-    return () => {
-      if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
-    };
-  }, [sessionStarted, sessionComplete, showAnswer, currentIndex]);
+    window.addEventListener('keydown',keydown);return()=>window.removeEventListener('keydown',keydown);
+  });
 
   if (!deck && !isCombined) {
     return (
@@ -424,146 +427,52 @@ export function FlashcardReviewPage() {
     );
   }
 
+  const title = isCombined ? sessionTitle : deck!.title;
   if (sessionComplete) {
-    const totalTime = cardTimes.reduce((sum, t) => sum + t.elapsedSeconds, 0);
-    const againCount = cardTimes.filter(t => t.rating === 'again').length;
-    const hardCount = cardTimes.filter(t => t.rating === 'hard').length;
-    const goodCount = cardTimes.filter(t => t.rating === 'good').length;
-    const easyCount = cardTimes.filter(t => t.rating === 'easy').length;
-    const strengtheningPasses = Math.max(0, reviewedCount - sessionCardCount);
-    const uniqueReviewed = new Set(cardTimes.map(record => record.cardId)).size;
-    const completedCards = sessionFinished || sessionCardCount;
-
-    return (
-      <div className="p-4 max-w-lg mx-auto text-center relative">
-        <Confetti />
-        <div className="text-5xl mb-4">🎉</div>
-        <h2 className="text-2xl font-bold mb-2">{queueMode === 'unlimited' ? `You practised ${uniqueReviewed} cards` : `You moved ${completedCards} cards forward`}</h2>
-        <p className="text-gray-500 mb-6">{queueMode === 'unlimited' ? 'Practice mode left your review schedule unchanged.' : 'They are finished for today and scheduled to return when practice will help most.'}</p>
-
-        <div className="grid grid-cols-2 gap-3 mb-6">
-          <div className="rounded-xl bg-emerald-50 p-4">
-            <div className="text-2xl font-bold text-emerald-700">{queueMode === 'unlimited' ? uniqueReviewed : completedCards}</div>
-            <div className="text-xs font-medium text-emerald-700">{queueMode === 'unlimited' ? 'cards practised' : 'done for today'}</div>
-          </div>
-          <div className="rounded-xl bg-blue-50 p-4">
-            <div className="text-2xl font-bold text-blue-700">{Math.max(1, Math.round(totalTime / 60))}m</div>
-            <div className="text-xs font-medium text-blue-700">focused practice</div>
-          </div>
-        </div>
-
-        {queueMode !== 'unlimited' && strengtheningPasses > 0 && <p className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">You gave difficult cards {strengtheningPasses} extra {strengtheningPasses === 1 ? 'pass' : 'passes'}. That repetition is part of learning.</p>}
-
-        <details className="mb-6 rounded-xl border text-left"><summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-gray-600">Review details</summary><div className="grid grid-cols-4 gap-2 border-t p-3"><RatingBreakdown label="Again" count={againCount} total={reviewedCount} color="red" /><RatingBreakdown label="Hard" count={hardCount} total={reviewedCount} color="orange" /><RatingBreakdown label="Good" count={goodCount} total={reviewedCount} color="green" /><RatingBreakdown label="Easy" count={easyCount} total={reviewedCount} color="blue" /></div></details>
-
-        <div className="space-y-3">
-          {lastReviewedCard&&queueMode!=='unlimited'&&<Button onClick={()=>void undoLast()} variant="secondary" className="w-full">Undo last answer</Button>}
-          <Button onClick={() => isCombined ? navigate('/decks') : setSessionStarted(false)} className="w-full">
-            {isCombined ? 'Back to Cards' : 'Back to deck'}
-          </Button>
-          <Button onClick={() => navigate(workshopReturn('/dashboard'))} variant="ghost" className="w-full">
-            Go to dashboard
-          </Button>
-        </div>
-      </div>
-    );
+    const difficult = new Set(cardTimes.filter(t=>t.rating==='again'||t.rating==='hard').map(t=>t.cardId));
+    const practice = queueMode==='unlimited';
+    const completed = practice ? new Set(cardTimes.map(t=>t.cardId)).size : sessionFinished;
+    return <section className="book-study book-receipt">
+      <LivingBook size={58}/><h2>{practice?'Practice complete':'Session complete'}</h2>
+      <p>{completed} {completed===1?'card':'cards'} {practice?'practised':'completed'} · {Math.floor(activeSeconds/60)}m {activeSeconds%60}s focused</p>
+      {practice&&<p>Unlimited practice leaves due dates unchanged.</p>}
+      <details><summary>Review details</summary><div className="grid grid-cols-4 gap-2 py-3">{ratingControls.map(item=><div key={item.rating}><b>{cardTimes.filter(t=>t.rating===item.rating).length}</b> {item.label}</div>)}</div></details>
+      {controlMessage&&<p role="status">{controlMessage}</p>}{emptyMessage&&<p role="status">{emptyMessage}</p>}
+      <div><button className="book-primary" disabled={busy||starting} onClick={()=>void startSession(queueMode)}>Continue studying</button>
+      {difficult.size>0&&<button disabled={busy||starting} onClick={()=>void startSession('unlimited',difficult)}>Practise difficult cards</button>}</div>
+      {undoPoint&&<button disabled={busy||starting} onClick={undoLast}>Undo last answer</button>}
+      <button disabled={busy||starting} onClick={()=>void runAction(async()=>{await finishSession();navigate(isCombined?'/decks':workshopReturn('/dashboard'));})}>Finish for now</button>
+    </section>;
   }
-
-  return (
-    <div className="flashcard-study-page p-4 max-w-lg mx-auto">
-      <div className="flashcard-study-header">
-        <button onClick={() => void handleExit()} className="flashcard-exit" aria-label={queueMode === 'unlimited' ? 'Finish session' : 'Exit session'}>
-          <span aria-hidden="true">‹</span>
-          <span>{queueMode === 'unlimited' ? 'Finish' : 'Exit'}</span>
-        </button>
-        <div className="flashcard-deck-pill" title={isCombined ? sessionTitle : deck!.title}>
-          <BookIcon />
-          <span>{isCombined ? sessionTitle : deck!.title}</span>
-        </div>
-      </div>
-
-      <div className="flashcard-progress-row">
-        {queueMode === 'unlimited' ? <span>{lapCount > 0 && `Round ${lapCount + 1} · `}{currentIndex + 1} of {cards.length}</span> : <div className="flashcard-session-counts" aria-label="Cards remaining and finished today">
-          <span className="count-new"><b>{sessionNewRemaining}</b> New</span>
-          <span className="count-review"><b>{sessionReviewRemaining}</b> Review</span>
-          <span className="count-finished"><b>{sessionFinished}</b> Finished</span>
-        </div>}
-      </div>
-
-      {queueMode === 'unlimited' && (
-        <p className="mb-3 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-800">
-          Practice mode — your review schedule stays exactly where it was.
-          {reviewedCount > 0 && ` ${reviewedCount} cards so far.`}
-        </p>
-      )}
-
-      <div className="flashcard-progress-track">
-        <div
-          className="flashcard-progress-fill"
-          style={{ width: `${queueMode === 'unlimited' ? ((currentIndex + 1) / cards.length) * 100 : (sessionFinished / Math.max(1, sessionCategoryRef.current.size)) * 100}%` }}
-        />
-      </div>
-      {(controlMessage||lastReviewedCard)&&<div className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600"><span>{controlMessage||'You can undo your last answer.'}</span>{lastReviewedCard&&<button className="font-bold text-blue-700" onClick={()=>void undoLast()}>Undo</button>}</div>}
-
-      {currentCard && (
-        <div
-          key={swipeHandle.animKey}
-          ref={swipeHandle.cardRef}
-          className={`flashcard-focus-card flex flex-col select-none touch-none ${swipeHandle.dismissClass}`}
-          {...swipeHandle.handlers}
-          onClick={() => { if (!showAnswer) setShowAnswer(true); }}
-        >
-          {!isParent&&<div className="flex justify-end gap-3 px-4 pt-3 text-xs font-semibold text-slate-500"><button onClick={event=>{event.stopPropagation();void skipCurrentCard('bury')}}>Bury</button><button onClick={event=>{event.stopPropagation();void skipCurrentCard('suspend')}}>Suspend</button><button onClick={event=>{event.stopPropagation();setReportingCard(currentCard)}}>Report</button></div>}
-          <div className="flashcard-question flex flex-1 flex-col items-center justify-center">
-            <div className="flashcard-state-icon flashcard-state-icon-question" aria-hidden="true">?</div>
-            <Markdown
-              content={currentCard.frontMarkdown || currentCard.front}
-              className="flashcard-question-copy text-center"
-            />
-            {!showAnswer && <span className="flashcard-tap-cue">Tap to flip · Space</span>}
-          </div>
-
-          {showAnswer && (
-            <div className="flashcard-answer space-y-4">
-              <div className="flashcard-state-icon flashcard-state-icon-answer" aria-hidden="true">✓</div>
-              <Markdown
-                content={currentCard.backMarkdown || currentCard.back}
-                className="flashcard-answer-copy text-center"
-              />
-              {currentCard.hint && (
-                <div className="flashcard-hint">
-                  <span aria-hidden="true">♧</span><span><strong>Hint:</strong> {currentCard.hint}</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="flashcard-card-actions">
-            {!showAnswer ? (
-              <Button onClick={() => setShowAnswer(true)} className="w-full" size="lg">
-                Show answer <span className="ml-2 text-xs opacity-80">Space</span>
-              </Button>
-            ) : (
-              isParent ? <Button onClick={browseNext} className="w-full">Next card</Button> : null
-            )}
-          </div>
-        </div>
-      )}
-
-      {showAnswer && !isParent && (
-        <div className="flashcard-rating-zone" aria-label="Swipe or choose a rating">
-          <div className="flashcard-swipe-line" aria-hidden="true"><span>← Again</span><i>·</i><span>↑ Hard</span><i>·</i><span>→ Good</span><i>·</i><span>↓ Easy</span></div>
-          <div className="flashcard-rating-grid">
-            <RatingButton label="Again" shortcut="1" direction="↶" tone="red" onClick={() => void handleRate('again')} />
-            <RatingButton label="Hard" shortcut="2" direction="↑" tone="orange" onClick={() => void handleRate('hard')} />
-            <RatingButton label="Good" shortcut="3" direction="→" tone="green" onClick={() => void handleRate('good')} />
-            <RatingButton label="Easy" shortcut="4" direction="↓" tone="blue" onClick={() => void handleRate('easy')} />
-          </div>
-        </div>
-      )}
-      {reportingCard&&<Modal open onClose={()=>setReportingCard(null)} title="Report a card"><div className="space-y-4"><p className="text-sm text-slate-600">Tell your teacher what is incorrect, unclear, duplicated, or missing.</p><div className="rounded-lg bg-slate-50 p-3 text-sm font-medium">{reportingCard.front}</div><textarea autoFocus rows={4} className="w-full rounded-lg border px-3 py-2" value={reportReason} onChange={event=>setReportReason(event.target.value)} /><Button className="w-full" disabled={reportReason.trim().length<3} onClick={()=>void sendReport()}>Send report</Button></div></Modal>}
-    </div>
-  );
+  const phaseCounts = {new:0,learning:0,review:0};
+  for(const phase of sessionCategoryRef.current.values())phaseCounts[phase]++;
+  const state = currentCard && states.get(currentCard.$id);
+  const bucket = state ? masteryBucketForState(state) : 'new';
+  const mastery = phaseOf(state)==='learning'?'Learning':bucket==='known'?'Known':bucket==='familiar'?'Familiar':'New';
+  const unlimited=queueMode==='unlimited';
+  const label=isParent?'Browse':unlimited?'Unlimited practice':'Scheduled review';
+  const position=isParent||unlimited?`${currentIndex+1} / ${cards.length}`:label;
+  return <section className="book-study">
+    <header className="book-tools"><button disabled={busy} onClick={()=>void handleExit()}>{unlimited?'Finish practice':'Exit session'}</button><div>
+      {undoPoint&&<button disabled={busy} onClick={undoLast}>Undo</button>}
+      <button aria-label="Study controls" disabled={busy} onClick={()=>setMenu(true)}>Controls</button></div></header>
+    <div className="book-title"><LivingBook size={28}/><h1>{title}</h1></div>
+    <div className="book-counts" aria-label="Session progress">{isParent||unlimited?<span>{label}{unlimited?` · Round ${lapCount+1} · ${reviewedCount} ratings`:''}</span>:<>
+      <span className="groups">{(['new','learning','review'] as const).map(group=><span key={group}><b>{phaseCounts[group]}</b> {group}</span>)}</span>
+      <span className="book-leaves">{[1,2,3,4,5,6].map(n=><i key={n} aria-hidden="true" data-filled={sessionCardCount>0 && sessionFinished*6>=n*sessionCardCount}/>)}<span>{sessionFinished} / {sessionCardCount} done</span></span></>}</div>
+    {currentCard&&<StudyCard key={currentCard.$id+':'+currentIndex+':'+lapCount} card={currentCard} next={cards[currentIndex+1]} title={label} position={isParent||unlimited?position:''} mastery={mastery}
+      revealed={showAnswer} disabled={busy||menu||!!reportingCard} leaving={leaving} browse={isParent} onReveal={()=>setShowAnswer(true)} onRate={handleRate} onBrowse={browseNext}/>}
+    {!isParent&&buttons&&<div className="book-ratings" aria-label="Choose a rating">{ratingControls.map((r,i)=><button key={r.rating} disabled={!showAnswer||busy} aria-label={r.label+', keyboard '+(i+1)} onClick={()=>handleRate(r.rating)}><span>{r.arrow}</span>{r.label}</button>)}</div>}
+    {!isParent&&guide&&<p className="book-guide">Reveal, then swipe. ← Again · ↑ Hard · → Good · ↓ Easy <button onClick={()=>{setGuide(false);try{localStorage.setItem('lif:review:swipe-guide','seen')}catch{/* Optional preference. */}}}>Got it</button></p>}
+    {controlMessage&&!reportingCard&&<p role="status" className="book-message">{controlMessage}</p>}
+    {menu&&<Modal open title="Study controls" onClose={()=>setMenu(false)}><div className="book-actions">
+      {!isParent&&<><label><input type="checkbox" checked={buttons} onChange={e=>{setButtons(e.target.checked);try{localStorage.setItem('lif:review:buttons',e.target.checked?'shown':'hidden')}catch{/* Optional preference. */}}}/> Show rating buttons</label>
+      <p className="text-sm">Space or Enter reveals. Keys 1–4 rate Again, Hard, Good and Easy.</p>
+      <button onClick={()=>skipCurrentCard('bury')}>Bury until tomorrow</button><button onClick={()=>skipCurrentCard('suspend')}>Suspend card</button>
+      <button onClick={()=>{setMenu(false);setReportingCard(currentCard);}}>Report a card</button></>}
+      <button onClick={()=>setMenu(false)}>Return to card</button></div></Modal>}
+    {reportingCard&&<Modal open title="Report a card" onClose={()=>setReportingCard(null)}><label>What needs correcting?<textarea className="my-3 w-full rounded border p-2" rows={4} value={reportReason} onChange={e=>setReportReason(e.target.value)}/></label>{controlMessage&&<p role="alert">{controlMessage}</p>}<Button disabled={busy||reportReason.trim().length<3} onClick={sendReport}>Send report</Button></Modal>}
+  </section>;
 }
 
 function QueueModeButton({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
@@ -591,39 +500,6 @@ function ProgressStat({ label, value, tone }: { label: string; value: number; to
     <div className={`rounded-xl p-3 text-center ${classes[tone]}`}>
       <div className="text-2xl font-bold">{value}</div>
       <div className="text-xs">{label}</div>
-    </div>
-  );
-}
-
-function RatingButton({ label, shortcut, direction, tone, onClick }: { label: string; shortcut: string; direction: string; tone: 'red' | 'orange' | 'green' | 'blue'; onClick: () => void }) {
-  const classes = {
-    red: 'bg-red-50 text-red-700 hover:bg-red-100',
-    orange: 'bg-orange-50 text-orange-700 hover:bg-orange-100',
-    green: 'bg-green-50 text-green-700 hover:bg-green-100',
-    blue: 'bg-blue-50 text-blue-700 hover:bg-blue-100',
-  };
-  return (
-    <button onClick={onClick} className={`flashcard-rating-button ${classes[tone]}`} aria-label={`${label}, keyboard ${shortcut}`}>
-      <span className="flashcard-rating-direction" aria-hidden="true">{direction}</span>
-      <span className="block">{label}</span>
-      <kbd>{shortcut}</kbd>
-    </button>
-  );
-}
-
-function BookIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H11a3 3 0 0 1 3 3v15a3 3 0 0 0-3-3H7.5A3.5 3.5 0 0 0 4 20.5Z"/><path d="M20 5.5A3.5 3.5 0 0 0 16.5 2H14v18a3 3 0 0 1 3-3h3Z"/></svg>;
-}
-
-function RatingBreakdown({ label, count, total, color }: { label: string; count: number; total: number; color: 'red' | 'orange' | 'green' | 'blue' }) {
-  const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-  const bgColors = { red: 'bg-red-50', orange: 'bg-orange-50', green: 'bg-green-50', blue: 'bg-blue-50' };
-  const textColors = { red: 'text-red-700', orange: 'text-orange-700', green: 'text-green-700', blue: 'text-blue-700' };
-  return (
-    <div className={`rounded-xl p-3 ${bgColors[color]}`}>
-      <div className={`text-lg font-bold ${textColors[color]}`}>{count}</div>
-      <div className="text-xs text-gray-500">{label}</div>
-      <div className="text-xs text-gray-400">{pct}%</div>
     </div>
   );
 }

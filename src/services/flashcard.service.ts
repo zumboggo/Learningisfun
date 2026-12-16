@@ -301,21 +301,58 @@ export async function setCardStudyPreference(userId: string, cardId: string, pat
   try { await executeLearningContent({action:'setFlashcardPreference',cardId,buriedUntil:patch.buriedUntil === undefined ? current?.buriedUntil || null : patch.buriedUntil,suspended:patch.suspended === undefined ? Boolean(current?.suspended) : patch.suspended}); } catch { /* The local preference still works offline. */ }
 }
 
-export async function undoLastCardReview(userId: string, cardId: string): Promise<StudentCardState | null> {
-  const reviews = await db.card_reviews.where('userId').equals(userId).and(review => review.cardId === cardId).toArray();
-  const latest = reviews.sort((a,b)=>b.reviewAt.localeCompare(a.reviewAt))[0];
-  if (!latest) return null;
-  const restored = getCardFromState(latest.previousState);
-  const current = await db.student_card_state.get(`${userId}_${cardId}`);
-  const state: StudentCardState = { $id:`${userId}_${cardId}`, userId, cardId, deckId:latest.deckId, fsrsState:latest.previousState, dueDate:getNextDueDate(restored).toISOString(), status:getCardStatus(restored), ...getCardReviewFields(restored), lastReviewAt:current?.lastReviewAt || '', reviewCount:Math.max(0,(current?.reviewCount || 1)-1) };
-  await db.student_card_state.put(state);
-  await db.card_reviews.delete(latest.$id);
-  const queued = await db.sync_queue.where('entityId').equals(latest.$id).toArray();
-  if (queued.length) await db.sync_queue.bulkDelete(queued.flatMap(row => row.id === undefined ? [] : [row.id]));
-  const events = await db.flashcard_review_events.where('userId').equals(userId).and(event => event.cardId === cardId).toArray();
-  const latestEvent = events.sort((a,b)=>b.reviewedAt.localeCompare(a.reviewedAt))[0];
-  if (latestEvent) await db.flashcard_review_events.delete(latestEvent.$id);
-  return state;
+const reviewTables = [db.student_card_state, db.card_reviews, db.flashcard_review_events, db.flashcard_study_sessions, db.sync_queue];
+const undoWindowMs = 120_000;
+
+async function releaseUndoHold(sessionId: string) {
+  await db.sync_queue.where('syncStatus').equals('pending')
+    .filter(op => op.undoSession === sessionId && Boolean(op.sendAfter))
+    .modify({sendAfter: 0});
+}
+
+export async function undoLastCardReview(userId: string, cardId: string, expectedId?: string): Promise<StudentCardState | null> {
+  return db.transaction('rw', reviewTables, async () => {
+    const reviews = await db.card_reviews.where('userId').equals(userId).and(r => r.cardId === cardId).toArray();
+    const latest = reviews.sort((a,b) => b.reviewAt.localeCompare(a.reviewAt))[0];
+    if (!latest && !expectedId) return null;
+    if (!latest || (expectedId && latest.$id !== expectedId)) throw new Error('This card has a newer review. Reopen the deck.');
+    const event = latest.eventId ? await db.flashcard_review_events.get(latest.eventId) :
+      await db.flashcard_review_events.where('userId').equals(userId).and(e => e.cardId === cardId && e.reviewedAt === latest.reviewAt).first();
+    const ids = event ? [latest.$id, event.$id] : [latest.$id];
+    const queued = await db.sync_queue.where('entityId').anyOf(ids).toArray();
+    // A batch boundary may send the session total before the event itself.
+    const sessionSnapshot = event && await db.flashcard_study_sessions.get(event.sessionId);
+    const sentTotal = sessionSnapshot && await db.sync_queue.where('entityId').equals(sessionSnapshot.$id)
+      .and(op => Boolean(op.attempted) && (op.payload as FlashcardStudySession).cardsReviewed >= sessionSnapshot.cardsReviewed).first();
+    if (sentTotal || latest.syncStatus === 'synced' || queued.length !== ids.length || queued.some(op => op.attempted || op.syncStatus !== 'pending')) {
+      throw new Error('This answer has already been sent for synchronization. Its review history is saved.');
+    }
+    const stateId = userId + '_' + cardId;
+    const current = await db.student_card_state.get(stateId);
+    if (current?.fsrsState !== latest.newState) throw new Error('This card has changed since your answer.');
+    const previous = getCardFromState(latest.previousState);
+    const state = latest.previousRecord !== undefined ? latest.previousRecord : previous.reps ? {
+      ...current, fsrsState:latest.previousState, dueDate:getNextDueDate(previous).toISOString(),
+      status:getCardStatus(previous), ...getCardReviewFields(previous), lastReviewAt:previous.last_review?.toISOString() || '',
+      reviewCount:Math.max(0,current.reviewCount-1)
+    } : null;
+    if (state) await db.student_card_state.put(state);
+    else await db.student_card_state.delete(stateId);
+    await db.card_reviews.delete(latest.$id);
+    await db.sync_queue.bulkDelete(queued.map(row => row.id!));
+    if (event) {
+      await db.flashcard_review_events.delete(event.$id);
+      const session = sessionSnapshot;
+      if (session) {
+        const counter = `${event.rating}Count` as const;
+        const restored = {...session, endedAt:null, activeSeconds:Math.max(0,session.activeSeconds-event.elapsedSeconds),
+          cardsReviewed:Math.max(0,session.cardsReviewed-1), [counter]:Math.max(0,session[counter]-1), syncStatus:'local' as const};
+        await db.flashcard_study_sessions.put(restored);
+        await addToQueue(userId,'flashcard_study_session',session.$id,'update',restored);
+      }
+    }
+    return state;
+  });
 }
 
 export async function reportFlashcard(cardId: string, reason: string): Promise<void> {
@@ -373,73 +410,89 @@ export async function reviewCard(
   cardId: string,
   deckId: string,
   rating: ReviewRating,
-  context: { classId?: string | null; sessionId?: string; elapsedSeconds?: number; requestRetention?: number } = {},
+  context: { lastInQueue?: boolean; reviewId?: string; classId?: string | null; sessionId?: string; elapsedSeconds?: number; requestRetention?: number } = {},
 ): Promise<StudentCardState> {
-  const stateRecord = await db.student_card_state.get(`${userId}_${cardId}`);
-  const fsrsCard = stateRecord ? getCardFromState(stateRecord.fsrsState) : createNewCard();
-  const previousState = cardToJson(fsrsCard);
+  return db.transaction('rw', reviewTables, async () => {
+    const reviewId = context.reviewId || generateId();
+    const hold = context.reviewId && context.sessionId ? {undoSession:context.sessionId,sendAfter:Date.now()+undoWindowMs} : undefined;
+    const existing = await db.card_reviews.get(reviewId);
+    if (existing) {
+      const current = await db.student_card_state.get(userId + '_' + cardId);
+      if (existing.userId === userId && existing.cardId === cardId && existing.deckId === deckId && existing.rating === rating && current?.fsrsState === existing.newState) return current;
+      throw new Error('This review has already been recorded. Reopen the deck.');
+    }
+    if (hold) await releaseUndoHold(hold.undoSession);
+    const stateRecord = await db.student_card_state.get(`${userId}_${cardId}`);
+    const fsrsCard = stateRecord ? getCardFromState(stateRecord.fsrsState) : createNewCard();
+    const previousState = cardToJson(fsrsCard);
 
-  const fsrsRating = toFsrsRating(rating);
-  const result = scheduleReview(fsrsCard, fsrsRating, context.requestRetention || 0.9);
-  const newCard = result.card;
-  const newState = cardToJson(newCard);
-  const now = getTimestamp();
-  const reviewFields = getCardReviewFields(newCard);
+    const fsrsRating = toFsrsRating(rating);
+    const result = scheduleReview(fsrsCard, fsrsRating, context.requestRetention || 0.9);
+    const newCard = result.card;
+    const newState = cardToJson(newCard);
+    const now = getTimestamp();
+    const reviewFields = getCardReviewFields(newCard);
 
-  const cardState: StudentCardState = {
-    $id: `${userId}_${cardId}`,
-    userId,
-    cardId,
-    deckId,
-    fsrsState: newState,
-    dueDate: getNextDueDate(newCard).toISOString(),
-    status: getCardStatus(newCard),
-    ...reviewFields,
-    lastReviewAt: now,
-    reviewCount: (stateRecord?.reviewCount || 0) + 1,
-  };
+    const cardState: StudentCardState = {
+      $id: `${userId}_${cardId}`,
+      userId,
+      cardId,
+      deckId,
+      fsrsState: newState,
+      dueDate: getNextDueDate(newCard).toISOString(),
+      status: getCardStatus(newCard),
+      ...reviewFields,
+      lastReviewAt: now,
+      reviewCount: (stateRecord?.reviewCount || 0) + 1,
+    };
 
-  await db.student_card_state.put(cardState);
+    await db.student_card_state.put(cardState);
 
-  const reviewId = generateId();
-  const review: CardReview = {
-    $id: reviewId,
-    userId,
-    cardId,
-    deckId,
-    rating,
-    reviewAt: now,
-    previousState,
-    newState,
-    deviceId: '',
-    operationId: reviewId,
-    syncStatus: 'local',
-  };
+    const eventId = generateId();
+    const review: CardReview = {
+      $id: reviewId,
+      userId,
+      cardId,
+      deckId,
+      rating,
+      reviewAt: now,
+      previousState,
+      newState,
+      deviceId: '',
+      operationId: reviewId,
+      syncStatus: 'local',
+    };
 
-  await db.card_reviews.put(review);
-  await addToQueue(userId, 'card_review', reviewId, 'create', review);
+    await db.card_reviews.put({...review, eventId, previousRecord:stateRecord || null});
+    await addToQueue(userId, 'card_review', reviewId, 'create', review, hold);
 
-  const sessionId = context.sessionId || `flashcards:${reviewId}`;
-  const event: FlashcardReviewEvent = {
-    $id: generateId(),
-    userId,
-    classId: context.classId || null,
-    deckId,
-    cardId,
-    sessionId,
-    rating,
-    reviewedAt: now,
-    elapsedSeconds: Math.max(0, Math.round(context.elapsedSeconds || 0)),
-    syncStatus: 'local',
-  };
-  await db.flashcard_review_events.put(event);
-  await addToQueue(userId, 'flashcard_review_event', event.$id, 'create', event);
+    const sessionId = context.sessionId || `flashcards:${reviewId}`;
+    const event: FlashcardReviewEvent = {
+      $id: eventId,
+      userId,
+      classId: context.classId || null,
+      deckId,
+      cardId,
+      sessionId,
+      rating,
+      reviewedAt: now,
+      elapsedSeconds: Math.max(0, Math.round(context.elapsedSeconds || 0)),
+      syncStatus: 'local',
+    };
+    await db.flashcard_review_events.put(event);
+    await addToQueue(userId, 'flashcard_review_event', event.$id, 'create', event, hold);
 
-  if (context.sessionId) {
-    await incrementStudySession(context.sessionId, rating, context.elapsedSeconds || 0);
-  }
+    if (context.sessionId) {
+      await incrementStudySession(context.sessionId, rating, context.elapsedSeconds || 0);
+      if (context.lastInQueue && cardState.intervalDays >= 1) {
+        await db.flashcard_study_sessions.update(context.sessionId, {endedAt:now});
+      }
+      const session = await db.flashcard_study_sessions.get(context.sessionId);
+      if (session) await addToQueue(userId,'flashcard_study_session',session.$id,'update',session,hold);
+    }
 
-  return cardState;
+    return cardState;
+  });
 }
 
 export async function getDueCards(userId: string, deckId: string): Promise<FlashcardCard[]> {
@@ -686,8 +739,10 @@ export async function startFlashcardStudySession(
     easyCount: 0,
     syncStatus: 'local',
   };
-  await db.flashcard_study_sessions.put(session);
-  await addToQueue(userId, 'flashcard_study_session', session.$id, 'create', session);
+  await db.transaction('rw', db.flashcard_study_sessions, db.sync_queue, async () => {
+    await db.flashcard_study_sessions.put(session);
+    await addToQueue(userId, 'flashcard_study_session', session.$id, 'create', session);
+  });
   return session;
 }
 
@@ -697,13 +752,18 @@ export async function finishFlashcardStudySession(
   activeSeconds: number,
 ): Promise<void> {
   const now = getTimestamp();
-  await db.flashcard_study_sessions.update(sessionId, {
-    endedAt: now,
-    activeSeconds: Math.max(0, Math.round(activeSeconds)),
-    syncStatus: 'local',
+  await db.transaction('rw', db.flashcard_study_sessions, db.sync_queue, async () => {
+    const current = await db.flashcard_study_sessions.get(sessionId);
+    if (!current || current.userId !== userId) return;
+    await releaseUndoHold(sessionId);
+    await db.flashcard_study_sessions.update(sessionId, {
+      endedAt: current.endedAt || now,
+      activeSeconds: Math.max(current.activeSeconds, Math.round(activeSeconds)),
+      syncStatus: 'local',
+    });
+    const session = await db.flashcard_study_sessions.get(sessionId);
+    if (session) await addToQueue(userId, 'flashcard_study_session', sessionId, 'update', session);
   });
-  const session = await db.flashcard_study_sessions.get(sessionId);
-  if (session) await addToQueue(userId, 'flashcard_study_session', sessionId, 'update', session);
   void processQueue(); // Flush at session end; queued records survive offline exits.
 }
 

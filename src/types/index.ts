@@ -207,6 +207,8 @@ export interface DeckAssignment {
 export type ReviewRating = 'again' | 'hard' | 'good' | 'easy';
 
 export interface CardReview {
+  eventId?: string;
+  previousRecord?: StudentCardState | null;
   $id: string;
   userId: string;
   cardId: string;
@@ -280,6 +282,9 @@ export interface StudentDeckNote {
 }
 
 export interface SyncOperation {
+  undoSession?: string;
+  sendAfter?: number;
+  attempted?: boolean;
   workshop?: boolean;
   id?: number;
   operationId: string;

@@ -3,7 +3,7 @@
 | Session | Outcome |
 | --- | --- |
 | 1 · Visual identity and PWA | Establish [Fold & Leaf](design/living-book/README.md), a consistent first impression and a reliable installed experience. |
-| 2 · Flashcard review | Make one card a pleasure to read, reveal and rate on a phone. Add effortless swiping, purposeful motion and equally direct tap controls. |
+| 2 · Flashcard review | Delivered [Living Book review](design/living-book/flashcard-review.md) with a next-card stack, four-way gestures, accessible rating controls, progress leaves and atomic offline saves. |
 | 3 · Scheduling | Use FSRS to order reviews and build daily study sessions around each learner’s schedule. |
 | 4 · Multimedia flashcards | Add audio-first learning, reverse cards, richer media and controller support. |
 | 5 · Reading | Bring Chunky-style sentence-by-sentence reading, translation, pinyin and audio into LIF. |

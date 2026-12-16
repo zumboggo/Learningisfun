@@ -25,6 +25,7 @@ export async function addToQueue(
   entityId: string,
   operationType: 'create' | 'update' | 'delete',
   payload: unknown,
+  hold?: {undoSession: string; sendAfter: number},
 ): Promise<string> {
   userId=userId||(await db.app_metadata.get('currentUserId'))?.value||'';
   const operationId = crypto.randomUUID();
@@ -32,9 +33,10 @@ export async function addToQueue(
 
   if(entityType==='flashcard_study_session'){
     const existing=await db.sync_queue.where('entityId').equals(entityId).filter(op=>op.userId===userId&&op.entityType===entityType&&op.syncStatus==='pending').first();
-    if(existing?.id){await db.sync_queue.update(existing.id,{payload,timestamp:Date.now()});schedulePracticeSync();return existing.operationId;}
+    if(existing?.id){await db.sync_queue.update(existing.id,{payload,timestamp:Date.now(),sendAfter:hold?.sendAfter,undoSession:hold?.undoSession});schedulePracticeSync();return existing.operationId;}
   }
   await db.sync_queue.add({
+    ...hold,
     operationId,
     workshop:workshopLocation(),
     userId,
@@ -89,14 +91,24 @@ async function processQueueUnlocked(): Promise<void> {
     const pending = await db.sync_queue
       .where('syncStatus')
       .anyOf('pending', 'failed')
-      .and(op => op.retryCount < MAX_RETRIES && op.userId === owner)
+      .and(op => op.retryCount < MAX_RETRIES && op.userId === owner && (op.sendAfter || 0) <= Date.now())
       .sortBy('timestamp');
 
     let practiceCount=0;
     const batch=pending.filter(op=>!isPractice(op.entityType)||practiceCount++<PRACTICE_BATCH_SIZE);
-    const practice=batch.filter(op=>isPractice(op.entityType)&&op.id);
+    // Claim current rows atomically. Undo or session coalescing may have
+    // changed a row since the initial scan in this tab or another tab.
+    const practice = await db.transaction('rw', db.sync_queue, async () => {
+      const claimed: SyncOperation[] = [];
+      for (const candidate of batch.filter(op => isPractice(op.entityType))) {
+        const row = await db.sync_queue.get(candidate.id!);
+        if (!row || !['pending','failed'].includes(row.syncStatus) || (row.sendAfter || 0) > Date.now()) continue;
+        await db.sync_queue.update(row.id!, {syncStatus:'syncing', timestamp:Date.now(), attempted:true});
+        claimed.push(row);
+      }
+      return claimed;
+    });
     if(practice.length){
-      for(const op of practice)await db.sync_queue.update(op.id!,{syncStatus:'syncing',timestamp:Date.now()});
       try{
         const result=await executeLearningContent<{results:Array<{id:string;ok:boolean;error?:string}>}>({action:'saveFlashcardBatch',workshop:false,operations:practice.map(op=>({id:op.entityId,entityType:op.entityType,payload:op.payload}))});
         for(const op of practice){
