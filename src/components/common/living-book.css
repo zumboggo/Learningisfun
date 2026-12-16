@@ -1,0 +1,72 @@
+:root {
+  --book-forest: #02482a;
+  --book-leaf: #57b850;
+  --book-page: #fcedd1;
+  --book-paper: #faf8f1;
+  --book-display: 'Iowan Old Style', Georgia, serif;
+}
+.living-book { flex: none; border-radius: 23%; }
+.book-opening { min-height: 100dvh; display: grid; place-items: center; background: var(--book-paper); }
+.book-welcome {
+  --color-blue-50: #edf4eb;
+  --color-blue-100: #dfebdc;
+  --color-blue-300: #91b29b;
+  --color-blue-500: #367854;
+  --color-blue-600: var(--book-forest);
+  --color-blue-700: #163e2a;
+  --color-blue-800: #102e20;
+  --welcome-ink: #173a2a;
+  --welcome-muted: #53665b;
+  --welcome-surface: #fffefa;
+  --welcome-line: #d9ded4;
+  --welcome-bg: var(--book-paper);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 5vh, 3.5rem) 1rem;
+  background: var(--welcome-bg);
+  color: var(--welcome-ink);
+}
+.welcome-heading { display: grid; justify-items: center; gap: .65rem; text-align: center; margin-bottom: 1.5rem; }
+.welcome-heading h1, .book-wordmark { font-family: var(--book-display); font-weight: 400; letter-spacing: -.035em; line-height: 1.08; }
+.welcome-heading h1 { font-size: clamp(2.5rem, 6vw, 3.25rem); margin-top: .28rem; }
+.welcome-heading p { color: var(--welcome-muted); font-size: .95rem; line-height: 1.45; }
+.book-welcome .bg-white { background-color: var(--welcome-surface); }
+.book-welcome .border-gray-200 { border-color: var(--welcome-line); }
+.book-welcome .shadow-sm { box-shadow: 0 4px 18px #213d2710; }
+.book-welcome :is(.text-gray-500, .text-gray-600) { color: var(--welcome-muted); }
+.book-welcome :is(.text-gray-700, .text-gray-900) { color: var(--welcome-ink); }
+.book-welcome :focus-visible { outline: 2px solid var(--color-blue-500); outline-offset: 3px; }
+.welcome-code { display: block; text-align: center; padding: .65rem; border: 1px solid var(--welcome-line); border-radius: .5rem; color: var(--welcome-ink); }
+.welcome-code:hover { background: var(--color-blue-50); }
+.book-wordmark { display: inline-flex; gap: .55rem; align-items: center; font-size: 1.3rem; }
+@media (max-width: 459px) {
+  .teacher-shell .book-wordmark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .teacher-shell .book-wordmark { min-width: 44px; min-height: 44px; }
+}
+@media (prefers-color-scheme: dark) {
+  .book-welcome {
+    color-scheme: dark;
+    --welcome-bg: #15221c;
+    --welcome-surface: #1e3026;
+    --welcome-ink: #f6efdd;
+    --welcome-muted: #bfccbe;
+    --welcome-line: #4e6454;
+    --color-blue-50: #294033;
+    --color-blue-100: #36513f;
+    --color-blue-500: #9ac58f;
+    --color-blue-600: #a1cf9b;
+    --color-blue-700: #c1dfb7;
+    --color-gray-100: #31463a;
+    --color-gray-200: #425d4c;
+    --color-gray-300: #647e69;
+  }
+  .book-welcome [data-button-variant=primary] { background: #b8dcae; color: #163824; }
+  .book-welcome [data-button-variant=primary]:hover { background: #cbe9c1; }
+  .book-opening { background: #15221c; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-welcome [data-button-variant] { transition: none; }
+}

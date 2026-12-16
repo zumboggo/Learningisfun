@@ -1,3 +1,4 @@
+import { OpeningBook } from '@/components/common/LivingBook';
 import { ClassPollPage } from '@/pages/ClassPollPage';
 import {KnowledgeGymPage} from '@/pages/KnowledgeGymPage';
 import CreatePage, {LegacyEpisodeCreate} from './pages/CreatePage';
@@ -86,13 +87,7 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
   const location=useLocation();
   const { user, loading } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-gray-400">Loading…</div>
-      </div>
-    );
-  }
+  if (loading) return <OpeningBook />;
 
   if (!user) {
     return <Navigate to="/login" state={{from:location.pathname}} replace />;
@@ -118,7 +113,7 @@ function TeacherRoute({ children }: { children: ReactNode }) {
 /** Signed-in teacher route rendered without the app chrome (slideshow, projector views). */
 function FullscreenTeacherRoute({ children }: { children: ReactNode }) {
   const { user, isTeacher, loading } = useAuth();
-  if (loading) return null;
+  if (loading) return <OpeningBook />;
   if (!user) return <Navigate to="/login" replace />;
   if (!isTeacher) return <Navigate to="/dashboard" replace />;
   return <>{children}</>;
@@ -127,14 +122,14 @@ function FullscreenTeacherRoute({ children }: { children: ReactNode }) {
 function PublicRoute({ children }: { children: ReactNode }) {
   const location=useLocation();
   const { user, loading } = useAuth();
-  if (loading) return null;
+  if (loading) return <OpeningBook />;
   if (user) return <Navigate to={sharedReadingDestination(location.state)||"/dashboard"} replace />;
   return <>{children}</>;
 }
 
 function HomeRoute() {
   const { user, loading } = useAuth();
-  if (loading) return null;
+  if (loading) return <OpeningBook />;
   if (!user) return <Navigate to="/login" replace />;
   return <Navigate to={getLastPage(user.$id)} replace />;
 }

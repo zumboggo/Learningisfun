@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #leaf:target { transform-origin: 605px 1016px; animation: unfold 240ms cubic-bezier(.2,.7,.3,1) both; }
+      @keyframes unfold { from { transform: scale(.91,.95) rotate(-3deg); } }
+    }
+  </style>
+  <path fill="#02482a" d="M0 0h1254v1254H0z"/>
+  <g id="book">
+    <path fill="#fcedd1" d="M172 435C307 366 531 405 600 547Q808 341 1081 489V920C894 853 736 920 605 1016C488 884 314 865 172 921Z"/>
+    <path id="leaf" fill="#57b850" d="M600 547C697 315 900 346 1061 199C1075 497 986 681 805 777C705 830 625 898 605 1016C599 919 600 684 600 547Z"/>
+  </g>
+</svg>

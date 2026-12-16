@@ -1,3 +1,4 @@
+import { WelcomeHeading } from '@/components/common/LivingBook';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -37,12 +38,9 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="book-welcome">
       <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-blue-700">Learning is Fun</h1>
-          <p className="text-gray-500 mt-2">Create your account</p>
-        </div>
+        <WelcomeHeading>Create your account</WelcomeHeading>
 
         <label className="mb-4 flex gap-2"><input type="checkbox" checked={teacher} onChange={e=>setTeacher(e.target.checked)}/>I am a Lifeplus teacher with an invitation code</label>
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-4">

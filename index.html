@@ -2,17 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/Learningisfun/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#1e40af" />
+    <link rel="icon" type="image/png" sizes="16x16" href="%BASE_URL%icons/fold-leaf-tab-v1-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%icons/fold-leaf-tab-v1-32.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="%BASE_URL%icons/fold-leaf-tab-v1.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#02482a" />
     <meta name="description" content="Offline-first educational flashcard and reading app" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <link rel="apple-touch-icon" href="/Learningisfun/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icons/fold-leaf-apple-v1-180.png" />
     <title>Learning is Fun</title>
   </head>
   <body class="bg-white text-gray-900 antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <div class="book-opening" role="status" aria-label="Opening Learning is Fun">
+        <img class="living-book" width="64" height="64" alt="" src="%BASE_URL%icons/fold-leaf-v1.svg#leaf" />
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

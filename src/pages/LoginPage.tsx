@@ -1,3 +1,4 @@
+import { WelcomeHeading } from '@/components/common/LivingBook';
 import { sharedReadingDestination } from '@/utils/text-share';
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
@@ -35,12 +36,9 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="book-welcome">
       <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-blue-700">Learning is Fun</h1>
-          <p className="text-gray-500 mt-2">Offline-first learning</p>
-        </div>
+        <WelcomeHeading>Sign in to your learning space</WelcomeHeading>
 
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-4">
           {localStorage.getItem(SIGN_OUT_LOCK) && sessionStorage.getItem(UNCONFIRMED_SIGN_OUT) && (
@@ -82,10 +80,8 @@ export function LoginPage() {
             Sign in
           </Button>
 
-          <Link to={recoveryUrl} className="block"><Button type="button" variant="secondary" className="w-full">Forgot Password?</Button></Link>
-          <p className="text-center text-xs leading-5 text-gray-500">We’ll email you a secure link to choose a new password.</p>
-
-          <Link to="/join" className="block rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-center text-sm font-semibold text-blue-700 hover:bg-blue-100">Have a student, parent, or substitute class code?</Link>
+          <Link to={recoveryUrl} className="block py-1 text-center text-sm text-blue-600 hover:underline">Forgot password?</Link>
+          <Link to="/join" className="welcome-code text-sm font-medium">Join with a class code</Link>
 
           <p className="text-center text-sm text-gray-500">
             Don't have an account?{' '}

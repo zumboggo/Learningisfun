@@ -1,3 +1,4 @@
+import { WelcomeHeading } from '@/components/common/LivingBook';
 import {WORKSHOP_CLASS_ID} from '@/services/workshop-context';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -159,12 +160,9 @@ export function JoinClassPage() {
   );
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">
+    <div className="book-welcome">
       <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-blue-700">Learning is Fun</h1>
-          <p className="text-gray-500 mt-2">Join as a student, parent observer, or substitute. Teacher accounts may join Lifeplus Workshop as participants.</p>
-        </div>
+        <WelcomeHeading>Join as a student, parent observer, or substitute. Teacher accounts may join Lifeplus Workshop as participants.</WelcomeHeading>
 
         {loading ? (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 text-center text-gray-400">

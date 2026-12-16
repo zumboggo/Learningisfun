@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./components/common/living-book.css";
 
 /* ---------------------------------------------------------------------------
    Student design tokens

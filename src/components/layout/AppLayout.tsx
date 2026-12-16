@@ -1,3 +1,4 @@
+import { LivingBook } from '@/components/common/LivingBook';
 import './teacher-workspace.css';
 import { canUseNotes } from '@/features/notes/model';
 import './student-workspace.css';
@@ -114,6 +115,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         {/* Account controls sit in the page flow rather than floating over the
             hero, so nothing overlaps on narrow screens. */}
         <div data-app-chrome className={`${isStudyRoute ? 'hidden' : 'flex'} mx-auto w-full max-w-[46rem] flex-wrap items-center justify-end gap-3 px-[clamp(1rem,4vw,1.5rem)] pt-3`}>
+          {!isParent && <Link to="/dashboard" aria-label="Learning is Fun home" className="mr-auto min-[900px]:hidden"><LivingBook size={28} /></Link>}
           {isActualTeacher && (
             <button
               onClick={() => setViewAsStudent(!viewAsStudent)}
@@ -142,6 +144,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         </main>
 
         <nav data-app-chrome className="student-floating-nav safe-area-bottom">
+          {!isParent && <Link to="/dashboard" className="student-nav-brand book-wordmark"><LivingBook size={28} /><span>Learning is Fun</span></Link>}
           {navItems.map(item => (
             <Link
               key={item.to}
@@ -181,8 +184,8 @@ export function AppLayout({ children }: AppLayoutProps) {
               <path d={sidebarOpen ? 'm15 9-3 3 3 3' : 'm13 9 3 3-3 3'} />
             </svg>
           </button>
-          <Link to="/classes" className="text-lg font-bold text-blue-700">
-            Learning is Fun
+          <Link to="/classes" className="book-wordmark">
+            <LivingBook /><span>Learning is Fun</span>
           </Link>
         </div>
         <div className="flex items-center gap-3">
