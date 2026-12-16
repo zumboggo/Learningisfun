@@ -17,7 +17,7 @@ try{
   await ready(tab).waitFor();
   await tab.getByRole('button',{name:atlas?'Offline media':'Offline audio'}).click();
   await tab.getByRole('button',{name:atlas?'Download remaining media':'Download remaining audio'}).click();
-  await tab.getByText(atlas?/41 of 41 media files stored/:/48 of 48 recordings stored/).waitFor({timeout:60000});
+  await tab.getByText(atlas?/42 of 42 media files stored/:/48 of 48 recordings stored/).waitFor({timeout:60000});
   await cdp.send('PWA.install',{manifestId:base,installUrlOrBundleUrl:base});installed=true;
   await cdp.send('PWA.changeAppUserSettings',{manifestId:base,displayMode:'standalone'});
   async function launch(){

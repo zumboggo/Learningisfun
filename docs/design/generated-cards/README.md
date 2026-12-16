@@ -6,9 +6,11 @@ In the teacher’s **Chinese** workspace, choose **Study with my schedule** for 
 
 | Collection | Prompts | Sheets or sentences | Public practice |
 | --- | ---: | ---: | --- |
-| 认识成都 · Discover Chengdu | 25 | 4 sheets | [Open Chengdu](https://zumboggo.github.io/Learningisfun/#/practice/atlas/chengdu) |
-| 认识中国 · Discover China | 34 | 7 regional sheets | [Open China](https://zumboggo.github.io/Learningisfun/#/practice/atlas/china) |
+| 认识成都 · Discover Chengdu | 25 | 4 study sheets + overview | [Open Chengdu](https://zumboggo.github.io/Learningisfun/#/practice/atlas/chengdu) |
+| 认识中国 · Discover China | 34 | 7 regional sheets + overview | [Open China](https://zumboggo.github.io/Learningisfun/#/practice/atlas/china) |
 | 语境中的中文 · Chinese in Context | 20 | 20 sentences | [Open Chinese in Context](https://zumboggo.github.io/Learningisfun/#/practice/atlas/context) |
+
+**地图总览 · Atlas overview** opens a zoomable index for each geography collection. Choose a Chinese or English name in **Place index** to open its detailed sheet. Both names are printed together on each sheet and covered by one mask during recall. Downloading the pack also saves the overview for offline viewing and export. [Chengdu overview](../../../public/atlas/v1/chengdu-overview-bilingual.webp) · [China overview](../../../public/atlas/v1/china-overview-bilingual.webp)
 
 The China preview starts with Sichuan. **Fit** shows the whole sheet. Double-tap or pinch the diagram to zoom. Drag inside the diagram to pan. The surrounding review card retains its usual swipe controls. **Locate it** hides the labels. A wrong selection invites another try. A correct selection reveals the answer. Scheduled review still requires a separate, intentional rating.
 
@@ -54,7 +56,7 @@ The China sheets use the PRC classification of 23 provinces, five autonomous reg
 
 The four Chengdu sheets use public landmarks and selected metro stations. They distinguish the Shuangqiao Road and Financial City stations from the broader neighbourhoods. Nearby attractions carry separate labels with leader lines. Source coordinates are retained with each exported target. The source input lists each location and its reference. [Location register](../../../scripts/atlas/chengdu.json) · [Chengdu listings](https://en.wikivoyage.org/wiki/Chengdu) · [Shuangqiao Road station](https://zh.wikipedia.org/wiki/双桥路站) · [Eastern Suburb Memory](https://www.openstreetmap.org/way/259715485)
 
-All sheets use a local equirectangular projection of longitude and latitude, corrected at the sheet’s mid-latitude. The graticule, north arrow and approximate scale accompany original label placement. The point schematics use no third-party map tiles, highways or administrative boundary artwork. Redistribution and overlay permission for an official national boundary map was not established. The Western Europe authoring example uses the public-domain Natural Earth 1:110m countries and city positions. [Natural Earth usage terms](https://www.naturalearthdata.com/about/terms-of-use/) · [Paris location](https://www.geonames.org/2988507/paris.html) · [MNR standard maps](https://bzdt.ch.mnr.gov.cn/) · [Chengdu map service](https://cdmap.cd168.cn/)
+All sheets use a local equirectangular projection of longitude and latitude, corrected at the sheet’s mid-latitude. The grid, north arrow and regional distance scale accompany the coordinate-based labels. Chengdu roads, rivers, water bodies and woodland come from a local OpenFreeMap/OpenMapTiles extract of OpenStreetMap. China’s sheets show generalized Natural Earth rivers. The 13 pages each use an original ImageGen illustration, with cartoon architecture and landscape elements in the margins. Pin coordinates, lettering, callouts and masks come from the atlas renderer. Devices download the finished sheets without making tile requests. [Geometry sources and reproduction](../../../scripts/atlas/geometry-sources.md) · [Original artwork and prompts](../../../scripts/atlas/art/prompts.json) Redistribution and overlay permission for an official national boundary map was not established. The Western Europe authoring example uses the public-domain Natural Earth 1:110m countries and city positions. [Natural Earth usage terms](https://www.naturalearthdata.com/about/terms-of-use/) · [Paris location](https://www.geonames.org/2988507/paris.html) · [MNR standard maps](https://bzdt.ch.mnr.gov.cn/) · [Chengdu map service](https://cdmap.cd168.cn/)
 
 Attribution for Chengdu points is to the Wikivoyage and Wikipedia contributors and OpenStreetMap contributors. The derived Chengdu schematic artwork is distributed under CC BY-SA 4.0. OpenStreetMap data retains its ODbL terms. PRC classifications and GeoNames points are separately attributed in the China sheets. [Creative Commons BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [OpenStreetMap copyright](https://www.openstreetmap.org/copyright)
 
@@ -77,11 +79,11 @@ Browser dimensions included a 412 × 915 Android viewport, 393 × 852, landscape
 
 | Collection | Source JSON | Maps | Names | Sentences | Full media download | Requests |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Chengdu | 27,600 B | 101,598 B | 237,312 B | 401,472 B | 740,382 B | 54 |
-| China | 40,513 B | 133,428 B | 292,464 B | 521,136 B | 947,028 B | 75 |
+| Chengdu | 26,782 B | 1,032,434 B | 237,312 B | 401,472 B | 1,671,218 B | 55 |
+| China | 39,373 B | 994,946 B | 292,464 B | 521,136 B | 1,808,546 B | 76 |
 | Chinese in Context | 17,938 B | 0 | 117,504 B | 471,168 B | 588,672 B | 40 |
 
-The cold geographic previews fetched one map each. The cloze preview opened with zero media requests. Each full pack fetched each unique media file once. The figures are observed response-body bytes, excluding HTTP headers, browser storage overhead and shared application code. The 60-target editor used 9.96 MB of JavaScript heap before import and 11.45 MB after loading the additional cards and ten zoom-and-fit cycles, measured after garbage collection. These desktop snapshots are not a mobile memory ceiling. The main JS entry grew from 437,661 to 439,632 bytes, or 524 bytes more under gzip. The author desk and public atlas entry chunks are loaded on demand.
+The cold geographic previews fetched one map each. The cloze preview opened with zero media requests. Each full pack fetched each unique media file once. The figures are observed response-body bytes, excluding HTTP headers, browser storage overhead and shared application code. The 60-target editor used 9.96 MB of JavaScript heap before import and 11.45 MB after loading the additional cards and ten zoom-and-fit cycles, measured after garbage collection. These desktop snapshots are not a mobile memory ceiling. The main JS entry grew from 437,661 to 439,632 bytes, with a final compressed size of 126,879 bytes under gzip. The author desk and public atlas entry chunks are loaded on demand.
 
 [Image editor](author-desk.png) · [Cloze editor](cloze-editor.png) · [Chengdu phone view](chengdu-phone.png) · [Sichuan reveal](sichuan-reveal.png) · [Cloze reveal](cloze-reveal.png) · [Locate It recording with simulated touch](locate-sichuan.webm)
 

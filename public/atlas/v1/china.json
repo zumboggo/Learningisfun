@@ -8,8 +8,8 @@
       "kind": "image",
       "title": "Southwest",
       "language": "zh-CN",
-      "image": "atlas/v1/china-southwest.webp",
-      "aspect": 1.382716049382716,
+      "image": "atlas/v1/china-southwest-bilingual.webp",
+      "aspect": 1.4,
       "targets": [
         {
           "id": "516a7ed467fc0b579a5b",
@@ -25,14 +25,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.7133928571428572,
-              "y": 0.35617283950617284,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.7178571428571429,
+              "y": 0.366,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.6919642857142857",
-          "anchorY": "0.38641975308641974",
+          "anchorX": "0.7057142857142857",
+          "anchorY": "0.41",
           "latitude": "30.66667",
           "longitude": "104.06667",
           "reference": "https://www.geonames.org/1815286"
@@ -51,14 +51,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.6633928571428571,
-              "y": 0.6820987654320988,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.6628571428571428,
+              "y": 0.73,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.6419642857142858",
-          "anchorY": "0.7123456790123457",
+          "anchorX": "0.6507142857142857",
+          "anchorY": "0.774",
           "latitude": "25.03889",
           "longitude": "102.71833",
           "reference": "https://www.geonames.org/1804651"
@@ -77,14 +77,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.8116071428571429,
-              "y": 0.5932098765432099,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.8264285714285714,
+              "y": 0.63,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.7901785714285714",
-          "anchorY": "0.6234567901234568",
+          "anchorX": "0.8142857142857143",
+          "anchorY": "0.674",
           "latitude": "26.58333",
           "longitude": "106.71667",
           "reference": "https://www.geonames.org/1809461"
@@ -103,14 +103,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.7325892857142857,
-              "y": 0.4802469135802469,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.82,
+              "y": 0.437,
+              "w": 0.09857142857142857,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.7839285714285714",
-          "anchorY": "0.4506172839506173",
+          "anchorX": "0.8078571428571428",
+          "anchorY": "0.481",
           "latitude": "29.56026",
           "longitude": "106.55771",
           "reference": "https://www.geonames.org/1814906"
@@ -129,21 +129,21 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.0375,
-              "y": 0.4141975308641975,
-              "w": 0.15803571428571428,
-              "h": 0.06049382716049383
+              "x": 0.18785714285714286,
+              "y": 0.432,
+              "w": 0.15,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.20982142857142858",
-          "anchorY": "0.4444444444444444",
+          "anchorX": "0.1757142857142857",
+          "anchorY": "0.476",
           "latitude": "29.65",
           "longitude": "91.1",
           "reference": "https://www.geonames.org/1280737"
         }
       ],
       "seconds": 0,
-      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "attribution": "GeoNames · CC BY 4.0 · Natural Earth rivers · PRC classification: locpg.gov.cn. Illustration: ImageGen.",
       "instructions": "Name the place at the marked label."
     },
     {
@@ -151,8 +151,8 @@
       "kind": "image",
       "title": "Northwest",
       "language": "zh-CN",
-      "image": "atlas/v1/china-northwest.webp",
-      "aspect": 1.382716049382716,
+      "image": "atlas/v1/china-northwest-bilingual.webp",
+      "aspect": 1.4,
       "targets": [
         {
           "id": "cd0c29a578fba6d49652",
@@ -168,14 +168,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.23125,
-              "y": 0.2882716049382716,
-              "w": 0.24107142857142858,
-              "h": 0.06049382716049383
+              "x": 0.20714285714285716,
+              "y": 0.306,
+              "w": 0.2292857142857143,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.20982142857142858",
-          "anchorY": "0.31851851851851853",
+          "anchorX": "0.195",
+          "anchorY": "0.35",
           "latitude": "43.80096",
           "longitude": "87.60046",
           "reference": "https://www.geonames.org/1529102"
@@ -194,14 +194,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.6732142857142858,
-              "y": 0.6635802469135802,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.6642857142857143,
+              "y": 0.699,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.6517857142857143",
-          "anchorY": "0.6938271604938272",
+          "anchorX": "0.6521428571428571",
+          "anchorY": "0.743",
           "latitude": "36.05701",
           "longitude": "103.83987",
           "reference": "https://www.geonames.org/1804430"
@@ -220,14 +220,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.4705357142857143,
-              "y": 0.6351851851851852,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.485,
+              "y": 0.67,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.5946428571428571",
-          "anchorY": "0.6654320987654321",
+          "anchorX": "0.5935714285714285",
+          "anchorY": "0.714",
           "latitude": "36.62554",
           "longitude": "101.75739",
           "reference": "https://www.geonames.org/1788852"
@@ -246,14 +246,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.7392857142857143,
-              "y": 0.5462962962962963,
-              "w": 0.21339285714285713,
-              "h": 0.06049382716049383
+              "x": 0.7328571428571429,
+              "y": 0.576,
+              "w": 0.20285714285714285,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.7178571428571429",
-          "anchorY": "0.5765432098765432",
+          "anchorX": "0.7207142857142858",
+          "anchorY": "0.62",
           "latitude": "38.46806",
           "longitude": "106.27306",
           "reference": "https://www.geonames.org/1786657"
@@ -272,21 +272,21 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.8116071428571429,
-              "y": 0.75,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.8071428571428572,
+              "y": 0.79,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.7901785714285714",
-          "anchorY": "0.7802469135802469",
+          "anchorX": "0.795",
+          "anchorY": "0.834",
           "latitude": "34.25833",
           "longitude": "108.92861",
           "reference": "https://www.geonames.org/1790630"
         }
       ],
       "seconds": 0,
-      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "attribution": "GeoNames · CC BY 4.0 · Natural Earth rivers · PRC classification: locpg.gov.cn. Illustration: ImageGen.",
       "instructions": "Name the place at the marked label."
     },
     {
@@ -294,8 +294,8 @@
       "kind": "image",
       "title": "North",
       "language": "zh-CN",
-      "image": "atlas/v1/china-north.webp",
-      "aspect": 1.382716049382716,
+      "image": "atlas/v1/china-north-bilingual.webp",
+      "aspect": 1.4,
       "targets": [
         {
           "id": "18910c0427ac05321ae1",
@@ -311,14 +311,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.7294642857142857,
-              "y": 0.412962962962963,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.6871428571428572,
+              "y": 0.455,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.7080357142857143",
-          "anchorY": "0.44320987654320987",
+          "anchorX": "0.675",
+          "anchorY": "0.499",
           "latitude": "39.9075",
           "longitude": "116.39723",
           "reference": "https://www.geonames.org/1816670"
@@ -337,14 +337,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.8116071428571429,
-              "y": 0.5561728395061728,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.7585714285714286,
+              "y": 0.581,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.7901785714285714",
-          "anchorY": "0.5864197530864198",
+          "anchorX": "0.7464285714285714",
+          "anchorY": "0.625",
           "latitude": "39.14222",
           "longitude": "117.17667",
           "reference": "https://www.geonames.org/1792947"
@@ -363,14 +363,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.4558035714285714,
-              "y": 0.8098765432098766,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.5128571428571429,
+              "y": 0.762,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.5071428571428571",
-          "anchorY": "0.7938271604938272",
+          "anchorX": "0.5007142857142857",
+          "anchorY": "0.806",
           "latitude": "38.04139",
           "longitude": "114.47861",
           "reference": "https://www.geonames.org/1795270"
@@ -389,14 +389,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.3267857142857143,
-              "y": 0.7956790123456791,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.3385714285714286,
+              "y": 0.79,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.3053571428571429",
-          "anchorY": "0.825925925925926",
+          "anchorX": "0.3264285714285714",
+          "anchorY": "0.834",
           "latitude": "37.86944",
           "longitude": "112.56028",
           "reference": "https://www.geonames.org/1793511"
@@ -415,21 +415,21 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.23125,
-              "y": 0.24259259259259258,
-              "w": 0.18571428571428572,
-              "h": 0.06049382716049383
+              "x": 0.2557142857142857,
+              "y": 0.306,
+              "w": 0.17642857142857143,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.20982142857142858",
-          "anchorY": "0.27283950617283953",
+          "anchorX": "0.24357142857142858",
+          "anchorY": "0.35",
           "latitude": "40.81056",
           "longitude": "111.65222",
           "reference": "https://www.geonames.org/2036892"
         }
       ],
       "seconds": 0,
-      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "attribution": "GeoNames · CC BY 4.0 · Natural Earth rivers · PRC classification: locpg.gov.cn. Illustration: ImageGen.",
       "instructions": "Name the place at the marked label."
     },
     {
@@ -437,8 +437,8 @@
       "kind": "image",
       "title": "Northeast",
       "language": "zh-CN",
-      "image": "atlas/v1/china-northeast.webp",
-      "aspect": 1.382716049382716,
+      "image": "atlas/v1/china-northeast-bilingual.webp",
+      "aspect": 1.4,
       "targets": [
         {
           "id": "71a432a047f7bcf6d7a9",
@@ -454,14 +454,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.4035714285714286,
-              "y": 0.7969135802469136,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.4057142857142857,
+              "y": 0.79,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.3821428571428571",
-          "anchorY": "0.8271604938271605",
+          "anchorX": "0.39357142857142857",
+          "anchorY": "0.834",
           "latitude": "41.79222",
           "longitude": "123.43278",
           "reference": "https://www.geonames.org/2034937"
@@ -480,14 +480,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.5419642857142857,
-              "y": 0.504320987654321,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.525,
+              "y": 0.535,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.5205357142857143",
-          "anchorY": "0.5345679012345679",
+          "anchorX": "0.5128571428571429",
+          "anchorY": "0.579",
           "latitude": "43.88",
           "longitude": "125.32278",
           "reference": "https://www.geonames.org/2038180"
@@ -506,21 +506,21 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.6392857142857142,
-              "y": 0.24135802469135803,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.6085714285714285,
+              "y": 0.306,
+              "w": 0.12357142857142857,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.6178571428571429",
-          "anchorY": "0.2716049382716049",
+          "anchorX": "0.5964285714285714",
+          "anchorY": "0.35",
           "latitude": "45.75",
           "longitude": "126.65",
           "reference": "https://www.geonames.org/2037013"
         }
       ],
       "seconds": 0,
-      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "attribution": "GeoNames · CC BY 4.0 · Natural Earth rivers · PRC classification: locpg.gov.cn. Illustration: ImageGen.",
       "instructions": "Name the place at the marked label."
     },
     {
@@ -528,8 +528,8 @@
       "kind": "image",
       "title": "East",
       "language": "zh-CN",
-      "image": "atlas/v1/china-east.webp",
-      "aspect": 1.382716049382716,
+      "image": "atlas/v1/china-east-bilingual.webp",
+      "aspect": 1.4,
       "targets": [
         {
           "id": "2e9414cac2cae506653d",
@@ -545,14 +545,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.6035714285714285,
-              "y": 0.5018518518518519,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.5778571428571428,
+              "y": 0.533,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.5821428571428572",
-          "anchorY": "0.5320987654320988",
+          "anchorX": "0.5657142857142857",
+          "anchorY": "0.577",
           "latitude": "31.22222",
           "longitude": "121.45806",
           "reference": "https://www.geonames.org/1796236"
@@ -571,14 +571,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.4513392857142857,
-              "y": 0.4012345679012346,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.44857142857142857,
+              "y": 0.437,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.5026785714285714",
-          "anchorY": "0.49135802469135803",
+          "anchorX": "0.49714285714285716",
+          "anchorY": "0.542",
           "latitude": "32.06167",
           "longitude": "118.77778",
           "reference": "https://www.geonames.org/1799962"
@@ -597,14 +597,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.41964285714285715,
-              "y": 0.5462962962962963,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.42428571428571427,
+              "y": 0.572,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.54375",
-          "anchorY": "0.5765432098765432",
+          "anchorX": "0.5328571428571428",
+          "anchorY": "0.616",
           "latitude": "30.29365",
           "longitude": "120.16142",
           "reference": "https://www.geonames.org/1808926"
@@ -623,14 +623,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.3339285714285714,
-              "y": 0.47098765432098766,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.33214285714285713,
+              "y": 0.419,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.45803571428571427",
-          "anchorY": "0.5012345679012346",
+          "anchorX": "0.4592857142857143",
+          "anchorY": "0.55",
           "latitude": "31.86389",
           "longitude": "117.28083",
           "reference": "https://www.geonames.org/1808722"
@@ -649,14 +649,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.5392857142857143,
-              "y": 0.7487654320987654,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.46214285714285713,
+              "y": 0.808,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.5178571428571429",
-          "anchorY": "0.7790123456790123",
+          "anchorX": "0.5107142857142857",
+          "anchorY": "0.792",
           "latitude": "26.06139",
           "longitude": "119.30611",
           "reference": "https://www.geonames.org/1810821"
@@ -675,14 +675,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.4375,
-              "y": 0.6228395061728395,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.3142857142857143,
+              "y": 0.639,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.4160714285714286",
-          "anchorY": "0.6530864197530865",
+          "anchorX": "0.4228571428571429",
+          "anchorY": "0.683",
           "latitude": "28.68396",
           "longitude": "115.85306",
           "reference": "https://www.geonames.org/1800163"
@@ -701,14 +701,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.4714285714285714,
-              "y": 0.24135802469135803,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.4635714285714286,
+              "y": 0.306,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.45",
-          "anchorY": "0.2716049382716049",
+          "anchorX": "0.4514285714285714",
+          "anchorY": "0.35",
           "latitude": "36.66833",
           "longitude": "116.99722",
           "reference": "https://www.geonames.org/1805753"
@@ -727,21 +727,21 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.43214285714285716,
-              "y": 0.7969135802469136,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.5792857142857143,
+              "y": 0.79,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.5839285714285715",
-          "anchorY": "0.8271604938271605",
+          "anchorX": "0.5671428571428572",
+          "anchorY": "0.834",
           "latitude": "25.05306",
           "longitude": "121.52639",
           "reference": "https://www.geonames.org/1668341"
         }
       ],
       "seconds": 0,
-      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "attribution": "GeoNames · CC BY 4.0 · Natural Earth rivers · PRC classification: locpg.gov.cn. Illustration: ImageGen.",
       "instructions": "Name the place at the marked label."
     },
     {
@@ -749,8 +749,8 @@
       "kind": "image",
       "title": "Central",
       "language": "zh-CN",
-      "image": "atlas/v1/china-central.webp",
-      "aspect": 1.382716049382716,
+      "image": "atlas/v1/china-central-bilingual.webp",
+      "aspect": 1.4,
       "targets": [
         {
           "id": "f29569c0ead223c850e2",
@@ -766,14 +766,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.5232142857142857,
-              "y": 0.24135802469135803,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.5085714285714286,
+              "y": 0.306,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.5017857142857143",
-          "anchorY": "0.2716049382716049",
+          "anchorX": "0.49642857142857144",
+          "anchorY": "0.35",
           "latitude": "34.75778",
           "longitude": "113.64861",
           "reference": "https://www.geonames.org/1784658"
@@ -792,14 +792,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.5553571428571429,
-              "y": 0.5944444444444444,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.5364285714285715,
+              "y": 0.614,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.5339285714285714",
-          "anchorY": "0.6246913580246913",
+          "anchorX": "0.5242857142857142",
+          "anchorY": "0.658",
           "latitude": "30.58333",
           "longitude": "114.26667",
           "reference": "https://www.geonames.org/1791247"
@@ -818,21 +818,21 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.4875,
-              "y": 0.7969135802469136,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.47785714285714287,
+              "y": 0.79,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.4660714285714286",
-          "anchorY": "0.8271604938271605",
+          "anchorX": "0.4657142857142857",
+          "anchorY": "0.834",
           "latitude": "28.19874",
           "longitude": "112.97087",
           "reference": "https://www.geonames.org/1815577"
         }
       ],
       "seconds": 0,
-      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "attribution": "GeoNames · CC BY 4.0 · Natural Earth rivers · PRC classification: locpg.gov.cn. Illustration: ImageGen.",
       "instructions": "Name the place at the marked label."
     },
     {
@@ -840,8 +840,8 @@
       "kind": "image",
       "title": "South",
       "language": "zh-CN",
-      "image": "atlas/v1/china-south.webp",
-      "aspect": 1.382716049382716,
+      "image": "atlas/v1/china-south-bilingual.webp",
+      "aspect": 1.4,
       "targets": [
         {
           "id": "ee410024807c0467fa93",
@@ -857,14 +857,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.7196428571428571,
-              "y": 0.2919753086419753,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.7164285714285714,
+              "y": 0.306,
+              "w": 0.105,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.6982142857142857",
-          "anchorY": "0.32222222222222224",
+          "anchorX": "0.7042857142857143",
+          "anchorY": "0.35",
           "latitude": "23.11667",
           "longitude": "113.25",
           "reference": "https://www.geonames.org/1809858"
@@ -883,14 +883,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.23125,
-              "y": 0.33641975308641975,
-              "w": 0.21339285714285713,
-              "h": 0.06049382716049383
+              "x": 0.08785714285714286,
+              "y": 0.293,
+              "w": 0.20285714285714285,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.20982142857142858",
-          "anchorY": "0.36666666666666664",
+          "anchorX": "0.18928571428571428",
+          "anchorY": "0.397",
           "latitude": "22.81667",
           "longitude": "108.31667",
           "reference": "https://www.geonames.org/1799869"
@@ -909,14 +909,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.43214285714285716,
-              "y": 0.7462962962962963,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.4135714285714286,
+              "y": 0.79,
+              "w": 0.09714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.4107142857142857",
-          "anchorY": "0.7765432098765432",
+          "anchorX": "0.4014285714285714",
+          "anchorY": "0.834",
           "latitude": "20.03421",
           "longitude": "110.34651",
           "reference": "https://www.geonames.org/1809078"
@@ -935,14 +935,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.6834821428571428,
-              "y": 0.47530864197530864,
-              "w": 0.21339285714285713,
-              "h": 0.06049382716049383
+              "x": 0.6992857142857143,
+              "y": 0.499,
+              "w": 0.20285714285714285,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.7901785714285714",
-          "anchorY": "0.445679012345679",
+          "anchorX": "0.8007142857142857",
+          "anchorY": "0.482",
           "latitude": "22.27832",
           "longitude": "114.17469",
           "reference": "https://www.geonames.org/1819729"
@@ -961,21 +961,21 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.6209821428571428,
-              "y": 0.36666666666666664,
-              "w": 0.21339285714285713,
-              "h": 0.06049382716049383
+              "x": 0.5021428571428571,
+              "y": 0.363,
+              "w": 0.20285714285714285,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.7276785714285714",
-          "anchorY": "0.4567901234567901",
+          "anchorX": "0.735",
+          "anchorY": "0.494",
           "latitude": "22.20056",
           "longitude": "113.54611",
           "reference": "https://www.geonames.org/1821274"
         }
       ],
       "seconds": 0,
-      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "attribution": "GeoNames · CC BY 4.0 · Natural Earth rivers · PRC classification: locpg.gov.cn. Illustration: ImageGen.",
       "instructions": "Name the place at the marked label."
     }
   ]

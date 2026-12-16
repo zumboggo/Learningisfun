@@ -24,12 +24,16 @@ export const atlasImage=(ref:string)=>/^atlas\/v1\/[a-z0-9-]+\.webp$/.test(ref);
 export const publicAsset=(ref:string)=>atlasImage(ref)||/^(?:pronunciation\/v1\/[a-f0-9]{24}\.mp3|stories\/shared\/chinese-demos\/audio\/[a-f0-9]{24}\.mp3)$/.test(ref);
 export const privateAsset=(ref:string)=>/^clip_[a-f0-9]{30}$/.test(ref);
 export const permitted=(ref?:string)=>!!ref&&(publicAsset(ref)||privateAsset(ref));
+export function atlasOverview(deck: string) {
+  const slug = /^(?:sample-atlas-|atlas45-)(chengdu|china)$/.exec(deck)?.[1];
+  return slug ? 'atlas/v1/' + slug + '-overview-bilingual.webp' : undefined;
+}
 export interface Clip {ref:string;card:Pick<FlashcardCard,'$id'|'deckId'>}
 export function packClips(cards:FlashcardCard[],examples:boolean):Clip[] {
   const seen=new Map<string,Clip>();
   for(const card of cards){
     const m=parseMedia(card.languageMedia);
-    for(const ref of [m.audio,m.meaningAudio,examples?m.exampleAudio:'',m.generated?.kind==='image'?m.image:''])
+    for(const ref of [m.audio,m.meaningAudio,examples?m.exampleAudio:'',m.generated?.kind==='image'?m.image:'',atlasOverview(card.deckId)])
       if(ref&&permitted(ref))seen.set(ref,{ref,card});
   }
   return [...seen.values()];

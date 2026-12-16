@@ -106,12 +106,15 @@ export function SourceFigure({
     locate = mode === 'locate' && !revealed,
     explore = mode === 'explore';
   function focus() {
-    if (active) setView(frame(2.4, active.x + active.w / 2, active.y + active.h / 2));
+    if (active)
+      setView(
+        frame(Math.min(2.6, 0.91 / active.w), active.x + active.w / 2, active.y + active.h / 2),
+      );
   }
   useEffect(() => {
     setView(fit);
     setFeedback('');
-    if (window.innerWidth < 500 && !locate && !explore && active && active.w < 0.22) focus();
+    if (window.innerWidth < 500 && !locate && !explore && active) focus();
   }, [g.targetId, mode]);
   useEffect(() => {
     load(false);

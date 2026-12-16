@@ -15,9 +15,9 @@ try{
  }
  await ctx.setOffline(true);
  for(const slug of ['chengdu','china','context']){await page.goto(base+'#/practice/atlas/'+slug);await button('Reveal answer').click();await page.getByLabel('Play pronunciation',{exact:true}).click();await page.locator('.listen-icon[data-playing=true]').first().waitFor();await page.waitForFunction(()=>!document.querySelector('.listen-icon[data-playing=true]'));await button('Play example').click();await page.locator('.listen-icon[data-playing=true]').first().waitFor();await page.close();page=await ctx.newPage();}
- await ctx.setOffline(false);const corrupt=await browser.newContext();try{const test=await corrupt.newPage(),image='**/atlas/v1/china-southwest.webp';
+ await ctx.setOffline(false);const corrupt=await browser.newContext();try{const test=await corrupt.newPage(),image='**/atlas/v1/china-southwest-bilingual.webp';
  await corrupt.route(image,r=>r.fulfill({contentType:'image/webp',body:'damaged'}));await test.goto(base+'#/practice/atlas/china');await test.getByText(/Image unavailable/).waitFor();
- await test.getByRole('button',{name:'Offline media',exact:true}).click();await test.getByRole('button',{name:'Download remaining media',exact:true}).click();await test.getByText(/Some files could not be saved/).waitFor();await test.getByText(/40 of 41 media files stored/).waitFor();
+ await test.getByRole('button',{name:'Offline media',exact:true}).click();await test.getByRole('button',{name:'Download remaining media',exact:true}).click();await test.getByText(/Some files could not be saved/).waitFor();await test.getByText(/41 of 42 media files stored/).waitFor();
  await corrupt.unroute(image);await test.getByRole('button',{name:'Download remaining media',exact:true}).click();await test.getByText('Download checked.',{exact:true}).waitFor();await test.reload();await test.locator('.mask-active').waitFor();console.log('Corrupted image excluded from readiness and recovered on retry.');
  }finally{await corrupt.close();}
  assert(Object.values(metrics).every(m=>m.mediaRequests===m.uniqueFiles));console.log(JSON.stringify(metrics,null,2));console.log('All three packs reopened offline and played word and sentence clips.');

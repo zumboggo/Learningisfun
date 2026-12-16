@@ -1,0 +1,20 @@
+{
+  "tool": "Built-in ImageGen",
+  "centralDirection": "Produce a finished landscape full-page illustrated background for a bilingual classroom picture atlas, about 1.4:1, edge-to-edge warm ivory uncoated book paper, subtle print grain. A restrained, charming hand-painted travel cartoon with crisp dark green ink outlines, muted jade, terracotta and ochre gouache, recognizable silhouettes. The vignette should occupy the far upper RIGHT corner only, approximately x=.65–.95 and y=.03–.23. A second minimal ornamental sprig of ink foliage in the extreme lower left corner, within 6% of the page edges. The open center must remain a continuous very pale ivory field for a geographically verified coordinate diagram and bilingual Chinese/English labels that the application typesets. Keep the top-left title area and entire central 80% clear. Flat overhead view of the actual page. No book mock-up, lettering, text, glyphs, labels, cartographic lines, roads, geographic outlines, map pins, compass, watermark or border. ",
+  "centralSubject": "A slim upper-right cartoon vignette of a Chengdu park teahouse with a bamboo chair, a white gaiwan and leafy shade.",
+  "direction": "Landscape 1.4:1 full-page illustrated background for a bilingual learning atlas. Warm ivory uncoated paper, very subtle print grain. Restrained hand-painted travel cartoon in dark green ink outlines and muted jade, terracotta and ochre gouache. Draw one recognizable cartoon vignette in the UPPER RIGHT corner only, approximately x=.65–.95 and y=.03–.23. A tiny foliage flourish in extreme lower left, within 6% of page edges. All remaining space, particularly the top left and central 80%, is clear pale paper for a verified coordinate diagram and bilingual labels to be typeset later. Flat artwork, full bleed. No text or glyphs. No geographic shapes, lines, map pins, routes, cartographic boundaries, charts, watermark, letters or border. Subject for the cartoon corner: ",
+  "subjects": {
+    "chengdu-east-chengdu": "Eastern Suburb Memory’s brick factory chimney and steel workshop in Chengdu.",
+    "chengdu-greater-chengdu": "A Chinese high-speed train and a small panda peeking from a stand of bamboo.",
+    "chengdu-cultural-landmarks": "Du Fu’s low thatched cottage beneath a tree in Chengdu.",
+    "china-southwest": "A Sichuan giant panda seated under bamboo next to a little Sichuan teahouse.",
+    "china-northwest": "A Bactrian camel beside a Silk Road earthen watchtower and distant mountain ridges.",
+    "china-north": "The Great Wall near Beijing, curling around a hilltop watchtower.",
+    "china-northeast": "Harbin’s brick Saint Sophia Cathedral and its famous green onion dome in winter.",
+    "china-east": "A Jiangnan canal bridge and whitewashed black-tile house under a willow.",
+    "china-central": "Wuhan’s Yellow Crane Tower, with golden stacked eaves and a crane in flight.",
+    "china-south": "Guilin’s rounded karst hills and a small bamboo raft.",
+    "chengdu-overview": "Chengdu’s covered Anshun Bridge at dusk, with bamboo and a small panda.",
+    "china-overview": "A high-speed train passing a tiled pavilion and distant misty ridges."
+  }
+}

@@ -8,8 +8,8 @@
       "kind": "image",
       "title": "Central Chengdu",
       "language": "zh-CN",
-      "image": "atlas/v1/chengdu-central-chengdu.webp",
-      "aspect": 1.382716049382716,
+      "image": "atlas/v1/chengdu-central-chengdu-bilingual.webp",
+      "aspect": 1.4,
       "targets": [
         {
           "id": "c8c136bf0a485f57a827",
@@ -24,14 +24,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.4758928571428571,
-              "y": 0.6919753086419753,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.46785714285714286,
+              "y": 0.699,
+              "w": 0.12357142857142857,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.4544642857142857",
-          "anchorY": "0.7222222222222222",
+          "anchorX": "0.45571428571428574",
+          "anchorY": "0.743",
           "latitude": "30.6599",
           "longitude": "104.0634",
           "reference": "https://en.wikipedia.org/wiki/Tianfu_Square"
@@ -49,14 +49,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.4928571428571429,
-              "y": 0.7746913580246914,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.47,
+              "y": 0.808,
+              "w": 0.11428571428571428,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.6169642857142857",
-          "anchorY": "0.8049382716049382",
+          "anchorX": "0.5957142857142858",
+          "anchorY": "0.815",
           "latitude": "30.65661",
           "longitude": "104.07378",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
@@ -74,14 +74,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.7455357142857143,
-              "y": 0.7969135802469136,
-              "w": 0.15803571428571428,
-              "h": 0.06049382716049383
+              "x": 0.7,
+              "y": 0.79,
+              "w": 0.15714285714285714,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.7241071428571428",
-          "anchorY": "0.8271604938271605",
+          "anchorX": "0.6878571428571428",
+          "anchorY": "0.834",
           "latitude": "30.6557373",
           "longitude": "104.0806158",
           "reference": "https://en.wikipedia.org/wiki/Taikoo_Li_Chengdu"
@@ -99,14 +99,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.29732142857142857,
-              "y": 0.5833333333333334,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.3142857142857143,
+              "y": 0.604,
+              "w": 0.1357142857142857,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.27589285714285716",
-          "anchorY": "0.6135802469135803",
+          "anchorX": "0.30214285714285716",
+          "anchorY": "0.648",
           "latitude": "30.6642",
           "longitude": "104.052002",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
@@ -124,14 +124,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.16964285714285715,
-              "y": 0.7080246913580247,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.20642857142857143,
+              "y": 0.713,
+              "w": 0.12357142857142857,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.32142857142857145",
-          "anchorY": "0.7382716049382716",
+          "anchorX": "0.3414285714285714",
+          "anchorY": "0.757",
           "latitude": "30.65926",
           "longitude": "104.05494",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
@@ -149,14 +149,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.5785714285714286,
-              "y": 0.24135802469135803,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.5564285714285714,
+              "y": 0.306,
+              "w": 0.16142857142857142,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.5571428571428572",
-          "anchorY": "0.2716049382716049",
+          "anchorX": "0.5442857142857143",
+          "anchorY": "0.35",
           "latitude": "30.67778",
           "longitude": "104.06997",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
@@ -174,21 +174,21 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.46875,
-              "y": 0.5975308641975309,
-              "w": 0.15803571428571428,
-              "h": 0.06049382716049383
+              "x": 0.22357142857142856,
+              "y": 0.808,
+              "w": 0.15357142857142858,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.41964285714285715",
-          "anchorY": "0.725925925925926",
+          "anchorX": "0.42642857142857143",
+          "anchorY": "0.746",
           "latitude": "30.65973",
           "longitude": "104.0612",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
         }
       ],
       "seconds": 0,
-      "attribution": "Locations: Wikivoyage and Wikipedia contributors (CC BY-SA 4.0), OpenStreetMap contributors (ODbL).",
+      "attribution": "Wikivoyage and Wikipedia contributors · CC BY-SA 4.0 · OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · ODbL. Illustration: ImageGen.",
       "instructions": "Name the place at the marked label."
     },
     {
@@ -196,8 +196,8 @@
       "kind": "image",
       "title": "East Chengdu",
       "language": "zh-CN",
-      "image": "atlas/v1/chengdu-east-chengdu.webp",
-      "aspect": 1.382716049382716,
+      "image": "atlas/v1/chengdu-east-chengdu-bilingual.webp",
+      "aspect": 1.4,
       "targets": [
         {
           "id": "91e424d194961e763e17",
@@ -212,14 +212,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.24017857142857144,
-              "y": 0.5919753086419753,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.14,
+              "y": 0.612,
+              "w": 0.25,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.3919642857142857",
-          "anchorY": "0.6222222222222222",
+          "anchorX": "0.4014285714285714",
+          "anchorY": "0.656",
           "latitude": "30.64944",
           "longitude": "104.1106",
           "reference": "https://zh.wikipedia.org/wiki/双桥路站"
@@ -237,14 +237,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.45357142857142857,
-              "y": 0.6240740740740741,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.4492857142857143,
+              "y": 0.639,
+              "w": 0.22857142857142856,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.43214285714285716",
-          "anchorY": "0.654320987654321",
+          "anchorX": "0.43714285714285717",
+          "anchorY": "0.683",
           "latitude": "30.6466",
           "longitude": "104.1165",
           "reference": "https://en.wikipedia.org/wiki/Wannianchang_station"
@@ -262,14 +262,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.48214285714285715,
-              "y": 0.35,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.4735714285714286,
+              "y": 0.401,
+              "w": 0.19714285714285715,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.4607142857142857",
-          "anchorY": "0.3802469135802469",
+          "anchorX": "0.4614285714285714",
+          "anchorY": "0.445",
           "latitude": "30.67108",
           "longitude": "104.12056",
           "reference": "https://www.openstreetmap.org/way/259715485"
@@ -287,14 +287,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.6098214285714286,
-              "y": 0.7969135802469136,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.5835714285714285,
+              "y": 0.79,
+              "w": 0.23214285714285715,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.5883928571428572",
-          "anchorY": "0.8271604938271605",
+          "anchorX": "0.5714285714285714",
+          "anchorY": "0.834",
           "latitude": "30.6311",
           "longitude": "104.139",
           "reference": "https://en.wikipedia.org/wiki/Chengdu_East_railway_station"
@@ -312,21 +312,21 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.6294642857142857,
-              "y": 0.24135802469135803,
-              "w": 0.21339285714285713,
-              "h": 0.06049382716049383
+              "x": 0.6885714285714286,
+              "y": 0.293,
+              "w": 0.20285714285714285,
+              "h": 0.117
             }
           ],
-          "anchorX": "0.6080357142857142",
-          "anchorY": "0.2716049382716049",
+          "anchorX": "0.5885714285714285",
+          "anchorY": "0.35",
           "latitude": "30.680849",
           "longitude": "104.141828",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
         }
       ],
       "seconds": 0,
-      "attribution": "Locations: Wikivoyage and Wikipedia contributors (CC BY-SA 4.0), OpenStreetMap contributors (ODbL).",
+      "attribution": "Wikivoyage and Wikipedia contributors · CC BY-SA 4.0 · OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · ODbL. Illustration: ImageGen.",
       "instructions": "Name the place at the marked label."
     },
     {
@@ -334,8 +334,8 @@
       "kind": "image",
       "title": "Cultural landmarks",
       "language": "zh-CN",
-      "image": "atlas/v1/chengdu-cultural-landmarks.webp",
-      "aspect": 1.382716049382716,
+      "image": "atlas/v1/chengdu-cultural-landmarks-bilingual.webp",
+      "aspect": 1.4,
       "targets": [
         {
           "id": "8bcfcb3e084660cae59e",
@@ -350,14 +350,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.5196428571428572,
-              "y": 0.7191358024691358,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.5057142857142857,
+              "y": 0.738,
+              "w": 0.12285714285714286,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.4982142857142857",
-          "anchorY": "0.7493827160493827",
+          "anchorX": "0.49357142857142855",
+          "anchorY": "0.782",
           "latitude": "30.648306",
           "longitude": "104.047028",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
@@ -375,14 +375,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.35,
-              "y": 0.7179012345679012,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.33214285714285713,
+              "y": 0.736,
+              "w": 0.15357142857142858,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.5017857142857143",
-          "anchorY": "0.7481481481481481",
+          "anchorX": "0.49714285714285716",
+          "anchorY": "0.78",
           "latitude": "30.648473",
           "longitude": "104.047503",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
@@ -400,14 +400,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.17857142857142858,
-              "y": 0.5339506172839507,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.12571428571428572,
+              "y": 0.562,
+              "w": 0.19857142857142857,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.33035714285714285",
-          "anchorY": "0.5641975308641975",
+          "anchorX": "0.3357142857142857",
+          "anchorY": "0.606",
           "latitude": "30.66272",
           "longitude": "104.02603",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
@@ -425,14 +425,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.45267857142857143,
-              "y": 0.5364197530864198,
-              "w": 0.10267857142857142,
-              "h": 0.06049382716049383
+              "x": 0.44285714285714284,
+              "y": 0.564,
+              "w": 0.1442857142857143,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.43125",
-          "anchorY": "0.5666666666666667",
+          "anchorX": "0.4307142857142857",
+          "anchorY": "0.608",
           "latitude": "30.66252",
           "longitude": "104.0387",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
@@ -450,14 +450,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.23125,
-              "y": 0.26481481481481484,
-              "w": 0.21339285714285713,
-              "h": 0.06049382716049383
+              "x": 0.235,
+              "y": 0.306,
+              "w": 0.20285714285714285,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.20982142857142858",
-          "anchorY": "0.29506172839506173",
+          "anchorX": "0.22285714285714286",
+          "anchorY": "0.35",
           "latitude": "30.68362",
           "longitude": "104.01106",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
@@ -475,14 +475,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.29598214285714286,
-              "y": 0.4666666666666667,
-              "w": 0.15803571428571428,
-              "h": 0.06049382716049383
+              "x": 0.3028571428571429,
+              "y": 0.468,
+              "w": 0.15,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.375",
-          "anchorY": "0.5567901234567901",
+          "anchorX": "0.37785714285714284",
+          "anchorY": "0.599",
           "latitude": "30.66329",
           "longitude": "104.0317",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
@@ -500,21 +500,21 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.8116071428571429,
-              "y": 0.7734567901234568,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.7792857142857142,
+              "y": 0.79,
+              "w": 0.12642857142857142,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.7901785714285714",
-          "anchorY": "0.8037037037037037",
+          "anchorX": "0.7671428571428571",
+          "anchorY": "0.834",
           "latitude": "30.6441",
           "longitude": "104.0834",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
         }
       ],
       "seconds": 0,
-      "attribution": "Locations: Wikivoyage and Wikipedia contributors (CC BY-SA 4.0), OpenStreetMap contributors (ODbL).",
+      "attribution": "Wikivoyage and Wikipedia contributors · CC BY-SA 4.0 · OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · ODbL. Illustration: ImageGen.",
       "instructions": "Name the place at the marked label."
     },
     {
@@ -522,8 +522,8 @@
       "kind": "image",
       "title": "Greater Chengdu",
       "language": "zh-CN",
-      "image": "atlas/v1/chengdu-greater-chengdu.webp",
-      "aspect": 1.382716049382716,
+      "image": "atlas/v1/chengdu-greater-chengdu-bilingual.webp",
+      "aspect": 1.4,
       "targets": [
         {
           "id": "a7959e5f83c9eb75c28c",
@@ -538,14 +538,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.4767857142857143,
-              "y": 0.24135802469135803,
-              "w": 0.26517857142857143,
-              "h": 0.06049382716049383
+              "x": 0.4685714285714286,
+              "y": 0.293,
+              "w": 0.25357142857142856,
+              "h": 0.117
             }
           ],
-          "anchorX": "0.45535714285714285",
-          "anchorY": "0.2716049382716049",
+          "anchorX": "0.4564285714285714",
+          "anchorY": "0.35",
           "latitude": "30.7388",
           "longitude": "104.1413",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
@@ -563,14 +563,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.4133928571428571,
-              "y": 0.4660493827160494,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.4142857142857143,
+              "y": 0.502,
+              "w": 0.12357142857142857,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.3919642857142857",
-          "anchorY": "0.4962962962962963",
+          "anchorX": "0.40214285714285714",
+          "anchorY": "0.546",
           "latitude": "30.568799",
           "longitude": "104.064999",
           "reference": "https://en.wikivoyage.org/wiki/Chengdu"
@@ -588,14 +588,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.40982142857142856,
-              "y": 0.3814814814814815,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.17142857142857143,
+              "y": 0.542,
+              "w": 0.21642857142857144,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.38839285714285715",
-          "anchorY": "0.47160493827160493",
+          "anchorX": "0.3992857142857143",
+          "anchorY": "0.525",
           "latitude": "30.5873",
           "longitude": "104.0609",
           "reference": "https://en.wikipedia.org/wiki/Financial_City_station"
@@ -613,14 +613,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.24285714285714285,
-              "y": 0.3567901234567901,
-              "w": 0.13035714285714287,
-              "h": 0.06049382716049383
+              "x": 0.15071428571428572,
+              "y": 0.398,
+              "w": 0.24214285714285713,
+              "h": 0.089
             }
           ],
-          "anchorX": "0.39464285714285713",
-          "anchorY": "0.4469135802469136",
+          "anchorX": "0.4042857142857143",
+          "anchorY": "0.503",
           "latitude": "30.6061",
           "longitude": "104.0684",
           "reference": "https://en.wikipedia.org/wiki/Chengdu_South_railway_station"
@@ -638,14 +638,14 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.0375,
-              "y": 0.4537037037037037,
-              "w": 0.24107142857142858,
-              "h": 0.06049382716049383
+              "x": 0.2042857142857143,
+              "y": 0.675,
+              "w": 0.2292857142857143,
+              "h": 0.117
             }
           ],
-          "anchorX": "0.29464285714285715",
-          "anchorY": "0.4839506172839506",
+          "anchorX": "0.31857142857142856",
+          "anchorY": "0.535",
           "latitude": "30.57833",
           "longitude": "103.94694",
           "reference": "https://en.wikipedia.org/wiki/Chengdu_Shuangliu_International_Airport"
@@ -663,21 +663,21 @@
           "shapes": [
             {
               "type": "rect",
-              "x": 0.7214285714285714,
-              "y": 0.7969135802469136,
-              "w": 0.24107142857142858,
-              "h": 0.06049382716049383
+              "x": 0.6835714285714286,
+              "y": 0.776,
+              "w": 0.2307142857142857,
+              "h": 0.117
             }
           ],
-          "anchorX": "0.7053571428571429",
-          "anchorY": "0.8271604938271605",
+          "anchorX": "0.6714285714285714",
+          "anchorY": "0.834",
           "latitude": "30.319",
           "longitude": "104.445",
           "reference": "https://en.wikipedia.org/wiki/Chengdu_Tianfu_International_Airport"
         }
       ],
       "seconds": 0,
-      "attribution": "Locations: Wikivoyage and Wikipedia contributors (CC BY-SA 4.0), OpenStreetMap contributors (ODbL).",
+      "attribution": "Wikivoyage and Wikipedia contributors · CC BY-SA 4.0 · OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · ODbL. Illustration: ImageGen.",
       "instructions": "Name the place at the marked label."
     }
   ]

@@ -5,7 +5,9 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const base = process.env.LIF_PREVIEW || 'http://127.0.0.1:4195/Learningisfun/';
 const folder = process.env.CAPTURE_DIR || 'docs/design/generated-cards';
 await mkdir(folder, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined }),
+const browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH || undefined,
+  }),
   ctx = await browser.newContext({
     viewport: { width: 412, height: 915 },
     reducedMotion: 'reduce',
@@ -23,6 +25,15 @@ try {
   await page.getByRole('heading', { name: /Discover Chengdu/ }).waitFor();
   await page.locator('.mask-active').waitFor();
   await shot('chengdu-phone');
+  const overview = () => button('地图总览 · Atlas overview').click();
+  await overview();
+  await page.getByLabel('Zoom in on map').waitFor();
+  assert.equal(await page.locator('select[aria-label="Place index"] option').count(), 26);
+  await page.getByLabel('Place index').selectOption({ label: '文殊院 · Wenshu Monastery' });
+  await page
+    .locator('.atlas-card h2')
+    .getByText(/文殊院/)
+    .waitFor();
   await page.getByLabel('Practice mode').selectOption('explore');
   const first = await page.locator('.atlas-card h2').innerText();
   await page.getByRole('button', { name: 'Location 2', exact: true }).press('Enter');
@@ -63,7 +74,9 @@ try {
   const b = await page.locator('.source-figure').boundingBox();
   await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.5);
   await page.mouse.down();
-  await page.mouse.move(b.x + b.width * 0.7, b.y + b.height * 0.7, { steps: 5 });
+  await page.mouse.move(b.x + b.width * 0.7, b.y + b.height * 0.7, {
+    steps: 5,
+  });
   await page.mouse.up();
   assert.notEqual(await page.locator('.source-figure svg').getAttribute('viewBox'), before);
   assert.equal(await page.locator('.book-answer').count(), 0);
@@ -98,6 +111,13 @@ try {
   await page.goto(base + '#/practice/atlas/china');
   await page.getByRole('heading', { name: /Discover China/ }).waitFor();
   const offset = req.length;
+  await overview();
+  await page.getByLabel('Zoom in on map').waitFor();
+  assert.equal(await page.locator('select[aria-label="Place index"] option').count(), 35);
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: '下载总览图 · Save overview' }).click();
+  assert.equal((await download).suggestedFilename(), 'china-overview-bilingual.webp');
+  await overview();
   await page.locator('.mask-active').waitFor();
   const started = performance.now();
   for (let i = 0; i < 34; i++) {
