@@ -1,6 +1,7 @@
 // The mobile outline uses the editor's existing card buttons, slots and actions.
 const phoneBoard = matchMedia('(max-width: 760px)');
 const foldedColumns = new Map();
+const foldedTodoBoards = new Set();
 const movedActions = ['print-board','refresh-planner','help-toggle','cloud-status','count'].map(id => {
   const node = document.getElementById(id);
   const marker = document.createComment(id);
@@ -20,7 +21,21 @@ function outlineButton(label, text, action) {
 
 window.phoneTodoHeading = heading => {
   if (!phoneBoard.matches) return;
+  const title = document.createElement('span');
+  title.textContent = heading.textContent;
+  title.className = 'todo-print-title';
+  const toggle = outlineButton('To-Do', title.textContent, () => {
+    if (foldedTodoBoards.has(currentId)) foldedTodoBoards.delete(currentId);
+    else foldedTodoBoards.add(currentId);
+    renderTodos();
+    $('#todo-list .column-disclosure').focus({preventScroll: true});
+  });
+  toggle.className = 'column-disclosure';
+  toggle.setAttribute('aria-expanded', String(!foldedTodoBoards.has(currentId)));
+  heading.parentElement.classList.toggle('todos-folded', foldedTodoBoards.has(currentId));
+  heading.replaceChildren(title, toggle);
   heading.append(outlineButton('Add to-do', '+', () => {
+    foldedTodoBoards.delete(currentId);
     const lines = state.notes[0].split('\n');
     if (lines.at(-1).trim()) {
       state.notes[0] += '\n';

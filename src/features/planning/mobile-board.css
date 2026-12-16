@@ -53,6 +53,8 @@
  .phone-board .notes-column #todo-list {padding:5px 10px 6px;background:#fffefa;border-color:#becbb6}
  .phone-board .todo-heading {display:flex;align-items:center;justify-content:space-between;margin:0;font-size:17px}
  .phone-board .todo-heading button {display:block;background:transparent;border:0;width:44px;height:40px;color:#185635;font-size:21px}
+ .phone-board .todo-print-title,.phone-board #todo-list.todos-folded .todo-row {display:none}
+ .phone-board .todo-heading .column-disclosure {flex:1;text-align:left;font:inherit;color:inherit;padding:0}
  .phone-board .todo-row {align-items:center;gap:7px;min-height:38px;border-top:1px solid #dce3d5}
  .phone-board .todo-grip,.phone-board .phone-card-grip {width:28px;min-height:36px;color:#507259;display:grid;place-items:center;touch-action:none;cursor:grab}
  .phone-board .todo-row input[type=checkbox] {width:18px;height:18px;margin:0;accent-color:#215d39}
