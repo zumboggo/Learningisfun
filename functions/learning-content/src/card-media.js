@@ -17,7 +17,7 @@ export async function cardMediaAction(args){
   const {deck}=await readFlashcardDeck({...args,body:{deckId:body.deckId,accessOnly:true}});
   const prefix='clip_'+hash(deck.$id).slice(0,12);
   if(body.action==='uploadCardMedia'){
-    if(deck.creatorId!==userId||!(profile.role==='teacher'||(profile.role==='student'&&deck.type==='personal')))throw Object.assign(Error('Only the deck owner can attach media.'),{code:403});
+    if(deck.creatorId!==userId||!(['teacher','admin'].includes(profile.role)||(profile.role==='student'&&deck.type==='personal')))throw Object.assign(Error('Only the deck owner can attach media.'),{code:403});
     if(typeof body.bytes!=='string'||body.bytes.length>2_000_000)throw Error('File exceeds 1.5 MB.');
     const bytes=Buffer.from(body.bytes,'base64'),ext=format(bytes),fileId=prefix+hash(bytes).slice(0,18);
     try{await storage.createFile({bucketId:IMAGE_BUCKET,fileId,file:InputFile.fromBuffer(bytes,'card.'+ext),permissions:[]});}

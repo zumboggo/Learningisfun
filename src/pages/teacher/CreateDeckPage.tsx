@@ -38,6 +38,8 @@ export function CreateDeckPage() {
   const [error, setError] = useState('');
 
   const [cards, setCards] = useState<PendingCard[]>([]);
+  const [selectedCard,setSelectedCard]=useState<number|null>(null);
+  const draft=selectedCard===null?undefined:cards[selectedCard];
   const [media,setMedia]=useState<LanguageMedia>({}),[files,setFiles]=useState<SelectedFiles>({});
   const [front, setFront] = useState('');
   const [back, setBack] = useState('');
@@ -230,6 +232,12 @@ export function CreateDeckPage() {
           </div>}
         </div>
 
+        {draft&&selectedCard!==null&&<Modal open title={draft.front} onClose={()=>setSelectedCard(null)}>
+          <MediaEditor owner={user?.$id||''} front={draft.front} back={draft.back} value={draft.media||{}} files={files} onFiles={setFiles}
+            onChange={next=>setCards(rows=>rows.map((row,i)=>i===selectedCard?{...row,media:next}:row))}/>
+          <Button onClick={()=>setSelectedCard(null)}>Done</Button>
+        </Modal>}
+
         <div className="border-t border-gray-200 pt-4">
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-semibold">Cards ({cards.length})</h2>
@@ -277,7 +285,7 @@ export function CreateDeckPage() {
             <div className="space-y-2 max-h-60 overflow-y-auto">
               {cards.map((c, i) => (
                 <div key={i} className="flex items-center gap-2 bg-gray-50 p-2 rounded-lg text-sm">
-                  <span className="flex-1 truncate">{c.front}</span>
+                  <button type="button" className="flex-1 truncate text-left underline" aria-label={'Edit or preview '+c.front} onClick={()=>setSelectedCard(i)}>{c.front}</button>
                   <span className="text-gray-400">→</span>
                   <span className="flex-1 truncate">{c.back}</span>
                   {c.tags.length > 0 && <span className="text-xs text-gray-400">{c.tags.join(', ')}</span>}

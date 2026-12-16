@@ -14,7 +14,7 @@ describe('private classroom recordings',()=>{
   const {args,card,storage,db,tokens}=fixture();
   const {fileId}=await cardMediaAction(args);expect(fileId).toMatch(/^clip_[0-9a-f]{30}$/);
   expect(storage.createFile.mock.calls[0][0].permissions).toEqual([]);
-  expect((await cardMediaAction(args)).fileId).toBe(fileId);
+  expect((await cardMediaAction({...args,profile:{role:'admin'}})).fileId).toBe(fileId);
   const read={...args,userId:'learner',profile:{role:'student'},body:{action:'readCardMedia',cardId:'card-a',deckId:'deck-a',fileId}};
   await expect(cardMediaAction(read)).rejects.toThrow();expect(tokens.createFileToken).not.toHaveBeenCalled();
   read.memberClassIds.add('class-a');db.listDocuments.mockResolvedValue({documents:[{}] as never[]});

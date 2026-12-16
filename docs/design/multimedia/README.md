@@ -6,14 +6,14 @@ Open **Chinese → Practise everyday Mandarin** in David’s teacher workspace, 
 
 1. In Everyday Mandarin, choose **Use Mandarin controller setup**. This selects 50% visual, 40% listening and 10% productive recall, two readings at natural speed, a five-second thinking interval with automatic reveal, Flow Mode and hidden rating buttons. Short sessions can have different actual proportions.
 2. Open **Offline audio**, include example recordings if wanted, and choose **Download remaining audio**. Wait for the stored count and completion message. Press **Study now**. Enter or your reveal shortcut also starts a session when the card setup page has focus.
-3. To keep scheduled progress, open **Chinese → Import a personal deck** or **Knowledge → Import CSV**. Import your own word list, or use the example CSV below. Open that deck’s Study preferences and enable **Customize audio for this deck** to give it independent settings. In **Audio and recall**, choose Mandarin Balanced. In **Focus and timing**, choose five seconds, automatic reveal and Flow Mode. Hide rating buttons in **Flashcard controls**.
+3. To keep scheduled progress, open **Chinese → Import a personal deck** or **Knowledge → Import CSV**. Import your own word list, or choose **Download this deck as CSV** in the demo to import all its cards with their published recordings. Open that deck’s Study preferences and enable **Customize audio for this deck** to give it independent settings. In **Audio and recall**, choose Mandarin Balanced. In **Focus and timing**, choose five seconds, automatic reveal and Flow Mode. Hide rating buttons in **Flashcard controls**.
 
 ### Make a recording pack on a Mac
 
 LIF normally uses an installed local browser voice for the card’s language. macOS can also record a whole deck once so a phone can use exactly the Mac’s voice offline. The generator uses the built-in `say` and `afconvert` commands. Run it from the implementation checkout with an installed target voice and matching meaning voice.
 
 ```sh
-python3 scripts/mac-pronunciation-pack.py public/pronunciation/v1/zh-example.csv ~/Downloads/my-mandarin-audio --voice Tingting --meaning-voice Samantha --meanings --examples
+python3 scripts/mac-pronunciation-pack.py public/pronunciation/v1/zh-deck.csv ~/Downloads/my-mandarin-audio --voice Tingting --meaning-voice Samantha --meanings --examples
 ```
 
 Import the output `vocabulary.csv`, expand **Match recordings and images**, and select the M4A files together. Choose **Recording first** for this deck to hear the Mac voice even when your phone offers its own. A ZIP must first be unpacked. For the public sample, the published MP3s were synthesized locally with Kokoro on this Mac from original vocabulary entries. Personal Apple-voice output and Chunky Chinese library files stay out of the public preview. [Mandarin example CSV](https://zumboggo.github.io/Learningisfun/pronunciation/v1/zh-example.csv) · [English example CSV](https://zumboggo.github.io/Learningisfun/pronunciation/v1/en-example.csv) · [Kokoro model and license](https://huggingface.co/hexgrad/Kokoro-82M)

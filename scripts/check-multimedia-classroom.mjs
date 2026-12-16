@@ -26,7 +26,7 @@ await ctx.route('**/*',async route=>{
  if(!url.pathname.includes('/executions')||req.method()!=='POST')return route.abort();
  const envelope=req.postDataJSON(),b=JSON.parse(envelope.body||'{}');let result;
  if(b.action==='readFlashcardDeck')result={deck:decks.find(d=>d.$id===b.deckId),revision:now,cards:cards.filter(c=>c.deckId===b.deckId),unchanged:false};
- else if(b.action==='saveFlashcardBatch'){for(const op of b.operations){if(op.entityType==='card_review'||op.entityType==='flashcard_review_event'){ops.push(op.id);sent.set(op.id,op);}}result={results:b.operations.map(o=>({id:o.id,ok:true}))};}
+ else if(b.action==='saveFlashcardBatch'){for(const op of b.operations){if(op.entityType==='card_review'||op.entityType==='flashcard_review_event'){ops.push(op.id);if(sent.has(op.id))assert.deepEqual(op,sent.get(op.id),'A retried ID changed its review');else sent.set(op.id,op);}}result={results:b.operations.map(o=>({id:o.id,ok:true}))};}
  else if(b.action==='scopedData'&&b.operation==='list')result={documents:fixtures[b.collection]||[],total:fixtures[b.collection]?.length||0};
  else if(b.action==='scopedData'&&b.operation==='get')result=fixtures[b.collection]?.find(d=>d.$id===b.id)||{};
  else if(b.action==='scopedData'&&['create','update'].includes(b.operation)){
@@ -56,7 +56,7 @@ try{
  await btn('Offline audio').click();await btn('Download remaining audio').click();await page.getByText(/6 of 6 recordings stored/).waitFor();
  await page.evaluate(()=>navigator.serviceWorker.ready);await ctx.setOffline(true);await page.reload();await btn('Start mixed session').click();
  for(let i=0;i<3;i++){await page.locator('.listen-prompt').waitFor();await page.getByText('Listen again',{exact:true}).waitFor();await page.keyboard.press('Enter');await page.locator('.study-paper[data-back=true]').waitFor();await page.keyboard.press('4');}
- await page.getByRole('heading',{name:'Session complete'}).waitFor();await btn('Finish for now').click();
+ await page.getByRole('heading',{name:'Session complete'}).waitFor();await btn('Finish for now').click();await page.waitForURL('**/#/dashboard');
  await page.close();page=await ctx.newPage();await page.goto(base+'#/decks/mandarin/review');await btn('Start mixed session').waitFor();
  const reviews=await records('card_reviews'),events=await records('flashcard_review_events'),states=await records('student_card_state');
  assert.equal(reviews.length,4);assert.equal(events.length,4);assert.equal(states.length,4);assert.equal(reviews.filter(r=>r.presentation==='audio').length,3);
@@ -69,7 +69,7 @@ try{
  }
  if(!synced)console.error('Sync diagnostics', {acknowledged:sent.size,attempted:ops.length,online:await page.evaluate(()=>navigator.onLine),queue:(await records('sync_queue')).map(({entityType,syncStatus,error,retryCount,sendAfter})=>({entityType,syncStatus,error,retryCount,hold:(sendAfter||0)>Date.now()}))});
  assert(synced,'Review and event acknowledgments did not arrive');
- assert.equal(ops.length,8);assert((await records('student_card_state')).every(r=>r.reviewCount===1));
+ assert.equal(new Set(ops).size,8);assert.equal([...sent.values()].filter(op=>op.entityType==='card_review').length,4);assert((await records('student_card_state')).every(r=>r.reviewCount===1));
  await page.evaluate(async id=>{
    const db=await new Promise(r=>{const q=indexedDB.open('LearningIsFunDB:'+id);q.onsuccess=()=>r(q.result);});
    await new Promise(r=>{const tx=db.transaction('users','readwrite'),store=tx.objectStore('users'),q=store.get(id);q.onsuccess=()=>store.put({...q.result,role:'teacher'});tx.oncomplete=r;});db.close();
@@ -79,7 +79,11 @@ try{
  const upload=page.getByRole('dialog').locator('input[type=file]').first();
  await upload.setInputFiles({name:'example.csv',mimeType:'text/csv',buffer:Buffer.from(['word,meaning,language,pinyin,example,audio_filename','发现,discover,zh-CN,fāxiàn,我发现了一条小路。,word.mp3','终于,finally,zh-CN,zhōngyú,,missing.mp3','坏行,,zh-CN,,,'].join('\n'))});
  await page.getByText('Match recordings and images',{exact:true}).click();await page.getByLabel('Select referenced files').setInputFiles({name:'word.mp3',mimeType:'audio/mpeg',buffer:await readFile('public/'+data.zh[0].audio_filename)});
- await page.getByText(/1 matched · 1 missing/).waitFor();await btn('Import 2 cards').click();await btn('Create & publish deck (2 cards)').click();await page.waitForURL('**/#/decks');
+ await page.getByText(/1 matched · 1 missing/).waitFor();await btn('Import 2 cards').click();
+ await btn('Edit or preview 发现').click();const editor=page.getByRole('dialog').locator('details.media-editor');await editor.locator('summary').click();await editor.getByRole('button',{name:'Preview audio'}).click();
+ await editor.getByRole('button',{name:'Replay pronunciation'}).waitFor();await editor.getByRole('button',{name:'Reveal answer'}).click();await editor.getByText('fāxiàn',{exact:true}).waitFor();
+ await editor.getByRole('button',{name:'Preview reverse'}).click();await editor.locator('.book-prompt').getByText('discover',{exact:true}).waitFor();
+ await btn('Done').click();await btn('Create & publish deck (2 cards)').click();await page.waitForURL('**/#/decks');
  const created=decks.find(d=>d.title==='Fixture multimedia');assert(created);assert.deepEqual(uploads,[created.$id]);
  const authored=cards.filter(c=>c.deckId===created.$id);assert.equal(authored.length,2);assert.equal(JSON.parse(authored[0].languageMedia).pronunciation,'fāxiàn');assert.equal(JSON.parse(authored[1].languageMedia).audio,undefined);
  await page.goto(base+'#/decks/'+created.$id+'/review');await page.reload();await btn('Offline audio').click();await btn('Download remaining audio').click();await page.getByText(/1 of 1 recordings stored/).waitFor();
