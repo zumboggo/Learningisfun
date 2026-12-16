@@ -1,4 +1,5 @@
 import type {FlashcardCard,FlashcardDeck} from '@/types';
+import {SUPER_SUPPORTIVE_DECK_ID} from './personal-workspace';
 export const FLASHCARD_CATEGORIES=['core','reference','other'] as const;
 export type FlashcardCategory=typeof FLASHCARD_CATEGORIES[number];
 export const CATEGORY_LABELS:Record<FlashcardCategory,string>={core:'Core Vocabulary',reference:'Reference Vocabulary',other:'Other'};
@@ -9,6 +10,7 @@ export const chinaStudyWeek=(now=new Date())=>{
 };
 /** Whole assigned decks are combined without changing card IDs or review history. */
 export function deckVocabularyCategory(deck:FlashcardDeck):FlashcardCategory{
+ if(deck.$id===SUPER_SUPPORTIVE_DECK_ID)return 'core';
  if(/\breference\s+vocab(?:ulary)?\b/i.test(deck.title))return 'reference';
  if(/\bcore\s+vocab(?:ulary)?\b/i.test(deck.title))return 'core';
  return 'other';

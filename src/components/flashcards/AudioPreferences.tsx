@@ -1,7 +1,7 @@
 import {prepareStudyScreens} from '@/services/offline-study-screens';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {cleanAudio,languagePresets,parseMedia,speeds,type AudioSettings} from '@/services/card-media';
-import {downloadPack,inspectPack,packClips,removePack} from '@/services/pronunciation-pack';
+import {downloadPack,inspectPack,packClips,permitted,removePack} from '@/services/pronunciation-pack';
 import {ensureDeckCards} from '@/services/flashcard-cache';
 import {db} from '@/db/schema';
 import type {FlashcardCard} from '@/types';
@@ -47,7 +47,7 @@ export function OfflinePack({owner,deck,cards:provided}:{owner:string;deck:strin
     setMessage(run.signal.aborted?'Download paused. Resume to check remaining files.':failed?'Some files could not be saved. Check free space and retry.':'Download checked.');
     setWorking(false);refresh(n=>n+1);
   }
-  const images=cards.some(c=>parseMedia(c.languageMedia).generated?.kind==='image');
+  const images=cards.some(c=>permitted(parseMedia(c.languageMedia).image));
   const wordCount=cards.filter(c=>parseMedia(c.languageMedia).audio).length;
   return <div className="audio-pack"><p>{cards.length} cards · {wordCount} linked word recordings</p>
     <label><input type="checkbox" checked={examples} disabled={working} onChange={e=>setExamples(e.target.checked)}/> Include example recordings</label>

@@ -18,6 +18,13 @@ it('combines every other assigned deck into Other and preserves original card ID
  expect(buckets.other.map(c=>c.$id)).toEqual(['writing','recall']);
  expect(cards.map(c=>c.deckId)).toEqual(['c','r','essay','memory']);
 });
+it('includes the Chinese class subdeck in Core Vocabulary by identity',()=>{
+ const decks=[deck('zh-super-supportive-vocabulary','Super Supportive Vocabulary'),deck('personal','Super Supportive Vocabulary','personal')];
+ const cards=decks.map(d=>card(d.$id,d.$id));
+ const buckets=vocabularyBuckets(cards,decks);
+ expect(buckets.core).toEqual([cards[0]]);
+ expect(buckets.other).toEqual([cards[1]]);
+});
 it('uses Monday in China rather than the device timezone',()=>{
  expect(chinaStudyWeek(new Date('2026-09-20T15:59:59Z'))).toBe('2026-09-14');
  expect(chinaStudyWeek(new Date('2026-09-20T16:00:00Z'))).toBe('2026-09-21');

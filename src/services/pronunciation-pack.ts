@@ -33,7 +33,7 @@ export function packClips(cards:FlashcardCard[],examples:boolean):Clip[] {
   const seen=new Map<string,Clip>();
   for(const card of cards){
     const m=parseMedia(card.languageMedia);
-    for(const ref of [m.audio,m.meaningAudio,examples?m.exampleAudio:'',m.generated?.kind==='image'?m.image:'',atlasOverview(card.deckId)])
+    for(const ref of [m.audio,m.meaningAudio,examples?m.exampleAudio:'',m.image,atlasOverview(card.deckId)])
       if(ref&&permitted(ref))seen.set(ref,{ref,card});
   }
   return [...seen.values()];

@@ -7,6 +7,11 @@ import {assessImport} from '@/services/card-media-authoring';
 import type {FlashcardCard} from '@/types';
 
 const ref='pronunciation/v1/123456789012345678901234.mp3';
+it('includes a shared private picture once alongside the word recording',()=>{
+  const image='clip_'+'a'.repeat(30);
+  const row={...card,languageMedia:JSON.stringify({audio:ref,image})};
+  expect(packClips([row,{...row,$id:'second-word'}],false).map(c=>c.ref)).toEqual([ref,image]);
+});
 const card:FlashcardCard={$id:'c',deckId:'d',front:'发现',back:'discover',hint:'',tags:[],sortOrder:0,createdAt:'',frontMarkdown:'',backMarkdown:'',languageMedia:JSON.stringify({language:'zh-CN',audio:ref,reverse:true})};
 const m=parseMedia(card.languageMedia);
 afterEach(()=>{vi.useRealTimers();vi.restoreAllMocks();vi.unstubAllGlobals();});
