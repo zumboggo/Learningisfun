@@ -66,6 +66,8 @@ const DashboardPage = landingScreen(() => import('@/pages/DashboardPage').then(m
 
 const FlashcardReviewPage = lazy(() => import('@/pages/FlashcardReviewPage').then(module => ({ default: module.FlashcardReviewPage })));
 const PronunciationDemo=lazy(()=>import('@/pages/PronunciationDemo'));
+const AtlasPreviewPage=lazy(()=>import('@/pages/AtlasPreviewPage'));
+const SourceDeskPage=lazy(()=>import('@/pages/SourceDeskPage'));
 const DecksListPage=lazy(()=>import('@/pages/DecksListPage').then(m=>({default:m.DecksListPage})));
 const DiscussionsListPage = lazy(() => import('@/pages/DiscussionsListPage').then(module => ({ default: module.DiscussionsListPage })));
 const DiscussionPage = lazy(() => import('@/pages/DiscussionPage').then(module => ({ default: module.DiscussionPage })));
@@ -171,6 +173,8 @@ export default function App() {
         <RouteLoadBoundary>
         <Suspense fallback={<OpeningBook />}>
         <Routes>
+          <Route path="/practice/atlas/:slug" element={<Suspense fallback={<p>Opening atlas…</p>}><AtlasPreviewPage/></Suspense>}/>
+          <Route path="/decks/:deckId/explore" element={<ProtectedRoute><Suspense fallback={<p>Opening sources…</p>}><AtlasPreviewPage/></Suspense></ProtectedRoute>}/>
           <Route path="/practice/pronunciation/:locale" element={<Suspense fallback={<p>Opening practice deck…</p>}><PronunciationDemo/></Suspense>}/>
           <Route path="/quixote" element={<Suspense fallback={<p>Opening the book…</p>}><PublicQuixotePage/></Suspense>} />
           <Route path="/quixote/:slug" element={<Suspense fallback={<p>Opening the book…</p>}><PublicQuixotePage/></Suspense>} />
@@ -225,6 +229,7 @@ export default function App() {
 
           <Route path="/decks" element={<ProtectedRoute><Suspense fallback={<p role="status" className="p-4">Opening flashcards…</p>}><DecksListPage /></Suspense></ProtectedRoute>} />
           <Route path="/decks/:deckId/review" element={<ProtectedRoute><FlashcardReviewPage /></ProtectedRoute>} />
+          <Route path="/decks/:deckId/sources" element={<ProtectedRoute><Suspense fallback={<p>Opening authoring desk…</p>}><SourceDeskPage/></Suspense></ProtectedRoute>} />
           <Route path="/decks/:deckId/present" element={<FullscreenTeacherRoute><DeckPresentPage /></FullscreenTeacherRoute>} />
           <Route path="/decks/import" element={<ProtectedRoute><ImportDeckPage /></ProtectedRoute>} />
           <Route path="/decks/new" element={<ProtectedRoute><CreateDeckPage /></ProtectedRoute>} />

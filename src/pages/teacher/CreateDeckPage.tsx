@@ -1,3 +1,4 @@
+import {pastedRows} from '@/services/source-package';
 import {ensureDeckCards} from '@/services/flashcard-cache';
 import {updateEntireDeck, type EditableDeckCard} from '@/services/flashcard.service';
 import { useState } from 'react';
@@ -50,6 +51,7 @@ export function CreateDeckPage() {
   const [showCsvImport, setShowCsvImport] = useState(false);
   const [showPasteImport, setShowPasteImport] = useState(false);
   const [pastedCards, setPastedCards] = useState('');
+  const [delimiter,setDelimiter]=useState('');const paste=pastedRows(pastedCards,delimiter,cards);
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [csvPreview, setCsvPreview] = useState<CsvPreview | null>(null);
   const [csvMapping, setCsvMapping] = useState<CsvMapping | null>(null);
@@ -89,11 +91,7 @@ export function CreateDeckPage() {
     setCards(prev => prev.filter((_, i) => i !== index));
   };
   const importPastedCards = () => {
-    const rows = pastedCards.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
-      const columns = line.includes('\t') ? line.split('\t') : line.split(',');
-      return { front: (columns[0] || '').trim(), back: (columns[1] || '').trim(), hint: (columns[2] || '').trim(), tags: parseTags(columns.slice(3).join(',')) };
-    }).filter(card => card.front && card.back);
-    setCards(current => [...current, ...rows]); setPastedCards(''); setShowPasteImport(false);
+    setCards(current => [...current, ...paste.cards]); setPastedCards(''); setShowPasteImport(false);
   };
 
   const handleCsvFile = async (file: File) => {
@@ -245,6 +243,7 @@ export function CreateDeckPage() {
               <Button onClick={() => setShowCsvImport(true)} size="sm" variant="secondary">
                 Import CSV
               </Button>
+              {importMode==='new'&&!cards.length&&<Button size="sm" variant="secondary" disabled={loading||!title.trim()} onClick={async()=>{if(!user||!title.trim())return;setLoading(true);try{const d=await createDeck(user.$id,title.trim(),description,isTeacher?'teacher':'personal');await publishDeck(d.$id,user.$id);navigate('/decks/'+d.$id+'/sources');}catch(e){setError((e as Error).message);setLoading(false);}}}>Create cloze or image deck</Button>}
               <Button onClick={() => setShowPasteImport(true)} size="sm" variant="secondary">Paste cards</Button>
             </div>
           </div>
@@ -447,7 +446,7 @@ export function CreateDeckPage() {
           )}
         </div>
       </Modal>
-      <Modal open={showPasteImport} onClose={() => setShowPasteImport(false)} title="Paste cards"><div className="space-y-4"><p className="text-sm text-gray-600">Paste rows copied from Google Sheets or Excel. Use columns in this order: front, back, optional hint, optional tags.</p><textarea autoFocus rows={10} className="w-full rounded-lg border px-3 py-2 font-mono text-sm" value={pastedCards} onChange={event => setPastedCards(event.target.value)} placeholder={'Term 1\tDefinition 1\nTerm 2\tDefinition 2'} /><Button className="w-full" disabled={!pastedCards.trim()} onClick={importPastedCards}>Add pasted cards</Button></div></Modal>
+      <Modal open={showPasteImport} onClose={() => setShowPasteImport(false)} title="Paste cards"><div className="space-y-4"><label>Delimiter<select value={delimiter} onChange={e=>setDelimiter(e.target.value)}><option value="">Detect automatically</option><option value={'\t'}>Tab</option><option value=",">Comma</option><option value="—">Em dash</option></select></label><p>{paste.cards.length} new · {paste.duplicates} duplicates · {paste.invalid} invalid</p><ul>{paste.cards.slice(0,4).map(c=><li key={c.front+c.back}>{c.front} → {c.back}</li>)}</ul><textarea autoFocus rows={10} className="w-full rounded-lg border px-3 py-2 font-mono text-sm" value={pastedCards} onChange={event => setPastedCards(event.target.value)} placeholder={'Term 1\tDefinition 1\nTerm 2\tDefinition 2'} /><Button className="w-full" disabled={!paste.cards.length||!!paste.invalid} onClick={importPastedCards}>Add pasted cards</Button></div></Modal>
     </div>
   );
 }

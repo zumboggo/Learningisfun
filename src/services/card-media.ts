@@ -1,3 +1,4 @@
+import type { Generated } from '../../functions/learning-content/src/generated-cards.js';
 import type { FlashcardCard } from '@/types';
 
 export const mediaLabels = {
@@ -7,13 +8,13 @@ export const mediaLabels = {
   audio: 'Word recording', meaningAudio: 'Meaning recording', exampleAudio: 'Example recording',
   image: 'Image', imageAlt: 'Image description', source: 'Source', variant: 'Pronunciation variant',
 } as const;
-export type LanguageMedia = Partial<Record<keyof typeof mediaLabels,string>> & { reverse?: boolean; imageFront?: boolean };
+export type LanguageMedia = Partial<Record<keyof typeof mediaLabels,string>> & { generated?:Generated; reverse?: boolean; imageFront?: boolean };
 export type Side = 'standard' | 'audio' | 'reverse';
 export type Track = 'word' | 'meaning' | 'example';
 export const speeds = [0.6,0.75,0.85,1,1.15,1.25,1.5];
 export const defaultAudio = {
   mode:'standard' as Side|'mixed'|'listening', audioPercent:40, reversePercent:10, repeats:2, gap:400,
-  deviceFirst:true, voiceURI:'', speed:1, volume:1, autoPrompt:false, onReveal:false, speakMeaning:false, speakExample:false, restart:true,
+  visualMode:'source' as 'source'|'one'|'all'|'locate', deviceFirst:true, voiceURI:'', speed:1, volume:1, autoPrompt:false, onReveal:false, speakMeaning:false, speakExample:false, restart:true,
 };
 export type AudioSettings = typeof defaultAudio;
 export const languagePresets = {
@@ -24,6 +25,7 @@ export const languagePresets = {
 } as const;
 export function cleanAudio(raw: Partial<AudioSettings> = {}): AudioSettings {
   const out={...defaultAudio};
+  if(['source','one','all','locate'].includes(raw.visualMode||''))out.visualMode=raw.visualMode!;
   const bound=(x:unknown,def:number,min:number,max:number)=>typeof x==='number'&&Number.isFinite(x)?Math.min(max,Math.max(min,x)):def;
   if(['standard','audio','reverse','mixed','listening'].includes(String(raw.mode))) out.mode=raw.mode!;
   out.audioPercent=Math.round(bound(raw.audioPercent,40,0,100));
@@ -41,15 +43,16 @@ export function parseMedia(raw?:string):LanguageMedia {
     const obj=JSON.parse(raw), result:LanguageMedia={};
     for(const key of Object.keys(mediaLabels) as (keyof typeof mediaLabels)[])
       if(typeof obj[key]==='string' && obj[key].trim())result[key]=obj[key].trim();
+    if(obj.generated&&['cloze','image'].includes(obj.generated.kind)&&typeof obj.generated.answer==='string'&&typeof obj.generated.sourceId==='string')result.generated=obj.generated;
     if(obj.reverse===true)result.reverse=true;
     if(obj.imageFront===true)result.imageFront=true;
     return result;
   } catch { return {}; }
 }
 export function trackFor(card:FlashcardCard,m:LanguageMedia,kind:Track) {
-  if(kind==='meaning')return {text:card.back,lang:m.translationLanguage,asset:m.meaningAudio};
+  if(kind==='meaning')return {text:m.generated?.meaning||card.back,lang:m.translationLanguage,asset:m.meaningAudio};
   if(kind==='example')return {text:m.example||'',lang:m.language,asset:m.exampleAudio};
-  return {text:card.front,lang:m.language,asset:m.audio};
+  return {text:m.generated?.answer||card.front,lang:m.language,asset:m.audio};
 }
 export function selectSide(settings:AudioSettings, canListen:boolean, reversible:boolean, seed:string):Side {
   if(settings.mode!=='mixed'){

@@ -41,7 +41,7 @@ export async function scopedDataAction({body,profile,userId,db,databaseId}){
  if(collection==='classes'){if(!teacher)fail('Teacher account required',403);if(prior)await ownClass(prior.$id);if(next.teacherId!==userId)fail('Cannot change class owner',403);if(operation==='delete')fail('Archive classes instead of deleting them');}
  else if(collection==='class_members'){await ownClass(next.classId);if(operation!=='create'||next.userId!==userId||next.role!=='teacher')fail('Use the roster controls',403);}
  else if(collection==='flashcard_decks'){if(prior&&prior.creatorId!==userId||next.creatorId!==userId)fail('Deck ownership required',403);if(!teacher&&next.type!=='personal')fail('Students can create only personal decks',403);}
- else if(collection==='flashcard_cards'){if(prior)await ownDeck(prior.deckId);await ownDeck(next.deckId);}
+ else if(collection==='flashcard_cards'){if(String(id||'').startsWith('g_')||data.languageMedia?.includes('"generated"'))fail('Edit generated prompts through their source');if(prior)await ownDeck(prior.deckId);await ownDeck(next.deckId);}
  else if(collection==='deck_assignments'){if(prior)await ownClass(prior.classId);await ownClass(next.classId);await ownDeck(next.deckId);}
  else if(ownUserCollections.has(collection)){if(prior?.userId&&prior.userId!==userId||next.userId!==userId)fail('Only your own study data is available',403);if(next.deckId&&!(await readDeckIds()).has(next.deckId))fail('Deck unavailable',403);}
  else if(collection==='class_session_items'){const session=await db.getDocument(databaseId,'class_sessions',next.classSessionId);await ownClass(session.classId);if(prior&&prior.classSessionId!==next.classSessionId)fail('Cannot move session items');}

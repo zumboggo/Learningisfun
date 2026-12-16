@@ -1,0 +1,684 @@
+{
+  "format": "lif-sources",
+  "version": 1,
+  "title": "认识成都 · Discover Chengdu",
+  "sources": [
+    {
+      "id": "chengdu-central-chengdu",
+      "kind": "image",
+      "title": "Central Chengdu",
+      "language": "zh-CN",
+      "image": "atlas/v1/chengdu-central-chengdu.webp",
+      "aspect": 1.382716049382716,
+      "targets": [
+        {
+          "id": "c8c136bf0a485f57a827",
+          "answer": "天府广场",
+          "pronunciation": "Tiānfǔ Guǎngchǎng",
+          "meaning": "Tianfu Square",
+          "example": "我们在天府广场见吧。",
+          "exampleTranslation": "Let's meet at Tianfu Square.",
+          "audio": "pronunciation/v1/3cafa848320572678ec6d2a0.mp3",
+          "exampleAudio": "pronunciation/v1/1a3c78ef9dd4a807f125af03.mp3",
+          "detail": "A central square and metro interchange.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.4758928571428571,
+              "y": 0.6919753086419753,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.4544642857142857",
+          "anchorY": "0.7222222222222222",
+          "latitude": "30.6599",
+          "longitude": "104.0634",
+          "reference": "https://en.wikipedia.org/wiki/Tianfu_Square"
+        },
+        {
+          "id": "4919708d81b5ad8ae229",
+          "answer": "春熙路",
+          "pronunciation": "Chūnxī Lù",
+          "meaning": "Chunxi Road",
+          "example": "我们去春熙路逛逛吧。",
+          "exampleTranslation": "Let's go for a walk on Chunxi Road.",
+          "audio": "pronunciation/v1/0c77cb132a817e420d6366dd.mp3",
+          "exampleAudio": "pronunciation/v1/a70f4966d9492243c4e33f81.mp3",
+          "detail": "A pedestrian shopping street east of Tianfu Square.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.4928571428571429,
+              "y": 0.7746913580246914,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.6169642857142857",
+          "anchorY": "0.8049382716049382",
+          "latitude": "30.65661",
+          "longitude": "104.07378",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        },
+        {
+          "id": "c8f0cbdda069bbe8d3b6",
+          "answer": "成都太古里",
+          "pronunciation": "Chéngdū Tàigǔlǐ",
+          "meaning": "Taikoo Li Chengdu",
+          "example": "太古里离春熙路很近。",
+          "exampleTranslation": "Taikoo Li is very close to Chunxi Road.",
+          "audio": "pronunciation/v1/65164e6abeb43e03c17af458.mp3",
+          "exampleAudio": "pronunciation/v1/4d117f5d8448b75341b3ef93.mp3",
+          "detail": "An open-air shopping district near Chunxi Road.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.7455357142857143,
+              "y": 0.7969135802469136,
+              "w": 0.15803571428571428,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.7241071428571428",
+          "anchorY": "0.8271604938271605",
+          "latitude": "30.6557373",
+          "longitude": "104.0806158",
+          "reference": "https://en.wikipedia.org/wiki/Taikoo_Li_Chengdu"
+        },
+        {
+          "id": "7f5741335b09d4f6855b",
+          "answer": "宽窄巷子",
+          "pronunciation": "Kuānzhǎi Xiàngzi",
+          "meaning": "Kuanzhai Alleys",
+          "example": "我想去宽窄巷子走走。",
+          "exampleTranslation": "I would like to walk around the Kuanzhai Alleys.",
+          "audio": "pronunciation/v1/a33db7f45ae21cd7bc649af1.mp3",
+          "exampleAudio": "pronunciation/v1/8945706f9f3a354fde37cf07.mp3",
+          "detail": "Historic lanes west of the city centre.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.29732142857142857,
+              "y": 0.5833333333333334,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.27589285714285716",
+          "anchorY": "0.6135802469135803",
+          "latitude": "30.6642",
+          "longitude": "104.052002",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        },
+        {
+          "id": "070179e437be02958578",
+          "answer": "人民公园",
+          "pronunciation": "Rénmín Gōngyuán",
+          "meaning": "People’s Park",
+          "example": "我们去人民公园喝茶吧。",
+          "exampleTranslation": "Let's have tea in People's Park.",
+          "audio": "pronunciation/v1/24524a6092fd450f6ac1940e.mp3",
+          "exampleAudio": "pronunciation/v1/5fdd9adb4456a441b54744e3.mp3",
+          "detail": "A central park known for its teahouses.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.16964285714285715,
+              "y": 0.7080246913580247,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.32142857142857145",
+          "anchorY": "0.7382716049382716",
+          "latitude": "30.65926",
+          "longitude": "104.05494",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        },
+        {
+          "id": "245a5c186d3fe0cb3b42",
+          "answer": "文殊院",
+          "pronunciation": "Wénshū Yuàn",
+          "meaning": "Wenshu Monastery",
+          "example": "文殊院的院子很安静。",
+          "exampleTranslation": "The courtyard at Wenshu Monastery is quiet.",
+          "audio": "pronunciation/v1/ac81ffd01e3fb67deb768302.mp3",
+          "exampleAudio": "pronunciation/v1/dfeeac5b05d388714ccd01b4.mp3",
+          "detail": "A Buddhist monastery north of the central square.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.5785714285714286,
+              "y": 0.24135802469135803,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.5571428571428572",
+          "anchorY": "0.2716049382716049",
+          "latitude": "30.67778",
+          "longitude": "104.06997",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        },
+        {
+          "id": "c96fcde7ac1e22ea866d",
+          "answer": "成都博物馆",
+          "pronunciation": "Chéngdū Bówùguǎn",
+          "meaning": "Chengdu Museum",
+          "example": "成都博物馆就在广场旁边。",
+          "exampleTranslation": "Chengdu Museum is right beside the square.",
+          "audio": "pronunciation/v1/b0727e37344880800c086b78.mp3",
+          "exampleAudio": "pronunciation/v1/80a8fbef059a67fb47e78d01.mp3",
+          "detail": "A museum on the west side of Tianfu Square.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.46875,
+              "y": 0.5975308641975309,
+              "w": 0.15803571428571428,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.41964285714285715",
+          "anchorY": "0.725925925925926",
+          "latitude": "30.65973",
+          "longitude": "104.0612",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        }
+      ],
+      "seconds": 0,
+      "attribution": "Locations: Wikivoyage and Wikipedia contributors (CC BY-SA 4.0), OpenStreetMap contributors (ODbL).",
+      "instructions": "Name the place at the marked label."
+    },
+    {
+      "id": "chengdu-east-chengdu",
+      "kind": "image",
+      "title": "East Chengdu",
+      "language": "zh-CN",
+      "image": "atlas/v1/chengdu-east-chengdu.webp",
+      "aspect": 1.382716049382716,
+      "targets": [
+        {
+          "id": "91e424d194961e763e17",
+          "answer": "双桥路站",
+          "pronunciation": "Shuāngqiáo Lù Zhàn",
+          "meaning": "Shuangqiao Road metro station",
+          "example": "请问，双桥路站怎么走？",
+          "exampleTranslation": "Excuse me, how do I get to Shuangqiao Road station?",
+          "audio": "pronunciation/v1/66b81879a2ece6a3989aeaaa.mp3",
+          "exampleAudio": "pronunciation/v1/d1ae51ec040b3888054dd18f.mp3",
+          "detail": "A metro interchange in eastern Chengdu.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.24017857142857144,
+              "y": 0.5919753086419753,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.3919642857142857",
+          "anchorY": "0.6222222222222222",
+          "latitude": "30.64944",
+          "longitude": "104.1106",
+          "reference": "https://zh.wikipedia.org/wiki/双桥路站"
+        },
+        {
+          "id": "e8654149952655f6b7fb",
+          "answer": "万年场站",
+          "pronunciation": "Wànniánchǎng Zhàn",
+          "meaning": "Wannianchang metro station",
+          "example": "下一站是万年场站。",
+          "exampleTranslation": "The next stop is Wannianchang.",
+          "audio": "pronunciation/v1/26fc97f2ccc3e41c0a80281d.mp3",
+          "exampleAudio": "pronunciation/v1/911755dd75e47949060a1d8a.mp3",
+          "detail": "A Line 4 stop east of Shuangqiao Road.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.45357142857142857,
+              "y": 0.6240740740740741,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.43214285714285716",
+          "anchorY": "0.654320987654321",
+          "latitude": "30.6466",
+          "longitude": "104.1165",
+          "reference": "https://en.wikipedia.org/wiki/Wannianchang_station"
+        },
+        {
+          "id": "04a0d65642acaea0aceb",
+          "answer": "东郊记忆",
+          "pronunciation": "Dōngjiāo Jìyì",
+          "meaning": "Eastern Suburb Memory",
+          "example": "我们周六去东郊记忆看展览。",
+          "exampleTranslation": "We're going to see an exhibition at Eastern Suburb Memory on Saturday.",
+          "audio": "pronunciation/v1/f63b798b39f795da421a119e.mp3",
+          "exampleAudio": "pronunciation/v1/8f8e850d8ced8a79a3b4cf29.mp3",
+          "detail": "A former industrial complex used for music and exhibitions.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.48214285714285715,
+              "y": 0.35,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.4607142857142857",
+          "anchorY": "0.3802469135802469",
+          "latitude": "30.67108",
+          "longitude": "104.12056",
+          "reference": "https://www.openstreetmap.org/way/259715485"
+        },
+        {
+          "id": "fe1ecedb9ee9e52f9801",
+          "answer": "成都东站",
+          "pronunciation": "Chéngdū Dōngzhàn",
+          "meaning": "Chengdu East railway station",
+          "example": "去上海的火车从成都东站出发。",
+          "exampleTranslation": "The train to Shanghai leaves from Chengdu East.",
+          "audio": "pronunciation/v1/0e6a637ea08b93e4de1bfbb4.mp3",
+          "exampleAudio": "pronunciation/v1/588252e1c1c0e4abb79b27aa.mp3",
+          "detail": "A major high-speed rail hub.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.6098214285714286,
+              "y": 0.7969135802469136,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.5883928571428572",
+          "anchorY": "0.8271604938271605",
+          "latitude": "30.6311",
+          "longitude": "104.139",
+          "reference": "https://en.wikipedia.org/wiki/Chengdu_East_railway_station"
+        },
+        {
+          "id": "277f9dffe2b488837e6e",
+          "answer": "成都自然博物馆",
+          "pronunciation": "Chéngdū Zìrán Bówùguǎn",
+          "meaning": "Chengdu Natural History Museum",
+          "example": "我想去成都自然博物馆看恐龙。",
+          "exampleTranslation": "I want to see the dinosaurs at the natural history museum.",
+          "audio": "pronunciation/v1/cb68c62f2e31ffb5f87bacc8.mp3",
+          "exampleAudio": "pronunciation/v1/97135fe55626f833c61b4de4.mp3",
+          "detail": "A museum in Chenghua District with dinosaur exhibits.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.6294642857142857,
+              "y": 0.24135802469135803,
+              "w": 0.21339285714285713,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.6080357142857142",
+          "anchorY": "0.2716049382716049",
+          "latitude": "30.680849",
+          "longitude": "104.141828",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        }
+      ],
+      "seconds": 0,
+      "attribution": "Locations: Wikivoyage and Wikipedia contributors (CC BY-SA 4.0), OpenStreetMap contributors (ODbL).",
+      "instructions": "Name the place at the marked label."
+    },
+    {
+      "id": "chengdu-cultural-landmarks",
+      "kind": "image",
+      "title": "Cultural landmarks",
+      "language": "zh-CN",
+      "image": "atlas/v1/chengdu-cultural-landmarks.webp",
+      "aspect": 1.382716049382716,
+      "targets": [
+        {
+          "id": "8bcfcb3e084660cae59e",
+          "answer": "武侯祠",
+          "pronunciation": "Wǔhóu Cí",
+          "meaning": "Wuhou Shrine",
+          "example": "武侯祠旁边就是锦里。",
+          "exampleTranslation": "Jinli is right beside Wuhou Shrine.",
+          "audio": "pronunciation/v1/1c4f83fb46c3e9801d5a7bb7.mp3",
+          "exampleAudio": "pronunciation/v1/ee6a219ad82080104a3641ff.mp3",
+          "detail": "A shrine associated with Zhuge Liang and the Three Kingdoms.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.5196428571428572,
+              "y": 0.7191358024691358,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.4982142857142857",
+          "anchorY": "0.7493827160493827",
+          "latitude": "30.648306",
+          "longitude": "104.047028",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        },
+        {
+          "id": "d9ae445d10bd127fa6de",
+          "answer": "锦里古街",
+          "pronunciation": "Jǐnlǐ Gǔjiē",
+          "meaning": "Jinli Ancient Street",
+          "example": "锦里古街上有很多小吃。",
+          "exampleTranslation": "There are lots of snacks on Jinli Ancient Street.",
+          "audio": "pronunciation/v1/9e3490b5173e8c6d40c8f46b.mp3",
+          "exampleAudio": "pronunciation/v1/d0e8e488694ad74bf0ad6807.mp3",
+          "detail": "A walking street beside Wuhou Shrine.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.35,
+              "y": 0.7179012345679012,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.5017857142857143",
+          "anchorY": "0.7481481481481481",
+          "latitude": "30.648473",
+          "longitude": "104.047503",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        },
+        {
+          "id": "c196f4212fce0c13efe6",
+          "answer": "杜甫草堂",
+          "pronunciation": "Dù Fǔ Cǎotáng",
+          "meaning": "Du Fu Thatched Cottage",
+          "example": "我们在杜甫草堂读了一首诗。",
+          "exampleTranslation": "We read a poem at Du Fu Thatched Cottage.",
+          "audio": "pronunciation/v1/11dc57a7f53b8cc472417e6a.mp3",
+          "exampleAudio": "pronunciation/v1/92f83fbe9ec47f5af7f639d1.mp3",
+          "detail": "A memorial to the Tang poet Du Fu.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.17857142857142858,
+              "y": 0.5339506172839507,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.33035714285714285",
+          "anchorY": "0.5641975308641975",
+          "latitude": "30.66272",
+          "longitude": "104.02603",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        },
+        {
+          "id": "82a7b1a71e2c6f22fc47",
+          "answer": "青羊宫",
+          "pronunciation": "Qīngyáng Gōng",
+          "meaning": "Qingyang Palace",
+          "example": "从这里走到青羊宫要多久？",
+          "exampleTranslation": "How long does it take to walk to Qingyang Palace from here?",
+          "audio": "pronunciation/v1/b30a511475b3c33b1b23b3ab.mp3",
+          "exampleAudio": "pronunciation/v1/6ae08dad4fa2cf013a8a4e29.mp3",
+          "detail": "A Daoist temple in western central Chengdu.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.45267857142857143,
+              "y": 0.5364197530864198,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.43125",
+          "anchorY": "0.5666666666666667",
+          "latitude": "30.66252",
+          "longitude": "104.0387",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        },
+        {
+          "id": "77f9198bae744e33b77a",
+          "answer": "金沙遗址博物馆",
+          "pronunciation": "Jīnshā Yízhǐ Bówùguǎn",
+          "meaning": "Jinsha Site Museum",
+          "example": "金沙遗址博物馆里有古代的金器。",
+          "exampleTranslation": "There are ancient gold objects in the Jinsha Site Museum.",
+          "audio": "pronunciation/v1/c31849b19a842b927e1e9ab1.mp3",
+          "exampleAudio": "pronunciation/v1/ce78592e51201787d130de9b.mp3",
+          "detail": "An archaeological museum preserving finds from ancient Shu.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.23125,
+              "y": 0.26481481481481484,
+              "w": 0.21339285714285713,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.20982142857142858",
+          "anchorY": "0.29506172839506173",
+          "latitude": "30.68362",
+          "longitude": "104.01106",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        },
+        {
+          "id": "4f593848c377152eb52f",
+          "answer": "四川博物院",
+          "pronunciation": "Sìchuān Bówùyuàn",
+          "meaning": "Sichuan Museum",
+          "example": "四川博物院离杜甫草堂不远。",
+          "exampleTranslation": "Sichuan Museum is not far from Du Fu Thatched Cottage.",
+          "audio": "pronunciation/v1/027e1894090582cf2e558fe8.mp3",
+          "exampleAudio": "pronunciation/v1/79f4f692ef904f2adfe2ca55.mp3",
+          "detail": "A provincial museum near the cottage district.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.29598214285714286,
+              "y": 0.4666666666666667,
+              "w": 0.15803571428571428,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.375",
+          "anchorY": "0.5567901234567901",
+          "latitude": "30.66329",
+          "longitude": "104.0317",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        },
+        {
+          "id": "602df0c87d8514c605b3",
+          "answer": "安顺廊桥",
+          "pronunciation": "Ānshùn Lángqiáo",
+          "meaning": "Anshun Bridge",
+          "example": "晚上沿着河走，就能看到安顺廊桥。",
+          "exampleTranslation": "Walk along the river in the evening and you'll see Anshun Bridge.",
+          "audio": "pronunciation/v1/35dc6c796c331a059c69daeb.mp3",
+          "exampleAudio": "pronunciation/v1/ff4da8a5822e677da2ac57a4.mp3",
+          "detail": "A covered bridge over the Jin River.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.8116071428571429,
+              "y": 0.7734567901234568,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.7901785714285714",
+          "anchorY": "0.8037037037037037",
+          "latitude": "30.6441",
+          "longitude": "104.0834",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        }
+      ],
+      "seconds": 0,
+      "attribution": "Locations: Wikivoyage and Wikipedia contributors (CC BY-SA 4.0), OpenStreetMap contributors (ODbL).",
+      "instructions": "Name the place at the marked label."
+    },
+    {
+      "id": "chengdu-greater-chengdu",
+      "kind": "image",
+      "title": "Greater Chengdu",
+      "language": "zh-CN",
+      "image": "atlas/v1/chengdu-greater-chengdu.webp",
+      "aspect": 1.382716049382716,
+      "targets": [
+        {
+          "id": "a7959e5f83c9eb75c28c",
+          "answer": "成都大熊猫繁育研究基地",
+          "pronunciation": "Chéngdū Dàxióngmāo Fányù Yánjiū Jīdì",
+          "meaning": "Chengdu Research Base of Giant Panda Breeding",
+          "example": "明天我们去大熊猫基地。",
+          "exampleTranslation": "Tomorrow we're going to the panda base.",
+          "audio": "pronunciation/v1/4b2dcde4a305f63368c72ea3.mp3",
+          "exampleAudio": "pronunciation/v1/7726f395680d44ee6c865fb0.mp3",
+          "detail": "A giant panda research and conservation centre northeast of downtown.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.4767857142857143,
+              "y": 0.24135802469135803,
+              "w": 0.26517857142857143,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.45535714285714285",
+          "anchorY": "0.2716049382716049",
+          "latitude": "30.7388",
+          "longitude": "104.1413",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        },
+        {
+          "id": "a99c5d50ac277e8fb416",
+          "answer": "环球中心",
+          "pronunciation": "Huánqiú Zhōngxīn",
+          "meaning": "Global Center",
+          "example": "环球中心里有很多商店。",
+          "exampleTranslation": "There are many shops inside the Global Center.",
+          "audio": "pronunciation/v1/a27da9798daa1817a53357b7.mp3",
+          "exampleAudio": "pronunciation/v1/52800bf17655bd1aa45406bf.mp3",
+          "detail": "A large shopping and leisure complex in southern Chengdu.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.4133928571428571,
+              "y": 0.4660493827160494,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.3919642857142857",
+          "anchorY": "0.4962962962962963",
+          "latitude": "30.568799",
+          "longitude": "104.064999",
+          "reference": "https://en.wikivoyage.org/wiki/Chengdu"
+        },
+        {
+          "id": "7f6101d076ca794196e8",
+          "answer": "金融城站",
+          "pronunciation": "Jīnróngchéng Zhàn",
+          "meaning": "Financial City metro station",
+          "example": "我们在金融城站下车。",
+          "exampleTranslation": "We'll get off at Financial City station.",
+          "audio": "pronunciation/v1/b0f696f55c237ffb09823c91.mp3",
+          "exampleAudio": "pronunciation/v1/58ddaa564aff76252a65e9d3.mp3",
+          "detail": "A metro stop serving the southern financial district.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.40982142857142856,
+              "y": 0.3814814814814815,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.38839285714285715",
+          "anchorY": "0.47160493827160493",
+          "latitude": "30.5873",
+          "longitude": "104.0609",
+          "reference": "https://en.wikipedia.org/wiki/Financial_City_station"
+        },
+        {
+          "id": "56af6c5a413430ad46bd",
+          "answer": "成都南站",
+          "pronunciation": "Chéngdū Nánzhàn",
+          "meaning": "Chengdu South railway station",
+          "example": "成都南站有地铁吗？",
+          "exampleTranslation": "Is there a metro at Chengdu South station?",
+          "audio": "pronunciation/v1/97052f32cb22d7be4013b015.mp3",
+          "exampleAudio": "pronunciation/v1/4ac2e4f606d62c426bdd4aaf.mp3",
+          "detail": "A railway and metro interchange south of downtown.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.24285714285714285,
+              "y": 0.3567901234567901,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.39464285714285713",
+          "anchorY": "0.4469135802469136",
+          "latitude": "30.6061",
+          "longitude": "104.0684",
+          "reference": "https://en.wikipedia.org/wiki/Chengdu_South_railway_station"
+        },
+        {
+          "id": "f11a9ff19ae61b8fe898",
+          "answer": "成都双流国际机场",
+          "pronunciation": "Chéngdū Shuāngliú Guójì Jīchǎng",
+          "meaning": "Chengdu Shuangliu International Airport",
+          "example": "这班飞机从双流机场起飞。",
+          "exampleTranslation": "This flight takes off from Shuangliu Airport.",
+          "audio": "pronunciation/v1/ab247344c1aa04371a1fc3f3.mp3",
+          "exampleAudio": "pronunciation/v1/42fe9115552efc3a6926b48d.mp3",
+          "detail": "The airport southwest of central Chengdu, code CTU.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.0375,
+              "y": 0.4537037037037037,
+              "w": 0.24107142857142858,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.29464285714285715",
+          "anchorY": "0.4839506172839506",
+          "latitude": "30.57833",
+          "longitude": "103.94694",
+          "reference": "https://en.wikipedia.org/wiki/Chengdu_Shuangliu_International_Airport"
+        },
+        {
+          "id": "7f49d011bb14dd294c69",
+          "answer": "成都天府国际机场",
+          "pronunciation": "Chéngdū Tiānfǔ Guójì Jīchǎng",
+          "meaning": "Chengdu Tianfu International Airport",
+          "example": "去天府机场要早点出门。",
+          "exampleTranslation": "Leave early when going to Tianfu Airport.",
+          "audio": "pronunciation/v1/bf48376518be0546d2d9e617.mp3",
+          "exampleAudio": "pronunciation/v1/7aa65fe842518496f5de2ad8.mp3",
+          "detail": "The airport southeast of Chengdu, code TFU.",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.7214285714285714,
+              "y": 0.7969135802469136,
+              "w": 0.24107142857142858,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.7053571428571429",
+          "anchorY": "0.8271604938271605",
+          "latitude": "30.319",
+          "longitude": "104.445",
+          "reference": "https://en.wikipedia.org/wiki/Chengdu_Tianfu_International_Airport"
+        }
+      ],
+      "seconds": 0,
+      "attribution": "Locations: Wikivoyage and Wikipedia contributors (CC BY-SA 4.0), OpenStreetMap contributors (ODbL).",
+      "instructions": "Name the place at the marked label."
+    }
+  ]
+}

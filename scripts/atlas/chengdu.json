@@ -1,0 +1,352 @@
+[
+  {
+    "group": "Central Chengdu",
+    "answer": "天府广场",
+    "pronunciation": "Tiānfǔ Guǎngchǎng",
+    "meaning": "Tianfu Square",
+    "detail": "A central square and metro interchange.",
+    "example": "我们在天府广场见吧。",
+    "exampleTranslation": "Let's meet at Tianfu Square.",
+    "location": [
+      30.6599,
+      104.0634,
+      "https://en.wikipedia.org/wiki/Tianfu_Square"
+    ]
+  },
+  {
+    "group": "Central Chengdu",
+    "answer": "春熙路",
+    "pronunciation": "Chūnxī Lù",
+    "meaning": "Chunxi Road",
+    "detail": "A pedestrian shopping street east of Tianfu Square.",
+    "example": "我们去春熙路逛逛吧。",
+    "exampleTranslation": "Let's go for a walk on Chunxi Road.",
+    "location": [
+      30.65661,
+      104.07378,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Central Chengdu",
+    "answer": "成都太古里",
+    "pronunciation": "Chéngdū Tàigǔlǐ",
+    "meaning": "Taikoo Li Chengdu",
+    "detail": "An open-air shopping district near Chunxi Road.",
+    "example": "太古里离春熙路很近。",
+    "exampleTranslation": "Taikoo Li is very close to Chunxi Road.",
+    "location": [
+      30.6557373,
+      104.0806158,
+      "https://en.wikipedia.org/wiki/Taikoo_Li_Chengdu"
+    ]
+  },
+  {
+    "group": "Central Chengdu",
+    "answer": "宽窄巷子",
+    "pronunciation": "Kuānzhǎi Xiàngzi",
+    "meaning": "Kuanzhai Alleys",
+    "detail": "Historic lanes west of the city centre.",
+    "example": "我想去宽窄巷子走走。",
+    "exampleTranslation": "I would like to walk around the Kuanzhai Alleys.",
+    "location": [
+      30.6642,
+      104.052002,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Central Chengdu",
+    "answer": "人民公园",
+    "pronunciation": "Rénmín Gōngyuán",
+    "meaning": "People’s Park",
+    "detail": "A central park known for its teahouses.",
+    "example": "我们去人民公园喝茶吧。",
+    "exampleTranslation": "Let's have tea in People's Park.",
+    "location": [
+      30.65926,
+      104.05494,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Central Chengdu",
+    "answer": "文殊院",
+    "pronunciation": "Wénshū Yuàn",
+    "meaning": "Wenshu Monastery",
+    "detail": "A Buddhist monastery north of the central square.",
+    "example": "文殊院的院子很安静。",
+    "exampleTranslation": "The courtyard at Wenshu Monastery is quiet.",
+    "location": [
+      30.67778,
+      104.06997,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Central Chengdu",
+    "answer": "成都博物馆",
+    "pronunciation": "Chéngdū Bówùguǎn",
+    "meaning": "Chengdu Museum",
+    "detail": "A museum on the west side of Tianfu Square.",
+    "example": "成都博物馆就在广场旁边。",
+    "exampleTranslation": "Chengdu Museum is right beside the square.",
+    "location": [
+      30.65973,
+      104.0612,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "East Chengdu",
+    "answer": "双桥路站",
+    "pronunciation": "Shuāngqiáo Lù Zhàn",
+    "meaning": "Shuangqiao Road metro station",
+    "detail": "A metro interchange in eastern Chengdu.",
+    "example": "请问，双桥路站怎么走？",
+    "exampleTranslation": "Excuse me, how do I get to Shuangqiao Road station?",
+    "location": [
+      30.64944,
+      104.1106,
+      "https://zh.wikipedia.org/wiki/双桥路站"
+    ]
+  },
+  {
+    "group": "East Chengdu",
+    "answer": "万年场站",
+    "pronunciation": "Wànniánchǎng Zhàn",
+    "meaning": "Wannianchang metro station",
+    "detail": "A Line 4 stop east of Shuangqiao Road.",
+    "example": "下一站是万年场站。",
+    "exampleTranslation": "The next stop is Wannianchang.",
+    "location": [
+      30.6466,
+      104.1165,
+      "https://en.wikipedia.org/wiki/Wannianchang_station"
+    ]
+  },
+  {
+    "group": "East Chengdu",
+    "answer": "东郊记忆",
+    "pronunciation": "Dōngjiāo Jìyì",
+    "meaning": "Eastern Suburb Memory",
+    "detail": "A former industrial complex used for music and exhibitions.",
+    "example": "我们周六去东郊记忆看展览。",
+    "exampleTranslation": "We're going to see an exhibition at Eastern Suburb Memory on Saturday.",
+    "location": [
+      30.67108,
+      104.12056,
+      "https://www.openstreetmap.org/way/259715485"
+    ]
+  },
+  {
+    "group": "East Chengdu",
+    "answer": "成都东站",
+    "pronunciation": "Chéngdū Dōngzhàn",
+    "meaning": "Chengdu East railway station",
+    "detail": "A major high-speed rail hub.",
+    "example": "去上海的火车从成都东站出发。",
+    "exampleTranslation": "The train to Shanghai leaves from Chengdu East.",
+    "location": [
+      30.6311,
+      104.139,
+      "https://en.wikipedia.org/wiki/Chengdu_East_railway_station"
+    ]
+  },
+  {
+    "group": "East Chengdu",
+    "answer": "成都自然博物馆",
+    "pronunciation": "Chéngdū Zìrán Bówùguǎn",
+    "meaning": "Chengdu Natural History Museum",
+    "detail": "A museum in Chenghua District with dinosaur exhibits.",
+    "example": "我想去成都自然博物馆看恐龙。",
+    "exampleTranslation": "I want to see the dinosaurs at the natural history museum.",
+    "location": [
+      30.680849,
+      104.141828,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Cultural landmarks",
+    "answer": "武侯祠",
+    "pronunciation": "Wǔhóu Cí",
+    "meaning": "Wuhou Shrine",
+    "detail": "A shrine associated with Zhuge Liang and the Three Kingdoms.",
+    "example": "武侯祠旁边就是锦里。",
+    "exampleTranslation": "Jinli is right beside Wuhou Shrine.",
+    "location": [
+      30.648306,
+      104.047028,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Cultural landmarks",
+    "answer": "锦里古街",
+    "pronunciation": "Jǐnlǐ Gǔjiē",
+    "meaning": "Jinli Ancient Street",
+    "detail": "A walking street beside Wuhou Shrine.",
+    "example": "锦里古街上有很多小吃。",
+    "exampleTranslation": "There are lots of snacks on Jinli Ancient Street.",
+    "location": [
+      30.648473,
+      104.047503,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Cultural landmarks",
+    "answer": "杜甫草堂",
+    "pronunciation": "Dù Fǔ Cǎotáng",
+    "meaning": "Du Fu Thatched Cottage",
+    "detail": "A memorial to the Tang poet Du Fu.",
+    "example": "我们在杜甫草堂读了一首诗。",
+    "exampleTranslation": "We read a poem at Du Fu Thatched Cottage.",
+    "location": [
+      30.66272,
+      104.02603,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Cultural landmarks",
+    "answer": "青羊宫",
+    "pronunciation": "Qīngyáng Gōng",
+    "meaning": "Qingyang Palace",
+    "detail": "A Daoist temple in western central Chengdu.",
+    "example": "从这里走到青羊宫要多久？",
+    "exampleTranslation": "How long does it take to walk to Qingyang Palace from here?",
+    "location": [
+      30.66252,
+      104.0387,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Cultural landmarks",
+    "answer": "金沙遗址博物馆",
+    "pronunciation": "Jīnshā Yízhǐ Bówùguǎn",
+    "meaning": "Jinsha Site Museum",
+    "detail": "An archaeological museum preserving finds from ancient Shu.",
+    "example": "金沙遗址博物馆里有古代的金器。",
+    "exampleTranslation": "There are ancient gold objects in the Jinsha Site Museum.",
+    "location": [
+      30.68362,
+      104.01106,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Cultural landmarks",
+    "answer": "四川博物院",
+    "pronunciation": "Sìchuān Bówùyuàn",
+    "meaning": "Sichuan Museum",
+    "detail": "A provincial museum near the cottage district.",
+    "example": "四川博物院离杜甫草堂不远。",
+    "exampleTranslation": "Sichuan Museum is not far from Du Fu Thatched Cottage.",
+    "location": [
+      30.66329,
+      104.0317,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Cultural landmarks",
+    "answer": "安顺廊桥",
+    "pronunciation": "Ānshùn Lángqiáo",
+    "meaning": "Anshun Bridge",
+    "detail": "A covered bridge over the Jin River.",
+    "example": "晚上沿着河走，就能看到安顺廊桥。",
+    "exampleTranslation": "Walk along the river in the evening and you'll see Anshun Bridge.",
+    "location": [
+      30.6441,
+      104.0834,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Greater Chengdu",
+    "answer": "成都大熊猫繁育研究基地",
+    "pronunciation": "Chéngdū Dàxióngmāo Fányù Yánjiū Jīdì",
+    "meaning": "Chengdu Research Base of Giant Panda Breeding",
+    "detail": "A giant panda research and conservation centre northeast of downtown.",
+    "example": "明天我们去大熊猫基地。",
+    "exampleTranslation": "Tomorrow we're going to the panda base.",
+    "location": [
+      30.7388,
+      104.1413,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Greater Chengdu",
+    "answer": "环球中心",
+    "pronunciation": "Huánqiú Zhōngxīn",
+    "meaning": "Global Center",
+    "detail": "A large shopping and leisure complex in southern Chengdu.",
+    "example": "环球中心里有很多商店。",
+    "exampleTranslation": "There are many shops inside the Global Center.",
+    "location": [
+      30.568799,
+      104.064999,
+      "https://en.wikivoyage.org/wiki/Chengdu"
+    ]
+  },
+  {
+    "group": "Greater Chengdu",
+    "answer": "金融城站",
+    "pronunciation": "Jīnróngchéng Zhàn",
+    "meaning": "Financial City metro station",
+    "detail": "A metro stop serving the southern financial district.",
+    "example": "我们在金融城站下车。",
+    "exampleTranslation": "We'll get off at Financial City station.",
+    "location": [
+      30.5873,
+      104.0609,
+      "https://en.wikipedia.org/wiki/Financial_City_station"
+    ]
+  },
+  {
+    "group": "Greater Chengdu",
+    "answer": "成都南站",
+    "pronunciation": "Chéngdū Nánzhàn",
+    "meaning": "Chengdu South railway station",
+    "detail": "A railway and metro interchange south of downtown.",
+    "example": "成都南站有地铁吗？",
+    "exampleTranslation": "Is there a metro at Chengdu South station?",
+    "location": [
+      30.6061,
+      104.0684,
+      "https://en.wikipedia.org/wiki/Chengdu_South_railway_station"
+    ]
+  },
+  {
+    "group": "Greater Chengdu",
+    "answer": "成都双流国际机场",
+    "pronunciation": "Chéngdū Shuāngliú Guójì Jīchǎng",
+    "meaning": "Chengdu Shuangliu International Airport",
+    "detail": "The airport southwest of central Chengdu, code CTU.",
+    "example": "这班飞机从双流机场起飞。",
+    "exampleTranslation": "This flight takes off from Shuangliu Airport.",
+    "location": [
+      30.57833,
+      103.94694,
+      "https://en.wikipedia.org/wiki/Chengdu_Shuangliu_International_Airport"
+    ]
+  },
+  {
+    "group": "Greater Chengdu",
+    "answer": "成都天府国际机场",
+    "pronunciation": "Chéngdū Tiānfǔ Guójì Jīchǎng",
+    "meaning": "Chengdu Tianfu International Airport",
+    "detail": "The airport southeast of Chengdu, code TFU.",
+    "example": "去天府机场要早点出门。",
+    "exampleTranslation": "Leave early when going to Tianfu Airport.",
+    "location": [
+      30.319,
+      104.445,
+      "https://en.wikipedia.org/wiki/Chengdu_Tianfu_International_Airport"
+    ]
+  }
+]

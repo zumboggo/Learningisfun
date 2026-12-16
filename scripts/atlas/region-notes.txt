@@ -1,0 +1,34 @@
+四川|The fertile Chengdu Plain lies west of the hills and river valleys of the Sichuan Basin.
+云南|Kunming sits on a high plateau near Dian Lake.
+贵州|Mountain roads and limestone hills are familiar features of Guizhou.
+重庆|The Jialing River joins the Yangtze at central Chongqing.
+西藏|Lhasa stands high on the Tibetan Plateau.
+新疆|The Tianshan Mountains divide two large basins in Xinjiang.
+甘肃|The Hexi Corridor follows an old overland route through Gansu.
+青海|Qinghai Lake lies west of Xining.
+宁夏|The Yellow River irrigates the plain around Yinchuan.
+陕西|Xi’an lies in the valley of the Wei River.
+北京|The old city lies south of the mountains around Beijing.
+天津|The Hai River reaches the Bohai Sea in Tianjin.
+河北|Hebei borders both Beijing and Tianjin.
+山西|The Fen River flows through Taiyuan.
+内蒙古|Hohhot sits south of the Daqing Mountains.
+辽宁|The Liaodong Peninsula stretches south between two seas.
+吉林|The Songhua River runs through Jilin Province.
+黑龙江|Harbin stands on the Songhua River.
+上海|Shanghai is near the mouth of the Yangtze River.
+江苏|The Yangtze River passes through Nanjing.
+浙江|Hangzhou is known for West Lake.
+安徽|The Huangshan Mountains rise in southern Anhui.
+福建|The Taiwan Strait lies off Fujian’s coast.
+江西|Poyang Lake connects to the Yangtze in northern Jiangxi.
+山东|The Shandong Peninsula extends east into the sea.
+台湾|Taipei lies in a basin in the north of the island.
+河南|The Yellow River passes north of central Zhengzhou.
+湖北|The Han River joins the Yangtze in Wuhan.
+湖南|The Xiang River flows through Changsha.
+广东|Guangzhou stands on the Pearl River.
+广西|Limestone peaks and river valleys surround Guilin in northeastern Guangxi.
+海南|Haikou is on the northern coast of Hainan Island.
+香港|Victoria Harbour separates Hong Kong Island from Kowloon.
+澳门|Macao lies on the western side of the Pearl River estuary.

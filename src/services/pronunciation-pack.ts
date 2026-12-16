@@ -20,7 +20,8 @@ export function previewFile(owner:string,file:File){
 export function endPreview(ref:string){previews.delete(ref);}
 export function localPreview(owner:string,ref?:string){const v=ref&&previews.get(ref);return v&&v.owner===owner?v.file:undefined;}
 const scoped=(owner:string,id:string)=>JSON.stringify([owner,id]);
-export const publicAsset=(ref:string)=>/^(?:pronunciation\/v1\/[a-f0-9]{24}\.mp3|stories\/shared\/chinese-demos\/audio\/[a-f0-9]{24}\.mp3)$/.test(ref);
+export const atlasImage=(ref:string)=>/^atlas\/v1\/[a-z0-9-]+\.webp$/.test(ref);
+export const publicAsset=(ref:string)=>atlasImage(ref)||/^(?:pronunciation\/v1\/[a-f0-9]{24}\.mp3|stories\/shared\/chinese-demos\/audio\/[a-f0-9]{24}\.mp3)$/.test(ref);
 export const privateAsset=(ref:string)=>/^clip_[a-f0-9]{30}$/.test(ref);
 export const permitted=(ref?:string)=>!!ref&&(publicAsset(ref)||privateAsset(ref));
 export interface Clip {ref:string;card:Pick<FlashcardCard,'$id'|'deckId'>}
@@ -28,7 +29,7 @@ export function packClips(cards:FlashcardCard[],examples:boolean):Clip[] {
   const seen=new Map<string,Clip>();
   for(const card of cards){
     const m=parseMedia(card.languageMedia);
-    for(const ref of [m.audio,m.meaningAudio,examples?m.exampleAudio:''])
+    for(const ref of [m.audio,m.meaningAudio,examples?m.exampleAudio:'',m.generated?.kind==='image'?m.image:''])
       if(ref&&permitted(ref))seen.set(ref,{ref,card});
   }
   return [...seen.values()];
@@ -56,6 +57,10 @@ async function attach(owner:string,clip:Clip,blob?:Blob){
     }
   });
 }
+export async function rememberSourceImage(owner:string,deckId:string,ref:string,image:Blob){
+  if(!privateAsset(ref)||!image.type.startsWith('image/'))throw Error('Invalid image association.');
+  await attach(owner,{ref,card:{deckId,$id:'source-preview'}},image);
+}
 export async function removePack(owner:string,deckId:string){
   const deck=scoped(owner,deckId);
   await store.transaction('rw',store.entries,store.blobs,async()=>{
@@ -72,7 +77,12 @@ export async function readClip(owner:string,clip:Clip,signal:AbortSignal,require
   if(!owner||!permitted(clip.ref))throw Error('No supported recording.');
   const cached=await store.blobs.get(scoped(owner,clip.ref)).catch(()=>undefined);
   signal.throwIfAborted();
-  if(cached?.bytes?.byteLength){if(requireSave)await attach(owner,clip);return new Blob([cached.bytes],{type:cached.type});}
+  if(cached?.bytes?.byteLength){
+    const blob=new Blob([cached.bytes],{type:cached.type});
+    try{if(requireSave&&(atlasImage(clip.ref)||blob.type.startsWith('image/'))&&typeof createImageBitmap==='function'){const bitmap=await createImageBitmap(blob);bitmap.close();}}
+    catch{await discardClip(owner,clip.ref);if(!navigator.onLine)throw Error('Downloaded image is damaged. Reconnect to download it again.');return readClip(owner,clip,signal,requireSave);}
+    if(requireSave)await attach(owner,clip);return blob;
+  }
   if(!navigator.onLine)throw Error('Recording is missing on this device.');
   let url=import.meta.env.BASE_URL+clip.ref;
   if(privateAsset(clip.ref)){
@@ -84,6 +94,7 @@ export async function readClip(owner:string,clip:Clip,signal:AbortSignal,require
   const blob=await response.blob();
   if(!blob.size||blob.size>2_000_000||!/^(audio\/|image\/|video\/mp4|application\/mp4|application\/octet-stream)/.test(blob.type))throw Error('Unsupported or empty media.');
   signal.throwIfAborted();
+  if((atlasImage(clip.ref)||requireSave&&blob.type.startsWith('image/'))&&typeof createImageBitmap==='function'){const image=await createImageBitmap(blob);image.close();}
   if(requireSave&&!blob.type.startsWith('image/')&&typeof OfflineAudioContext!=='undefined'){
     const decoder=new OfflineAudioContext(1,1,22050);
     await decoder.decodeAudioData(await blob.arrayBuffer());

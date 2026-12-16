@@ -1,0 +1,233 @@
+.source-figure {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: #eeeade;
+  color: #264739;
+}
+.source-figure > img,
+.source-figure > svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  object-fit: fill;
+}
+.mask-active {
+  fill: #366b59;
+  stroke: #ffe28f;
+  stroke-width: 2.5px;
+}
+.mask-other {
+  fill: #53625a;
+}
+.mask-shown {
+  fill: transparent;
+  stroke: #42725d;
+  stroke-width: 2px;
+}
+.book-prompt:has(.source-figure),
+.book-answer:has(.source-figure) {
+  width: 100%;
+  font-size: 1rem;
+}
+.book-prompt:has(.source-figure) > p {
+  margin: 0.5rem;
+}
+.source-desk {
+  max-width: 68rem;
+  margin: auto;
+  padding: clamp(1rem, 3vw, 2.2rem);
+  color: #234838;
+  background: #faf8f1;
+  border-radius: 1rem;
+}
+.source-desk h1,
+.source-desk h2 {
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+.source-desk h1 {
+  font-size: 2.1rem;
+}
+.source-desk h2 {
+  font-size: 1.45rem;
+}
+.source-desk label {
+  display: grid;
+  gap: 0.22rem;
+  margin: 0.6rem 0;
+}
+.source-desk input,
+.source-desk textarea,
+.source-desk select {
+  border: 1px solid #bdc7bc;
+  border-radius: 0.45rem;
+  background: #fffef9;
+  color: #244234;
+  padding: 0.48rem;
+  min-width: 0;
+}
+.source-desk button,
+.source-desk .desk-link {
+  border: 1px solid #c8d1c5;
+  border-radius: 0.5rem;
+  padding: 0.42rem 0.7rem;
+  background: #fffdf7;
+  font-weight: 600;
+  color: #325841;
+}
+.source-desk button:disabled {
+  opacity: 0.5;
+}
+.source-desk button[aria-pressed='true'],
+.source-desk .primary {
+  background: #28523c;
+  color: white;
+}
+.source-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.65rem 0;
+}
+.source-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 1.3rem;
+}
+.source-desk .pref-preview {
+  min-width: 0;
+  align-self: start;
+}
+.source-desk .study-paper {
+  max-height: 36rem;
+}
+.source-desk .book-reading {
+  overflow: auto;
+}
+.source-desk output {
+  display: block;
+  margin: 0.5rem 0;
+}
+@media (max-width: 690px) {
+  .source-columns {
+    grid-template-columns: 1fr;
+  }
+  .source-desk h1 {
+    font-size: 1.7rem;
+  }
+}
+.mask-scroll {
+  overflow: auto;
+  max-height: 24rem;
+  border: 1px solid #c1ccbb;
+  border-radius: 0.7rem;
+}
+.mask-board {
+  position: relative;
+  background: #ede9dc;
+}
+.mask-board img,
+.mask-board svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.edit-active,
+.edit-mask,
+.edit-draft {
+  fill: #45705a55;
+  stroke: #3b6551;
+  stroke-width: 2px;
+}
+.edit-active,
+.edit-draft {
+  stroke: #914322;
+  fill: #faa83d44;
+}
+.source-targets {
+  max-height: 8rem;
+  overflow: auto;
+}
+.source-desk .source-tools label {
+  margin: 0;
+}
+.source-desk input[type='number'] {
+  width: 5rem;
+}
+.source-desk details {
+  margin: 0.6rem 0;
+}
+.source-desk label > span {
+  display: inline-block;
+}
+
+.map-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+.map-reader {
+  width: 100%;
+}
+.map-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.35rem 0;
+}
+.map-actions button {
+  padding: 0.22rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  font: inherit;
+  font-size: 0.8rem;
+}
+.source-figure [role='button'] {
+  cursor: pointer;
+}
+.source-figure [role='button']:focus {
+  outline: 2px solid #854a26;
+}
+.map-reader [data-choice]:focus-visible .mask-other {
+  stroke: #76abff;
+  stroke-width: 3px;
+}
+
+.atlas-preview {
+  max-width: 52rem;
+}
+.atlas-caption,
+.atlas-preview footer {
+  font-size: 0.9rem;
+  color: #526351;
+  margin: 0.5rem 0;
+}
+.atlas-card {
+  max-width: 44rem;
+  margin: auto;
+}
+.atlas-card .study-paper {
+  min-height: 18rem;
+  max-height: none;
+}
+.atlas-card .book-reading {
+  max-height: 58vh;
+}
+.atlas-preview .source-tools select {
+  max-width: 100%;
+}
+.atlas-preview footer {
+  margin-top: 1.5rem;
+  font-size: 0.78rem;
+}
+
+@media(pointer:coarse){.map-actions button,.source-tools button{min-height:2.5rem;min-width:2.5rem}}

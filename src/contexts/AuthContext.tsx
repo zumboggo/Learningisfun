@@ -92,6 +92,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const syncUserData = useCallback(async (userId: string, force = false, requestedDomains: SyncDomain[] = ['account']) => {
     if (!navigator.onLine) return;
+    const sourceKeys=await db.app_metadata.where('key').startsWith('pending-author:').primaryKeys();
+    if(sourceKeys.length){const {flushSources}=await import('@/services/generated-sources');for(const key of sourceKeys)await flushSources(userId,String(key).slice('pending-author:'.length));}
     const domains = new Set(requestedDomains);
     if (domains.has('account')) {
       await runCachedSync(`account:${userId}`, SYNC_WINDOWS.account, () => classService.syncClassesFromServer(userId), force);

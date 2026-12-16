@@ -32,10 +32,10 @@ export default defineConfig({
           }
           return [...files].sort();
         };
-        const study = ['workbox-window.prod.es5','FlashcardReviewPage', 'ListeningPractice', 'StudyPreferences', 'AudioPreferences'];
+        const study = ['workbox-window.prod.es5','FlashcardReviewPage', 'ListeningPractice', 'StudyPreferences', 'AudioPreferences','AtlasPreviewPage'];
         this.emitFile({type:'asset',fileName:'study-offline.json',source:JSON.stringify({
           demo:routes([...study,'PronunciationDemo']),
-          account:routes([...study,'DashboardPage','DecksListPage','ChineseWorkspace','class-material-refresh.service']),
+          account:routes([...study,'DashboardPage','SourceDeskPage','DecksListPage','ChineseWorkspace','class-material-refresh.service']),
         })});
       },
     },

@@ -232,7 +232,8 @@ export function DecksListPage() {
     setOpeningEditorId(deck.$id);
     try {
       if(user)await ensureDeckCards(user.$id,deck.$id);
-      setEditingDeck({ deck, cards: await getDeckCards(deck.$id) });
+      const all=await getDeckCards(deck.$id),ordinary=all.filter(c=>!c.$id.startsWith('g_'));
+      if(all.length&&!ordinary.length)navigate('/decks/'+deck.$id+'/sources');else setEditingDeck({deck,cards:ordinary});
     } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : 'Could not open this deck.');
     } finally {
@@ -257,6 +258,7 @@ export function DecksListPage() {
           </Link>
           {canEdit && (
             <div className="flex flex-col gap-2 sm:flex-row">
+              <Link to={`/decks/${deck.$id}/sources`}><Button size="sm" variant="secondary">Author sources</Button></Link>
               {isTeacher && <Link to={`/decks/${deck.$id}/present`}>
                 <Button size="sm">Present</Button>
               </Link>}

@@ -1,0 +1,447 @@
+{
+  "format": "lif-sources",
+  "version": 1,
+  "title": "语境中的中文 · Chinese in Context",
+  "sources": [
+    {
+      "id": "context-10493d06b90f6b186f60",
+      "kind": "cloze",
+      "title": "发现",
+      "language": "zh-CN",
+      "text": "我打开地图，才{{c1::发现::discover · f…}}自己走错了路。",
+      "translation": "It was only when I opened the map that I discovered I'd taken the wrong road.",
+      "targets": [
+        {
+          "id": "10493d06b90f6b186f60",
+          "answer": "发现",
+          "pronunciation": "fāxiàn",
+          "meaning": "discover",
+          "example": "我打开地图，才发现自己走错了路。",
+          "exampleTranslation": "It was only when I opened the map that I discovered I'd taken the wrong road.",
+          "audio": "pronunciation/v1/d17f23354cc59dcbd3acbccc.mp3",
+          "exampleAudio": "pronunciation/v1/48a51604d669e8aee9469c82.mp3",
+          "key": "c1",
+          "hint": "discover · f…"
+        }
+      ]
+    },
+    {
+      "id": "context-8f8f93b58e2c33d30b22",
+      "kind": "cloze",
+      "title": "突然",
+      "language": "zh-CN",
+      "text": "天刚才还很晴，现在{{c1::突然::suddenly · t…}}下起了大雨。",
+      "translation": "It was sunny a moment ago, and now it has suddenly started pouring.",
+      "targets": [
+        {
+          "id": "8f8f93b58e2c33d30b22",
+          "answer": "突然",
+          "pronunciation": "tūrán",
+          "meaning": "suddenly",
+          "example": "天刚才还很晴，现在突然下起了大雨。",
+          "exampleTranslation": "It was sunny a moment ago, and now it has suddenly started pouring.",
+          "audio": "pronunciation/v1/2954eacd44995dd75d0f8978.mp3",
+          "exampleAudio": "pronunciation/v1/729fbde31440b4eb575e79ac.mp3",
+          "key": "c1",
+          "hint": "suddenly · t…"
+        }
+      ]
+    },
+    {
+      "id": "context-7bebbcc443f83248fc67",
+      "kind": "cloze",
+      "title": "终于",
+      "language": "zh-CN",
+      "text": "等了半个小时，公交车{{c1::终于::finally · zh…}}来了。",
+      "translation": "After half an hour of waiting, the bus finally came.",
+      "targets": [
+        {
+          "id": "7bebbcc443f83248fc67",
+          "answer": "终于",
+          "pronunciation": "zhōngyú",
+          "meaning": "finally",
+          "example": "等了半个小时，公交车终于来了。",
+          "exampleTranslation": "After half an hour of waiting, the bus finally came.",
+          "audio": "pronunciation/v1/7d3858c615f91529f8ce3b77.mp3",
+          "exampleAudio": "pronunciation/v1/ffad91b9a9c45c80f53bd396.mp3",
+          "key": "c1",
+          "hint": "finally · zh…"
+        }
+      ]
+    },
+    {
+      "id": "context-d4b26dcd0f0022d985bf",
+      "kind": "cloze",
+      "title": "原来",
+      "language": "zh-CN",
+      "text": "我以为他不认识路，{{c1::原来::as it turns out · y…}}他以前住在成都。",
+      "translation": "I thought he didn’t know the way. It turns out he used to live in Chengdu.",
+      "targets": [
+        {
+          "id": "d4b26dcd0f0022d985bf",
+          "answer": "原来",
+          "pronunciation": "yuánlái",
+          "meaning": "as it turns out",
+          "example": "我以为他不认识路，原来他以前住在成都。",
+          "exampleTranslation": "I thought he didn’t know the way. It turns out he used to live in Chengdu.",
+          "audio": "pronunciation/v1/927f5b8dfbc1a230ae236e9b.mp3",
+          "exampleAudio": "pronunciation/v1/b04bbf7575f7d876ec3bb123.mp3",
+          "key": "c1",
+          "hint": "as it turns out · y…"
+        }
+      ]
+    },
+    {
+      "id": "context-46aa7d60145ef5ab12ef",
+      "kind": "cloze",
+      "title": "竟然",
+      "language": "zh-CN",
+      "text": "这么冷的天，他{{c1::竟然::unexpectedly · j…}}还穿着短裤。",
+      "translation": "To my surprise, he was still wearing shorts on such a cold day.",
+      "targets": [
+        {
+          "id": "46aa7d60145ef5ab12ef",
+          "answer": "竟然",
+          "pronunciation": "jìngrán",
+          "meaning": "to one's surprise",
+          "example": "这么冷的天，他竟然还穿着短裤。",
+          "exampleTranslation": "To my surprise, he was still wearing shorts on such a cold day.",
+          "audio": "pronunciation/v1/211e5614ee53e31dd9ddf640.mp3",
+          "exampleAudio": "pronunciation/v1/9eddada6273b67a999e6c03d.mp3",
+          "key": "c1",
+          "hint": "unexpectedly · j…"
+        }
+      ]
+    },
+    {
+      "id": "context-e73807463e8e354e20fe",
+      "kind": "cloze",
+      "title": "赶紧",
+      "language": "zh-CN",
+      "text": "火车快开了，我们{{c1::赶紧::hurry · g…}}上车吧！",
+      "translation": "The train is about to leave. Let's hurry and get on!",
+      "targets": [
+        {
+          "id": "e73807463e8e354e20fe",
+          "answer": "赶紧",
+          "pronunciation": "gǎnjǐn",
+          "meaning": "hurry to",
+          "example": "火车快开了，我们赶紧上车吧！",
+          "exampleTranslation": "The train is about to leave. Let's hurry and get on!",
+          "audio": "pronunciation/v1/a40ca33f9916b92c8d22fd9d.mp3",
+          "exampleAudio": "pronunciation/v1/f123aa425cd89b375b0ddbde.mp3",
+          "key": "c1",
+          "hint": "hurry · g…"
+        }
+      ]
+    },
+    {
+      "id": "context-c8051ef2e9c0e5731d45",
+      "kind": "cloze",
+      "title": "认真",
+      "language": "zh-CN",
+      "text": "请{{c1::认真::attentively · r…}}看一下站名，别坐错方向。",
+      "translation": "Please check the station name carefully so you don’t travel in the wrong direction.",
+      "targets": [
+        {
+          "id": "c8051ef2e9c0e5731d45",
+          "answer": "认真",
+          "pronunciation": "rènzhēn",
+          "meaning": "carefully and attentively",
+          "example": "请认真看一下站名，别坐错方向。",
+          "exampleTranslation": "Please check the station name carefully so you don’t travel in the wrong direction.",
+          "audio": "pronunciation/v1/72fcc09cf88659a0bf9e9abb.mp3",
+          "exampleAudio": "pronunciation/v1/1fb73c6d5bea8e33de1cbcbb.mp3",
+          "key": "c1",
+          "hint": "attentively · r…"
+        }
+      ]
+    },
+    {
+      "id": "context-3bd3de5492af89704948",
+      "kind": "cloze",
+      "title": "奇怪",
+      "language": "zh-CN",
+      "text": "真{{c1::奇怪::strange · q…}}，刚放在桌上的车票怎么不见了？",
+      "translation": "How strange! Where did the ticket I just put on the table go?",
+      "targets": [
+        {
+          "id": "3bd3de5492af89704948",
+          "answer": "奇怪",
+          "pronunciation": "qíguài",
+          "meaning": "strange",
+          "example": "真奇怪，刚放在桌上的车票怎么不见了？",
+          "exampleTranslation": "How strange! Where did the ticket I just put on the table go?",
+          "audio": "pronunciation/v1/7d723d3eb7d568a055a7c774.mp3",
+          "exampleAudio": "pronunciation/v1/ca982651f39b9f27be5c3498.mp3",
+          "key": "c1",
+          "hint": "strange · q…"
+        }
+      ]
+    },
+    {
+      "id": "context-951f90df222f728d347c",
+      "kind": "cloze",
+      "title": "犹豫",
+      "language": "zh-CN",
+      "text": "他想问路，又怕说错，站在路口{{c1::犹豫::hesitate · y…}}了一会儿。",
+      "translation": "He wanted to ask directions but was afraid of saying it wrong, so he hesitated at the intersection.",
+      "targets": [
+        {
+          "id": "951f90df222f728d347c",
+          "answer": "犹豫",
+          "pronunciation": "yóuyù",
+          "meaning": "hesitate",
+          "example": "他想问路，又怕说错，站在路口犹豫了一会儿。",
+          "exampleTranslation": "He wanted to ask directions but was afraid of saying it wrong, so he hesitated at the intersection.",
+          "audio": "pronunciation/v1/c191eea5ec17dd2ada4bf60e.mp3",
+          "exampleAudio": "pronunciation/v1/34e9e4fd9ed54b60ae27b7fe.mp3",
+          "key": "c1",
+          "hint": "hesitate · y…"
+        }
+      ]
+    },
+    {
+      "id": "context-6fab4535df332af88554",
+      "kind": "cloze",
+      "title": "逐渐",
+      "language": "zh-CN",
+      "text": "住了几个月，我{{c1::逐渐::gradually · zh…}}熟悉了成都的街道。",
+      "translation": "After living here for several months, I gradually became familiar with Chengdu's streets.",
+      "targets": [
+        {
+          "id": "6fab4535df332af88554",
+          "answer": "逐渐",
+          "pronunciation": "zhújiàn",
+          "meaning": "gradually",
+          "example": "住了几个月，我逐渐熟悉了成都的街道。",
+          "exampleTranslation": "After living here for several months, I gradually became familiar with Chengdu's streets.",
+          "audio": "pronunciation/v1/55879b49f32345a25b849d8f.mp3",
+          "exampleAudio": "pronunciation/v1/7dd0a89e69c0535f61a44fdb.mp3",
+          "key": "c1",
+          "hint": "gradually · zh…"
+        }
+      ]
+    },
+    {
+      "id": "context-e8c23f6a13ffec1b3126",
+      "kind": "cloze",
+      "title": "好像",
+      "language": "zh-CN",
+      "text": "那座桥看起来{{c1::好像::seem · h…}}就是安顺廊桥。",
+      "translation": "That bridge looks as though it might be Anshun Bridge.",
+      "targets": [
+        {
+          "id": "e8c23f6a13ffec1b3126",
+          "answer": "好像",
+          "pronunciation": "hǎoxiàng",
+          "meaning": "seem",
+          "example": "那座桥看起来好像就是安顺廊桥。",
+          "exampleTranslation": "That bridge looks as though it might be Anshun Bridge.",
+          "audio": "pronunciation/v1/3715d0e616cbd6b87d7941cc.mp3",
+          "exampleAudio": "pronunciation/v1/8a4a3e5cf66968cf9793c91e.mp3",
+          "key": "c1",
+          "hint": "seem · h…"
+        }
+      ]
+    },
+    {
+      "id": "context-21ccf019b33ea10d06ba",
+      "kind": "cloze",
+      "title": "忍不住",
+      "language": "zh-CN",
+      "text": "看到小熊猫翻了个跟头，大家都{{c1::忍不住::couldn’t help · r…}}笑了。",
+      "translation": "Seeing the little panda tumble over, everyone couldn't help laughing.",
+      "targets": [
+        {
+          "id": "21ccf019b33ea10d06ba",
+          "answer": "忍不住",
+          "pronunciation": "rěnbuzhù",
+          "meaning": "cannot help doing",
+          "example": "看到小熊猫翻了个跟头，大家都忍不住笑了。",
+          "exampleTranslation": "Seeing the little panda tumble over, everyone couldn't help laughing.",
+          "audio": "pronunciation/v1/ec8f4dc8df210410519a7864.mp3",
+          "exampleAudio": "pronunciation/v1/062257fb66fd7a9d563da99b.mp3",
+          "key": "c1",
+          "hint": "couldn’t help · r…"
+        }
+      ]
+    },
+    {
+      "id": "context-263fa7d8fffddabeac5b",
+      "kind": "cloze",
+      "title": "附近",
+      "language": "zh-CN",
+      "text": "我家{{c1::附近::nearby · f…}}有一个很大的商场，走路只要五分钟。",
+      "translation": "There’s a large shopping mall near my home, just five minutes on foot.",
+      "targets": [
+        {
+          "id": "263fa7d8fffddabeac5b",
+          "answer": "附近",
+          "pronunciation": "fùjìn",
+          "meaning": "nearby",
+          "example": "我家附近有一个很大的商场，走路只要五分钟。",
+          "exampleTranslation": "There’s a large shopping mall near my home, just five minutes on foot.",
+          "audio": "pronunciation/v1/f24dc01258b76c2dea13a653.mp3",
+          "exampleAudio": "pronunciation/v1/1460e3ab1e797702a672f7ca.mp3",
+          "key": "c1",
+          "hint": "nearby · f…"
+        }
+      ]
+    },
+    {
+      "id": "context-f07898bd653a27e3ace2",
+      "kind": "cloze",
+      "title": "对面",
+      "language": "zh-CN",
+      "text": "药店在车站{{c1::对面::opposite · d…}}，过了马路就到了。",
+      "translation": "The pharmacy is opposite the station. Just cross the road.",
+      "targets": [
+        {
+          "id": "f07898bd653a27e3ace2",
+          "answer": "对面",
+          "pronunciation": "duìmiàn",
+          "meaning": "opposite",
+          "example": "药店在车站对面，过了马路就到了。",
+          "exampleTranslation": "The pharmacy is opposite the station. Just cross the road.",
+          "audio": "pronunciation/v1/a05e704cf965675852af37e5.mp3",
+          "exampleAudio": "pronunciation/v1/d0d6b8054efc399dbf45e31d.mp3",
+          "key": "c1",
+          "hint": "opposite · d…"
+        }
+      ]
+    },
+    {
+      "id": "context-5a2650501f0eb052db03",
+      "kind": "cloze",
+      "title": "一直",
+      "language": "zh-CN",
+      "text": "沿着这条街{{c1::一直::straight on · y…}}走，不用拐弯。",
+      "translation": "Walk straight along this street. You don't need to turn.",
+      "targets": [
+        {
+          "id": "5a2650501f0eb052db03",
+          "answer": "一直",
+          "pronunciation": "yìzhí",
+          "meaning": "straight on",
+          "example": "沿着这条街一直走，不用拐弯。",
+          "exampleTranslation": "Walk straight along this street. You don't need to turn.",
+          "audio": "pronunciation/v1/8bbb476050542dac9b84d7e1.mp3",
+          "exampleAudio": "pronunciation/v1/d81ea1f367b325b0805c4a92.mp3",
+          "key": "c1",
+          "hint": "straight on · y…"
+        }
+      ]
+    },
+    {
+      "id": "context-91d7950ecf64e256fa85",
+      "kind": "cloze",
+      "title": "经过",
+      "language": "zh-CN",
+      "text": "去学校的路上，我每天都要{{c1::经过::pass by · j…}}人民公园。",
+      "translation": "On the way to school I pass People's Park every day.",
+      "targets": [
+        {
+          "id": "91d7950ecf64e256fa85",
+          "answer": "经过",
+          "pronunciation": "jīngguò",
+          "meaning": "pass by",
+          "example": "去学校的路上，我每天都要经过人民公园。",
+          "exampleTranslation": "On the way to school I pass People's Park every day.",
+          "audio": "pronunciation/v1/c31516137d0a2300d577aa1a.mp3",
+          "exampleAudio": "pronunciation/v1/c9bb696165f121941640a767.mp3",
+          "key": "c1",
+          "hint": "pass by · j…"
+        }
+      ]
+    },
+    {
+      "id": "context-b266ff35e63cf204cc1b",
+      "kind": "cloze",
+      "title": "离",
+      "language": "zh-CN",
+      "text": "成都博物馆{{c1::离::distance from · l…}}天府广场很近。",
+      "translation": "Chengdu Museum is very close to Tianfu Square.",
+      "targets": [
+        {
+          "id": "b266ff35e63cf204cc1b",
+          "answer": "离",
+          "pronunciation": "lí",
+          "meaning": "be a distance from",
+          "example": "成都博物馆离天府广场很近。",
+          "exampleTranslation": "Chengdu Museum is very close to Tianfu Square.",
+          "audio": "pronunciation/v1/74ee4c05c5ce422f56c9df5b.mp3",
+          "exampleAudio": "pronunciation/v1/682f4243fa5642f861dca8c3.mp3",
+          "key": "c1",
+          "hint": "distance from · l…"
+        }
+      ]
+    },
+    {
+      "id": "context-da8b4cde304b1488c9f6",
+      "kind": "cloze",
+      "title": "往",
+      "language": "zh-CN",
+      "text": "从路口{{c1::往::towards · w…}}左走，就能看到地铁站。",
+      "translation": "Head left from the intersection and you'll see the metro station.",
+      "targets": [
+        {
+          "id": "da8b4cde304b1488c9f6",
+          "answer": "往",
+          "pronunciation": "wǎng",
+          "meaning": "towards",
+          "example": "从路口往左走，就能看到地铁站。",
+          "exampleTranslation": "Head left from the intersection and you'll see the metro station.",
+          "audio": "pronunciation/v1/21c5d879965d0df830dbed0f.mp3",
+          "exampleAudio": "pronunciation/v1/236ab711ddae165ff8a7264f.mp3",
+          "key": "c1",
+          "hint": "towards · w…"
+        }
+      ]
+    },
+    {
+      "id": "context-4247f1a43b8230cb0a15",
+      "kind": "cloze",
+      "title": "坐",
+      "language": "zh-CN",
+      "text": "从成都去重庆，我们打算{{c1::坐::take a vehicle · z…}}高铁。",
+      "translation": "We're planning to take the high-speed train from Chengdu to Chongqing.",
+      "targets": [
+        {
+          "id": "4247f1a43b8230cb0a15",
+          "answer": "坐",
+          "pronunciation": "zuò",
+          "meaning": "take a vehicle",
+          "example": "从成都去重庆，我们打算坐高铁。",
+          "exampleTranslation": "We're planning to take the high-speed train from Chengdu to Chongqing.",
+          "audio": "pronunciation/v1/e4369e8f35709793c78b27de.mp3",
+          "exampleAudio": "pronunciation/v1/b633275e3a350740d1ca846b.mp3",
+          "key": "c1",
+          "hint": "take a vehicle · z…"
+        }
+      ]
+    },
+    {
+      "id": "context-1b5fdf01a42e830af2f5",
+      "kind": "cloze",
+      "title": "换",
+      "language": "zh-CN",
+      "text": "去东站要在这里{{c1::换::change · h…}}地铁，再坐三站。",
+      "translation": "To reach East station, change metro lines here, then ride three more stops.",
+      "targets": [
+        {
+          "id": "1b5fdf01a42e830af2f5",
+          "answer": "换",
+          "pronunciation": "huàn",
+          "meaning": "change",
+          "example": "去东站要在这里换地铁，再坐三站。",
+          "exampleTranslation": "To reach East station, change metro lines here, then ride three more stops.",
+          "audio": "pronunciation/v1/55921fad083937277ae3d8c3.mp3",
+          "exampleAudio": "pronunciation/v1/343d3c0422c89d289427bbc8.mp3",
+          "key": "c1",
+          "hint": "change · h…"
+        }
+      ]
+    }
+  ]
+}

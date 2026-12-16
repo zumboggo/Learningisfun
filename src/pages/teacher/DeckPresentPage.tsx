@@ -1,4 +1,7 @@
 import {ensureDeckCards} from '@/services/flashcard-cache';
+import {parseMedia} from '@/services/card-media';
+import {SourceFigure} from '@/components/flashcards/SourceFigure';
+import '@/components/flashcards/sources.css';
 import {useAuth} from '@/contexts/AuthContext';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -59,6 +62,7 @@ export function DeckPresentPage() {
 
   const total = orderedCards.length;
   const currentCard = orderedCards[index];
+  const media=parseMedia(currentCard?.languageMedia);
 
   const goTo = useCallback((next: number) => {
     setIndex(prev => {
@@ -230,6 +234,7 @@ export function DeckPresentPage() {
         aria-label={showAnswer ? 'Next card' : 'Reveal answer'}
       >
         <div className="w-full max-w-5xl">
+          {media.generated?.kind==='image'&&media.image&&user&&<div className="mx-auto max-w-3xl" onClick={e=>e.stopPropagation()}><SourceFigure owner={user.$id} card={currentCard} g={media.generated} revealed={showAnswer} image={media.image}/></div>}
           <Markdown
             content={currentCard.frontMarkdown || currentCard.front}
             className="text-3xl font-semibold leading-snug sm:text-4xl md:text-5xl"

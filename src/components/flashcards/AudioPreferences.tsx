@@ -15,6 +15,7 @@ export function AudioPreferences({value:p,onChange}:{value:AudioSettings;onChang
       <option value="" disabled>Choose a starting point</option>{Object.keys(languagePresets).map(k=><option key={k}>{k}</option>)}</select></label>
     <label className="pref-field">Presentation<select value={p.mode} onChange={e=>set({mode:e.target.value as AudioSettings['mode']})}>
       {Object.entries({standard:'Standard recall',mixed:'Mixed practice',audio:'Audio first',reverse:'Reverse recall',listening:'Listening practice'}).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
+    <label className="pref-field">Image recall<select value={p.visualMode} onChange={e=>set({visualMode:e.target.value as AudioSettings['visualMode']})}>{Object.entries({source:'Author’s setting',one:'Hide one, guess one',all:'Hide all, guess one',locate:'Locate it'}).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
     {p.mode==='mixed'&&<><label className="pref-field">Audio first · {p.audioPercent}%<input type="range" min="0" max="100" value={p.audioPercent} onChange={e=>set({audioPercent:+e.target.value})}/></label>
     <label className="pref-field">Reverse · {p.reversePercent}%<input type="range" min="0" max={100-p.audioPercent} value={p.reversePercent} onChange={e=>set({reversePercent:+e.target.value})}/></label>
     <p>Standard recall · {100-p.audioPercent-p.reversePercent}%</p></>}
@@ -46,11 +47,12 @@ export function OfflinePack({owner,deck,cards:provided}:{owner:string;deck:strin
     setMessage(run.signal.aborted?'Download paused. Resume to check remaining files.':failed?'Some files could not be saved. Check free space and retry.':'Download checked.');
     setWorking(false);refresh(n=>n+1);
   }
+  const images=cards.some(c=>parseMedia(c.languageMedia).generated?.kind==='image');
   const wordCount=cards.filter(c=>parseMedia(c.languageMedia).audio).length;
   return <div className="audio-pack"><p>{cards.length} cards · {wordCount} linked word recordings</p>
     <label><input type="checkbox" checked={examples} disabled={working} onChange={e=>setExamples(e.target.checked)}/> Include example recordings</label>
-    {info&&<p>{info.downloaded} of {info.available} recordings stored · {(info.bytes/1024).toFixed(0)} KB</p>}
-    {working?<button onClick={()=>controller.current?.abort()}>Pause download</button>:<button disabled={!info?.available} onClick={()=>void download()}>Download remaining audio</button>}
+    {info&&<p>{info.downloaded} of {info.available} {images?'media files':'recordings'} stored · {(info.bytes/1024).toFixed(0)} KB</p>}
+    {working?<button onClick={()=>controller.current?.abort()}>Pause download</button>:<button disabled={!info?.available} onClick={()=>void download()}>{images?'Download remaining media':'Download remaining audio'}</button>}
     <button disabled={working||!info?.downloaded} onClick={()=>void removePack(owner,deck).then(()=>{refresh(n=>n+1);setMessage('Removed this deck’s downloads.');}).catch(()=>setMessage('Storage unavailable.'))}>Remove downloads</button>
     <output aria-live="polite">{message}</output>
   </div>;

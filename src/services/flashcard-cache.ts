@@ -18,6 +18,8 @@ export async function ensureDeckCards(userId:string,deckId:string,force=false):P
   }
   const stamp=await db.app_metadata.get(deckRefreshKey(userId,deckId));
   const accessOnly=!force&&Boolean(cached?.value)&&hasCards&&Number(stamp?.value||0)>=deckRefreshBoundary();
+  const originals=await db.app_metadata.where('key').startsWith('generated-source:'+deckId+':').toArray();
+  const versions=new Map(originals.map(row=>[row.key,JSON.parse(row.value).revision]));
   const started=Date.now();
   const result=await executeLearningContent<{deck:FlashcardDeck;revision:string|null;unchanged:boolean;cards?:FlashcardCard[]}>({action:'readFlashcardDeck',deckId,revision:hasCards?cached?.value:undefined,accessOnly});
   const owner=(await db.app_metadata.get('currentUserId'))?.value;
@@ -29,9 +31,12 @@ export async function ensureDeckCards(userId:string,deckId:string,force=false):P
   const cards=result.cards.map(card=>({...card,frontMarkdown:card.frontMarkdown||card.front,backMarkdown:card.backMarkdown||card.back,hint:card.hint||'',tags:card.tags||[]}));
   await db.transaction('rw',db.flashcard_cards,db.flashcard_decks,db.app_metadata,async()=>{
    const old=await db.flashcard_cards.where('deckId').equals(deckId).toArray();
+   const edits=await db.app_metadata.where('key').startsWith('generated-source:'+deckId+':').toArray();
+   const pending=new Set(edits.flatMap(r=>{const item=JSON.parse(r.value);return item.pending?.length||versions.get(r.key)!==item.revision?[item.source.id]:[];}));
+   const protectedSource=(c:FlashcardCard)=>{if(!pending.size||!c.$id.startsWith('g_'))return false;try{return pending.has(JSON.parse(c.languageMedia||'{}').generated?.sourceId);}catch{return false;}};
    const remoteIds=new Set(cards.map(card=>card.$id));
-   await db.flashcard_cards.bulkDelete(old.filter(card=>!remoteIds.has(card.$id)&&!protectedIds.has(card.$id)).map(card=>card.$id));
-   await db.flashcard_cards.bulkPut(cards.filter(card=>!protectedIds.has(card.$id)));
+   await db.flashcard_cards.bulkDelete(old.filter(card=>!remoteIds.has(card.$id)&&!protectedIds.has(card.$id)&&!protectedSource(card)).map(card=>card.$id));
+   await db.flashcard_cards.bulkPut(cards.filter(card=>!protectedIds.has(card.$id)&&!protectedSource(card)));
    await db.flashcard_decks.put(result.deck);
    await db.app_metadata.put({key:deckRefreshKey(userId,deckId),value:result.revision?String(started):'0'});
    if(result.revision)await db.app_metadata.put({key,value:result.revision});

@@ -42,7 +42,7 @@ export function StudyCard({content,tools,promptLength,memoryAid,timer,sensitivit
     <div className="book-under" aria-hidden="true"><span>{next?.front}</span></div>
     <div ref={swipe.cardRef} className="book-drag" {...swipe.handlers}>
       <article className="study-paper" data-back={revealed} onClick={event=>{
-        if (!revealed && !disabled && !(event.target as Element).closest('a,button,[data-scrollable=true]')) onReveal();
+        if (!revealed && !disabled && !(event.target as Element).closest('a,button,[data-map],[data-scrollable=true]')) onReveal();
       }}>
         <div className="book-folio"><span>{title}</span><span>{position}</span></div>
         <div ref={box} data-scrollable={scrollable} tabIndex={scrollable ? 0 : undefined} className="book-reading">

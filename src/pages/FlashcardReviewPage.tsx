@@ -86,7 +86,9 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
   const isCombined = deckId === 'combined';
 
   const cachedDeck = useLiveQuery(() => (!demo && deckId && !isCombined ? db.flashcard_decks.get(deckId) : undefined), [deckId, isCombined]);
+  useEffect(()=>{if(!demo&&!isCombined&&deckId&&user?.$id&&!cachedDeck){void ensureDeckCards(user.$id,deckId).catch(()=>{});}},[deckId,isCombined,user?.$id,!!cachedDeck,!!demo]);
   const deck=demo?{title:demo.title,description:'Practice with original recordings. Your preview ratings stay on this device.'}:cachedDeck;
+  const hasSources=useLiveQuery(async()=>!!deckId&&!demo&&!isCombined&&!!(await db.flashcard_cards.where('deckId').equals(deckId).filter(c=>c.$id.startsWith('g_')).first()),[deckId,isCombined,!!demo]);
   const progress = useLiveQuery(
     () => (!demo && deckId && !isCombined && user ? getDeckProgress(user.$id, deckId) : undefined),
     [deckId, isCombined, user?.$id],
@@ -246,6 +248,9 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
     let queues:FlashcardCard[][];
     try{
       let allowed=selection?new Set(selection.cardIds):undefined;
+      const source=searchParams.get('source');
+      if(source){await Promise.all(queueDeckIds.map(id=>ensureDeckCards(user.$id,id)));const rows=await db.flashcard_cards.where('deckId').anyOf(queueDeckIds).toArray();
+        allowed=new Set(rows.filter(c=>(!allowed||allowed.has(c.$id))&&parseMedia(c.languageMedia).generated?.sourceId===source).map(c=>c.$id));}
       if(audio.mode==='listening'){
         await Promise.all(queueDeckIds.map(id=>ensureDeckCards(user.$id,id)));
         const pool=await db.flashcard_cards.where('deckId').anyOf(queueDeckIds).toArray();
@@ -272,6 +277,14 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
     const sessionCards = scheduled
       ? (dueCards.length ? dueCards.sort((a,b) => Date.parse(stateByCard.get(a.$id)!.dueDate) - Date.parse(stateByCard.get(b.$id)!.dueDate)) : scopedCards).slice(0,batchLimit)
       : shuffle(scopedCards).slice(0,mode === 'unlimited' ? Number.MAX_SAFE_INTEGER : sessionLimit);
+    // Among already eligible prompts, separate adjacent siblings when another source is available.
+    if(sessionCards.some(c=>c.$id.startsWith('g_'))){
+      const sources=new Map(sessionCards.map(c=>[c.$id,parseMedia(c.languageMedia).generated?.sourceId]));
+      for(let i=1;i<sessionCards.length;i++){const previous=sources.get(sessionCards[i-1].$id);if(!previous||sources.get(sessionCards[i].$id)!==previous)continue;
+        const j=sessionCards.findIndex((c,n)=>n>i&&sources.get(c.$id)!==previous&&phaseOf(stateByCard.get(c.$id))===phaseOf(stateByCard.get(sessionCards[i].$id)));
+        if(j!==-1)sessionCards.splice(i,0,sessionCards.splice(j,1)[0]);
+      }
+    }
     if (sessionCards.length === 0) {
       setEmptyMessage(
         mode === 'due' ? 'No due cards right now.'
@@ -507,7 +520,7 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
           </div>
         )}
 
-        <div className="deck-sound-tools"><button onClick={()=>setPreferencesOpen(true)}>Study preferences</button>{!isCombined&&user&&<><button onClick={()=>setPackOpen(v=>!v)}>Offline audio</button><button onClick={async()=>{try{prepareSound();if(demo)setListening(demo.cards);else{await ensureDeckCards(user.$id,deckId!);setListening(await db.flashcard_cards.where('deckId').equals(deckId!).toArray());}}catch(e){setEmptyMessage((e as Error).message);}}}>Hands-free practice</button></>}</div>
+        <div className="deck-sound-tools"><button onClick={()=>setPreferencesOpen(true)}>Study preferences</button>{!isCombined&&user&&<><button onClick={()=>setPackOpen(v=>!v)}>{hasSources||deckId?.startsWith('atlas45-')?'Offline media':'Offline audio'}</button>{(hasSources||deckId?.startsWith('atlas45-'))&&<button onClick={()=>navigate('/decks/'+deckId+'/explore')}>Explore sources</button>}<button onClick={async()=>{try{prepareSound();if(demo)setListening(demo.cards);else{await ensureDeckCards(user.$id,deckId!);setListening(await db.flashcard_cards.where('deckId').equals(deckId!).toArray());}}catch(e){setEmptyMessage((e as Error).message);}}}>Hands-free practice</button></>}</div>
         {packOpen&&user&&deckId&&<Suspense fallback={null}><OfflinePack owner={user.$id} deck={deckId} cards={demo?.cards}/></Suspense>}
         {demo&&deckId==='sample-zh'&&user&&<button className="book-primary mb-3" onClick={()=>{setDeckAudio(user.$id,deckId,cleanAudio({...prefs.audio,...languagePresets['Mandarin Balanced']}));savePreferences(user.$id,{...prefs,flow:true,focus:true,seconds:5,expiry:'reveal',buttons:false});setDeckFocus(user.$id,deckId,'on');setEmptyMessage('Mandarin Balanced · two pronunciations · five seconds to recall. Press Study now.');}}>Use Mandarin controller setup</button>}
         {preferencesDialog}{listeningDialog}

@@ -18,6 +18,7 @@ import {WORKSHOP_CLASS_ID} from './workshop-policy.js';
 import {canJoinWorkshop,workshopAccess,workshopRequestContext} from './workshop-access.js';
 import {authorizeContentMutation} from './content-ownership.js';
 import {privateEpisodeAction,privateAnimatedPreviewAction} from './private-episodes.js';
+import {generatedSourceAction} from './generated-source-action.js';
 import {scopedDataAction} from './scoped-data.js';
 import {generalPlannerAction} from './general-planner.js';
 import {episodeAuthoringAction} from './episode-authoring.js';
@@ -171,6 +172,7 @@ export default async ({ req, res, error }) => {
     if(body.action==='readWorkshopAccess'){try{return res.json(await workshopAccess({db,databaseId,userId,profile:accountProfile}));}catch(e){return res.json({error:e.message},e.code||500);}}
     let workshop;try{workshop=await workshopRequestContext({body,profile:accountProfile,userId,db,databaseId});}catch(e){return res.json({error:e.message},e.code||500);}
     const profile=workshop.profile;
+    if(['listCardSources','saveCardSource'].includes(body.action)){try{return res.json(await generatedSourceAction({db,databaseId,body,userId,profile}));}catch(e){return res.json({error:e.message},e.code>=400&&e.code<500?e.code:400);}}
     if(body.action==='scopedData'){try{return res.json(await scopedDataAction({body,profile,userId,db,databaseId}));}catch(e){return res.json({error:e.message},e.code||500);}}
     if(['readGeneralPlanner','saveGeneralPlanner','readGeneralPlannerHistory','publishGeneralLesson','readGeneralPlannerMaterials'].includes(body.action)){try{return res.json(await generalPlannerAction({body,profile,userId,db,databaseId,storage:new Storage(client)}));}catch(e){return res.json({error:e.message},e.code||500);}}
     if(BILLING_ACTIONS.includes(body.action)){try{return res.json(await aiBillingAction({body,profile,userId,db,databaseId}));}catch(e){return res.json({error:e.message},e.code||500);}}
@@ -767,13 +769,15 @@ export default async ({ req, res, error }) => {
 
       const existingResult = await db.listDocuments(databaseId, 'flashcard_cards', [Query.equal('deckId', deck.$id), Query.limit(5000)]);
       const existingById = new Map(existingResult.documents.map(card => [card.$id, card]));
-      const keptIds = new Set();
-      const savedCards = [];
+      const generated = existingResult.documents.filter(card => card.$id.startsWith('g_'));
+      const keptIds = new Set(generated.map(card => card.$id));
+      const savedCards = [...generated];
       const now = new Date().toISOString();
 
       // Create and update first. Deletions happen only after every requested row
       // has saved successfully, reducing the chance of a partial edit losing cards.
       for (const card of normalizedCards) {
+        if (keptIds.has(card.id)) continue;
         const existing = existingById.get(card.id);
         const data = {
           deckId: deck.$id,

@@ -1,0 +1,982 @@
+{
+  "format": "lif-sources",
+  "version": 1,
+  "title": "认识中国 · Discover China",
+  "sources": [
+    {
+      "id": "china-southwest",
+      "kind": "image",
+      "title": "Southwest",
+      "language": "zh-CN",
+      "image": "atlas/v1/china-southwest.webp",
+      "aspect": 1.382716049382716,
+      "targets": [
+        {
+          "id": "516a7ed467fc0b579a5b",
+          "answer": "四川省",
+          "pronunciation": "Sìchuān Shěng",
+          "meaning": "Sichuan",
+          "example": "成都是四川省的省会。",
+          "exampleTranslation": "Chengdu is the capital of Sichuan Province.",
+          "audio": "pronunciation/v1/33b340a6b58422360c9d4f87.mp3",
+          "exampleAudio": "pronunciation/v1/eb4829c94952ff3c0663b72d.mp3",
+          "detail": "四川 · Province · Southwest · The fertile Chengdu Plain lies west of the hills and river valleys of the Sichuan Basin.",
+          "capital": "Administrative centre · 成都 · Chéngdū · Chengdu",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.7133928571428572,
+              "y": 0.35617283950617284,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.6919642857142857",
+          "anchorY": "0.38641975308641974",
+          "latitude": "30.66667",
+          "longitude": "104.06667",
+          "reference": "https://www.geonames.org/1815286"
+        },
+        {
+          "id": "5b4e2414fa0a330d048d",
+          "answer": "云南省",
+          "pronunciation": "Yúnnán Shěng",
+          "meaning": "Yunnan",
+          "example": "昆明是云南省的省会。",
+          "exampleTranslation": "Kunming is the capital of Yunnan Province.",
+          "audio": "pronunciation/v1/7fe3f0a28cfcfc960ac0f0c8.mp3",
+          "exampleAudio": "pronunciation/v1/c0116402b497d32da9bed97e.mp3",
+          "detail": "云南 · Province · Southwest · Kunming sits on a high plateau near Dian Lake.",
+          "capital": "Administrative centre · 昆明 · Kūnmíng · Kunming",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.6633928571428571,
+              "y": 0.6820987654320988,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.6419642857142858",
+          "anchorY": "0.7123456790123457",
+          "latitude": "25.03889",
+          "longitude": "102.71833",
+          "reference": "https://www.geonames.org/1804651"
+        },
+        {
+          "id": "235a28935ebfa39f5049",
+          "answer": "贵州省",
+          "pronunciation": "Guìzhōu Shěng",
+          "meaning": "Guizhou",
+          "example": "贵阳是贵州省的省会。",
+          "exampleTranslation": "Guiyang is the capital of Guizhou Province.",
+          "audio": "pronunciation/v1/1cf7ed155516df8748cb5dcf.mp3",
+          "exampleAudio": "pronunciation/v1/3004a7000e1c62d3331d1ec5.mp3",
+          "detail": "贵州 · Province · Southwest · Mountain roads and limestone hills are familiar features of Guizhou.",
+          "capital": "Administrative centre · 贵阳 · Guìyáng · Guiyang",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.8116071428571429,
+              "y": 0.5932098765432099,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.7901785714285714",
+          "anchorY": "0.6234567901234568",
+          "latitude": "26.58333",
+          "longitude": "106.71667",
+          "reference": "https://www.geonames.org/1809461"
+        },
+        {
+          "id": "ed1914eab54fa4b5380d",
+          "answer": "重庆市",
+          "pronunciation": "Chóngqìng Shì",
+          "meaning": "Chongqing",
+          "example": "重庆市是中国的直辖市。",
+          "exampleTranslation": "Chongqing is a centrally administered municipality.",
+          "audio": "pronunciation/v1/996e38432a22704cb68aa516.mp3",
+          "exampleAudio": "pronunciation/v1/463b55f952791f8cd826e656.mp3",
+          "detail": "重庆 · Municipality · Southwest · The Jialing River joins the Yangtze at central Chongqing.",
+          "capital": "City · 重庆 · Chóngqìng",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.7325892857142857,
+              "y": 0.4802469135802469,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.7839285714285714",
+          "anchorY": "0.4506172839506173",
+          "latitude": "29.56026",
+          "longitude": "106.55771",
+          "reference": "https://www.geonames.org/1814906"
+        },
+        {
+          "id": "47b696932b192bd218e1",
+          "answer": "西藏自治区",
+          "pronunciation": "Xīzàng Zìzhìqū",
+          "meaning": "Tibet",
+          "example": "拉萨是西藏自治区的首府。",
+          "exampleTranslation": "Lhasa is the capital of the Tibet autonomous region.",
+          "audio": "pronunciation/v1/457137e34c85353fd769d5dc.mp3",
+          "exampleAudio": "pronunciation/v1/df8dcd63c980c96649fc8b9c.mp3",
+          "detail": "西藏 · Autonomous region · Southwest · Lhasa stands high on the Tibetan Plateau.",
+          "capital": "Administrative centre · 拉萨 · Lāsà · Lhasa",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.0375,
+              "y": 0.4141975308641975,
+              "w": 0.15803571428571428,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.20982142857142858",
+          "anchorY": "0.4444444444444444",
+          "latitude": "29.65",
+          "longitude": "91.1",
+          "reference": "https://www.geonames.org/1280737"
+        }
+      ],
+      "seconds": 0,
+      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "instructions": "Name the place at the marked label."
+    },
+    {
+      "id": "china-northwest",
+      "kind": "image",
+      "title": "Northwest",
+      "language": "zh-CN",
+      "image": "atlas/v1/china-northwest.webp",
+      "aspect": 1.382716049382716,
+      "targets": [
+        {
+          "id": "cd0c29a578fba6d49652",
+          "answer": "新疆维吾尔自治区",
+          "pronunciation": "Xīnjiāng Wéiwú'ěr Zìzhìqū",
+          "meaning": "Xinjiang",
+          "example": "乌鲁木齐是新疆维吾尔自治区的首府。",
+          "exampleTranslation": "Ürümqi is the capital of the Xinjiang autonomous region.",
+          "audio": "pronunciation/v1/b8eb60d2c3ba8a7ad8808336.mp3",
+          "exampleAudio": "pronunciation/v1/941facd8879221975d0152d1.mp3",
+          "detail": "新疆 · Autonomous region · Northwest · The Tianshan Mountains divide two large basins in Xinjiang.",
+          "capital": "Administrative centre · 乌鲁木齐 · Wūlǔmùqí · Ürümqi",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.23125,
+              "y": 0.2882716049382716,
+              "w": 0.24107142857142858,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.20982142857142858",
+          "anchorY": "0.31851851851851853",
+          "latitude": "43.80096",
+          "longitude": "87.60046",
+          "reference": "https://www.geonames.org/1529102"
+        },
+        {
+          "id": "bec3f0f9419b00914659",
+          "answer": "甘肃省",
+          "pronunciation": "Gānsù Shěng",
+          "meaning": "Gansu",
+          "example": "兰州是甘肃省的省会。",
+          "exampleTranslation": "Lanzhou is the capital of Gansu Province.",
+          "audio": "pronunciation/v1/b288a8a3389abe59a28f5299.mp3",
+          "exampleAudio": "pronunciation/v1/556db3a5cfd895daa6ddd507.mp3",
+          "detail": "甘肃 · Province · Northwest · The Hexi Corridor follows an old overland route through Gansu.",
+          "capital": "Administrative centre · 兰州 · Lánzhōu · Lanzhou",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.6732142857142858,
+              "y": 0.6635802469135802,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.6517857142857143",
+          "anchorY": "0.6938271604938272",
+          "latitude": "36.05701",
+          "longitude": "103.83987",
+          "reference": "https://www.geonames.org/1804430"
+        },
+        {
+          "id": "e968c3948733f5377f46",
+          "answer": "青海省",
+          "pronunciation": "Qīnghǎi Shěng",
+          "meaning": "Qinghai",
+          "example": "西宁是青海省的省会。",
+          "exampleTranslation": "Xining is the capital of Qinghai Province.",
+          "audio": "pronunciation/v1/f5ac6f5a068c96db02691361.mp3",
+          "exampleAudio": "pronunciation/v1/c9876d21e1f3218eddbb3b07.mp3",
+          "detail": "青海 · Province · Northwest · Qinghai Lake lies west of Xining.",
+          "capital": "Administrative centre · 西宁 · Xīníng · Xining",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.4705357142857143,
+              "y": 0.6351851851851852,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.5946428571428571",
+          "anchorY": "0.6654320987654321",
+          "latitude": "36.62554",
+          "longitude": "101.75739",
+          "reference": "https://www.geonames.org/1788852"
+        },
+        {
+          "id": "44837e6aca8e9d7bdd08",
+          "answer": "宁夏回族自治区",
+          "pronunciation": "Níngxià Huízú Zìzhìqū",
+          "meaning": "Ningxia",
+          "example": "银川是宁夏回族自治区的首府。",
+          "exampleTranslation": "Yinchuan is the capital of the Ningxia autonomous region.",
+          "audio": "pronunciation/v1/70c968886e6cf6c07e2758e2.mp3",
+          "exampleAudio": "pronunciation/v1/4f903b2a60087d2133b8c4cd.mp3",
+          "detail": "宁夏 · Autonomous region · Northwest · The Yellow River irrigates the plain around Yinchuan.",
+          "capital": "Administrative centre · 银川 · Yínchuān · Yinchuan",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.7392857142857143,
+              "y": 0.5462962962962963,
+              "w": 0.21339285714285713,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.7178571428571429",
+          "anchorY": "0.5765432098765432",
+          "latitude": "38.46806",
+          "longitude": "106.27306",
+          "reference": "https://www.geonames.org/1786657"
+        },
+        {
+          "id": "45db5e6d5fd40aa2c0bc",
+          "answer": "陕西省",
+          "pronunciation": "Shǎnxī Shěng",
+          "meaning": "Shaanxi",
+          "example": "西安是陕西省的省会。",
+          "exampleTranslation": "Xi’an is the capital of Shaanxi Province.",
+          "audio": "pronunciation/v1/31b7c59f76b6aa3cd625a83e.mp3",
+          "exampleAudio": "pronunciation/v1/403db2fec4594a8f61c243cb.mp3",
+          "detail": "陕西 · Province · Northwest · Xi’an lies in the valley of the Wei River.",
+          "capital": "Administrative centre · 西安 · Xī'ān · Xi’an",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.8116071428571429,
+              "y": 0.75,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.7901785714285714",
+          "anchorY": "0.7802469135802469",
+          "latitude": "34.25833",
+          "longitude": "108.92861",
+          "reference": "https://www.geonames.org/1790630"
+        }
+      ],
+      "seconds": 0,
+      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "instructions": "Name the place at the marked label."
+    },
+    {
+      "id": "china-north",
+      "kind": "image",
+      "title": "North",
+      "language": "zh-CN",
+      "image": "atlas/v1/china-north.webp",
+      "aspect": 1.382716049382716,
+      "targets": [
+        {
+          "id": "18910c0427ac05321ae1",
+          "answer": "北京市",
+          "pronunciation": "Běijīng Shì",
+          "meaning": "Beijing",
+          "example": "北京市是中国的直辖市。",
+          "exampleTranslation": "Beijing is a centrally administered municipality.",
+          "audio": "pronunciation/v1/f72d3f75b12d84be255143df.mp3",
+          "exampleAudio": "pronunciation/v1/b88d9657dfd7a64b0aa93178.mp3",
+          "detail": "北京 · Municipality · North · The old city lies south of the mountains around Beijing.",
+          "capital": "City · 北京 · Běijīng",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.7294642857142857,
+              "y": 0.412962962962963,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.7080357142857143",
+          "anchorY": "0.44320987654320987",
+          "latitude": "39.9075",
+          "longitude": "116.39723",
+          "reference": "https://www.geonames.org/1816670"
+        },
+        {
+          "id": "fa5d66a406109382abf9",
+          "answer": "天津市",
+          "pronunciation": "Tiānjīn Shì",
+          "meaning": "Tianjin",
+          "example": "天津市是中国的直辖市。",
+          "exampleTranslation": "Tianjin is a centrally administered municipality.",
+          "audio": "pronunciation/v1/bfebbc29b20a3083900ed1e0.mp3",
+          "exampleAudio": "pronunciation/v1/a8b5dae79c27d86907ff9c70.mp3",
+          "detail": "天津 · Municipality · North · The Hai River reaches the Bohai Sea in Tianjin.",
+          "capital": "City · 天津 · Tiānjīn",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.8116071428571429,
+              "y": 0.5561728395061728,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.7901785714285714",
+          "anchorY": "0.5864197530864198",
+          "latitude": "39.14222",
+          "longitude": "117.17667",
+          "reference": "https://www.geonames.org/1792947"
+        },
+        {
+          "id": "e69f6da6173d90ecb9a5",
+          "answer": "河北省",
+          "pronunciation": "Héběi Shěng",
+          "meaning": "Hebei",
+          "example": "石家庄是河北省的省会。",
+          "exampleTranslation": "Shijiazhuang is the capital of Hebei Province.",
+          "audio": "pronunciation/v1/3441c831bec8b96a71a2716d.mp3",
+          "exampleAudio": "pronunciation/v1/fb3d2166816c01b0aaa935ad.mp3",
+          "detail": "河北 · Province · North · Hebei borders both Beijing and Tianjin.",
+          "capital": "Administrative centre · 石家庄 · Shíjiāzhuāng · Shijiazhuang",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.4558035714285714,
+              "y": 0.8098765432098766,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.5071428571428571",
+          "anchorY": "0.7938271604938272",
+          "latitude": "38.04139",
+          "longitude": "114.47861",
+          "reference": "https://www.geonames.org/1795270"
+        },
+        {
+          "id": "a72a4c9cf9ae30e03bf2",
+          "answer": "山西省",
+          "pronunciation": "Shānxī Shěng",
+          "meaning": "Shanxi",
+          "example": "太原是山西省的省会。",
+          "exampleTranslation": "Taiyuan is the capital of Shanxi Province.",
+          "audio": "pronunciation/v1/81c21e77d94c69bf49ee8c34.mp3",
+          "exampleAudio": "pronunciation/v1/9d8a8c8cae86af2db4bf9eb3.mp3",
+          "detail": "山西 · Province · North · The Fen River flows through Taiyuan.",
+          "capital": "Administrative centre · 太原 · Tàiyuán · Taiyuan",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.3267857142857143,
+              "y": 0.7956790123456791,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.3053571428571429",
+          "anchorY": "0.825925925925926",
+          "latitude": "37.86944",
+          "longitude": "112.56028",
+          "reference": "https://www.geonames.org/1793511"
+        },
+        {
+          "id": "4fa8c90e95047f19bce9",
+          "answer": "内蒙古自治区",
+          "pronunciation": "Nèi Měnggǔ Zìzhìqū",
+          "meaning": "Inner Mongolia",
+          "example": "呼和浩特是内蒙古自治区的首府。",
+          "exampleTranslation": "Hohhot is the capital of the Inner Mongolia autonomous region.",
+          "audio": "pronunciation/v1/6f0b38c5e42b25d3724e064e.mp3",
+          "exampleAudio": "pronunciation/v1/21d0de745be0635a18294bd7.mp3",
+          "detail": "内蒙古 · Autonomous region · North · Hohhot sits south of the Daqing Mountains.",
+          "capital": "Administrative centre · 呼和浩特 · Hūhéhàotè · Hohhot",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.23125,
+              "y": 0.24259259259259258,
+              "w": 0.18571428571428572,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.20982142857142858",
+          "anchorY": "0.27283950617283953",
+          "latitude": "40.81056",
+          "longitude": "111.65222",
+          "reference": "https://www.geonames.org/2036892"
+        }
+      ],
+      "seconds": 0,
+      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "instructions": "Name the place at the marked label."
+    },
+    {
+      "id": "china-northeast",
+      "kind": "image",
+      "title": "Northeast",
+      "language": "zh-CN",
+      "image": "atlas/v1/china-northeast.webp",
+      "aspect": 1.382716049382716,
+      "targets": [
+        {
+          "id": "71a432a047f7bcf6d7a9",
+          "answer": "辽宁省",
+          "pronunciation": "Liáoníng Shěng",
+          "meaning": "Liaoning",
+          "example": "沈阳是辽宁省的省会。",
+          "exampleTranslation": "Shenyang is the capital of Liaoning Province.",
+          "audio": "pronunciation/v1/0ff0a9c07b8fce09da8709f3.mp3",
+          "exampleAudio": "pronunciation/v1/2150fe626ac9e9f75cebec32.mp3",
+          "detail": "辽宁 · Province · Northeast · The Liaodong Peninsula stretches south between two seas.",
+          "capital": "Administrative centre · 沈阳 · Shěnyáng · Shenyang",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.4035714285714286,
+              "y": 0.7969135802469136,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.3821428571428571",
+          "anchorY": "0.8271604938271605",
+          "latitude": "41.79222",
+          "longitude": "123.43278",
+          "reference": "https://www.geonames.org/2034937"
+        },
+        {
+          "id": "6504bc2e11a867d85d5a",
+          "answer": "吉林省",
+          "pronunciation": "Jílín Shěng",
+          "meaning": "Jilin",
+          "example": "长春是吉林省的省会。",
+          "exampleTranslation": "Changchun is the capital of Jilin Province.",
+          "audio": "pronunciation/v1/c6a9a131a3adbe5f001a59a1.mp3",
+          "exampleAudio": "pronunciation/v1/e2057c44b2a71affaa4fd701.mp3",
+          "detail": "吉林 · Province · Northeast · The Songhua River runs through Jilin Province.",
+          "capital": "Administrative centre · 长春 · Chángchūn · Changchun",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.5419642857142857,
+              "y": 0.504320987654321,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.5205357142857143",
+          "anchorY": "0.5345679012345679",
+          "latitude": "43.88",
+          "longitude": "125.32278",
+          "reference": "https://www.geonames.org/2038180"
+        },
+        {
+          "id": "0aa517841b8ba9ee080c",
+          "answer": "黑龙江省",
+          "pronunciation": "Hēilóngjiāng Shěng",
+          "meaning": "Heilongjiang",
+          "example": "哈尔滨是黑龙江省的省会。",
+          "exampleTranslation": "Harbin is the capital of Heilongjiang Province.",
+          "audio": "pronunciation/v1/e9f1fb8f9950889dd0514c60.mp3",
+          "exampleAudio": "pronunciation/v1/5064d45e7a5c22de6b7ac761.mp3",
+          "detail": "黑龙江 · Province · Northeast · Harbin stands on the Songhua River.",
+          "capital": "Administrative centre · 哈尔滨 · Hā'ěrbīn · Harbin",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.6392857142857142,
+              "y": 0.24135802469135803,
+              "w": 0.13035714285714287,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.6178571428571429",
+          "anchorY": "0.2716049382716049",
+          "latitude": "45.75",
+          "longitude": "126.65",
+          "reference": "https://www.geonames.org/2037013"
+        }
+      ],
+      "seconds": 0,
+      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "instructions": "Name the place at the marked label."
+    },
+    {
+      "id": "china-east",
+      "kind": "image",
+      "title": "East",
+      "language": "zh-CN",
+      "image": "atlas/v1/china-east.webp",
+      "aspect": 1.382716049382716,
+      "targets": [
+        {
+          "id": "2e9414cac2cae506653d",
+          "answer": "上海市",
+          "pronunciation": "Shànghǎi Shì",
+          "meaning": "Shanghai",
+          "example": "上海市是中国的直辖市。",
+          "exampleTranslation": "Shanghai is a centrally administered municipality.",
+          "audio": "pronunciation/v1/17622a280c639dba3757a9af.mp3",
+          "exampleAudio": "pronunciation/v1/47572dac0ae8b0b6119800c3.mp3",
+          "detail": "上海 · Municipality · East · Shanghai is near the mouth of the Yangtze River.",
+          "capital": "City · 上海 · Shànghǎi",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.6035714285714285,
+              "y": 0.5018518518518519,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.5821428571428572",
+          "anchorY": "0.5320987654320988",
+          "latitude": "31.22222",
+          "longitude": "121.45806",
+          "reference": "https://www.geonames.org/1796236"
+        },
+        {
+          "id": "ac7240a660d143973139",
+          "answer": "江苏省",
+          "pronunciation": "Jiāngsū Shěng",
+          "meaning": "Jiangsu",
+          "example": "南京是江苏省的省会。",
+          "exampleTranslation": "Nanjing is the capital of Jiangsu Province.",
+          "audio": "pronunciation/v1/2e57aa32f9d9fb74453f6ece.mp3",
+          "exampleAudio": "pronunciation/v1/07ddcaabad5cc8476e305bf8.mp3",
+          "detail": "江苏 · Province · East · The Yangtze River passes through Nanjing.",
+          "capital": "Administrative centre · 南京 · Nánjīng · Nanjing",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.4513392857142857,
+              "y": 0.4012345679012346,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.5026785714285714",
+          "anchorY": "0.49135802469135803",
+          "latitude": "32.06167",
+          "longitude": "118.77778",
+          "reference": "https://www.geonames.org/1799962"
+        },
+        {
+          "id": "5395aa56194876b9b401",
+          "answer": "浙江省",
+          "pronunciation": "Zhèjiāng Shěng",
+          "meaning": "Zhejiang",
+          "example": "杭州是浙江省的省会。",
+          "exampleTranslation": "Hangzhou is the capital of Zhejiang Province.",
+          "audio": "pronunciation/v1/26325d32262a2b33a1c16434.mp3",
+          "exampleAudio": "pronunciation/v1/354845cc5e9851ee4c131942.mp3",
+          "detail": "浙江 · Province · East · Hangzhou is known for West Lake.",
+          "capital": "Administrative centre · 杭州 · Hángzhōu · Hangzhou",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.41964285714285715,
+              "y": 0.5462962962962963,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.54375",
+          "anchorY": "0.5765432098765432",
+          "latitude": "30.29365",
+          "longitude": "120.16142",
+          "reference": "https://www.geonames.org/1808926"
+        },
+        {
+          "id": "dc483ac9f01317a89d8b",
+          "answer": "安徽省",
+          "pronunciation": "Ānhuī Shěng",
+          "meaning": "Anhui",
+          "example": "合肥是安徽省的省会。",
+          "exampleTranslation": "Hefei is the capital of Anhui Province.",
+          "audio": "pronunciation/v1/254a81596b0dac96ea44983f.mp3",
+          "exampleAudio": "pronunciation/v1/507493e442e74627e1eb64f3.mp3",
+          "detail": "安徽 · Province · East · The Huangshan Mountains rise in southern Anhui.",
+          "capital": "Administrative centre · 合肥 · Héféi · Hefei",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.3339285714285714,
+              "y": 0.47098765432098766,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.45803571428571427",
+          "anchorY": "0.5012345679012346",
+          "latitude": "31.86389",
+          "longitude": "117.28083",
+          "reference": "https://www.geonames.org/1808722"
+        },
+        {
+          "id": "05e2ff12428494bef7aa",
+          "answer": "福建省",
+          "pronunciation": "Fújiàn Shěng",
+          "meaning": "Fujian",
+          "example": "福州是福建省的省会。",
+          "exampleTranslation": "Fuzhou is the capital of Fujian Province.",
+          "audio": "pronunciation/v1/77e26acec6302fda3934a29a.mp3",
+          "exampleAudio": "pronunciation/v1/a2b3bdc7b9d3e5027438e0d4.mp3",
+          "detail": "福建 · Province · East · The Taiwan Strait lies off Fujian’s coast.",
+          "capital": "Administrative centre · 福州 · Fúzhōu · Fuzhou",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.5392857142857143,
+              "y": 0.7487654320987654,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.5178571428571429",
+          "anchorY": "0.7790123456790123",
+          "latitude": "26.06139",
+          "longitude": "119.30611",
+          "reference": "https://www.geonames.org/1810821"
+        },
+        {
+          "id": "6aad2fd5859ca0ddcdb8",
+          "answer": "江西省",
+          "pronunciation": "Jiāngxī Shěng",
+          "meaning": "Jiangxi",
+          "example": "南昌是江西省的省会。",
+          "exampleTranslation": "Nanchang is the capital of Jiangxi Province.",
+          "audio": "pronunciation/v1/3a2c968f8ccd4ae84178e7f5.mp3",
+          "exampleAudio": "pronunciation/v1/5d3068b3be1ae4cba5692830.mp3",
+          "detail": "江西 · Province · East · Poyang Lake connects to the Yangtze in northern Jiangxi.",
+          "capital": "Administrative centre · 南昌 · Nánchāng · Nanchang",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.4375,
+              "y": 0.6228395061728395,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.4160714285714286",
+          "anchorY": "0.6530864197530865",
+          "latitude": "28.68396",
+          "longitude": "115.85306",
+          "reference": "https://www.geonames.org/1800163"
+        },
+        {
+          "id": "b85b578cd475a5ba2b30",
+          "answer": "山东省",
+          "pronunciation": "Shāndōng Shěng",
+          "meaning": "Shandong",
+          "example": "济南是山东省的省会。",
+          "exampleTranslation": "Jinan is the capital of Shandong Province.",
+          "audio": "pronunciation/v1/d99ef402743d3cea63abefa9.mp3",
+          "exampleAudio": "pronunciation/v1/5b0a42317f6ec5154b41b444.mp3",
+          "detail": "山东 · Province · East · The Shandong Peninsula extends east into the sea.",
+          "capital": "Administrative centre · 济南 · Jǐnán · Jinan",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.4714285714285714,
+              "y": 0.24135802469135803,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.45",
+          "anchorY": "0.2716049382716049",
+          "latitude": "36.66833",
+          "longitude": "116.99722",
+          "reference": "https://www.geonames.org/1805753"
+        },
+        {
+          "id": "845ea368515562aa0beb",
+          "answer": "台湾省",
+          "pronunciation": "Táiwān Shěng",
+          "meaning": "Taiwan",
+          "example": "台北在台湾北部。",
+          "exampleTranslation": "Taipei is in northern Taiwan.",
+          "audio": "pronunciation/v1/5d34e60c078f0eedb3a1b1ae.mp3",
+          "exampleAudio": "pronunciation/v1/ae3905834c4f0fdefb72bfa8.mp3",
+          "detail": "台湾 · Province in the PRC classification. Taiwan is self-governed. The marker shows Taipei, the seat of Taiwan’s central government. · Taipei lies in a basin in the north of the island.",
+          "capital": "City · 台北 · Táiběi · Taipei",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.43214285714285716,
+              "y": 0.7969135802469136,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.5839285714285715",
+          "anchorY": "0.8271604938271605",
+          "latitude": "25.05306",
+          "longitude": "121.52639",
+          "reference": "https://www.geonames.org/1668341"
+        }
+      ],
+      "seconds": 0,
+      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "instructions": "Name the place at the marked label."
+    },
+    {
+      "id": "china-central",
+      "kind": "image",
+      "title": "Central",
+      "language": "zh-CN",
+      "image": "atlas/v1/china-central.webp",
+      "aspect": 1.382716049382716,
+      "targets": [
+        {
+          "id": "f29569c0ead223c850e2",
+          "answer": "河南省",
+          "pronunciation": "Hénán Shěng",
+          "meaning": "Henan",
+          "example": "郑州是河南省的省会。",
+          "exampleTranslation": "Zhengzhou is the capital of Henan Province.",
+          "audio": "pronunciation/v1/714872f5f499f56ba731967c.mp3",
+          "exampleAudio": "pronunciation/v1/3153e7481a05dc2d0760ed1b.mp3",
+          "detail": "河南 · Province · Central · The Yellow River passes north of central Zhengzhou.",
+          "capital": "Administrative centre · 郑州 · Zhèngzhōu · Zhengzhou",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.5232142857142857,
+              "y": 0.24135802469135803,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.5017857142857143",
+          "anchorY": "0.2716049382716049",
+          "latitude": "34.75778",
+          "longitude": "113.64861",
+          "reference": "https://www.geonames.org/1784658"
+        },
+        {
+          "id": "507b7d27764600acbf93",
+          "answer": "湖北省",
+          "pronunciation": "Húběi Shěng",
+          "meaning": "Hubei",
+          "example": "武汉是湖北省的省会。",
+          "exampleTranslation": "Wuhan is the capital of Hubei Province.",
+          "audio": "pronunciation/v1/13a8e2cfc7bcc90bbdcc67d7.mp3",
+          "exampleAudio": "pronunciation/v1/d49fa56861f48b92534c490f.mp3",
+          "detail": "湖北 · Province · Central · The Han River joins the Yangtze in Wuhan.",
+          "capital": "Administrative centre · 武汉 · Wǔhàn · Wuhan",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.5553571428571429,
+              "y": 0.5944444444444444,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.5339285714285714",
+          "anchorY": "0.6246913580246913",
+          "latitude": "30.58333",
+          "longitude": "114.26667",
+          "reference": "https://www.geonames.org/1791247"
+        },
+        {
+          "id": "dcd1a5e042d454a7cebe",
+          "answer": "湖南省",
+          "pronunciation": "Húnán Shěng",
+          "meaning": "Hunan",
+          "example": "长沙是湖南省的省会。",
+          "exampleTranslation": "Changsha is the capital of Hunan Province.",
+          "audio": "pronunciation/v1/3229a9e305cba33c5bfd807b.mp3",
+          "exampleAudio": "pronunciation/v1/16896384db314763ef975b65.mp3",
+          "detail": "湖南 · Province · Central · The Xiang River flows through Changsha.",
+          "capital": "Administrative centre · 长沙 · Chángshā · Changsha",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.4875,
+              "y": 0.7969135802469136,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.4660714285714286",
+          "anchorY": "0.8271604938271605",
+          "latitude": "28.19874",
+          "longitude": "112.97087",
+          "reference": "https://www.geonames.org/1815577"
+        }
+      ],
+      "seconds": 0,
+      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "instructions": "Name the place at the marked label."
+    },
+    {
+      "id": "china-south",
+      "kind": "image",
+      "title": "South",
+      "language": "zh-CN",
+      "image": "atlas/v1/china-south.webp",
+      "aspect": 1.382716049382716,
+      "targets": [
+        {
+          "id": "ee410024807c0467fa93",
+          "answer": "广东省",
+          "pronunciation": "Guǎngdōng Shěng",
+          "meaning": "Guangdong",
+          "example": "广州是广东省的省会。",
+          "exampleTranslation": "Guangzhou is the capital of Guangdong Province.",
+          "audio": "pronunciation/v1/e9e6b40bd2f011d51cfb044a.mp3",
+          "exampleAudio": "pronunciation/v1/611e508067830f6533566416.mp3",
+          "detail": "广东 · Province · South · Guangzhou stands on the Pearl River.",
+          "capital": "Administrative centre · 广州 · Guǎngzhōu · Guangzhou",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.7196428571428571,
+              "y": 0.2919753086419753,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.6982142857142857",
+          "anchorY": "0.32222222222222224",
+          "latitude": "23.11667",
+          "longitude": "113.25",
+          "reference": "https://www.geonames.org/1809858"
+        },
+        {
+          "id": "ae809897af7a90beea11",
+          "answer": "广西壮族自治区",
+          "pronunciation": "Guǎngxī Zhuàngzú Zìzhìqū",
+          "meaning": "Guangxi",
+          "example": "南宁是广西壮族自治区的首府。",
+          "exampleTranslation": "Nanning is the capital of the Guangxi autonomous region.",
+          "audio": "pronunciation/v1/140c98fc55461c6d4dd07dbd.mp3",
+          "exampleAudio": "pronunciation/v1/a0ad435dbc4fc5c3e0ee7b71.mp3",
+          "detail": "广西 · Autonomous region · South · Limestone peaks and river valleys surround Guilin in northeastern Guangxi.",
+          "capital": "Administrative centre · 南宁 · Nánníng · Nanning",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.23125,
+              "y": 0.33641975308641975,
+              "w": 0.21339285714285713,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.20982142857142858",
+          "anchorY": "0.36666666666666664",
+          "latitude": "22.81667",
+          "longitude": "108.31667",
+          "reference": "https://www.geonames.org/1799869"
+        },
+        {
+          "id": "41433e9d4bf585956b80",
+          "answer": "海南省",
+          "pronunciation": "Hǎinán Shěng",
+          "meaning": "Hainan",
+          "example": "海口是海南省的省会。",
+          "exampleTranslation": "Haikou is the capital of Hainan Province.",
+          "audio": "pronunciation/v1/b0394c25505bf4b4f20cb2eb.mp3",
+          "exampleAudio": "pronunciation/v1/49c37eab4d840ff88fc20f67.mp3",
+          "detail": "海南 · Province · South · Haikou is on the northern coast of Hainan Island.",
+          "capital": "Administrative centre · 海口 · Hǎikǒu · Haikou",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.43214285714285716,
+              "y": 0.7462962962962963,
+              "w": 0.10267857142857142,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.4107142857142857",
+          "anchorY": "0.7765432098765432",
+          "latitude": "20.03421",
+          "longitude": "110.34651",
+          "reference": "https://www.geonames.org/1809078"
+        },
+        {
+          "id": "a5e5be1a6bf7236a3cde",
+          "answer": "香港特别行政区",
+          "pronunciation": "Xiānggǎng Tèbié Xíngzhèngqū",
+          "meaning": "Hong Kong",
+          "example": "我想去香港看看。",
+          "exampleTranslation": "I would like to visit Hong Kong.",
+          "audio": "pronunciation/v1/313be6c89a71820b1cbef7a1.mp3",
+          "exampleAudio": "pronunciation/v1/2653796150f34f358fc11c05.mp3",
+          "detail": "香港 · Special administrative region · South · Victoria Harbour separates Hong Kong Island from Kowloon.",
+          "capital": "City · 香港 · Xiānggǎng",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.6834821428571428,
+              "y": 0.47530864197530864,
+              "w": 0.21339285714285713,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.7901785714285714",
+          "anchorY": "0.445679012345679",
+          "latitude": "22.27832",
+          "longitude": "114.17469",
+          "reference": "https://www.geonames.org/1819729"
+        },
+        {
+          "id": "df4913fffca2b0fa0359",
+          "answer": "澳门特别行政区",
+          "pronunciation": "Àomén Tèbié Xíngzhèngqū",
+          "meaning": "Macao",
+          "example": "我想去澳门看看。",
+          "exampleTranslation": "I would like to visit Macao.",
+          "audio": "pronunciation/v1/fbb8d003fcea80e8f3c24601.mp3",
+          "exampleAudio": "pronunciation/v1/87087ca9bb7954379fa60b85.mp3",
+          "detail": "澳门 · Special administrative region · South · Macao lies on the western side of the Pearl River estuary.",
+          "capital": "City · 澳门 · Àomén",
+          "shapes": [
+            {
+              "type": "rect",
+              "x": 0.6209821428571428,
+              "y": 0.36666666666666664,
+              "w": 0.21339285714285713,
+              "h": 0.06049382716049383
+            }
+          ],
+          "anchorX": "0.7276785714285714",
+          "anchorY": "0.4567901234567901",
+          "latitude": "22.20056",
+          "longitude": "113.54611",
+          "reference": "https://www.geonames.org/1821274"
+        }
+      ],
+      "seconds": 0,
+      "attribution": "Sources: GeoNames (CC BY 4.0), PRC classification (locpg.gov.cn).",
+      "instructions": "Name the place at the marked label."
+    }
+  ]
+}

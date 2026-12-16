@@ -3,6 +3,8 @@ import type {Preferences} from '@/services/study-preferences';
 import {parseMedia,selectSide,type Track,type Side,type AudioSettings} from '@/services/card-media';
 import {canPlay,playTrack,isBlocked,prepareSound} from '@/services/pronunciation';
 import {readClip,privateAsset,localPreview} from '@/services/pronunciation-pack';
+import {SourceFigure} from './SourceFigure';
+import './sources.css';
 import {StudyCard} from './StudyCard';
 import {FocusTimer} from './FocusTimer';
 import {Markdown} from '../common/Markdown';
@@ -11,7 +13,7 @@ import type {FlashcardCard} from '@/types';
 
 export interface FaceActions {play:(kind:Track)=>void;side:Side;stop:()=>void}
 type Props=ComponentProps<typeof StudyCard>&{
-  prefs:Preferences;audio:AudioSettings;owner:string;seed:string;paused:boolean;focus:boolean;arrival:number;
+  capitalCue?:boolean;prefs:Preferences;audio:AudioSettings;owner:string;seed:string;paused:boolean;focus:boolean;arrival:number;
   actions:RefObject<FaceActions|null>;
 };
 export function Speaker({playing=false}:{playing?:boolean}){
@@ -27,7 +29,7 @@ function Picture({owner,card,src,alt}:{owner:string;card:FlashcardCard;src:strin
   if(!privateAsset(src)&&!localPreview(owner,src))return <ReadingImage source={src} alt={alt}/>;
   return url?<img src={url} alt={alt}/>:null;
 }
-export function ReviewFace({owner,seed,actions,prefs,audio,focus,paused,arrival,...props}:Props){
+export function ReviewFace({owner,capitalCue=false,seed,actions,prefs,audio,focus,paused,arrival,...props}:Props){
   const {card,revealed,onReveal}=props;
   const m=useMemo(()=>parseMedia(card.languageMedia),[card.languageMedia]);
   const rich=Object.keys(m).length>0;
@@ -53,8 +55,12 @@ export function ReviewFace({owner,seed,actions,prefs,audio,focus,paused,arrival,
     window.addEventListener('online',check);window.addEventListener('offline',check);
     return ()=>{active=false;window.speechSynthesis?.removeEventListener('voiceschanged',check);window.removeEventListener('online',check);window.removeEventListener('offline',check);};
   },[rich,owner,card,m]);
-  const waiting=rich&&!tracks&&!revealed&&audio.mode!=='standard';
-  const side=selectSide(audio,!!tracks?.includes('word')&&audio.volume>0&&!failure,!!m.reverse,seed);
+  const locate=m.generated?.kind==='image'&&audio.visualMode==='locate';
+  const spokenLocate=locate&&(audio.autoPrompt||audio.mode==='audio')&&audio.volume>0&&!failure;
+  const waiting=spokenLocate&&!tracks&&!revealed||!m.generated&&rich&&!tracks&&!revealed&&audio.mode!=='standard';
+  const produced=m.generated?.kind==='image'&&!locate&&audio.mode==='reverse'&&!!m.generated.meaning;
+  const side=m.generated?(produced?'reverse':'standard'):selectSide(audio,!!tracks?.includes('word')&&audio.volume>0&&!failure,!!m.reverse,seed);
+  const soundPrompt=side==='audio'||Boolean(spokenLocate&&tracks?.includes('word'));
   const locked=paused||hidden||props.disabled;
   const play=useCallback(async(sequence:Track[],manual:boolean)=>{
     if(locked||!sequence.length)return;
@@ -62,42 +68,47 @@ export function ReviewFace({owner,seed,actions,prefs,audio,focus,paused,arrival,
     if(manual)prepareSound();
     const run=new AbortController();running.current=run;
     setPlaying(true);setStatus('');
-    if(!revealed&&side==='audio'&&audio.restart){setHeard(false);resetTimer(n=>n+1);}
+    if(!revealed&&soundPrompt&&audio.restart){setHeard(false);resetTimer(n=>n+1);}
     try{
       for(const k of sequence)await playTrack(owner,card,m,k,audio,k==='word'&&(!revealed||manual)?audio.repeats:1,run.signal);
       if(!run.signal.aborted)setHeard(true);
     }catch(e){
       if(!run.signal.aborted){
         setStatus(isBlocked(e)?'Press Replay to enable sound.':'Pronunciation unavailable.');
-        if(!isBlocked(e)&&!revealed&&side==='audio'){setFailure(true);setStatus('Recording unavailable · visual recall');}
+        if(!isBlocked(e)&&!revealed&&soundPrompt){setFailure(true);setStatus('Recording unavailable · visual recall');}
       }
     }finally{if(running.current===run){running.current=null;setPlaying(false);}}
-  },[audio,card,locked,m,owner,revealed,side,stop]);
+  },[audio,card,locked,m,owner,revealed,soundPrompt,stop]);
   useLayoutEffect(()=>{
     stop();setPlaying(false);
     if(locked||waiting||!tracks)return;
     const sequence:Track[]=revealed?[
       ...(audio.onReveal?['word' as const]:[]),...(audio.speakMeaning?['meaning' as const]:[]),...(audio.speakExample?['example' as const]:[]),
-    ]:side==='audio'||side==='standard'&&audio.autoPrompt&&!failure?['word']:[];
+    ]:soundPrompt||side==='standard'&&!m.generated&&audio.autoPrompt&&!failure?['word']:[];
     void play(sequence.filter(k=>tracks.includes(k)),false);
     return stop;
   },[play,tracks,revealed,side,locked,waiting,audio,failure,stop]);
   useLayoutEffect(()=>{
-    actions.current={side,stop,play:(kind)=>{if(tracks?.includes(kind)&&(revealed||kind==='word'&&side!=='reverse'))void play([kind],true);}};
+    actions.current={side,stop,play:(kind)=>{if(tracks?.includes(kind)&&(revealed||m.generated?.kind==='image'&&audio.visualMode==='locate'&&kind==='word'||!m.generated&&kind==='word'&&side!=='reverse'))void play([kind],true);}};
     return ()=>{actions.current=null;};
-  },[actions,side,stop,tracks,revealed,play]);
-  const timer=!revealed&&focus&&!waiting&&(side!=='audio'||heard)?<FocusTimer key={timerId+':'+prefs.seconds} seconds={prefs.seconds} expiry={prefs.expiry} style={prefs.timer} arrival={side==='audio'?0:arrival} paused={locked||playing||status==='Press Replay to enable sound.'} onReveal={()=>{if(!running.current&&!document.hidden)onReveal();}}/>:undefined;
+  },[actions,side,stop,tracks,revealed,play,m.generated]);
+  const [imageReady,setImageReady]=useState(false);
+  const seconds=m.generated?.seconds??prefs.seconds;
+  const timer=(!m.generated||m.generated.kind!=='image'||imageReady)&&!revealed&&focus&&seconds>0&&!waiting&&(!soundPrompt||heard)?<FocusTimer key={timerId+':'+seconds} seconds={seconds} expiry={prefs.expiry} style={prefs.timer} arrival={soundPrompt?0:arrival} paused={locked||playing||status==='Press Replay to enable sound.'} onReveal={()=>{if(!running.current&&!document.hidden)onReveal();}}/>:undefined;
   function speaker(k:Track,label:string){return <button type="button" aria-label={label} title={label} onClick={()=>void play([k],true)}><Speaker playing={playing}/>{k!=='word'&&<span>{k==='meaning'?'Meaning':'Example'}</span>}</button>;}
   const prompt=side==='reverse'?(card.backMarkdown||card.back):(card.frontMarkdown||card.front);
-  const content=waiting?<span className="listen-label">Preparing prompt…</span>:!revealed&&side==='audio'?
+  const generated=m.generated;
+  const figure=generated?.kind==='image'&&m.image?<SourceFigure owner={owner} card={card} image={m.image} g={generated} revealed={revealed} mode={audio.visualMode} ready={setImageReady} onLocate={onReveal}/>:null;
+  const content=generated?<>{(!produced&&!capitalCue||revealed)&&figure}{!revealed?<>{capitalCue?<p>{generated.capital?.startsWith('City')?'Identify this city':'Name the administrative centre'} · {generated.answer}</p>:produced?<p>{generated.meaning}</p>:spokenLocate&&(tracks===null||soundPrompt)?<p>Locate the place you hear.</p>:locate?<p>Find <strong lang={m.language}>{generated.answer}</strong></p>:<Markdown content={prompt}/>}</>:<div className="language-answer"><div className="target-word">{capitalCue?generated.capital:generated.answer}</div><div className="phonetics">{m.pronunciation}</div><p>{generated.meaning}</p>
+    {m.example&&<div className="example-line"><p>{m.example}</p><small>{m.exampleTranslation}</small></div>}{(generated.detail||generated.capital||m.source)&&<details><summary>More</summary><p>{generated.capital}</p><p>{generated.detail}</p><small>{m.source}</small></details>}</div>}</>:waiting?<span className="listen-label">Preparing prompt…</span>:!revealed&&side==='audio'?
     <button className="listen-prompt" type="button" aria-label="Replay pronunciation" data-playing={playing} onClick={()=>void play(['word'],true)}><Speaker playing={playing}/><span>{playing?'Listening':'Listen again'}</span></button>:
     !revealed?<><Markdown content={prompt}/>{side==='standard'&&m.imageFront&&m.image&&<Picture owner={owner} card={card} src={m.image} alt={m.imageAlt||''}/>}</>:
     <div className="language-answer"><div className="target-word" lang={m.language}><Markdown content={card.frontMarkdown||card.front}/></div>{m.pronunciation&&<div className="phonetics">{m.pronunciation}</div>}<Markdown content={card.backMarkdown||card.back}/>
       {m.example&&<div className="example-line"><p lang={m.language}>{m.example}</p>{m.examplePronunciation&&<small>{m.examplePronunciation}</small>}{m.exampleTranslation&&<small>{m.exampleTranslation}</small>}</div>}
       {m.image&&<Picture owner={owner} card={card} src={m.image} alt={m.imageAlt||''}/>}
       {(m.partOfSpeech||m.meanings||m.source||card.hint||props.memoryAid)&&<details><summary>Notes</summary>{[m.partOfSpeech,m.meanings,card.hint,props.memoryAid,m.source].filter(Boolean).map((t,i)=><p key={i}>{t}</p>)}</details>}</div>;
-  return <StudyCard {...props} next={audio.mode==='standard'?props.next:undefined} promptLength={prompt.length} timer={timer} content={rich?content:undefined} tools={rich&&<><div className="pronounce-controls">
-    {tracks?.includes('word')&&(revealed||side==='standard')&&speaker('word','Play pronunciation')}
+  return <StudyCard {...props} next={!generated&&audio.mode==='standard'&&!props.next?.languageMedia?.includes('"generated"')?props.next:undefined} promptLength={prompt.length} timer={timer} content={rich?content:undefined} tools={rich&&<><div className="pronounce-controls">
+    {tracks?.includes('word')&&(revealed||locate||!generated&&side==='standard')&&speaker('word','Play pronunciation')}
     {revealed&&tracks?.includes('meaning')&&speaker('meaning','Play meaning')}{revealed&&tracks?.includes('example')&&speaker('example','Play example')}
     </div>{status&&<p role="status" className="audio-status">{status}</p>}</>}/>;
 }

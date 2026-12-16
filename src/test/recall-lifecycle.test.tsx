@@ -1,6 +1,7 @@
 import {act,cleanup,fireEvent,render,screen} from '@testing-library/react';
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
-import {createRef} from 'react';
+import {createRef,useEffect} from 'react';
+vi.mock('@/components/flashcards/SourceFigure',()=>({SourceFigure:({ready}:{ready?:(v:boolean)=>void})=>{useEffect(()=>{ready?.(true);},[ready]);return <div>Diagram</div>;}}));
 import {ReviewFace,type FaceActions} from '@/components/flashcards/ReviewFace';
 import {defaultAudio} from '@/services/card-media';
 import {recommended} from '@/services/study-preferences';
@@ -45,4 +46,12 @@ it('keeps the target and its controls hidden throughout reverse recall',async()=
   const before=mock.play.mock.calls.length;view.rerender(<ReviewFace {...props} audio={{...a,mode:'reverse',autoPrompt:true}}/>);
   await tick();expect(screen.getByText('discover')).toBeInTheDocument();expect(document.body.textContent).not.toContain('发现');
   expect(mock.play).toHaveBeenCalledTimes(before);expect(screen.queryByLabelText('Play pronunciation')).toBeNull();
+});
+
+it('gives a spoken Locate It prompt the entire thinking period after its final repetition',async()=>{
+  const {view,props,reveal,rate}=fixture();await tick();finish.length=0;
+  const m={language:'zh-CN',image:'atlas/v1/china-southwest.webp',generated:{kind:'image',sourceId:'southwest',targetId:'first',answer:'四川省',meaning:'Sichuan',seconds:5,masks:[]}};
+  view.rerender(<ReviewFace key="locate" {...props} card={{...card,front:'Identify',languageMedia:JSON.stringify(m)}} audio={{...a,visualMode:'locate'}}/>);await tick();
+  expect(document.body.textContent).not.toContain('四川省');expect(mock.play.mock.lastCall?.[5]).toBe(2);
+  await tick(7500);expect(reveal).not.toHaveBeenCalled();await act(async()=>finish.shift()!());await tick(4999);expect(reveal).not.toHaveBeenCalled();await tick(1);expect(reveal).toHaveBeenCalledOnce();expect(rate).not.toHaveBeenCalled();
 });

@@ -37,7 +37,7 @@ export function useSwipeCard(enabled: boolean, onSwipe: (direction: SwipeDir) =>
   return { cardRef, handlers: {
     onPointerDown(e: PointerEvent<HTMLDivElement>) {
       if (tracking.current) { clear(); return; }
-      if (!enabled || !e.isPrimary || e.button !== 0 || (e.target as Element).closest('button,a,[data-scrollable=true]')) return;
+      if (!enabled || !e.isPrimary || e.button !== 0 || (e.target as Element).closest('button,a,[data-map],[data-scrollable=true]')) return;
       tracking.current = {id:e.pointerId, motion:new SwipeMotion({x:e.clientX, y:e.clientY, time:e.timeStamp})};
       e.currentTarget.setPointerCapture?.(e.pointerId);
     },
