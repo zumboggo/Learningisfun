@@ -374,7 +374,7 @@ export function CreateDeckPage() {
           {csvPreview && csvMapping && (
             <div>
               <div className="text-sm text-gray-600 mb-2">
-                {csvPreview.rows.length} cards found
+                {csvPreview.rows.length} cards found · {csvPreview.invalidRows} invalid · {csvPreview.duplicates} duplicate rows
                 {csvPreview.invalidRows > 0 && ` · ${csvPreview.invalidRows} invalid rows`}
                 {csvPreview.duplicates > 0 && ` · ${csvPreview.duplicates} duplicates removed`}
               </div>

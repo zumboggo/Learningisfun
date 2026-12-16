@@ -92,7 +92,7 @@ export function ReviewFace({owner,seed,actions,prefs,audio,focus,paused,arrival,
   const content=waiting?<span className="listen-label">Preparing prompt…</span>:!revealed&&side==='audio'?
     <button className="listen-prompt" type="button" aria-label="Replay pronunciation" data-playing={playing} onClick={()=>void play(['word'],true)}><Speaker playing={playing}/><span>{playing?'Listening':'Listen again'}</span></button>:
     !revealed?<><Markdown content={prompt}/>{side==='standard'&&m.imageFront&&m.image&&<Picture owner={owner} card={card} src={m.image} alt={m.imageAlt||''}/>}</>:
-    <div className="language-answer"><div className="target-word" lang={m.language}>{card.front}</div>{m.pronunciation&&<div className="phonetics">{m.pronunciation}</div>}<Markdown content={card.backMarkdown||card.back}/>
+    <div className="language-answer"><div className="target-word" lang={m.language}><Markdown content={card.frontMarkdown||card.front}/></div>{m.pronunciation&&<div className="phonetics">{m.pronunciation}</div>}<Markdown content={card.backMarkdown||card.back}/>
       {m.example&&<div className="example-line"><p lang={m.language}>{m.example}</p>{m.examplePronunciation&&<small>{m.examplePronunciation}</small>}{m.exampleTranslation&&<small>{m.exampleTranslation}</small>}</div>}
       {m.image&&<Picture owner={owner} card={card} src={m.image} alt={m.imageAlt||''}/>}
       {(m.partOfSpeech||m.meanings||m.source||card.hint||props.memoryAid)&&<details><summary>Notes</summary>{[m.partOfSpeech,m.meanings,card.hint,props.memoryAid,m.source].filter(Boolean).map((t,i)=><p key={i}>{t}</p>)}</details>}</div>;

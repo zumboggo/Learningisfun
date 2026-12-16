@@ -14,6 +14,7 @@ const label=name=>page.getByLabel(name).first();
 const settings=async()=>{await btn('Study preferences').click();await page.getByText('Audio and recall',{exact:true}).click();};
 const metrics={};
 await ctx.addInitScript(()=>{
+  sessionStorage.setItem('lif:recall-seed:lif-public-practice:sample-zh:'+new Date().toLocaleDateString(),'mandarin-controller-acceptance');
   const start=AudioBufferSourceNode.prototype.start;
   window.__ended=[];window.__started=[];
   AudioBufferSourceNode.prototype.start=function(...args){window.__started.push(performance.now());this.addEventListener('ended',()=>window.__ended.push(performance.now()),{once:true});return start.apply(this,args);};

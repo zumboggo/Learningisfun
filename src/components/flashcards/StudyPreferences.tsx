@@ -277,6 +277,8 @@ export default function StudyPreferences({
               e.preventDefault();
               e.stopPropagation();
               const key = normalizedKey(e.key);
+              const action=Object.entries(p.keys).find(([,v])=>v===key)?.[0]||(key==='Enter'?'reveal':'unassigned');
+              if(action==='reveal')setBack(true);else if(['again','hard','good','easy'].includes(action))setBack(false);
               setTested(
                 key +
                   ' → ' +
@@ -287,6 +289,7 @@ export default function StudyPreferences({
           >
             Test a shortcut here
           </button>
+          <p>8BitDo Micro · Select K mode, pair over Bluetooth, then press a button in a shortcut field. Choice F defaults to 6 for replay.</p>
           <button onClick={()=>change('keys',{...defaultKeys})}>Restore default shortcuts</button>
           <output aria-live="polite">{tested}</output>
         </details>

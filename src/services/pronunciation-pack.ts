@@ -82,7 +82,7 @@ export async function readClip(owner:string,clip:Clip,signal:AbortSignal,require
   const response=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer',cache:privateAsset(clip.ref)?'no-store':'default'});
   if(!response.ok)throw Error('Recording could not be downloaded.');
   const blob=await response.blob();
-  if(!blob.size||blob.size>2_000_000||!/^(audio\/|image\/|video\/mp4|application\/octet-stream)/.test(blob.type))throw Error('Unsupported or empty media.');
+  if(!blob.size||blob.size>2_000_000||!/^(audio\/|image\/|video\/mp4|application\/mp4|application\/octet-stream)/.test(blob.type))throw Error('Unsupported or empty media.');
   signal.throwIfAborted();
   if(requireSave&&!blob.type.startsWith('image/')&&typeof OfflineAudioContext!=='undefined'){
     const decoder=new OfflineAudioContext(1,1,22050);

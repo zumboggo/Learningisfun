@@ -13,7 +13,7 @@ export type Track = 'word' | 'meaning' | 'example';
 export const speeds = [0.6,0.75,0.85,1,1.15,1.25,1.5];
 export const defaultAudio = {
   mode:'standard' as Side|'mixed'|'listening', audioPercent:40, reversePercent:10, repeats:2, gap:400,
-  deviceFirst:true, speed:1, volume:1, autoPrompt:false, onReveal:false, speakMeaning:false, speakExample:false, restart:true,
+  deviceFirst:true, voiceURI:'', speed:1, volume:1, autoPrompt:false, onReveal:false, speakMeaning:false, speakExample:false, restart:true,
 };
 export type AudioSettings = typeof defaultAudio;
 export const languagePresets = {
@@ -29,6 +29,7 @@ export function cleanAudio(raw: Partial<AudioSettings> = {}): AudioSettings {
   out.audioPercent=Math.round(bound(raw.audioPercent,40,0,100));
   out.reversePercent=Math.round(bound(raw.reversePercent,10,0,100-out.audioPercent));
   out.repeats=Math.round(bound(raw.repeats,2,1,3)); out.gap=bound(raw.gap,400,0,1500);
+  if(typeof raw.voiceURI==='string')out.voiceURI=raw.voiceURI.slice(0,500);
   out.speed=speeds.includes(raw.speed!)?raw.speed!:1; out.volume=bound(raw.volume,1,0,1);
   for(const k of ['deviceFirst','autoPrompt','onReveal','speakMeaning','speakExample','restart'] as const)
     if(typeof raw[k]==='boolean')out[k]=raw[k]!;

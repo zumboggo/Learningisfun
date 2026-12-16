@@ -15,6 +15,8 @@ export function ChineseWorkspace({ children }: { children?: ReactNode }) {
   return <section className="chinese-home">
     <h1>Chinese</h1>
     <a className="chunky-link" href="https://zumboggo.github.io/ChunkyChinese/">Open Chunky Chinese <span aria-hidden="true">↗</span></a>
+    <h2>Mandarin flashcards</h2>
+    <div><Link className="chunky-link" to="/practice/pronunciation/zh">Practise everyday Mandarin</Link> <Link to="/decks/import">Import a personal deck</Link></div>
     <h2>Mandarin episodes</h2>
     <div className="chinese-stories">{stories.map(story =>
       <Link to={'/chinese/episodes/' + story.slug} key={story.slug}>

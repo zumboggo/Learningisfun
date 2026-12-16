@@ -91,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isParent = effectiveRole === 'parent';
 
   const syncUserData = useCallback(async (userId: string, force = false, requestedDomains: SyncDomain[] = ['account']) => {
+    if (!navigator.onLine) return;
     const domains = new Set(requestedDomains);
     if (domains.has('account')) {
       await runCachedSync(`account:${userId}`, SYNC_WINDOWS.account, () => classService.syncClassesFromServer(userId), force);

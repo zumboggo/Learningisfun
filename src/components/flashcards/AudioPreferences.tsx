@@ -1,3 +1,4 @@
+import {prepareStudyScreens} from '@/services/offline-study-screens';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {cleanAudio,languagePresets,parseMedia,speeds,type AudioSettings} from '@/services/card-media';
 import {downloadPack,inspectPack,packClips,removePack} from '@/services/pronunciation-pack';
@@ -6,6 +7,8 @@ import {db} from '@/db/schema';
 import type {FlashcardCard} from '@/types';
 
 export function AudioPreferences({value:p,onChange}:{value:AudioSettings;onChange:(v:AudioSettings)=>void}){
+  const [voices,setVoices]=useState<SpeechSynthesisVoice[]>([]);
+  useEffect(()=>{const synth=window.speechSynthesis;const refresh=()=>setVoices(synth?.getVoices().filter(v=>v.localService)||[]);refresh();synth?.addEventListener('voiceschanged',refresh);return ()=>synth?.removeEventListener('voiceschanged',refresh);},[]);
   const set=(patch:Partial<AudioSettings>)=>onChange(cleanAudio({...p,...patch}));
   return <div className="audio-settings">
     <label className="pref-field">Language preset<select value="" onChange={e=>set(languagePresets[e.target.value as keyof typeof languagePresets])}>
@@ -16,6 +19,7 @@ export function AudioPreferences({value:p,onChange}:{value:AudioSettings;onChang
     <label className="pref-field">Reverse · {p.reversePercent}%<input type="range" min="0" max={100-p.audioPercent} value={p.reversePercent} onChange={e=>set({reversePercent:+e.target.value})}/></label>
     <p>Standard recall · {100-p.audioPercent-p.reversePercent}%</p></>}
     <label className="pref-field">Pronunciation source<select value={p.deviceFirst?'device':'clip'} onChange={e=>set({deviceFirst:e.target.value==='device'})}><option value="device">On-device voice first</option><option value="clip">Recording first</option></select></label>
+    {voices.length?<label className="pref-field">Preferred local voice<select value={p.voiceURI} onChange={e=>set({voiceURI:e.target.value})}><option value="">Match the card’s language</option>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}</select></label>:<p>This browser has not reported a local voice. Available recordings can play.</p>}
     <label className="pref-field">Word repetitions<select value={p.repeats} onChange={e=>set({repeats:+e.target.value})}>{[1,2,3].map(n=><option key={n}>{n}</option>)}</select></label>
     <label className="pref-field">Time between repetitions<select value={p.gap} onChange={e=>set({gap:+e.target.value})}>{[0,250,400,750,1000,1500].map(n=><option key={n} value={n}>{n/1000} s</option>)}</select></label>
     <label className="pref-field">Playback speed<select value={p.speed} onChange={e=>set({speed:+e.target.value})}>{speeds.map(n=><option value={n} key={n}>{n}×</option>)}</select></label>
@@ -36,7 +40,7 @@ export function OfflinePack({owner,deck,cards:provided}:{owner:string;deck:strin
   useEffect(()=>{let active=true;setInfo(undefined);void inspectPack(owner,clips).then(v=>{if(active)setInfo(v);}).catch(()=>{if(active)setMessage('Local storage is unavailable.');});return ()=>{active=false;};},[owner,clips,revision]);
   async function download(){
     if(working)return;const run=new AbortController();controller.current=run;setWorking(true);
-    try{await Promise.all([import('./ListeningPractice'),import('./StudyPreferences')]);}
+    try{await prepareStudyScreens(deck.startsWith('sample-'),run.signal);}
     catch{setWorking(false);setMessage('Reconnect to prepare the listening and settings screens.');return;}
     const {failed}=await downloadPack(owner,clips,run.signal,(done,errors)=>setMessage(done+' / '+clips.length+' checked · '+errors+' failed'));
     setMessage(run.signal.aborted?'Download paused. Resume to check remaining files.':failed?'Some files could not be saved. Check free space and retry.':'Download checked.');

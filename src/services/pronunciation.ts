@@ -11,10 +11,12 @@ export function prepareSound(){
   try {void audioContext().resume().catch(()=>{});}catch{/* Local speech can still work. */}
   window.speechSynthesis?.getVoices();
 }
-export function localVoice(lang?:string){
+export function localVoice(lang?:string,preferred=''){
   if(!lang)return undefined;
   const voices=window.speechSynthesis?.getVoices().filter(v=>v.localService)||[];
-  const locale=lang.replaceAll('_','-').toLowerCase();
+  const locale=({'zh':'zh-cn',cmn:'zh-cn'} as Record<string,string>)[lang.toLowerCase()]||lang.replaceAll('_','-').toLowerCase();
+  const favorite=voices.find(v=>v.voiceURI===preferred && v.lang.replaceAll('_','-').toLowerCase()===locale);
+  if(favorite)return favorite;
   const exact=voices.find(v=>v.lang.replaceAll('_','-').toLowerCase()===locale);
   if(exact||locale.startsWith('zh')||locale.startsWith('yue'))return exact;
   return voices.find(v=>v.lang.split(/[-_]/)[0].toLowerCase()===locale.split('-')[0]);
@@ -81,7 +83,7 @@ async function recording(owner:string,card:FlashcardCard,asset:string,p:AudioSet
 export async function playTrack(owner:string,card:FlashcardCard,m:LanguageMedia,kind:Track,p:AudioSettings,reps:number,signal:AbortSignal){
   const {asset,text,lang}=trackFor(card,m,kind);
   if(!text||p.volume===0)throw Error('Pronunciation is unavailable or muted.');
-  const voice=localVoice(lang),sources:(()=>Promise<void>)[]=[];
+  const voice=localVoice(lang,p.voiceURI),sources:(()=>Promise<void>)[]=[];
   if(voice)sources.push(()=>say(text,voice,p,signal));
   if(asset&&(permitted(asset)||localPreview(owner,asset))){
     const decoded:{buffer?:AudioBuffer}={};

@@ -6,7 +6,7 @@
 | 2 · Flashcard review | Delivered [Living Book review](design/living-book/flashcard-review.md) with a next-card stack, four-way gestures, accessible rating controls, progress leaves and atomic offline saves. |
 | 3 · Scheduling | Carry missed reviews forward in oldest-due order. Teachers set class weekdays, students can choose a personal schedule, and new introductions have a study-day limit. |
 | 3.5 · Study preferences | [Personal study settings](design/study-preferences/README.md), independent themes, Speed Focus, Flow Mode, activity calendars, challenge cards and botanical milestones. |
-| 4 · Multimedia flashcards | Add audio-first study, reverse recall, offline pronunciation and controller support. |
+| 4 · Multimedia flashcards | Delivered [device-first pronunciation, offline packs and multimedia recall](design/multimedia/README.md), foreground listening, controller mapping and isolated Mandarin/English practice. Physical phone, headphone and controller acceptance remains open. |
 | 4.5 · Advanced card creation | Image occlusion, cloze deletion and expanded import capabilities. |
 | 5 · Reading | Bring Chunky-style sentence-by-sentence reading, translation, pinyin and audio into LIF. |
 | 6 · Personal vocabulary | Connect words encountered in readings and episodes to personal collections, an advanced card browser and adaptive support. |

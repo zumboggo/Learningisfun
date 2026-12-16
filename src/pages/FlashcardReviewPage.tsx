@@ -1,9 +1,9 @@
 import {Suspense} from 'react';
 import {lazy} from 'react';
 import {ReviewFace,type FaceActions} from '@/components/flashcards/ReviewFace';
-import {useDeckAudio} from '@/services/study-preferences';
+import {setDeckAudio,useDeckAudio} from '@/services/study-preferences';
 import {canPlay,prepareSound} from '@/services/pronunciation';
-import {parseMedia} from '@/services/card-media';
+import {cleanAudio,languagePresets,parseMedia} from '@/services/card-media';
 const ListeningPractice=lazy(()=>import('@/components/flashcards/ListeningPractice'));
 const OfflinePack=lazy(()=>import('@/components/flashcards/AudioPreferences').then(m=>({default:m.OfflinePack})));
 import {StudyPreferences} from '@/components/flashcards/PreferencesButton';
@@ -244,16 +244,24 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
     const requiresFullPool = Boolean(customFilter || customTags.length);
     // Unlimited practice runs over the whole deck, shuffled, with no cap.
     let queues:FlashcardCard[][];
-    try{queues = await Promise.all(queueDeckIds.map(id => buildFlashcardQueue(
-      user.$id, id, mode === 'unlimited' ? 'all' : requiresFullPool ? customMode : mode, mode === 'unlimited' || requiresFullPool ? Number.MAX_SAFE_INTEGER : sessionLimit, selection?new Set(selection.cardIds):undefined,
+    try{
+      let allowed=selection?new Set(selection.cardIds):undefined;
+      if(audio.mode==='listening'){
+        await Promise.all(queueDeckIds.map(id=>ensureDeckCards(user.$id,id)));
+        const pool=await db.flashcard_cards.where('deckId').anyOf(queueDeckIds).toArray();
+        const eligible=await listeningPool(pool.filter(c=>(!allowed||allowed.has(c.$id))&&(!practiceIds||practiceIds.has(c.$id))));
+        allowed=new Set(eligible.map(c=>c.$id));
+        if(!allowed.size){setEmptyMessage('No playable pronunciations in the selected review set.');return;}
+      }
+      queues = await Promise.all(queueDeckIds.map(id => buildFlashcardQueue(
+      user.$id, id, mode === 'unlimited' ? 'all' : requiresFullPool ? customMode : mode, mode === 'unlimited' || requiresFullPool ? Number.MAX_SAFE_INTEGER : sessionLimit, allowed,
     )));
     }catch(e){setEmptyMessage(e instanceof Error?e.message:'Unable to download cards.');return;}
     const matchingCards = customFilter || customTags.length
       ? filterCustomStudyCards(queues.flat(), existingStates, customTags, customFilter || 'all',customFilter==='due'?await loadReviewCalendar(user.$id):undefined)
       : queues.flat();
     const scoped = selection ? selectedVocabularyCards(matchingCards,selection) : matchingCards;
-    let scopedCards = practiceIds ? scoped.filter(card=>practiceIds.has(card.$id)) : scoped;
-    if(audio.mode==='listening'){scopedCards=await listeningPool(scopedCards);if(!scopedCards.length){setEmptyMessage('No playable pronunciations in the selected review set.');return;}}
+    const scopedCards = practiceIds ? scoped.filter(card=>practiceIds.has(card.$id)) : scoped;
     const scheduled = mode !== 'unlimited' && !requiresFullPool && mode !== 'all';
     const dueCards = scopedCards.filter(card => stateByCard.has(card.$id));
     let batchLimit=sessionLimit;
@@ -339,6 +347,8 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
     catch (error) { setControlMessage(error instanceof Error ? error.message : 'Could not save this change. Please try again.'); }
     finally { setLeaving(null);setBusy(false);locked.current=false; }
   }
+
+  const finishReceipt=()=>runAction(async()=>{await finishSession();if(demo){setSessionStarted(false);setSessionComplete(false);}else navigate(isCombined?'/decks':workshopReturn('/dashboard'));});
 
   const handleExit = () => runAction(async()=>{
     await finishSession();
@@ -434,6 +444,7 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
       setControlMessage('Last answer undone.');
     });
   }
+  const lastInput=useRef({key:'',time:-Infinity});
   function sendReport() {
     if (!reportingCard || reportReason.trim().length<3)return;
     void runAction(async()=>{await reportFlashcard(reportingCard.$id,reportReason);setReportingCard(null);setReportReason('');setControlMessage('Card reported to your teacher.');});
@@ -444,11 +455,12 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
       const target=e.target instanceof Element?e.target:null;
       if(target?.closest('input,textarea,select,[contenteditable=true],[role=dialog]'))return;
       const key=normalizedKey(e.key);
+      const now=performance.now();if(lastInput.current.key===key&&now-lastInput.current.time<90){e.preventDefault();return;}lastInput.current={key,time:now};
       if(!sessionStarted||sessionComplete){
         if(target?.closest('button,a,summary'))return;
         if(key===prefs.keys.reveal||key==='Enter'||key===prefs.keys.again){e.preventDefault();void startSession(sessionComplete?queueMode:selectedQueueMode);}
         else if(sessionComplete&&key===prefs.keys.undo&&undoPoint){e.preventDefault();undoLast();}
-        else if(sessionComplete&&key===prefs.keys.exit){e.preventDefault();void handleExit();}
+        else if(sessionComplete&&key===prefs.keys.exit){e.preventDefault();void finishReceipt();}
         return;
       }
       if(key===prefs.keys.pause){e.preventDefault();setManualPause(v=>!v);return}
@@ -497,6 +509,7 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
 
         <div className="deck-sound-tools"><button onClick={()=>setPreferencesOpen(true)}>Study preferences</button>{!isCombined&&user&&<><button onClick={()=>setPackOpen(v=>!v)}>Offline audio</button><button onClick={async()=>{try{prepareSound();if(demo)setListening(demo.cards);else{await ensureDeckCards(user.$id,deckId!);setListening(await db.flashcard_cards.where('deckId').equals(deckId!).toArray());}}catch(e){setEmptyMessage((e as Error).message);}}}>Hands-free practice</button></>}</div>
         {packOpen&&user&&deckId&&<Suspense fallback={null}><OfflinePack owner={user.$id} deck={deckId} cards={demo?.cards}/></Suspense>}
+        {demo&&deckId==='sample-zh'&&user&&<button className="book-primary mb-3" onClick={()=>{setDeckAudio(user.$id,deckId,cleanAudio({...prefs.audio,...languagePresets['Mandarin Balanced']}));savePreferences(user.$id,{...prefs,flow:true,focus:true,seconds:5,expiry:'reveal',buttons:false});setDeckFocus(user.$id,deckId,'on');setEmptyMessage('Mandarin Balanced · two pronunciations · five seconds to recall. Press Study now.');}}>Use Mandarin controller setup</button>}
         {preferencesDialog}{listeningDialog}
         {eligibility&&<p>{eligibility}</p>}
         {forecastText && <p className="mb-3 text-sm">{forecastText}</p>}
@@ -564,7 +577,7 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
       <div><button className="book-primary" disabled={busy||starting} onClick={()=>void startSession(queueMode)}>Continue studying</button>
       {difficult.size>0&&<button disabled={busy||starting} onClick={()=>void startSession('unlimited',difficult)}>Practise difficult cards</button>}</div>
       {undoPoint&&<button disabled={busy||starting} onClick={undoLast}>Undo last answer</button>}
-      <button disabled={busy||starting} onClick={()=>void runAction(async()=>{await finishSession();navigate(isCombined?'/decks':workshopReturn('/dashboard'));})}>Finish for now</button>
+      <button disabled={busy||starting} onClick={()=>void finishReceipt()}>Finish for now</button>
     </section>;
   }
   const phaseCounts = {new:0,learning:0,review:0};

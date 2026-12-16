@@ -13,6 +13,32 @@ export default defineConfig({
     react(),
     tailwindcss(),
     privateEpisodeOutput(),
+    {
+      name: 'offline-study-screens',
+      enforce: 'post',
+      generateBundle(_, bundle) {
+        const routes = (names: string[]) => {
+          const files = new Set<string>();
+          function visit(file: string) {
+            if (files.has(file)) return;
+            files.add(file);
+            const chunk = bundle[file];
+            if (chunk?.type !== 'chunk') return;
+            for (const css of chunk.viteMetadata?.importedCss ?? []) files.add(css);
+            chunk.imports.forEach(visit);
+          }
+          for (const chunk of Object.values(bundle)) {
+            if (chunk.type === 'chunk' && names.includes(chunk.name)) visit(chunk.fileName);
+          }
+          return [...files].sort();
+        };
+        const study = ['workbox-window.prod.es5','FlashcardReviewPage', 'ListeningPractice', 'StudyPreferences', 'AudioPreferences'];
+        this.emitFile({type:'asset',fileName:'study-offline.json',source:JSON.stringify({
+          demo:routes([...study,'PronunciationDemo']),
+          account:routes([...study,'DashboardPage','DecksListPage','ChineseWorkspace','class-material-refresh.service']),
+        })});
+      },
+    },
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/fold-leaf-v1.svg'],
@@ -76,7 +102,7 @@ export default defineConfig({
           {
             urlPattern: ({sameOrigin, url}) => sameOrigin && /^\/Learningisfun\/assets\/[\w.-]+-[\w-]+\.(js|css)$/.test(url.pathname),
             handler: 'CacheFirst',
-            options: { cacheName: 'lif-feature-code-v1', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 400 } },
+            options: { cacheName: 'lif-feature-code-v1', matchOptions: {ignoreVary: true}, cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 400 } },
           },
           {urlPattern:/\/images\/study\/[^/]+\.webp$/,handler:"CacheFirst",options:{cacheName:"study-scenes-v1",expiration:{maxEntries:4}}},
           {

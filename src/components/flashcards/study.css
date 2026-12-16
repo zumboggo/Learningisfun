@@ -65,7 +65,7 @@ main .book-study {width:100%;max-width:44rem;margin:auto;padding:clamp(1rem,5vh,
 .listen-prompt[data-playing=true] svg{animation:audio-breathe 1.4s ease-in-out infinite alternate}
 @keyframes audio-breathe{to{box-shadow:0 0 0 .6rem color-mix(in srgb,var(--edge) 34%,transparent)}}
 .listen-prompt span,.listen-label,.audio-status{font:500 .9rem/1.5 system-ui;letter-spacing:.02em;text-align:center;color:var(--muted)}
-.language-answer{text-align:center}.language-answer .target-word{font:500 clamp(2.1rem,7vw,3.6rem)/1.2 var(--face);margin:.3rem 0}
+.language-answer{text-align:center}.language-answer .target-word{font:500 calc(clamp(2.1rem,7vw,3.6rem) * var(--answer-scale,1))/1.2 var(--face);margin:.3rem 0}
 .language-answer .phonetics{color:var(--muted);font:400 1.05rem/1.5 system-ui;margin:.3rem 0 .65rem}
 .example-line{border-top:1px solid var(--edge);padding-top:.7rem;margin:.8rem auto .3rem;font-size:.85em}
 .example-line small,.language-answer details{display:block;font:400 .9rem/1.5 system-ui;color:var(--muted)}
