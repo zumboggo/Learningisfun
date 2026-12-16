@@ -2,7 +2,7 @@ import { Query } from 'node-appwrite';
 
 // Explicit projection: never return Appwrite metadata or future private fields.
 export function projectProfile(row) {
-  return Object.fromEntries(['$id','email','name','role','deviceId','lastSyncAt','createdAt','nicknameUpdatedAt','nicknameModerationStatus'].filter(key => row[key] !== undefined).map(key => [key,row[key]]));
+  return Object.fromEntries(['$id','email','name','role','deviceId','lastSyncAt','createdAt','nicknameUpdatedAt','nicknameModerationStatus','reviewDays'].filter(key => row[key] !== undefined).map(key => [key,row[key]]));
 }
 
 export async function selfProfile({ db, users, databaseId, userId }) {

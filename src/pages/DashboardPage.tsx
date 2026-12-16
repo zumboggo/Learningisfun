@@ -1,3 +1,6 @@
+import {getDeckStudySettings,remainingNewCards} from '@/services/flashcard.service';
+import {useReviewClock} from '@/hooks/useReviewClock';
+import {loadReviewCalendar, reviewTime, isStudyDay} from '@/services/review-calendar';
 import {KnowledgeGymEntry} from '@/components/KnowledgeGymEntry';
 import {StudentVocabularyChooser} from '@/components/StudentVocabularyChooser';
 import {getStudentDecks} from '@/services/flashcard.service';
@@ -215,16 +218,36 @@ function StudentDashboard() {
   }, [user?.$id, classIds]);
 
   const studentDecks=useLiveQuery(()=>user?getStudentDecks(user.$id):[],[user?.$id]);
+  const reviewMinute=useReviewClock();
   const coreQueue=useLiveQuery(async()=>{
-    if(!user||!allAssignedDeckIds?.length)return {due:0,newCount:0,finished:0};
+    if(!user||!allAssignedDeckIds?.length)return {due:0,overdue:0,newCount:0,finished:0};
     const decks=(await db.flashcard_decks.bulkGet(allAssignedDeckIds)).filter((d):d is FlashcardDeck=>!!d&&d.status==='published'&&d.type!=='personal');
     const cards=await db.flashcard_cards.where('deckId').anyOf(allAssignedDeckIds).toArray();
     const core=vocabularyBuckets(cards,decks).core;
     const states=await db.student_card_state.where('userId').equals(user.$id).toArray();
+    const calendar=await loadReviewCalendar(user.$id);
+    const preferences=await db.student_deck_notes.where('userId').equals(user.$id).toArray();
+    const hidden=new Set(preferences.filter(p=>p.suspended || (p.buriedUntil && Date.parse(p.buriedUntil)>Date.now())).map(p=>p.cardId));
     const byId=new Map(states.map(state=>[state.cardId,state]));
     const todayStart=new Date();todayStart.setHours(0,0,0,0);
-    return {due:core.filter(c=>{const state=byId.get(c.$id);return state&&Date.parse(state.dueDate)<=Date.now();}).length,newCount:core.filter(c=>!byId.has(c.$id)).length,finished:core.filter(c=>{const state=byId.get(c.$id);return state&&state.lastReviewAt>=todayStart.toISOString()&&state.intervalDays>=1;}).length};
-  },[user?.$id,allAssignedDeckIds]);
+    const ready=core.filter(c=>!hidden.has(c.$id)).map(c=>byId.get(c.$id)).filter(s=>s!==undefined)
+      .map(s=>reviewTime(s,calendar(s.deckId))).filter(time=>time<=Date.now());
+    const now=new Date();
+    const coreDecks=decks.filter(d=>deckVocabularyCategory(d)==='core');
+    const limits=await Promise.all(coreDecks.map(async deck=>{
+      const mask=calendar(deck.$id);
+      if(ready.length || !isStudyDay(mask,now)) return 0;
+      const fresh=core.filter(c=>c.deckId===deck.$id && !hidden.has(c.$id) && !byId.has(c.$id)).length;
+      if(!fresh) return 0;
+      const settings=await getDeckStudySettings(user.$id,deck.$id);
+      return Math.min(fresh,await remainingNewCards(user.$id,deck.$id,settings.newLimit,states,now.getTime()));
+    }));
+    const individual=limits.reduce((total,n)=>total+n,0);
+    const combinedLimit=individual && coreDecks.length>1
+      ? await remainingNewCards(user.$id,coreDecks.map(d=>d.$id),Math.max(...(await Promise.all(coreDecks.map(d=>getDeckStudySettings(user.$id,d.$id)))).map(s=>s.newLimit)),states,now.getTime())
+      : individual;
+    return {due:ready.length,overdue:ready.filter(time=>time<todayStart.getTime()).length,newCount:Math.min(individual,combinedLimit),finished:core.filter(c=>{const state=byId.get(c.$id);return state&&state.lastReviewAt>=todayStart.toISOString()&&state.intervalDays>=1;}).length};
+  },[user?.$id,allAssignedDeckIds,reviewMinute]);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -265,11 +288,11 @@ function StudentDashboard() {
       else familiarCards++;
     }
 
-    const nowIso = new Date().toISOString();
+    const calendar = await loadReviewCalendar(user.$id);
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
     const todayStartIso = todayStart.toISOString();
-    const dueCards = states.filter(state => state.dueDate <= nowIso).length;
+    const dueCards = states.filter(state => reviewTime(state,calendar(state.deckId)) <= Date.now()).length;
     const learningCards = states.filter(state => state.status === 'learning' || state.status === 'relearning').length;
     const finishedToday = states.filter(state => state.lastReviewAt >= todayStartIso && (state.intervalDays || 0) >= 1).length;
 
@@ -338,7 +361,7 @@ function StudentDashboard() {
       longestStreak: longest,
       studyHeatmap: heatmap,
     };
-  }, [user?.$id, classIds]);
+  }, [user?.$id, classIds,reviewMinute]);
 
   const doNow = useLiveQuery(async () => {
     if (!user || classIds.length === 0) return { sessions: [], decks: [] };
@@ -472,13 +495,14 @@ function StudentDashboard() {
           <Button onClick={() => setShowJoin(true)} size="sm" variant="secondary" className="bg-white/80">Join class</Button>
         </div>
         <div className="mt-5 grid grid-cols-3 gap-2" aria-label="Today's flashcard queue">
-          <TodayStat value={coreQueue?.due||0} label="Ready" tone="blue" />
+          <TodayStat value={coreQueue?.due||0} label="Due" tone="blue" />
           <TodayStat value={coreQueue?.newCount||0} label="New" tone="violet" />
           <TodayStat value={coreQueue?.finished||0} label="Finished" tone="green" />
         </div>
         <Button size="lg" className="mt-5 w-full bg-blue-600" onClick={startToday}>
           Study Core Vocabulary
         </Button>
+        {Boolean(coreQueue?.overdue) && <p className="mt-2 text-sm">{coreQueue?.overdue} overdue from earlier study days</p>}
         {stats.flashcardsToday > 0 && <p className="mt-3 text-center text-sm font-medium text-emerald-700">You reviewed {stats.flashcardsToday} cards today. Keep building the memory.</p>}
       </section>
 

@@ -1,6 +1,7 @@
 export type UserRole = 'student' | 'teacher' | 'parent' | 'substitute' | 'admin';
 
 export interface User {
+  reviewDays?: number | null;
   $id: string;
   email: string;
   name: string;
@@ -13,6 +14,7 @@ export interface User {
 }
 
 export interface Class {
+  reviewDays?: number | null;
   bannerJson?: string;
   canvasCourseId?: string;
   $id: string;

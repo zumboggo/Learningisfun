@@ -1,0 +1,46 @@
+import 'fake-indexeddb/auto';
+import {afterEach,expect,it,vi} from 'vitest';
+import {db} from '@/db/schema';
+import {loadReviewCalendar,reviewTime,reviewForecast} from '@/services/review-calendar';
+import {buildFlashcardQueue,reviewCard,undoLastCardReview} from '@/services/flashcard.service';
+import type {Class,ClassMember,DeckAssignment,FlashcardCard,StudentCardState,User} from '@/types';
+vi.mock('@/services/flashcard-cache',()=>({ensureDeckCards:vi.fn()}));
+const at=(day:number,hour=0)=>new Date(2026,11,day,hour);
+const state=(id:string,day:number)=>({$id:'u_'+id,cardId:id,deckId:'d',userId:'u',status:'review',dueDate:at(day,17).toISOString(),lastReviewAt:at(1).toISOString()} as StudentCardState);
+
+afterEach(()=>vi.restoreAllMocks());
+
+it('moves a Tuesday due date to Thursday and keeps it owed the following week',async()=>{
+  const mask=(1<<1)|(1<<4);
+  await db.classes.put({$id:'c',reviewDays:mask} as Class);
+  await db.class_members.put({$id:'m',userId:'u',classId:'c',role:'student'} as ClassMember);
+  await db.deck_assignments.put({$id:'a',classId:'c',deckId:'d'} as DeckAssignment);
+  const calendar=await loadReviewCalendar('u');
+  expect(calendar('d')).toBe(mask);
+  expect(calendar('personal')).toBe(127);
+  expect(reviewTime(state('early',15),mask)).toBe(at(17).getTime());
+  const step={...state('step',14),status:'learning' as const,lastReviewAt:at(14,16).toISOString()};
+  expect(reviewTime(step,mask)).toBe(at(14,17).getTime());
+  await db.flashcard_cards.bulkPut(['early','later','new'].map(($id,i)=>({$id,deckId:'d',sortOrder:i}) as FlashcardCard));
+  await db.student_card_state.bulkPut([state('early',15),state('later',18)]);
+  const clock=vi.spyOn(Date,'now').mockReturnValue(at(16,10).getTime());
+  expect(await buildFlashcardQueue('u','d')).toHaveLength(0);
+  clock.mockReturnValue(at(21,10).getTime());
+  expect((await buildFlashcardQueue('u','d','mixed',1)).map(c=>c.$id)).toEqual(['early']);
+  expect(await reviewForecast('u',['d'])).toMatchObject({due:2,overdue:1});
+  await db.users.put({$id:'u',reviewDays:42} as User);
+  expect((await loadReviewCalendar('u'))('d')).toBe(42);
+  await db.users.update('u',{reviewDays:0});
+  expect((await loadReviewCalendar('u'))('d')).toBe(mask);
+});
+
+it('reopening a set cannot renew its new allowance and undo restores the slot',async()=>{
+  const user='p',deck='p';
+  await db.app_metadata.put({key:'deckStudySettings:p:p',value:'{"newLimit":1}'});
+  await db.flashcard_cards.bulkPut(['p1','p2'].map(($id,i)=>({$id,deckId:deck,sortOrder:i}) as FlashcardCard));
+  const first=await buildFlashcardQueue(user,deck);
+  await reviewCard(user,first[0].$id,deck,'easy',{reviewId:'review-p1'});
+  expect(await buildFlashcardQueue(user,deck)).toHaveLength(0);
+  await undoLastCardReview(user,first[0].$id,'review-p1');
+  expect(await buildFlashcardQueue(user,deck)).toHaveLength(1);
+});

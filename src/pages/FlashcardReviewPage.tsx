@@ -1,3 +1,5 @@
+import {useReviewClock} from '@/hooks/useReviewClock';
+import {reviewForecast,reviewDaysLabel,loadReviewCalendar} from '@/services/review-calendar';
 import {ensureDeckCards} from '@/services/flashcard-cache';
 import {workshopReturn} from '@/services/workshop-context';
 import { CATEGORY_LABELS, FLASHCARD_CATEGORIES, deckVocabularyCategory, vocabularyBuckets, type FlashcardCategory, selectedVocabularyCards, type VocabularySelection } from '@/services/student-vocabulary';
@@ -10,6 +12,7 @@ import {
   buildFlashcardQueue,
   filterCustomStudyCards,
   getDeckStudySettings,
+  remainingNewCards,
   reportFlashcard,
   retentionForIntensity,
   setCardStudyPreference,
@@ -145,6 +148,12 @@ export function FlashcardReviewPage() {
     return () => document.removeEventListener('visibilitychange', visibility);
   }, []);
 
+  const minute = useReviewClock();
+  const [forecastScope,setForecastScope] = useState<{decks:string[];cards?:Set<string>}>();
+  const forecast=useLiveQuery(()=>user && forecastScope && !isParent
+    ? reviewForecast(user.$id,forecastScope.decks,forecastScope.cards) : undefined,[user?.$id,forecastScope,minute,isParent]);
+  const forecastText=forecast ? `${forecast.due} due · ${forecast.overdue} overdue · ${reviewDaysLabel(forecast.mask)}` : '';
+
   const currentCard = cards[currentIndex];
 
   const prepareSession = async (mode: StudyMode, practiceIds?: Set<string>) => {
@@ -166,6 +175,7 @@ export function FlashcardReviewPage() {
       }catch(e){setEmptyMessage(e instanceof Error?e.message:'Unable to load class flashcards.');return;}
     }
     const queueDeckIds=selection?.deckIds??combinedDeckIds;
+    setForecastScope(mode === 'unlimited' || customFilter || customTags.length ? undefined : {decks:queueDeckIds,cards:selection?new Set(selection.cardIds):undefined});
     const existingStates = await db.student_card_state.where('userId').equals(user.$id).and(state => combinedDeckIds.includes(state.deckId)).toArray();
     const stateByCard = new Map(existingStates.map(state => [state.cardId, state]));
     const customMode: FlashcardQueueMode = customFilter === 'due' || customFilter === 'new' ? customFilter : 'all';
@@ -177,16 +187,25 @@ export function FlashcardReviewPage() {
     )));
     }catch(e){setEmptyMessage(e instanceof Error?e.message:'Unable to download cards.');return;}
     const matchingCards = customFilter || customTags.length
-      ? filterCustomStudyCards(queues.flat(), existingStates, customTags, customFilter || 'all')
+      ? filterCustomStudyCards(queues.flat(), existingStates, customTags, customFilter || 'all',customFilter==='due'?await loadReviewCalendar(user.$id):undefined)
       : queues.flat();
     const scoped = selection ? selectedVocabularyCards(matchingCards,selection) : matchingCards;
     const scopedCards = practiceIds ? scoped.filter(card=>practiceIds.has(card.$id)) : scoped;
-    const sessionCards = shuffle(scopedCards).slice(0, mode === 'unlimited' ? Number.MAX_SAFE_INTEGER : sessionLimit);
+    const scheduled = mode !== 'unlimited' && !requiresFullPool && mode !== 'all';
+    const dueCards = scopedCards.filter(card => stateByCard.has(card.$id));
+    let batchLimit=sessionLimit;
+    if (scheduled && !dueCards.length && queueDeckIds.length>1 && scopedCards.length) {
+      const limits=await Promise.all(queueDeckIds.map(id=>getDeckStudySettings(user.$id,id)));
+      batchLimit=Math.min(batchLimit,await remainingNewCards(user.$id,queueDeckIds,Math.max(...limits.map(s=>s.newLimit)),existingStates,Date.now()));
+    }
+    const sessionCards = scheduled
+      ? (dueCards.length ? dueCards.sort((a,b) => Date.parse(stateByCard.get(a.$id)!.dueDate) - Date.parse(stateByCard.get(b.$id)!.dueDate)) : scopedCards).slice(0,batchLimit)
+      : shuffle(scopedCards).slice(0,mode === 'unlimited' ? Number.MAX_SAFE_INTEGER : sessionLimit);
     if (sessionCards.length === 0) {
       setEmptyMessage(
         mode === 'due' ? 'No due cards right now.'
-          : mode === 'new' ? 'No new cards left in this deck.'
-            : searchParams.get('week') ? 'No core vocabulary is assigned for this week yet.' : category ? `No ${CATEGORY_LABELS[category]} cards are ready right now. Try unlimited study to practise all assigned cards.` : 'No cards available.',
+          : mode === 'new' ? 'No new cards are available on this schedule within today’s limit.'
+            : searchParams.get('week') ? 'No core vocabulary is assigned for this week yet.' : 'You’re caught up for this schedule. New cards become available on study days within your daily limit. Unlimited practice is always available.',
       );
       return;
     }
@@ -236,7 +255,8 @@ export function FlashcardReviewPage() {
   useEffect(() => {
     if (searchParams.get('autostart') !== '1' || !user || autoStartedRef.current) return;
     autoStartedRef.current = true;
-    void startSession(searchParams.get('mode')==='unlimited'?'unlimited':'mixed');
+    const mode=searchParams.get('mode');
+    void startSession(mode==='unlimited' || mode==='due' || mode==='new' ? mode : 'mixed');
   }, [combinedDeckIds, searchParams, user]);
 
   async function finishSession() {
@@ -272,12 +292,14 @@ export function FlashcardReviewPage() {
       const phase = sessionCategoryRef.current.get(currentCard.$id) || 'new';
       const point = {cards,index:currentIndex,lap:lapCount,phase,state:previousState,reviewId:crypto.randomUUID(),elapsed};
       let repeat = false;
+      let ratedState: StudentCardState | undefined;
       if (queueMode!=='unlimited') {
         const settings=await getDeckStudySettings(user.$id,currentCard.deckId);
         const next = await reviewCard(user.$id,currentCard.$id,currentCard.deckId,rating,{
           reviewId:point.reviewId, lastInQueue:currentIndex === cards.length-1, classId:sessionClasses.current[currentCard.deckId] || null,
           sessionId:studySessionId, elapsedSeconds:elapsed, requestRetention:retentionForIntensity(settings.intensity),
         });
+        ratedState=next;
         repeat=next.intervalDays<1;
         setStates(old=>new Map(old).set(currentCard.$id,next));
         if (repeat) sessionCategoryRef.current.set(currentCard.$id,phaseOf(next));
@@ -291,9 +313,18 @@ export function FlashcardReviewPage() {
       setLeaving(rating);
       if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
         await new Promise(resolve => setTimeout(resolve,205));
-      const queue=repeat?[...cards,currentCard]:cards;
-      if(repeat)setCards(queue);
-      if(currentIndex+1<queue.length)setCurrentIndex(currentIndex+1);
+      const queue=repeat?[...cards,currentCard]:[...cards];
+      // Keep short learning steps in the pass while other cards are ready.
+      // If all remaining steps are in the future the learner can leave.
+      const nextIndex=queue.findIndex((card,i)=>{
+        if (i<=currentIndex) return false;
+        const state=card.$id===currentCard.$id ? ratedState : states.get(card.$id);
+        return queueMode==='unlimited' || !state || !['learning','relearning'].includes(state.status) || Date.parse(state.dueDate)<=Date.now() || !cardTimes.some(t=>t.cardId===card.$id) && card.$id!==currentCard.$id;
+      });
+      if(nextIndex!==-1){
+        [queue[currentIndex+1],queue[nextIndex]]=[queue[nextIndex],queue[currentIndex+1]];
+        setCards(queue);setCurrentIndex(currentIndex+1);
+      }
       else if(queueMode==='unlimited'){setCards(shuffle(cards));setCurrentIndex(0);setLapCount(n=>n+1);}
       else setSessionComplete(true);
       setShowAnswer(false);cardStartedAt.current=Date.now();
@@ -380,10 +411,11 @@ export function FlashcardReviewPage() {
           </div>
         )}
 
+        {forecastText && <p className="mb-3 text-sm">{forecastText}</p>}
         {emptyMessage && <div className="mb-4 rounded-lg bg-gray-100 p-3 text-sm text-gray-600">{emptyMessage}</div>}
 
         <div className="mb-2 grid grid-cols-3 rounded-lg bg-gray-100 p-1">
-          <QueueModeButton label="Mixed" active={selectedQueueMode === 'mixed'} onClick={() => setSelectedQueueMode('mixed')} />
+          <QueueModeButton label="Scheduled" active={selectedQueueMode === 'mixed'} onClick={() => setSelectedQueueMode('mixed')} />
           <QueueModeButton label={isCombined?'Due cards':`Due ${progress?.due || 0}`}  active={selectedQueueMode === 'due'} onClick={() => setSelectedQueueMode('due')} />
           <QueueModeButton label={isCombined?'New cards':`New ${progress?.newCount || 0}`}  active={selectedQueueMode === 'new'} onClick={() => setSelectedQueueMode('new')} />
         </div>
@@ -434,7 +466,8 @@ export function FlashcardReviewPage() {
     const completed = practice ? new Set(cardTimes.map(t=>t.cardId)).size : sessionFinished;
     return <section className="book-study book-receipt">
       <LivingBook size={58}/><h2>{practice?'Practice complete':'Session complete'}</h2>
-      <p>{completed} {completed===1?'card':'cards'} {practice?'practised':'completed'} · {Math.floor(activeSeconds/60)}m {activeSeconds%60}s focused</p>
+      <p>{practice?completed:new Set(cardTimes.map(t=>t.cardId)).size} {new Set(cardTimes.map(t=>t.cardId)).size===1?'card':'cards'} {practice?'practised':'reviewed'} · {Math.floor(activeSeconds/60)}m {activeSeconds%60}s focused</p>
+      {!practice && forecastText && <p>{forecastText}{forecast && !forecast.due && Number.isFinite(forecast.next) ? ' · Next review '+new Date(forecast.next).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : ''}</p>}
       {practice&&<p>Unlimited practice leaves due dates unchanged.</p>}
       <details><summary>Review details</summary><div className="grid grid-cols-4 gap-2 py-3">{ratingControls.map(item=><div key={item.rating}><b>{cardTimes.filter(t=>t.rating===item.rating).length}</b> {item.label}</div>)}</div></details>
       {controlMessage&&<p role="status">{controlMessage}</p>}{emptyMessage&&<p role="status">{emptyMessage}</p>}

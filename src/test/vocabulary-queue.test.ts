@@ -3,6 +3,7 @@ import {expect,it,vi} from 'vitest';
 import {buildFlashcardQueue} from '@/services/flashcard.service';
 const data=vi.hoisted(()=>({cards:[{ $id:'other',deckId:'d',sortOrder:0 },{$id:'wanted',deckId:'d',sortOrder:1}],states:[] as object[],preferences:[] as object[]}));
 vi.mock('@/db/schema',()=>({db:{
+ users:{get:async()=>undefined},class_members:{where:()=>({equals:()=>({toArray:async()=>[]})})},classes:{bulkGet:async()=>[]},deck_assignments:{where:()=>({anyOf:()=>({toArray:async()=>[]})})},
  flashcard_cards:{where:()=>({equals:()=>({sortBy:async()=>data.cards})})},
  student_card_state:{where:()=>({equals:()=>({and:()=>({toArray:async()=>data.states})})})},
  student_deck_notes:{where:()=>({equals:()=>({toArray:async()=>data.preferences})})},

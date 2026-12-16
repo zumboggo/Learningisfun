@@ -78,6 +78,7 @@ const COLLECTIONS = [
       S('deviceId', { required: true }),
       DATE('lastSyncAt', { required: true }),
       DATE('createdAt', { required: true }),
+      INT('reviewDays', { required: false }),
       DATE('nicknameUpdatedAt', { required: false }),
       ENUM('nicknameModerationStatus', ['visible', 'reset'], { required: false }),
     ],
@@ -92,6 +93,7 @@ const COLLECTIONS = [
     attributes: [
       S('name', { required: true }),
       S('courseName', { required: true }),
+      INT('reviewDays', { required: false }),
       S('canvasCourseId', { size: 32, required: false }),
       S('schoolYear', { required: true }),
       S('teacherId', { required: true }),

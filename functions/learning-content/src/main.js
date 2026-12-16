@@ -530,6 +530,13 @@ export default async ({ req, res, error }) => {
 
     if (['saveClassBanner','readClassBanner'].includes(body.action)) return res.json(await classBannerAction({body,profile,userId,memberClassIds,db,databaseId,storage:new Storage(client),tokens:new Tokens(client),endpoint:process.env.APPWRITE_ENDPOINT,projectId:process.env.APPWRITE_FUNCTION_PROJECT_ID}));
 
+    if (body.action === 'saveMyReviewDays') {
+      if (profile.role !== 'student') return res.json({error:'Student account required'},403);
+      if (!Number.isInteger(body.reviewDays) || body.reviewDays < 0 || body.reviewDays > 127) return res.json({error:'Invalid review weekdays'},400);
+      await db.updateDocument(databaseId,'users',userId,{reviewDays:body.reviewDays});
+      return res.json({reviewDays:body.reviewDays});
+    }
+
     if (body.action === 'updateClassDetails') {
       if (profile.role !== 'teacher') return res.json({ error: 'Teacher role required' }, 403);
       const existingClass = await db.getDocument(databaseId, 'classes', body.classId);
@@ -538,7 +545,8 @@ export default async ({ req, res, error }) => {
       if (!courseName || !name || courseName.length > 200 || name.length > 200) return res.json({ error: 'Course name and section are required' }, 400);
       const canvasCourseId=body.canvasCourseId===undefined?existingClass.canvasCourseId||'':String(body.canvasCourseId).trim();
       if(canvasCourseId&&!/^\d{1,32}$/.test(canvasCourseId))return res.json({error:'Canvas course ID must contain only digits'},400);
-      const updatedClass = await db.updateDocument(databaseId, 'classes', body.classId, { courseName, name, canvasCourseId });
+      if (body.reviewDays !== undefined && (!Number.isInteger(body.reviewDays) || body.reviewDays < 1 || body.reviewDays > 127)) return res.json({error:'Select at least one review weekday'},400);
+      const updatedClass = await db.updateDocument(databaseId, 'classes', body.classId, { courseName, name, canvasCourseId, ...(body.reviewDays === undefined ? {} : {reviewDays:body.reviewDays}) });
       return res.json({ class: clean(updatedClass) });
     }
 

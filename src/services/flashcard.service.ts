@@ -1,3 +1,4 @@
+import { isStudyDay, loadReviewCalendar, reviewTime, startOfDay } from './review-calendar';
 import {ensureDeckCards} from './flashcard-cache';
 import { databases, DATABASE_ID, COLLECTIONS } from '@/lib/appwrite';
 import { db, SIGN_OUT_LOCK } from '@/db/schema';
@@ -496,12 +497,10 @@ export async function reviewCard(
 }
 
 export async function getDueCards(userId: string, deckId: string): Promise<FlashcardCard[]> {
-  const now = new Date().toISOString();
-  const states = await db.student_card_state
-    .where('userId')
-    .equals(userId)
-    .and(s => s.deckId === deckId && s.dueDate <= now)
-    .toArray();
+  const now = Date.now();
+  const days = (await loadReviewCalendar(userId))(deckId);
+  const states = await db.student_card_state.where('userId').equals(userId)
+    .and(s => s.deckId === deckId && reviewTime(s,days) <= now).toArray();
 
   const cards: FlashcardCard[] = [];
   for (const s of states) {
@@ -526,14 +525,14 @@ export async function getNewCards(userId: string, deckId: string): Promise<Flash
 export type FlashcardQueueMode = 'due' | 'new' | 'mixed' | 'all';
 export type CustomStudyFilter = 'all' | 'due' | 'new' | 'difficult';
 
-export function filterCustomStudyCards(cards: FlashcardCard[], states: StudentCardState[], tags: string[], filter: CustomStudyFilter): FlashcardCard[] {
+export function filterCustomStudyCards(cards: FlashcardCard[], states: StudentCardState[], tags: string[], filter: CustomStudyFilter, calendar: (deckId:string)=>number = ()=>127): FlashcardCard[] {
   const stateByCard = new Map(states.map(state => [state.cardId, state]));
   const now = Date.now();
   return cards.filter(card => {
     if (tags.length && !card.tags.some(tag => tags.includes(tag))) return false;
     const state = stateByCard.get(card.$id);
     if (filter === 'new') return !state;
-    if (filter === 'due') return Boolean(state && (!Number.isFinite(Date.parse(state.dueDate)) || Date.parse(state.dueDate) <= now));
+    if (filter === 'due') return Boolean(state && reviewTime(state,calendar(card.deckId)) <= now);
     if (filter === 'difficult') return Boolean(state && (state.lapses > 0 || state.difficulty >= 7));
     return true;
   });
@@ -559,32 +558,32 @@ export async function buildFlashcardQueue(
   if (mode === 'all') return (settings.order === 'random' ? [...availableCards].sort(()=>Math.random()-.5) : availableCards).slice(0, limit);
 
   const stateByCard = new Map(states.map(s => [s.cardId, s]));
-  const learnAhead = now + 5 * 60 * 1000;
-  const due = availableCards
-    .filter(card => {
-      const state = stateByCard.get(card.$id);
-      if (!state) return false;
-      const dueAt = Date.parse(state.dueDate);
-      if (!Number.isFinite(dueAt)) return true;
-      return dueAt <= now || ((state.status === 'learning' || state.status === 'relearning') && dueAt <= learnAhead);
-    })
-    .sort((a, b) => {
-      const aDue = Date.parse(stateByCard.get(a.$id)?.dueDate || '');
-      const bDue = Date.parse(stateByCard.get(b.$id)?.dueDate || '');
-      return (Number.isFinite(aDue) ? aDue : 0) - (Number.isFinite(bDue) ? bDue : 0);
-    });
-  const fresh = availableCards.filter(card => !stateByCard.has(card.$id)).slice(0, settings.newLimit);
+  const days = (await loadReviewCalendar(userId))(deckId);
+  const due = availableCards.filter(card => {
+    const state = stateByCard.get(card.$id);
+    return state && reviewTime(state, days) <= now;
+  }).sort((a,b) => Date.parse(stateByCard.get(a.$id)!.dueDate) - Date.parse(stateByCard.get(b.$id)!.dueDate));
+  if (mode === 'due' || (mode === 'mixed' && due.length)) return due.slice(0, Math.min(limit, settings.reviewLimit));
+  if (!isStudyDay(days, new Date(now))) return [];
 
-  if (mode === 'due') return due.slice(0, Math.min(limit, settings.reviewLimit));
-  if (mode === 'new') return fresh.slice(0, limit);
+  const allowance = await remainingNewCards(userId,deckId,settings.newLimit,states,now);
+  return availableCards.filter(card => !stateByCard.has(card.$id)).slice(0,Math.min(limit,allowance));
+}
 
-  const seen = new Set<string>();
-  const mixed = [...due, ...fresh].filter(card => {
-    if (seen.has(card.$id)) return false;
-    seen.add(card.$id);
-    return true;
-  });
-  return mixed.slice(0, limit);
+export async function remainingNewCards(userId: string, deckId: string | string[], limit: number, states: StudentCardState[], now: number) {
+  // Reopening the deck on the same day must not mint another batch of new cards.
+  const today = new Date(startOfDay(now)).toISOString();
+  const scope = new Set(Array.isArray(deckId)?deckId:[deckId]);
+  const activeToday = states.filter(state => scope.has(state.deckId) && state.lastReviewAt >= today).map(state => state.cardId);
+  const introduced = new Set<string>();
+  if (activeToday.length) {
+    await db.card_reviews.where('cardId').anyOf(activeToday)
+      .and(r => r.userId === userId && scope.has(r.deckId) && r.reviewAt >= today)
+      .each(r => {
+        if (r.previousRecord === null || (r.previousRecord === undefined && getCardFromState(r.previousState).reps === 0)) introduced.add(r.cardId);
+      });
+  }
+  return Math.max(0,limit-introduced.size);
 }
 
 export function masteryBucketForState(
@@ -615,6 +614,11 @@ export async function getDeckProgress(userId: string, deckId: string): Promise<{
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
 
+  const days = (await loadReviewCalendar(userId))(deckId);
+  const eligible = new Set(allCards.map(c => c.$id));
+  for (const pref of await db.student_deck_notes.where('userId').equals(userId).toArray()) {
+    if (pref.suspended || (pref.buriedUntil && pref.buriedUntil > now.toISOString())) eligible.delete(pref.cardId);
+  }
   const studiedIds = new Set(states.map(s => s.cardId));
   let learning = 0;
   let review = 0;
@@ -626,7 +630,7 @@ export async function getDeckProgress(userId: string, deckId: string): Promise<{
   for (const s of states) {
     if (s.status === 'learning' || s.status === 'relearning') learning++;
     if (s.status === 'review') review++;
-    if (s.dueDate <= now.toISOString()) due++;
+    if (eligible.has(s.cardId) && reviewTime(s,days) <= now.getTime()) due++;
     if (s.lastReviewAt >= todayStart) completedToday++;
     const bucket = masteryBucketForState(s);
     if (bucket === 'familiar') familiar++;
@@ -694,11 +698,12 @@ export async function getTeacherDeckProgress(classId: string): Promise<{
         continue;
       }
 
+      const days = (await loadReviewCalendar(member.userId))(assignment.deckId);
       for (const s of states) {
         if (s.status === 'new') newCount++;
         if (s.status === 'learning' || s.status === 'relearning') learning++;
         if (s.status === 'review') reviewing++;
-        if (s.dueDate <= now.toISOString()) due++;
+        if (reviewTime(s,days) <= now.getTime()) due++;
         if (s.lastReviewAt >= todayStart) completedToday++;
       }
     }

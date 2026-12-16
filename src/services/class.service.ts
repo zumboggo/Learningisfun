@@ -112,7 +112,7 @@ export async function findClassByJoinCode(joinCode: string): Promise<Class | nul
       joinCodeActive: doc.joinCodeActive,
       parentCode: doc.parentCode || '',
       parentCodeActive: Boolean(doc.parentCodeActive),
-      bannerJson: doc.bannerJson, linksJson: (doc.linksJson as string) || '[]',
+      reviewDays: doc.reviewDays, bannerJson: doc.bannerJson, linksJson: (doc.linksJson as string) || '[]',
       status: doc.status,
       createdAt: doc.createdAt,
     };
@@ -130,7 +130,7 @@ export async function findClassByParentCode(parentCode: string): Promise<Class |
     const result = await databases.listDocuments(DATABASE_ID, COLLECTIONS.classes, [Query.equal('parentCode', parentCode), Query.equal('parentCodeActive', true), Query.equal('status', 'active')]);
     if (!result.documents.length) return null;
     const doc = result.documents[0];
-    const cls: Class = { $id:doc.$id,name:doc.name,courseName:doc.courseName,canvasCourseId:doc.canvasCourseId||'',schoolYear:doc.schoolYear,teacherId:doc.teacherId,joinCode:doc.joinCode,joinCodeActive:doc.joinCodeActive,parentCode:doc.parentCode,parentCodeActive:doc.parentCodeActive,bannerJson:doc.bannerJson,linksJson:(doc.linksJson as string)||'[]',status:doc.status,createdAt:doc.createdAt };
+    const cls: Class = { $id:doc.$id,name:doc.name,courseName:doc.courseName,canvasCourseId:doc.canvasCourseId||'',schoolYear:doc.schoolYear,teacherId:doc.teacherId,joinCode:doc.joinCode,joinCodeActive:doc.joinCodeActive,parentCode:doc.parentCode,parentCodeActive:doc.parentCodeActive,reviewDays:doc.reviewDays,bannerJson:doc.bannerJson,linksJson:(doc.linksJson as string)||'[]',status:doc.status,createdAt:doc.createdAt };
     await db.classes.put(cls); return cls;
   } catch { return null; }
 }
@@ -143,7 +143,7 @@ export async function findClassBySubstituteCode(substituteCode: string): Promise
     const result = await databases.listDocuments(DATABASE_ID, COLLECTIONS.classes, [Query.equal('substituteCode', substituteCode), Query.equal('substituteCodeActive', true), Query.equal('status', 'active')]);
     const doc = result.documents.find(row => row.substituteExpiresAt && new Date(row.substituteExpiresAt).getTime() > Date.now());
     if (!doc) return null;
-    const cls: Class = { $id:doc.$id,name:doc.name,courseName:doc.courseName,canvasCourseId:doc.canvasCourseId||'',schoolYear:doc.schoolYear,teacherId:doc.teacherId,joinCode:doc.joinCode,joinCodeActive:doc.joinCodeActive,parentCode:doc.parentCode||'',parentCodeActive:Boolean(doc.parentCodeActive),substituteCode:doc.substituteCode||'',substituteCodeActive:Boolean(doc.substituteCodeActive),substituteExpiresAt:doc.substituteExpiresAt||null,bannerJson:doc.bannerJson,linksJson:(doc.linksJson as string)||'[]',status:doc.status,createdAt:doc.createdAt };
+    const cls: Class = { $id:doc.$id,name:doc.name,courseName:doc.courseName,canvasCourseId:doc.canvasCourseId||'',schoolYear:doc.schoolYear,teacherId:doc.teacherId,joinCode:doc.joinCode,joinCodeActive:doc.joinCodeActive,parentCode:doc.parentCode||'',parentCodeActive:Boolean(doc.parentCodeActive),substituteCode:doc.substituteCode||'',substituteCodeActive:Boolean(doc.substituteCodeActive),substituteExpiresAt:doc.substituteExpiresAt||null,reviewDays:doc.reviewDays,bannerJson:doc.bannerJson,linksJson:(doc.linksJson as string)||'[]',status:doc.status,createdAt:doc.createdAt };
     await db.classes.put(cls); return cls;
   } catch { return null; }
 }
@@ -316,9 +316,9 @@ export async function moveStudent(sourceClassId: string, targetClassId: string, 
   await db.class_members.put(result.membership);
 }
 
-export async function updateClassDetails(classId: string, courseName: string, name: string, canvasCourseId?: string): Promise<void> {
-  const result = await executeLearningContent<{ class: Class }>({ action: 'updateClassDetails', classId, courseName, name, canvasCourseId });
-  await db.classes.update(classId, { courseName: result.class.courseName, name: result.class.name, canvasCourseId: result.class.canvasCourseId });
+export async function updateClassDetails(classId: string, courseName: string, name: string, canvasCourseId?: string, reviewDays?: number): Promise<void> {
+  const result = await executeLearningContent<{ class: Class }>({ action: 'updateClassDetails', classId, courseName, name, canvasCourseId, reviewDays });
+  await db.classes.update(classId, { courseName: result.class.courseName, name: result.class.name, canvasCourseId: result.class.canvasCourseId, reviewDays: result.class.reviewDays });
 }
 
 function parseRosterCsv(content: string): Array<{ name: string; email: string; password: string }> {
@@ -365,7 +365,7 @@ export async function syncClassesFromServer(userId: string): Promise<boolean> {
         joinCode: classDoc.joinCode, joinCodeActive: classDoc.joinCodeActive,
         parentCode: (classDoc.parentCode as string) || '', parentCodeActive: Boolean(classDoc.parentCodeActive),
         substituteCode: (classDoc.substituteCode as string) || '', substituteCodeActive: Boolean(classDoc.substituteCodeActive), substituteExpiresAt: (classDoc.substituteExpiresAt as string) || null,
-        bannerJson: classDoc.bannerJson, linksJson: (classDoc.linksJson as string) || '[]', status: classDoc.status, createdAt: classDoc.createdAt,
+        reviewDays: classDoc.reviewDays, bannerJson: classDoc.bannerJson, linksJson: (classDoc.linksJson as string) || '[]', status: classDoc.status, createdAt: classDoc.createdAt,
       });
     }
 
@@ -395,7 +395,7 @@ export async function syncClassesFromServer(userId: string): Promise<boolean> {
           substituteCode: (classDoc.substituteCode as string) || '',
           substituteCodeActive: Boolean(classDoc.substituteCodeActive),
           substituteExpiresAt: (classDoc.substituteExpiresAt as string) || null,
-          bannerJson: classDoc.bannerJson, linksJson: (classDoc.linksJson as string) || '[]',
+          reviewDays: classDoc.reviewDays, bannerJson: classDoc.bannerJson, linksJson: (classDoc.linksJson as string) || '[]',
           status: classDoc.status,
           createdAt: classDoc.createdAt,
         });
@@ -469,6 +469,7 @@ async function cacheUserProfile(userId: string): Promise<void> {
       deviceId: doc.deviceId,
       lastSyncAt: doc.lastSyncAt,
       createdAt: doc.createdAt,
+      reviewDays: doc.reviewDays,
       nicknameUpdatedAt: doc.nicknameUpdatedAt,
       nicknameModerationStatus: doc.nicknameModerationStatus,
     });
