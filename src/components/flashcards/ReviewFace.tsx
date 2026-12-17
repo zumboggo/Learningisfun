@@ -9,11 +9,13 @@ import {StudyCard} from './StudyCard';
 import {FocusTimer} from './FocusTimer';
 import {Markdown} from '../common/Markdown';
 import {ReadingImage} from '../common/ReadingImage';
+import type {Context} from '@/services/vocabulary-private';
 import type {FlashcardCard} from '@/types';
 
 export interface FaceActions {play:(kind:Track)=>void;side:Side;stop:()=>void}
 type Props=ComponentProps<typeof StudyCard>&{
   capitalCue?:boolean;prefs:Preferences;audio:AudioSettings;owner:string;seed:string;paused:boolean;focus:boolean;arrival:number;
+  examples?:Context[];favourite?:string;rotation?:number;
   actions:RefObject<FaceActions|null>;
 };
 export function Speaker({playing=false}:{playing?:boolean}){
@@ -29,9 +31,16 @@ function Picture({owner,card,src,alt}:{owner:string;card:FlashcardCard;src:strin
   if(!privateAsset(src)&&!localPreview(owner,src))return <ReadingImage source={src} alt={alt}/>;
   return url?<img src={url} alt={alt}/>:null;
 }
-export function ReviewFace({owner,capitalCue=false,seed,actions,prefs,audio,focus,paused,arrival,...props}:Props){
+export function ReviewFace({owner,examples,favourite,rotation=0,capitalCue=false,seed,actions,prefs,audio,focus,paused,arrival,...props}:Props){
   const {card,revealed,onReveal}=props;
-  const m=useMemo(()=>parseMedia(card.languageMedia),[card.languageMedia]);
+  const original=useMemo(()=>parseMedia(card.languageMedia),[card.languageMedia]);
+  const changingExample=useRef(false);
+  const [chosen,choose]=useState<number|null>(null);
+  const sorted=useMemo(()=>(examples||[]).slice().sort((a,b)=>(b.savedAt||'').localeCompare(a.savedAt||'') || a.id.localeCompare(b.id)),[examples]);
+  const start=audio.examples==='recent'?0:audio.examples==='rotate'?rotation%Math.max(sorted.length,1):audio.examples==='favourite'?sorted.findIndex(c=>c.id===favourite):-1;
+  const index=chosen??start;
+  const example=revealed&&audio.examples!=='none'?sorted[index]:undefined;
+  const m=useMemo(()=>example?{...original,language:original.language||example.language,example:example.text,exampleTranslation:example.translation,examplePronunciation:undefined,exampleAudio:example.audio}:revealed&&audio.examples==='none'&&original.example?{...original,example:undefined,exampleAudio:undefined}:original,[original,example,revealed,audio.examples]);
   const rich=Object.keys(m).length>0;
   const [tracks,setTracks]=useState<Track[]|null>(null),[failure,setFailure]=useState(false),[status,setStatus]=useState(''),[playing,setPlaying]=useState(false);
   const [heard,setHeard]=useState(false),[timerId,resetTimer]=useState(0),[hidden,setHidden]=useState(document.hidden);
@@ -81,7 +90,8 @@ export function ReviewFace({owner,capitalCue=false,seed,actions,prefs,audio,focu
   },[audio,card,locked,m,owner,revealed,soundPrompt,stop]);
   useLayoutEffect(()=>{
     stop();setPlaying(false);
-    if(locked||waiting||!tracks)return;
+    if(!revealed)changingExample.current=false;
+    if(locked||waiting||!tracks||revealed&&changingExample.current)return;
     const sequence:Track[]=revealed?[
       ...(audio.onReveal?['word' as const]:[]),...(audio.speakMeaning?['meaning' as const]:[]),...(audio.speakExample?['example' as const]:[]),
     ]:soundPrompt||side==='standard'&&!m.generated&&audio.autoPrompt&&!failure?['word']:[];
@@ -107,8 +117,8 @@ export function ReviewFace({owner,capitalCue=false,seed,actions,prefs,audio,focu
       {m.example&&<div className="example-line"><p lang={m.language}>{m.example}</p>{m.examplePronunciation&&<small>{m.examplePronunciation}</small>}{m.exampleTranslation&&<small>{m.exampleTranslation}</small>}</div>}
       {m.image&&<Picture owner={owner} card={card} src={m.image} alt={m.imageAlt||''}/>}
       {(m.partOfSpeech||m.meanings||m.source||card.hint||props.memoryAid)&&<details><summary>Notes</summary>{[m.partOfSpeech,m.meanings,card.hint,props.memoryAid,m.source].filter(Boolean).map((t,i)=><p key={i}>{t}</p>)}</details>}</div>;
-  return <StudyCard {...props} next={!generated&&audio.mode==='standard'&&!props.next?.languageMedia?.includes('"generated"')?props.next:undefined} promptLength={prompt.length} timer={timer} content={rich?content:undefined} tools={rich&&<><div className="pronounce-controls">
+  return <StudyCard {...props} next={!generated&&audio.mode==='standard'&&!props.next?.languageMedia?.includes('"generated"')?props.next:undefined} promptLength={prompt.length} timer={timer} content={rich?content:undefined} tools={(rich||revealed&&sorted.length>0)&&<><div className="pronounce-controls">
     {tracks?.includes('word')&&(revealed||locate||!generated&&side==='standard')&&speaker('word','Play pronunciation')}
     {revealed&&tracks?.includes('meaning')&&speaker('meaning','Play meaning')}{revealed&&tracks?.includes('example')&&speaker('example','Play example')}
-    </div>{status&&<p role="status" className="audio-status">{status}</p>}</>}/>;
+    </div>{revealed&&audio.examples!=='none'&&sorted.length>0&&<div className="pronounce-controls">{example&&<small>{example.title}</small>}<button onClick={()=>{stop();changingExample.current=true;choose(index+1>=sorted.length?-1:index+1);}}>Change example</button></div>}{status&&<p role="status" className="audio-status">{status}</p>}</>}/>;
 }

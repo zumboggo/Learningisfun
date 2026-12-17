@@ -65,6 +65,7 @@ const ResetPasswordPage = lazy(() => import('@/pages/ResetPasswordPage').then(mo
 const JoinClassPage = lazy(() => import('@/pages/JoinClassPage').then(module => ({ default: module.JoinClassPage })));
 const DashboardPage = landingScreen(() => import('@/pages/DashboardPage').then(module => ({ default: module.DashboardPage })));
 
+const MyVocabularyPage = lazy(() => import('@/pages/MyVocabularyPage'));
 const FlashcardReviewPage = lazy(() => import('@/pages/FlashcardReviewPage').then(module => ({ default: module.FlashcardReviewPage })));
 const PronunciationDemo=lazy(()=>import('@/pages/PronunciationDemo'));
 const AtlasPreviewPage=lazy(()=>import('@/pages/AtlasPreviewPage'));
@@ -228,6 +229,7 @@ export default function App() {
           <Route path="/texts/:textId/present" element={<FullscreenTeacherRoute><TextPresentPage /></FullscreenTeacherRoute>} />
           <Route path="/peer-reviews/:activityId" element={<ProtectedRoute><PeerReviewPage /></ProtectedRoute>} />
 
+          <Route path="/vocabulary/:cardId?" element={<ProtectedRoute><Suspense fallback={<p>Opening My Vocabulary…</p>}><MyVocabularyPage/></Suspense></ProtectedRoute>}/>
           <Route path="/decks" element={<ProtectedRoute><Suspense fallback={<p role="status" className="p-4">Opening flashcards…</p>}><DecksListPage /></Suspense></ProtectedRoute>} />
           <Route path="/decks/:deckId/review" element={<ProtectedRoute><FlashcardReviewPage /></ProtectedRoute>} />
           <Route path="/decks/:deckId/sources" element={<ProtectedRoute><Suspense fallback={<p>Opening authoring desk…</p>}><SourceDeskPage/></Suspense></ProtectedRoute>} />

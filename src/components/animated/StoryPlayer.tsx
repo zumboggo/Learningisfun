@@ -2,6 +2,9 @@ import {MARK_MOTION_ID} from '../../../functions/learning-content/src/cinematic-
 import {periodCount,formatTrackingDeadline} from '../../../functions/learning-content/src/english-corner-model.js';
 import EncounterControls from './EncounterControls';
 import {readEncounters} from './encounters';
+import {lazy,Suspense} from 'react';
+import type {EpisodeSelection} from '../vocabulary/EpisodeWord';
+const EpisodeWord=lazy(()=>import('../vocabulary/EpisodeWord'));
 import {ChineseReading,type ChineseSupport} from './ChineseReading';
 import './chinese-reading.css';
 import StoryInterlude from './StoryInterlude';
@@ -20,7 +23,8 @@ import {GameFullscreenButton} from '../GameFullscreenButton';
 import StoryPanel from './StoryPanel';
 export interface StoryWriting {question:number;text:string;submitted:boolean;revision:number}
 export interface StoryProgress {writing?:StoryWriting;choicePauseUntil?:number;steps:(string|null)[];quizzes:number[][];seed:number}
-export default function StoryPlayer({pack,mediaUrls,initial,onProgress,onReplay,debug=false,studentName,endContent,cinema=false,notebook,openNotebook=false,tools,status,englishCorner}:{pack:StoryPackage & {chinese?:ChineseSupport};mediaUrls?:Record<string,string>;initial?:StoryProgress;onProgress?:(p:StoryProgress)=>void;onReplay?:()=>void;debug?:boolean;studentName?:string;endContent?:ReactNode;cinema?:boolean;notebook?:ReactNode;openNotebook?:boolean;tools?:ReactNode;status?:string;englishCorner?:{minSentences?:number;dueDate?:string;deadline?:string;status:string;reason:string}}){
+export default function StoryPlayer({pack,mediaUrls,initial,onProgress,onReplay,debug=false,studentName,endContent,cinema=false,notebook,openNotebook=false,tools,status,englishCorner,vocabulary}:{vocabulary?:{owner:string;slug:string};pack:StoryPackage & {chinese?:ChineseSupport};mediaUrls?:Record<string,string>;initial?:StoryProgress;onProgress?:(p:StoryProgress)=>void;onReplay?:()=>void;debug?:boolean;studentName?:string;endContent?:ReactNode;cinema?:boolean;notebook?:ReactNode;openNotebook?:boolean;tools?:ReactNode;status?:string;englishCorner?:{minSentences?:number;dueDate?:string;deadline?:string;status:string;reason:string}}){
+ const [selectedWord,inspectWord]=useState<EpisodeSelection|null>(null);
  const chinese=pack.profile==='chinese'?pack.chinese:undefined;
  const [encounters,setEncounters]=useState(readEncounters),[encounter,setEncounter]=useState(0),[autoVoice,setAutoVoice]=useState(false),[voiceError,setVoiceError]=useState('');
  const encounterNext=useRef<()=>void>(()=>{});
@@ -39,7 +43,7 @@ export default function StoryPlayer({pack,mediaUrls,initial,onProgress,onReplay,
   a.onerror=()=>{if(token===voiceGeneration.current){setSpeaking(false);setVoiceError('Audio unavailable. You can keep reading and try replay.');}};
   void a.play().catch(()=>{if(token===voiceGeneration.current){setSpeaking(false);setVoiceError('Tap Listen to play the Mandarin audio.');}});
  };
- const renderLine=(text:string,interactive=false)=>chinese?<ChineseReading text={text} line={chinese.lines[text]} key={text+encounter} characters={current?.type==='choice'?encounters.items[0].characters:activeSupport.characters} pinyin={current?.type==='choice'?encounters.items[0].pinyin:activeSupport.pinyin} gloss={current?.type==='choice'?encounters.items[0].gloss:activeSupport.gloss} interactive={interactive}/>:taxiWording(text);
+ const renderLine=(text:string,interactive=false)=>chinese?<ChineseReading text={text} line={chinese.lines[text]} key={text+encounter} characters={current?.type==='choice'?encounters.items[0].characters:activeSupport.characters} pinyin={current?.type==='choice'?encounters.items[0].pinyin:activeSupport.pinyin} gloss={current?.type==='choice'?encounters.items[0].gloss:activeSupport.gloss} interactive={interactive} onWord={interactive&&vocabulary&&current?.type==='say'?(chunk)=>{stopVoice();inspectWord({phrase:{text:chunk.chinese.replace(/^[\s\p{P}]+|[\s\p{P}]+$/gu,'') || chunk.chinese,pinyin:chunk.pinyin.replace(/^[\s\p{P}]+|[\s\p{P}]+$/gu,''),gloss:chunk.gloss},text,translation:chinese.lines[text]?.english||'',lineId:String(state.cursor),audio:chinese.audio[current.actor+'|'+text]});}:undefined}/>:taxiWording(text);
  const displayPack=useMemo(()=>({...pack,assets:{...pack.assets,characters:Object.fromEntries(Object.entries(pack.assets.characters).map(([id,actor])=>[id,{...actor,name:taxiWording(actor.name)}]))}}),[pack]);
  const [previousSimulation,setPreviousSimulation]=useState<SimulationResult|null>(null);
  const compiled=useMemo(()=>validatePackage(pack),[pack]);const story=compiled.story;
@@ -76,13 +80,13 @@ export default function StoryPlayer({pack,mediaUrls,initial,onProgress,onReplay,
  const taxiClip=accepted&&!state?.ended?taxiCursors[state?.cursor]:undefined;
  useEffect(()=>{if(taxiClip||interlude){motion.current?.abort();setResponses({});audio.current?.pause();setMusic(false);}},[taxiClip,interlude]);
  useEffect(()=>{
-  if(!chinese||!accepted||!introDone||!autoVoice||state.ended||panel||taxiClip||interlude||!['say','act'].includes(current?.type))return;
+  if(!chinese||!accepted||!introDone||!autoVoice||selectedWord||state.ended||panel||taxiClip||interlude||!['say','act'].includes(current?.type))return;
   if(activeSupport.audio&&chinese.audio[current.actor+'|'+current.text])playVoice(current.text,current.actor);
   else {if(activeSupport.audio)setVoiceError('No recording for this line; using the reading timer.');const t=setTimeout(()=>encounterNext.current(),encounters.readingSeconds*1000);return()=>clearTimeout(t);}
   return()=>{voiceGeneration.current++;voice.current?.pause();voice.current=null;};
  // Each encounter owns its audio and timer; changes cancel the previous one.
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[state?.cursor,accepted,introDone,autoVoice,encounter,encounters,panel,taxiClip,interlude]);
+ },[state?.cursor,accepted,introDone,autoVoice,encounter,encounters,panel,selectedWord,taxiClip,interlude]);
  useEffect(()=>{const hide=()=>{if(document.hidden){stopVoice();setAutoVoice(false);introVideo.current?.pause();}};document.addEventListener('visibilitychange',hide);return()=>document.removeEventListener('visibilitychange',hide);},[]);
  const languageControls=chinese&&<EncounterControls value={encounters} current={encounter} automatic={autoVoice} error={voiceError} onChange={v=>{stopVoice();setEncounters(v);setEncounter(n=>Math.min(n,v.count-1));}} onAutomatic={()=>{stopVoice();setAutoVoice(v=>!v);}} onStop={()=>{stopVoice();setAutoVoice(false);}}/>;
  const save=(p:StoryProgress)=>{setProgress(p);onProgress?.(p);};
@@ -123,7 +127,7 @@ export default function StoryPlayer({pack,mediaUrls,initial,onProgress,onReplay,
  encounterNext.current=()=>{void advance(null);};
  // Follow the current legal beat and panel state without retaining a stale callback.
  useEffect(()=>{
-  if(!accepted||panel)return;
+  if(!accepted||panel||selectedWord)return;
   const choose=(event:KeyboardEvent)=>{const target=event.target instanceof Element?event.target:null;
    if(event.defaultPrevented||event.repeat||event.ctrlKey||event.metaKey||event.altKey||target?.closest('input,textarea,select,[contenteditable="true"],dialog,details')||root.current?.querySelector('.cinema-sound details[open]'))return;
    if(event.key==='ArrowLeft'){event.preventDefault();back();return;}
@@ -168,6 +172,7 @@ export default function StoryPlayer({pack,mediaUrls,initial,onProgress,onReplay,
   {simulation&&state.ended&&<SimulationScorecard result={simulation} previous={previousSimulation} complete={state.ended}/>}
   {simulation&&!state.ended&&<div className="story-meters" aria-label="Simulation score so far"><strong>Decision total: {simulation.total}/{simulation.maximum}</strong>{simulation.categories.map(c=><span key={c.variable}>{c.label}: {c.value}/{c.maximum}</span>)}</div>}
   {!simulation&&<div className="story-meters">{Object.entries(story.variables).filter(([,v]:any)=>v.visible).map(([k])=><span key={k}>{k}: {String(state.variables[k])}</span>)}</div>}
+  {selectedWord&&vocabulary&&<Suspense fallback={null}><EpisodeWord owner={vocabulary.owner} slug={vocabulary.slug} title={pack.title} selection={selectedWord} close={()=>inspectWord(null)}/></Suspense>}
   <section className={`story-dialogue ${current?.type==='choice'?'story-choice-dialogue':''}`} aria-live="polite">{cinema&&choiceContext&&<p className="cinema-choice-context"><strong>{choiceContext.actor==='I'?'My story':displayPack.assets.characters[choiceContext.actor]?.name}</strong><span>{renderLine(choiceContext.text)}</span></p>}{!state.ended&&current.type==='say'&&<><strong>{current.beat?'On the scene':current.actor==='I'?'My story':displayPack.assets.characters[current.actor].name}</strong><p>{renderLine(current.text,true)}</p>{chinese&&<button className="mandarin-listen" onClick={()=>playVoice(current.text,current.actor)}>Listen ↻</button>}<button data-next disabled={busy||choiceBlocked} onClick={()=>advance(null)}>{current.beat?'Continue →':'Next →'}</button></>}{!state.ended&&current.type==='act'&&<><strong>On the scene</strong><p>{renderLine(current.text,true)}</p>{chinese&&<button className="mandarin-listen" onClick={()=>playVoice(current.text,current.actor)}>Listen ↻</button>}<button data-next disabled={busy||choiceBlocked} onClick={()=>advance(null)}>{busy?'Action playing…':'Continue →'}</button></>}{!state.ended&&current.type==='choice'&&<><h2>What do I do?</h2>{reviewing&&<p>Reviewing your recorded choice. Press → or select it to continue.</p>}<div className="story-options" style={{gridTemplateColumns:cinema?`repeat(${current.options.length===4?2:Math.min(current.options.length,3)}, minmax(0, 1fr))`:undefined}}>{current.options.map((o:any,i:number)=><div className={chinese?'mandarin-option':undefined} style={chinese?undefined:{display:'contents'}} key={o.id}><button key={o.id} data-choice={o.id} disabled={busy||choiceBlocked||(reviewing&&o.id!==progress.steps[viewStep])} onClick={()=>advance(o.id)}>{cinema&&<kbd aria-hidden="true">{i+1}</kbd>}<span>{renderLine(o.text)}</span></button>{chinese&&<button className="mandarin-listen" aria-label={`Listen to choice ${i+1}`} onClick={()=>playVoice(o.text)}>Listen ↻</button>}</div>)}</div></>}
   {choiceBlocked&&<p role="status">Take a moment to read the response…</p>}
   {state.ended&&<>{(onReplay||!onProgress)&&<button onClick={replay}>Replay episode</button>}<h2>{pack.assessmentMode==='none'?'Story complete':passed?'Home again':'Four questions before we return'}</h2>{pack.assessmentMode==='none'&&<p>Completed · no knowledge quiz</p>}{score!==null&&<p role="status">{score/25}/4 correct · {score}/100 · {passed?(pack.writing?(progress.writing?.submitted?'Quiz passed. Your paragraph is ready for teacher review.':'Quiz passed. Complete your paragraph below.'):'Complete. Your story choices are separate from this knowledge score.'):'Review the explanations, then try again.'}</p>}{!passed&&pack.quiz.map((q,i)=><fieldset key={i}><legend>{i+1}. {q.prompt}</legend>{q.options.map((o,j)=><label key={j}><input type="radio" name={'question-'+i} checked={answers[i]===j} onChange={()=>setAnswers(answers.map((v,k)=>k===i?j:v))}/>{o}</label>)}{score!==null&&<p>{q.explanation}</p>}</fieldset>)}{!passed&&<button disabled={answers.includes(-1)||choiceBlocked} onClick={()=>{if(lock.current||choicePause.current>Date.now())return;lock.current=true;save({...progress,quizzes:[...progress.quizzes,answers.slice()]});setAnswers([-1,-1,-1,-1]);timer.current=setTimeout(()=>{lock.current=false;},300);}}>Check answers</button>}</>}

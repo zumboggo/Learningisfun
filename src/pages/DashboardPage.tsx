@@ -1,6 +1,7 @@
 import {lazy,Suspense} from 'react';
 import {useStudyPreferences} from '@/services/study-preferences';
 import {observeSchedule} from '@/services/study-schedule-history';
+const VocabularyProgress=lazy(()=>import('@/components/vocabulary/VocabularyProgress'));
 const StudyCalendar=lazy(()=>import('@/components/flashcards/StudyCalendar'));
 import {PreferencesButton} from '@/components/flashcards/PreferencesButton';
 import {getDeckStudySettings,remainingNewCards} from '@/services/flashcard.service';
@@ -482,6 +483,7 @@ function StudentDashboard() {
             <DeckMakeup decks={stats.deckMakeup} />
           </section>
           <section className="student-progress-divider">
+            {progressOpen&&user&&<Suspense fallback={null}><VocabularyProgress owner={user.$id}/></Suspense>}
             {progressOpen&&user&&<Suspense fallback={<p>Opening study history…</p>}><StudyCalendar key={user.$id} owner={user.$id}/></Suspense>}
           </section>
           <section className="student-progress-divider">

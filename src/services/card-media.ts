@@ -13,6 +13,7 @@ export type Side = 'standard' | 'audio' | 'reverse';
 export type Track = 'word' | 'meaning' | 'example';
 export const speeds = [0.6,0.75,0.85,1,1.15,1.25,1.5];
 export const defaultAudio = {
+  examples:'original' as 'original'|'recent'|'favourite'|'rotate'|'none',
   mode:'standard' as Side|'mixed'|'listening', audioPercent:40, reversePercent:10, repeats:2, gap:400,
   visualMode:'source' as 'source'|'one'|'all'|'locate', deviceFirst:true, voiceURI:'', speed:1, volume:1, autoPrompt:false, onReveal:false, speakMeaning:false, speakExample:false, restart:true,
 };
@@ -25,6 +26,7 @@ export const languagePresets = {
 } as const;
 export function cleanAudio(raw: Partial<AudioSettings> = {}): AudioSettings {
   const out={...defaultAudio};
+  if(raw.examples&&['original','recent','favourite','rotate','none'].includes(raw.examples))out.examples=raw.examples;
   if(['source','one','all','locate'].includes(raw.visualMode||''))out.visualMode=raw.visualMode!;
   const bound=(x:unknown,def:number,min:number,max:number)=>typeof x==='number'&&Number.isFinite(x)?Math.min(max,Math.max(min,x)):def;
   if(['standard','audio','reverse','mixed','listening'].includes(String(raw.mode))) out.mode=raw.mode!;

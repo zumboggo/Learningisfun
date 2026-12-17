@@ -279,6 +279,7 @@ export function DecksListPage() {
     <div className="p-4 max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">Knowledge</h1>
+        {user && ['student','teacher','admin'].includes(user.role) && <Link className="underline" to="/vocabulary">My Vocabulary</Link>}
         {isTeacher ? (
           <Link to="/decks/new">
             <Button size="sm">New deck</Button>

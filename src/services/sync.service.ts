@@ -75,21 +75,22 @@ export async function processQueue():Promise<void>{
 async function processQueueUnlocked(): Promise<void> {
   if (isSyncing || !isOnline()) return;
   isSyncing = true;
+  const account=db;
 
   try {
-    const owner=(await db.app_metadata.get('currentUserId'))?.value;
+    const owner=(await account.app_metadata.get('currentUserId'))?.value;
     if(!owner)return;
-    const abandoned=await db.sync_queue.where('syncStatus').equals('syncing').filter(op=>op.userId===owner&&(!!navigator.locks||Date.now()-op.timestamp>120000)).toArray();
-    for(const op of abandoned)if(op.id)await db.sync_queue.update(op.id,{syncStatus:'pending'});
+    const abandoned=await account.sync_queue.where('syncStatus').equals('syncing').filter(op=>op.userId===owner&&(!!navigator.locks||Date.now()-op.timestamp>120000)).toArray();
+    for(const op of abandoned)if(op.id)await account.sync_queue.update(op.id,{syncStatus:'pending'});
     // Upgrade legacy card/assignment entries that were queued without an owner.
-    const legacy=await db.sync_queue.where('userId').equals('').toArray();
+    const legacy=await account.sync_queue.where('userId').equals('').toArray();
     for(const op of legacy){
       if(!op.id||!['card','deck_assignment'].includes(op.entityType))continue;
       const deckId=(op.payload as {deckId?:string}).deckId;
-      const deck=deckId?await db.flashcard_decks.get(deckId):null;
-      if(deck?.creatorId===owner)await db.sync_queue.update(op.id,{userId:owner});
+      const deck=deckId?await account.flashcard_decks.get(deckId):null;
+      if(deck?.creatorId===owner)await account.sync_queue.update(op.id,{userId:owner});
     }
-    const pending = await db.sync_queue
+    const pending = await account.sync_queue
       .where('syncStatus')
       .anyOf('pending', 'failed')
       .and(op => op.retryCount < MAX_RETRIES && op.userId === owner && (op.sendAfter || 0) <= Date.now())
@@ -99,12 +100,12 @@ async function processQueueUnlocked(): Promise<void> {
     const batch=pending.filter(op=>!isPractice(op.entityType)||practiceCount++<PRACTICE_BATCH_SIZE);
     // Claim current rows atomically. Undo or session coalescing may have
     // changed a row since the initial scan in this tab or another tab.
-    const practice = await db.transaction('rw', db.sync_queue, async () => {
+    const practice = await account.transaction('rw', account.sync_queue, async () => {
       const claimed: SyncOperation[] = [];
       for (const candidate of batch.filter(op => isPractice(op.entityType))) {
-        const row = await db.sync_queue.get(candidate.id!);
+        const row = await account.sync_queue.get(candidate.id!);
         if (!row || !['pending','failed'].includes(row.syncStatus) || (row.sendAfter || 0) > Date.now()) continue;
-        await db.sync_queue.update(row.id!, {syncStatus:'syncing', timestamp:Date.now(), attempted:true});
+        await account.sync_queue.update(row.id!, {syncStatus:'syncing', timestamp:Date.now(), attempted:true});
         claimed.push(row);
       }
       return claimed;
@@ -114,23 +115,24 @@ async function processQueueUnlocked(): Promise<void> {
         const result=await executeLearningContent<{results:Array<{id:string;ok:boolean;error?:string}>}>({action:'saveFlashcardBatch',workshop:false,operations:practice.map(op=>({id:op.entityId,entityType:op.entityType,payload:op.payload}))});
         for(const op of practice){
           const saved=result.results.find(row=>row.id===op.entityId);
-          if(saved?.ok){const latest=await db.sync_queue.get(op.id!);await db.sync_queue.update(op.id!,{syncStatus:JSON.stringify(latest?.payload)===JSON.stringify(op.payload)?'synced':'pending'});if(op.entityType==='card_review')await db.card_reviews.update(op.entityId,{syncStatus:'synced'});else await markEntitySynced(op.entityType,op.entityId);}
-          else await db.sync_queue.update(op.id!,{syncStatus:op.retryCount+1>=MAX_RETRIES?'failed':'pending',retryCount:op.retryCount+1,error:saved?.error||'Practice save not confirmed'});
+          if(saved?.ok){const latest=await account.sync_queue.get(op.id!);await account.sync_queue.update(op.id!,{syncStatus:JSON.stringify(latest?.payload)===JSON.stringify(op.payload)?'synced':'pending'});if(op.entityType==='card_review')await account.card_reviews.update(op.entityId,{syncStatus:'synced'});else await markEntitySynced(op.entityType,op.entityId);}
+          else await account.sync_queue.update(op.id!,{syncStatus:op.retryCount+1>=MAX_RETRIES?'failed':'pending',retryCount:op.retryCount+1,error:saved?.error||'Practice save not confirmed'});
         }
-      }catch(error){for(const op of practice)await db.sync_queue.update(op.id!,{syncStatus:op.retryCount+1>=MAX_RETRIES?'failed':'pending',retryCount:op.retryCount+1,error:error instanceof Error?error.message:'Connection unavailable'});}
+      }catch(error){for(const op of practice)await account.sync_queue.update(op.id!,{syncStatus:op.retryCount+1>=MAX_RETRIES?'failed':'pending',retryCount:op.retryCount+1,error:error instanceof Error?error.message:'Connection unavailable'});}
     }
     for (const op of batch.filter(op=>!isPractice(op.entityType))) {
-      if((await db.app_metadata.get('currentUserId'))?.value!==owner)break;
+      if(account!==db || (await account.app_metadata.get('currentUserId'))?.value!==owner)break;
       if (!op.id) continue;
-      await db.sync_queue.update(op.id, { syncStatus: 'syncing' });
+      await account.sync_queue.update(op.id, { syncStatus: 'syncing' });
 
       try {
+        if(account!==db)break;
         await executeSyncOperation(op);
-        await db.sync_queue.update(op.id!, { syncStatus: 'synced' });
+        await account.sync_queue.update(op.id!, { syncStatus: 'synced' });
       } catch (err) {
         const error = err instanceof Error ? err.message : 'Unknown error';
-        if(!readerRetry&&op.retryCount+1<MAX_RETRIES&&/^(?:rc|rd|rw)_/.test(op.entityId))readerRetry=setTimeout(()=>{readerRetry=undefined;void processQueue();},2000*2**op.retryCount);
-        await db.sync_queue.update(op.id!, {
+        if(!readerRetry&&op.retryCount+1<MAX_RETRIES&&/^(?:rc|rd|rw|ve)_/.test(op.entityId))readerRetry=setTimeout(()=>{readerRetry=undefined;void processQueue();},2000*2**op.retryCount);
+        await account.sync_queue.update(op.id!, {
           syncStatus: op.retryCount + 1 >= MAX_RETRIES ? 'failed' : 'pending',
           retryCount: op.retryCount + 1,
           error,
@@ -138,9 +140,9 @@ async function processQueueUnlocked(): Promise<void> {
       }
     }
 
-    const remaining=await db.sync_queue.where('syncStatus').equals('pending').filter(op=>op.userId===owner&&isPractice(op.entityType)&&op.retryCount<MAX_RETRIES).count();
+    const remaining=await account.sync_queue.where('syncStatus').equals('pending').filter(op=>op.userId===owner&&isPractice(op.entityType)&&op.retryCount<MAX_RETRIES).count();
     if(remaining)schedulePracticeSync();
-    await db.app_metadata.put({ key: 'lastSyncAt', value: getTimestamp() });
+    await account.app_metadata.put({ key: 'lastSyncAt', value: getTimestamp() });
   } finally {
     isSyncing = false;
   }
@@ -150,6 +152,9 @@ async function executeSyncOperation(op: SyncOperation): Promise<void> {
   const { entityType, entityId, operationType, payload } = op;
   const data = payload as Record<string, unknown>;
 
+  if(entityType==='vocabulary_edit'){
+    await executeLearningContent({...data,action:'saveVocabularyEdit',workshop:op.workshop===true});return;
+  }
   if(entityType==='reading_word_context'){
     await executeLearningContent({...data,action:'saveReadingContext'});return;
   }
@@ -360,7 +365,7 @@ export function setupSyncListeners(): void {
   if (listenersInstalled) return;
   listenersInstalled = true;
   // Recover reader saves when a closed PWA first reopens already connected.
-  if(isOnline())void db.sync_queue.where('entityType').equals('reading_word_context').filter(op=>op.syncStatus!=='synced'&&op.retryCount<MAX_RETRIES).first().then(op=>{if(op)scheduleSync();}).catch(()=>{});
+  if(isOnline())void db.sync_queue.where('entityType').anyOf('reading_word_context','vocabulary_edit').filter(op=>op.syncStatus!=='synced'&&op.retryCount<MAX_RETRIES).first().then(op=>{if(op)scheduleSync();}).catch(()=>{});
   window.addEventListener('online', () => {
     void processQueue();
   });

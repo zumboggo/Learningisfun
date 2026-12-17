@@ -125,7 +125,7 @@ export async function extendedChecks({ base, page, records, traffic }) {
       ),
     );
     await page.screenshot({
-      path: 'docs/design/sentence-reader/view-' + width + '.png',
+      path: (process.env.LIF_READER_CAPTURES||'docs/design/sentence-reader')+'/view-' + width + '.png',
     });
   }
   await press('5');

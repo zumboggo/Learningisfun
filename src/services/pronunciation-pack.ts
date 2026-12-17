@@ -46,6 +46,11 @@ export async function inspectPack(owner:string,clips:Clip[]){
   const ready=entries.filter((e):e is Entry=>!!e&&e.size>0&&present.has(e.key));
   return {available:clips.length,downloaded:ready.length,bytes:ready.reduce((a,e)=>a+e.size,0)};
 }
+export async function cachedAudioRefs(owner:string,refs:string[]){
+  const keys=new Map(refs.map(ref=>[scoped(owner,ref),ref]));
+  const found=await store.blobs.where(':id').anyOf([...keys.keys()]).primaryKeys();
+  return new Set(found.map(key=>keys.get(key)!));
+}
 export async function hasClip(owner:string,ref:string){
   return !!(await store.blobs.where(':id').equals(scoped(owner,ref)).count());
 }

@@ -53,6 +53,8 @@ function ChallengeItem({
   const [note, setNote] = useState<string | null>(null),
     [report, setReport] = useState<string | null>(null),
     [message, setMessage] = useState('');
+  const personalField=useLiveQuery(()=>db.app_metadata.get('vocabulary-field:'+card.$id+':note'),[owner,card.$id]);
+  const syncedNote=personalField?JSON.parse(personalField.value).choices[0]?.value:undefined;
   const saved = useLiveQuery(() => db.student_deck_notes.get(owner + '_' + card.$id), [owner, card.$id]);
   async function act(fn: () => Promise<unknown>, ok: string) {
     try {
@@ -65,7 +67,7 @@ function ChallengeItem({
   return (
     <details className="challenge-item">
       <summary>{card.front}</summary>
-      <p>{card.back}</p>
+      <p>{card.back}</p><a className="underline" href={'#/vocabulary/'+encodeURIComponent(card.$id)}>Open word and saved examples</a>
       <p>Next review · {next === null ? 'New card' : new Date(next).toLocaleString()}</p>
       {events.length > 0 && (
         <p>
@@ -87,7 +89,7 @@ function ChallengeItem({
         Private memory aid
         <textarea
           maxLength={2000}
-          value={note ?? saved?.personalNote ?? ''}
+          value={note ?? syncedNote ?? saved?.personalNote ?? ''}
           onChange={(e) => setNote(e.target.value)}
         />
       </label>
@@ -95,8 +97,8 @@ function ChallengeItem({
         disabled={note === null}
         onClick={() =>
           void act(
-            () => addPersonalNote(owner, card.$id, note || '', saved?.personalExample || ''),
-            'Memory aid saved on this device.',
+            async () => {const {editVocabulary}=await import('@/services/vocabulary-private');await editVocabulary(owner,card,'note',note||'');setNote(null);},
+            'Private memory aid saved.',
           )
         }
       >

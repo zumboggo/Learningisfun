@@ -98,6 +98,18 @@ export function ReaderSettings({
       </label>
       <fieldset>
         <legend>Reading assistance</legend>
+        <label>
+          Word-level assistance{' '}
+          <select
+            value={p.assistance}
+            onChange={(e) => set({ assistance: e.target.value, text: true })}
+          >
+            <option value="manual">Manual controls</option>
+            <option value="adaptive">Adaptive Support</option>
+            <option value="gentle">Gentle Immersion</option>
+            <option value="independent">Independent Reading</option>
+          </select>
+        </label>
         <div className="sr-choices">
           {[
             ['Immersion', false, false, false],
@@ -110,6 +122,7 @@ export function ReaderSettings({
               onClick={() =>
                 set({
                   text: true,
+                  assistance: 'manual',
                   pinyin: !!pinyin,
                   gloss: !!gloss,
                   translation: !!translation,

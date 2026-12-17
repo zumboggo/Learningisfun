@@ -1,5 +1,7 @@
 import {Suspense} from 'react';
 import {lazy} from 'react';
+import {WordPanel} from '@/components/vocabulary/VocabularyEntry';
+import {collectContexts,fieldValue} from '@/services/vocabulary-private';
 import {ReviewFace,type FaceActions} from '@/components/flashcards/ReviewFace';
 import {setDeckAudio,useDeckAudio} from '@/services/study-preferences';
 import {canPlay,prepareSound} from '@/services/pronunciation';
@@ -116,6 +118,7 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
   const [busy,setBusy] = useState(false);
   const locked = useRef(false);
   const [leaving,setLeaving] = useState<ReviewRating | null>(null);
+  const [entryOpen,setEntryOpen]=useState(false);
   const [menu,setMenu] = useState(false);
   const prefs=useStudyPreferences(user?.$id);
   const face=useRef<FaceActions|null>(null);
@@ -200,6 +203,7 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
     ? reviewForecast(user.$id,forecastScope.decks,forecastScope.cards) : undefined,[user?.$id,forecastScope,minute,isParent,sessionStarted,sessionComplete]);
   const forecastText=forecast ? `${forecast.due} due · ${forecast.overdue} overdue · ${reviewDaysLabel(forecast.mask)}` : '';
 
+  const personal=useLiveQuery(async()=>!demo&&!isParent&&!auth.workshopMode&&owner&&sessionStarted?collectContexts(db):undefined,[owner,sessionStarted,demo,isParent,auth.workshopMode]);
   const currentCard = cards[currentIndex];
   const memoryAid=useLiveQuery(async()=>!demo&&owner&&currentCard&&showAnswer?(await db.student_deck_notes.get(owner+'_'+currentCard.$id))?.personalNote:'',[owner,currentCard?.$id,showAnswer]);
   function queueSeedScope(){return combinedDeckIds.join(',')+':'+new Date().toLocaleDateString();}
@@ -247,7 +251,8 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
     // Unlimited practice runs over the whole deck, shuffled, with no cap.
     let queues:FlashcardCard[][];
     try{
-      let allowed=selection?new Set(selection.cardIds):undefined;
+      const singleWord=searchParams.get('practiceWord');
+      let allowed=singleWord && mode==='unlimited'?new Set([singleWord]):selection?new Set(selection.cardIds):undefined;
       const source=searchParams.get('source');
       if(source){await Promise.all(queueDeckIds.map(id=>ensureDeckCards(user.$id,id)));const rows=await db.flashcard_cards.where('deckId').anyOf(queueDeckIds).toArray();
         allowed=new Set(rows.filter(c=>(!allowed||allowed.has(c.$id))&&parseMedia(c.languageMedia).generated?.sourceId===source).map(c=>c.$id));}
@@ -613,11 +618,13 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
     {manualPause&&<button className="book-reveal" onClick={()=>setManualPause(false)}>Resume study</button>}
     {currentCard&&<ReviewFace key={currentCard.$id+':'+currentIndex+':'+lapCount} card={currentCard} next={cards[currentIndex+1]} title={label} position={isParent||unlimited?position:''} mastery={prefs.mastery?mastery:''} sensitivity={{light:32,standard:48,firm:72}[prefs.sensitivity]}
       actions={face} seed={seed+':'+currentCard.$id+(unlimited?':'+lapCount:'')} prefs={prefs} audio={audio} owner={owner||''} focus={!isParent&&focusEnabled} paused={studyPaused} arrival={motion==='none'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:motion==='expressive'?280:motion==='quiet'?80:180}
-      memoryAid={memoryAid} revealed={showAnswer} disabled={busy||manualPause||!!listening||menu||preferencesOpen||!!reportingCard} leaving={leaving} browse={isParent} onReveal={()=>setShowAnswer(true)} onRate={handleRate} onBrowse={browseNext}/>}
+      examples={personal?.contexts.get(currentCard.$id)} favourite={personal&&fieldValue(personal.fields,currentCard.$id,'favourite')} rotation={(state?.reviewCount||0)+lapCount} memoryAid={(personal&&fieldValue(personal.fields,currentCard.$id,'note'))??memoryAid} revealed={showAnswer} disabled={busy||manualPause||!!listening||menu||preferencesOpen||!!reportingCard} leaving={leaving} browse={isParent} onReveal={()=>setShowAnswer(true)} onRate={handleRate} onBrowse={browseNext}/>}
     {!isParent&&<div className="book-ratings" data-concealed={!prefs.buttons||prefs.flow} aria-label="Choose a rating">{ratingControls.map(r=><button key={r.rating} disabled={!showAnswer||busy} aria-label={r.label+', keyboard '+prefs.keys[r.rating]} onClick={()=>handleRate(r.rating)}><span>{r.arrow}</span>{r.label}</button>)}</div>}
     {!isParent&&prefs.guide&&!prefs.flow&&<p className="book-guide">Reveal, then swipe. ← Again · ↑ Hard · → Good · ↓ Easy <button onClick={()=>user&&savePreferences(user.$id,{...prefs,guide:false})}>Got it</button></p>}
     {controlMessage&&!reportingCard&&<p role="status" className="book-message">{controlMessage}</p>}
-    {menu&&<Modal open title="Study controls" onClose={()=>setMenu(false)}><div className="book-actions">
+    {menu&&<Modal open title="Study controls" onClose={()=>{setMenu(false);setEntryOpen(false);}}><div className="book-actions">
+      {entryOpen&&currentCard&&owner?<WordPanel owner={owner} id={currentCard.$id} onClose={()=>setEntryOpen(false)}/>:<>
+      {showAnswer&&!demo&&!isParent&&!auth.workshopMode&&<button onClick={()=>setEntryOpen(true)}>My Vocabulary</button>}
       {user&&<><button onClick={()=>{setMenu(false);setPreferencesOpen(true)}}>Study preferences</button>
       <label><input type="checkbox" checked={prefs.flow} onChange={e=>savePreferences(user.$id,{...prefs,flow:e.target.checked})}/> Flow Mode</label>
       {!isParent&&<label><input type="checkbox" checked={focusEnabled} onChange={e=>{if(deckOverride===undefined)savePreferences(user.$id,{...prefs,focus:e.target.checked});else setDeckFocus(user.$id,focusDeck,e.target.checked?'on':'off')}}/> Speed Focus</label>}</>}
@@ -627,7 +634,7 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
       <button onClick={()=>{if(user&&currentCard)void db.app_metadata.put({key:'challenge-pin:'+user.$id+':'+currentCard.$id,value:'1'}).then(()=>{setMenu(false);setControlMessage('Pinned to My challenge cards.')})}}>Pin to My challenge cards</button>
       <button onClick={()=>skipCurrentCard('bury')}>Bury until tomorrow</button><button onClick={()=>skipCurrentCard('suspend')}>Suspend card</button>
       <button onClick={()=>{setMenu(false);setReportingCard(currentCard);}}>Report a card</button></>}
-      <button onClick={()=>setMenu(false)}>Return to card</button></div></Modal>}
+      <button onClick={()=>setMenu(false)}>Return to card</button></>}</div></Modal>}
     {preferencesDialog}{listeningDialog}
     {reportingCard&&<Modal open title="Report a card" onClose={()=>setReportingCard(null)}><label>What needs correcting?<textarea className="my-3 w-full rounded border p-2" rows={4} value={reportReason} onChange={e=>setReportReason(e.target.value)}/></label>{controlMessage&&<p role="alert">{controlMessage}</p>}<Button disabled={busy||reportReason.trim().length<3} onClick={sendReport}>Send report</Button></Modal>}
   </section>;

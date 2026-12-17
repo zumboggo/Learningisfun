@@ -1,5 +1,11 @@
 import { db } from '@/db/schema';
 import type { FlashcardCard, FlashcardDeck, DeckAssignment } from '@/types';
+import {
+  collectContexts,
+  pullPrivateVocabulary,
+  identity,
+} from './vocabulary-private';
+import { permitted } from './pronunciation-pack';
 import { parseMedia } from './card-media';
 import { addToQueue } from './sync.service';
 import { ensureDeckCards } from './flashcard-cache';
@@ -11,18 +17,6 @@ export const normalize = (s: string) =>
 const pronunciation = (s: string) => normalize(s).replace(/[\s'’·]/g, '');
 const key = (lang: string, word: string) =>
   lang.toLowerCase().split('-')[0] + '|' + normalize(word);
-async function identity(prefix: string, parts: string[]) {
-  const bytes = await crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(JSON.stringify(parts)),
-  );
-  return (
-    prefix +
-    Array.from(new Uint8Array(bytes).slice(0, 15), (x) =>
-      x.toString(16).padStart(2, '0'),
-    ).join('')
-  );
-}
 export type Match = {
   card: FlashcardCard;
   deck: string;
@@ -63,7 +57,11 @@ export function matches(
   return index.get(key(lang, phrase.text)) || [];
 }
 const preparation = new Map<string, Promise<void>>();
-export async function prepareVocabulary(owner: string, classId?: string) {
+export async function prepareVocabulary(
+  owner: string,
+  classId?: string,
+  refreshPrivate = false,
+) {
   if (!owner) throw Error('Sign in to save personal vocabulary.');
   const account = db,
     stamp = 'reader-lexicon:' + owner + ':' + (classId || '*');
@@ -71,8 +69,10 @@ export async function prepareVocabulary(owner: string, classId?: string) {
   if (
     ready &&
     (!navigator.onLine || Date.now() - Number(ready.value) < 86400000)
-  )
+  ) {
+    if (refreshPrivate && navigator.onLine) await pullPrivateVocabulary(owner);
     return;
+  }
   if (!navigator.onLine)
     throw Error(
       'Connect once to prepare vocabulary matching before saving on this device.',
@@ -114,6 +114,16 @@ export async function prepareVocabulary(owner: string, classId?: string) {
       decks.filter((d) => !pending.has(d.$id)),
     );
     await account.deck_assignments.bulkPut(catalog.assignments);
+    await account.app_metadata.bulkPut(
+      ids.map((id) => ({
+        key: 'vocabulary-class:' + id,
+        value: JSON.stringify(
+          catalog.assignments
+            .filter((a) => a.classId === id)
+            .map((a) => a.deckId),
+        ),
+      })),
+    );
     let cursor = 0;
     async function worker() {
       while (cursor < decks.length) {
@@ -122,16 +132,8 @@ export async function prepareVocabulary(owner: string, classId?: string) {
       }
     }
     await Promise.all([worker(), worker()]);
-    const result = await executeLearningContent<{
-      rows: { key: string; value: string }[];
-    }>({ action: 'readingWordContexts' });
+    await pullPrivateVocabulary(owner);
     if (account !== db) throw Error('Account changed.');
-    await account.app_metadata.bulkPut(
-      result.rows.map((r) => ({
-        key: 'reading-context:' + r.key,
-        value: r.value,
-      })),
-    );
     await account.app_metadata.put({ key: stamp, value: String(Date.now()) });
   })().finally(() => preparation.delete(stamp));
   preparation.set(stamp, job);
@@ -147,37 +149,45 @@ export async function localVocabulary(owner: string) {
       .where('teacherId')
       .equals(owner)
       .primaryKeys();
-  const active = new Set([...members.map((m) => m.classId), ...owned]);
+  const active = new Set([
+    ...members
+      .filter((m) => !m.expiresAt || Date.parse(m.expiresAt) > Date.now())
+      .map((m) => m.classId),
+    ...owned,
+  ]);
+  const snapshots = new Map(
+    (
+      await account.app_metadata
+        .where('key')
+        .startsWith('vocabulary-class:')
+        .toArray()
+    ).map((r) => [
+      r.key.slice('vocabulary-class:'.length),
+      new Set<string>(JSON.parse(r.value)),
+    ]),
+  );
   const allowed = new Set(
     (await account.deck_assignments.toArray())
-      .filter((a) => active.has(a.classId))
+      .filter(
+        (a) =>
+          active.has(a.classId) &&
+          (snapshots.get(a.classId)?.has(a.deckId) ?? true),
+      )
       .map((a) => a.deckId),
   );
-  const contexts = new Map<
-    string,
-    { book: string; title: string; sentence: string; text: string }[]
-  >();
-  for (const row of await account.app_metadata
-    .where('key')
-    .startsWith('reading-context:')
-    .toArray()) {
-    try {
-      const c = JSON.parse(row.value);
-      if (typeof c.cardId === 'string') {
-        const examples = contexts.get(c.cardId) || [];
-        examples.push(c);
-        contexts.set(c.cardId, examples);
-      }
-    } catch {
-      /* Older incomplete imports can be skipped. */
-    }
-  }
+  const { contexts, fields } = await collectContexts(account);
   const decks = (await account.flashcard_decks.toArray()).filter(
     (d) =>
       d.status !== 'archived' && (allowed.has(d.$id) || d.creatorId === owner),
   );
   return {
     contexts,
+    fields,
+    states: new Map(
+      (
+        await account.student_card_state.where('userId').equals(owner).toArray()
+      ).map((s) => [s.cardId, s]),
+    ),
     index: vocabularyIndex(
       await account.flashcard_cards
         .where('deckId')
@@ -197,6 +207,9 @@ export async function saveReadingWord({
   phrase,
   choice,
   destination,
+  sourceType = 'reading',
+  sourceTextId,
+  classId,
 }: {
   owner: string;
   book: Book;
@@ -204,6 +217,9 @@ export async function saveReadingWord({
   phrase: Phrase;
   choice?: Match;
   destination?: string;
+  sourceType?: 'reading' | 'episode' | 'personal';
+  sourceTextId?: string;
+  classId?: string;
 }) {
   if (!owner || !phrase.gloss)
     throw Error('Choose a word with a meaning first.');
@@ -225,14 +241,25 @@ export async function saveReadingWord({
     book.id,
     sentence.id,
   ]);
+  const offset = sentence.text.indexOf(phrase.text);
+  const start = Math.min(
+    Math.max(0, offset - 500),
+    Math.max(0, sentence.text.length - 1500),
+  );
   const source = {
     cardId,
     book: book.id,
     title: book.title,
     sentence: sentence.id,
     paragraph: sentence.paragraph,
-    text: sentence.text,
-    translation: sentence.translation || '',
+    text: sentence.text.slice(start, start + 1500),
+    sourceType,
+    sourceTextId,
+    classId,
+    language: book.language,
+    audio: permitted(sentence.audio) ? sentence.audio : undefined,
+    savedAt: new Date().toISOString(),
+    translation: (sentence.translation || '').slice(0, 1500),
     word: phrase.text,
     gloss: phrase.gloss,
     pronunciation: phrase.pinyin || '',
@@ -251,6 +278,29 @@ export async function saveReadingWord({
         throw Error('Sign in again to save.');
       if (await account.app_metadata.get('reading-context:' + contextId))
         return 'Already saved from this sentence.';
+      // Only corrected sources can have an identity based on another card.
+      const corrections = await account.app_metadata
+        .where('key')
+        .startsWith('vocabulary-field:rc_')
+        .filter(
+          (r) =>
+            r.key.endsWith(':sense') &&
+            JSON.parse(r.value).choices[0]?.value === cardId,
+        )
+        .primaryKeys();
+      if (corrections.length) {
+        const sources = await account.app_metadata.bulkGet(
+          corrections.map((k) => 'reading-context:' + k.split(':')[1]),
+        );
+        if (
+          sources.some((row) => {
+            if (!row) return false;
+            const c = JSON.parse(row.value);
+            return c.book === book.id && c.sentence === sentence.id;
+          })
+        )
+          return 'Already saved from this sentence.';
+      }
       let card = await account.flashcard_cards.get(cardId);
       if (!card && choice)
         throw Error('Reopen the word to refresh its vocabulary match.');
@@ -277,10 +327,10 @@ export async function saveReadingWord({
           language: book.language,
           translationLanguage: book.translationLanguage,
           pronunciation: phrase.pinyin,
-          example: sentence.text,
-          exampleTranslation: sentence.translation,
-          audio: phrase.audio,
-          exampleAudio: sentence.audio,
+          example: source.text,
+          exampleTranslation: source.translation,
+          audio: permitted(phrase.audio) ? phrase.audio : undefined,
+          exampleAudio: source.audio,
           source: book.title + ' · ' + sentence.id,
           reverse: true,
         };

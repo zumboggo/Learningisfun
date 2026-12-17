@@ -32,7 +32,7 @@ export default defineConfig({
           }
           return [...files].sort();
         };
-        const study = ['workbox-window.prod.es5','FlashcardReviewPage', 'ListeningPractice', 'StudyPreferences', 'AudioPreferences','AtlasPreviewPage'];
+        const study = ['workbox-window.prod.es5','FlashcardReviewPage', 'ListeningPractice', 'StudyPreferences', 'AudioPreferences','AtlasPreviewPage','MyVocabularyPage'];
         this.emitFile({type:'asset',fileName:'study-offline.json',source:JSON.stringify({
           reader:routes([...study,'StoryReaderPage','SentenceReader','ArticleSentenceReader','TextReaderPage','ChineseWorkspace','DecksListPage']),
           demo:routes([...study,'PronunciationDemo']),

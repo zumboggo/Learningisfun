@@ -21,5 +21,5 @@ function Demo({id,userId,cinema}:{id:string;userId:string;cinema:boolean}){
  },[id,key,run]);
  if(!CHINESE_DEMOS.includes(id))return <p role="alert">This Mandarin demo was not found.</p>;
  if(error)return <p role="alert">{error}</p>;if(!data)return <p role="status">Opening Mandarin story…</p>;
- return <StoryPlayer key={run} pack={data.pack} initial={data.progress} cinema={cinema} status="Mandarin demo · progress on this device" onProgress={p=>{try{localStorage.setItem(key,JSON.stringify(p));}catch{/* Reading remains available without storage. */}}} onReplay={()=>{try{localStorage.removeItem(key);}catch{/* Storage may be disabled. */}setData(undefined);setRun(v=>v+1);}}/>;
+ return <StoryPlayer key={run} pack={data.pack} vocabulary={userId!=='guest'?{owner:userId,slug:id}:undefined} initial={data.progress} cinema={cinema} status="Mandarin demo · progress on this device" onProgress={p=>{try{localStorage.setItem(key,JSON.stringify(p));}catch{/* Reading remains available without storage. */}}} onReplay={()=>{try{localStorage.removeItem(key);}catch{/* Storage may be disabled. */}setData(undefined);setRun(v=>v+1);}}/>;
 }

@@ -137,7 +137,7 @@
 }
 .sr-line.interlinear {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   flex-wrap: wrap;
   justify-content: center;
   column-gap: var(--sr-space);
@@ -145,8 +145,8 @@
 }
 .sr-line .sr-word {
   display: inline-grid;
-  grid-template-rows: subgrid;
-  align-content: center;
+  grid-template-rows: var(--ruby-space, 0px) auto auto;
+  align-content: start;
   justify-items: center;
   text-align: center;
   min-width: 0;
@@ -190,9 +190,20 @@
 .sr-literal {
   font: inherit;
 }
-.interlinear .sr-literal.with-ruby {
-  align-self: flex-start;
-  padding-top: calc(var(--sr-ruby) * 1.45);
+.interlinear[data-ruby] {
+  --ruby-space: calc(var(--sr-ruby) * 1.45);
+}
+.interlinear .sr-word .sr-ruby {
+  grid-row: 1;
+}
+.interlinear .sr-word .sr-surface {
+  grid-row: 2;
+}
+.interlinear .sr-word .sr-gloss {
+  grid-row: 3;
+}
+.interlinear .sr-literal {
+  padding-top: var(--ruby-space, 0px);
 }
 .sr-translation {
   font: var(--sr-tr) / 1.6 var(--sr-font);
@@ -358,4 +369,22 @@
   .sr-bottom {
     padding-block: 0;
   }
+}
+
+.vocab-preview {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid currentColor;
+}
+.vocab-preview strong {
+  font-size: 1.4em;
+}
+.vocab-preview small {
+  flex: 1 1 10rem;
+}
+.sr-sheet .vocab-panel {
+  max-width: 100%;
 }

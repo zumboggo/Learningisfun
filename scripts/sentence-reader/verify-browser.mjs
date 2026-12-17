@@ -10,7 +10,13 @@ process.loadEnvFile(join(homedir(), '.config/learningisfun/appwrite.env'));
 const base =
     process.env.LIF_PREVIEW || 'https://zumboggo.github.io/Learningisfun/',
   origin = new URL(base).origin;
-if (!['http://127.0.0.1:4195', 'https://zumboggo.github.io'].includes(origin))
+if (
+  ![
+    'http://127.0.0.1:4196',
+    'http://127.0.0.1:4195',
+    'https://zumboggo.github.io',
+  ].includes(origin)
+)
   throw Error('Choose the LIF site or local release preview.');
 const teacher = '6a7bc5ea003e7aecc810',
   cid = '4c220cf5-914a-4267-a2bf-495239497ba7',
@@ -42,6 +48,9 @@ const browser = await chromium.launch({
   ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
 const slugs = ['lost-in-chengdu', 'wrong-train', 'tomorrow-shop'],
   actualReads = new Set();
+const vocabularyCheck = process.argv.includes('--vocabulary'),
+  allowedDecks = new Set();
+let supportiveCount = 0;
 let requests = 0,
   media = 0;
 try {
@@ -68,19 +77,40 @@ try {
     if (req.method() !== 'POST' || !url.pathname.endsWith('/executions'))
       return route.abort();
     const data = JSON.parse(req.postDataJSON().body || '{}');
-    if (
-      data.action !== 'readTexts' ||
-      !slugs.some((s) => data.textId === 'reader-' + s) ||
-      JSON.stringify(data.classIds) !== JSON.stringify([cid])
-    )
-      return route.abort();
+    const isClass = JSON.stringify(data.classIds) === JSON.stringify([cid]);
+    const isReading =
+      data.action === 'readTexts' &&
+      isClass &&
+      slugs.some((s) => data.textId === 'reader-' + s);
+    const isVocabulary =
+      vocabularyCheck &&
+      ((data.action === 'readFlashcardCatalog' && isClass) ||
+        (data.action === 'readFlashcardDeck' &&
+          allowedDecks.has(data.deckId)) ||
+        data.action === 'readingWordContexts');
+    if (!isReading && !isVocabulary) return route.abort();
     const r = await remote.createExecution({
       functionId: 'learning-content',
       body: JSON.stringify(data),
       async: false,
     });
     assert.equal(r.responseStatusCode, 200);
-    actualReads.add(data.textId);
+    if (isReading) actualReads.add(data.textId);
+    if (data.action === 'readFlashcardCatalog') {
+      const result = JSON.parse(r.responseBody);
+      for (const deck of result.decks)
+        if (
+          result.assignments.some((a) => a.deckId === deck.$id) ||
+          (deck.type === 'personal' && deck.creatorId === teacher)
+        )
+          allowedDecks.add(deck.$id);
+    }
+    if (
+      data.action === 'readFlashcardDeck' &&
+      data.deckId === 'zh-super-supportive-vocabulary'
+    )
+      supportiveCount =
+        JSON.parse(r.responseBody).cards?.length || supportiveCount;
     return route.fulfill({
       json: {
         status: r.status,
@@ -144,7 +174,10 @@ try {
   await page.reload();
   for (const [i, slug] of slugs.entries()) {
     await page.goto(base + '#/chinese');
-    await page.locator('a[href*="reader-' + slug + '"]').click();
+    await page
+      .locator('a[href*="reader-' + slug + '"]')
+      .first()
+      .click();
     await page.getByRole('button', { name: 'Pinyin', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Next sentence' }).click();
     await page
@@ -158,6 +191,52 @@ try {
     console.log(
       'Verified native class entry, sentence support, paragraph return and authored parallel text:',
       slug,
+    );
+  }
+  if (vocabularyCheck) {
+    await page.goto(base + '#/chinese');
+    await page
+      .getByRole('link', { name: 'My Vocabulary', exact: true })
+      .click();
+    await page.getByRole('searchbox').fill('朋友');
+    const target = page
+      .locator('.vocab-list a')
+      .filter({ has: page.locator('strong', { hasText: /^朋友$/ }) });
+    await target.first().waitFor({ timeout: 60000 });
+    assert.equal(await target.count(), 1);
+    await target.click();
+    await page
+      .locator('.vocab-entry > .vocab-meta')
+      .filter({ hasText: 'Super Supportive Vocabulary' })
+      .waitFor();
+    assert.equal(supportiveCount, 409);
+    assert.ok(
+      ['atlas45-chengdu', 'atlas45-china', 'atlas45-context'].every((id) =>
+        allowedDecks.has(id),
+      ),
+    );
+    await page.goto(base + '#/chinese');
+    await page
+      .getByRole('link', { name: 'Preview vocabulary' })
+      .first()
+      .click();
+    await page.getByRole('heading', { name: 'Preview vocabulary' }).waitFor();
+    assert.equal(await page.locator('.vocab-preview').count(), 5);
+    const delta = await remote.createExecution({
+      functionId: 'learning-content',
+      body: JSON.stringify({
+        action: 'readingWordContexts',
+        since: new Date().toISOString(),
+      }),
+      async: false,
+    });
+    assert.equal(delta.responseStatusCode, 200);
+    assert.ok(Array.isArray(JSON.parse(delta.responseBody).rows));
+    console.log(
+      'Authenticated incremental pull and five-expression reading preview verified.',
+    );
+    console.log(
+      'Read-only production account confirmed 409 Super Supportive cards, one 朋友 entry, all three optional atlas/context decks, and all three native readings.',
     );
   }
   assert.equal(actualReads.size, 3);

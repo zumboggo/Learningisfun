@@ -202,7 +202,8 @@ export default async ({ req, res, error }) => {
     const memberships = {documents:(await allRows(db,databaseId,'class_members',[Query.equal('userId',userId)])).filter(m=>!workshop.learner||(m.classId===WORKSHOP_CLASS_ID&&m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>Date.now())))};
     const nowTime = Date.now();
     const memberClassIds = new Set(memberships.documents.filter(row => row.role !== 'substitute' || (row.expiresAt && new Date(row.expiresAt).getTime() > nowTime)).map(row => row.classId));
-    if(['readingWordContexts','saveReadingContext'].includes(body.action)){
+    if(['readingWordContexts','saveReadingContext','saveVocabularyEdit'].includes(body.action)){
+      if(workshop.learner)return res.json({error:'Personal learning account required.'},403);
       try{return res.json(await readingWordContext({db,databaseId,body,userId,profile,memberClassIds:new Set(memberships.documents.filter(m=>!m.expiresAt||Date.parse(m.expiresAt)>nowTime).map(m=>m.classId))}));}
       catch(e){return res.json({error:e.message},[403,404,409].includes(e.code)?e.code:400);}
     }

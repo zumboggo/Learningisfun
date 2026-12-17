@@ -44,6 +44,7 @@ export const readerDefaults = {
   gloss: false,
   translation: false,
   familiar: false,
+  assistance: 'manual',
   auto: false,
   continuous: false,
   flow: false,

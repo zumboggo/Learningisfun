@@ -7,6 +7,16 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { parseMedia } from '@/services/card-media';
+import {
+  wordEvidence,
+  assistance,
+  previewVocabulary,
+  recordLookup,
+} from '@/services/reading-familiarity';
+import { editVocabulary } from '@/services/vocabulary-private';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { PreparedWordPanel } from '../vocabulary/VocabularyEntry';
 import { useStudyPreferences } from '@/services/study-preferences';
 import { gap, prepareSound } from '@/services/pronunciation';
 import {
@@ -134,6 +144,13 @@ export default function SentenceReader({
   const [p, prefs] = useState<ReaderPreferences>(defaults),
     [keys, bindKeys] = useState(() => readerKeys(owner, study.keys));
   const [index, move] = useState(() => {
+      const requested = new URLSearchParams(
+        window.location.hash.split('?')[1],
+      ).get('sentenceId');
+      if (requested) {
+        const at = rows.findIndex((row) => row.id === requested);
+        if (at >= 0) return at;
+      }
       const pos = stored<Position | undefined>(posKey, undefined);
       if (initialParagraph && pos?.paragraph !== initialParagraph) {
         const at = rows.findIndex((s) => s.paragraph === initialParagraph);
@@ -144,17 +161,25 @@ export default function SentenceReader({
     s = rows[index],
     ch = chapterOf.get(s?.id);
   const [temporary, reveal] = useState<Partial<ReaderPreferences>>({}),
-    [panel, open] = useState<'' | 'prefs' | 'index' | 'more'>(''),
+    [panel, open] = useState<'' | 'prefs' | 'index' | 'more' | 'preview'>(() =>
+      new URLSearchParams(window.location.hash.split('?')[1]).get('preview') ===
+      'vocabulary'
+        ? 'preview'
+        : '',
+    ),
     [phrase, select] = useState<Phrase | null>(null);
   const [status, tell] = useState(''),
     [playing, playingNow] = useState(false),
     [busy, saving] = useState(false),
     [down, downloading] = useState(false),
     [progress, downloadStatus] = useState('');
-  const [vocab, setVocab] = useState<Awaited<
-      ReturnType<typeof localVocabulary>
-    > | null>(null),
-    [translation, setTranslation] = useState(''),
+  const [inventoryRevision, reloadInventory] = useState(0);
+  const vocab =
+    useLiveQuery(
+      () => (canSave ? localVocabulary(owner) : null),
+      [owner, canSave, inventoryRevision],
+    ) || null;
+  const [translation, setTranslation] = useState(''),
     [translating, setTranslating] = useState(false);
   const [bookmark, mark] = useState<Position | null>(() =>
       stored(bookKey + ':bookmark', null),
@@ -186,13 +211,59 @@ export default function SentenceReader({
       new Intl.Segmenter(book.language, { granularity: 'word' }).segment(
         s.text,
       ),
-      (v) => ({ text: v.segment, selectable: v.isWordLike }) as Phrase,
+      (v) => {
+        const plain: Phrase = { text: v.segment, selectable: v.isWordLike };
+        if (!v.isWordLike || !vocab) return plain;
+        const confirmed = matches(vocab.index, book.language, plain).flatMap(
+          (m) => {
+            const language = parseMedia(
+              m.card.languageMedia,
+            ).translationLanguage;
+            if (
+              !language ||
+              language.split('-')[0] !== book.translationLanguage.split('-')[0]
+            )
+              return [];
+            return (vocab.contexts.get(m.card.$id) || []).filter(
+              (c) =>
+                c.book === book.id &&
+                c.sentence === s.id &&
+                c.word === v.segment,
+            );
+          },
+        );
+        return confirmed.length === 1
+          ? { ...plain, gloss: confirmed[0].gloss }
+          : plain;
+      },
     );
-  }, [s, book.language, !!academic]);
+  }, [s, book.language, book.translationLanguage, book.id, vocab, !!academic]);
+  const [wordDetail, detail] = useState('');
+  const [previewIds, pickPreview] = useState<string[]>([]);
+  const preview = useMemo(
+    () => (panel === 'preview' ? previewVocabulary(book, vocab) : null),
+    [book, vocab, panel],
+  );
+  const inline = useMemo(
+    () =>
+      groups.map((g) => {
+        const evidence = wordEvidence(vocab, book.language, g, {
+          book: book.id,
+          sentence: s.id,
+        });
+        return assistance(
+          p.assistance,
+          evidence.level,
+          evidence.override || '',
+        );
+      }),
+    [groups, vocab, book.id, book.language, s?.id, p.assistance],
+  );
   const [ownMeaning, define] = useState('');
   const close = () => {
     audio.current?.abort();
     open('');
+    detail('');
     select(null);
     tell('');
   };
@@ -229,6 +300,17 @@ export default function SentenceReader({
   const cursor = useRef(index);
   function go(i: number) {
     stop();
+    // A source link selects one sentence once. Later offline resumes use the reader cursor.
+    if (window.location.hash.includes('sentenceId=')) {
+      const [path, query] = window.location.hash.split('?'),
+        params = new URLSearchParams(query);
+      params.delete('sentenceId');
+      window.history.replaceState(
+        window.history.state,
+        '',
+        path + (params.size ? '?' + params : ''),
+      );
+    }
     runId.current++;
     manualPause.current = false;
     cursor.current = Math.max(0, Math.min(rows.length - 1, i));
@@ -238,7 +320,15 @@ export default function SentenceReader({
     close();
   }
   function toggle(k: 'text' | 'pinyin' | 'gloss' | 'translation') {
-    reveal((prev) => ({ ...prev, [k]: !(prev[k] ?? p[k]) }));
+    reveal((prev) => ({
+      ...prev,
+      [k]: !(
+        prev[k] ??
+        (p.assistance !== 'manual' && (k === 'pinyin' || k === 'gloss')
+          ? false
+          : p[k])
+      ),
+    }));
   }
   function show(which: typeof panel) {
     stop();
@@ -265,6 +355,14 @@ export default function SentenceReader({
     stop();
     manualPause.current = true;
     define('');
+    const evidence =
+      canSave &&
+      wordEvidence(vocab, book.language, g, { book: book.id, sentence: s.id });
+    if (evidence && evidence.match)
+      void recordLookup(owner, evidence.match.card.$id, book.id, s.id).catch(
+        () => {},
+      );
+    detail('');
     select(g);
     open('');
     tell('');
@@ -365,18 +463,6 @@ export default function SentenceReader({
     };
   }, [s?.id, p.auto, p.continuous, p.repeats, p.speed, p.pause, panel, phrase]);
   useEffect(() => {
-    if (!canSave) return;
-    let live = true;
-    void localVocabulary(owner)
-      .then((v) => {
-        if (live) setVocab(v);
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [canSave, owner]);
-  useEffect(() => {
     let live = true;
     setTranslation(s?.translation || '');
     setTranslating(false);
@@ -415,8 +501,14 @@ export default function SentenceReader({
       await prepareVocabulary(owner, classId);
       const v = await localVocabulary(owner);
       if (!active.current) return;
-      setVocab(v);
+      reloadInventory((n) => n + 1);
       const list = matches(v.index, book.language, chosen);
+      if (!choice && !distinct)
+        choice =
+          wordEvidence(v, book.language, chosen, {
+            book: book.id,
+            sentence: s.id,
+          }).match || undefined;
       if (!choice && !distinct && list.length) {
         tell('Choose the matching entry to add this example.');
         return;
@@ -426,11 +518,17 @@ export default function SentenceReader({
         book,
         sentence: { ...s, translation: translation || s.translation },
         phrase: chosen,
+        classId,
+        sourceTextId: academic
+          ? decodeURIComponent(
+              window.location.hash.match(/#\/texts\/([^?]+)/)?.[1] || '',
+            ) || undefined
+          : undefined,
         choice,
         destination: p.destination,
       });
       if (active.current) {
-        setVocab(await localVocabulary(owner));
+        reloadInventory((n) => n + 1);
         tell(result);
       }
     } catch (e) {
@@ -457,7 +555,7 @@ export default function SentenceReader({
       if (canSave) {
         downloadStatus('Preparing vocabulary matches…');
         await prepareVocabulary(owner, classId);
-        setVocab(await localVocabulary(owner));
+        reloadInventory((n) => n + 1);
       }
       const r = await readiness(guest, book);
       downloadStatus(
@@ -553,7 +651,7 @@ export default function SentenceReader({
         <button onClick={() => onExit('')}>Return to article</button>
       </p>
     );
-  const hasGloss = s.groups.some((g) => g.gloss),
+  const hasGloss = groups.some((g) => g.gloss),
     hasPinyin = s.groups.some((g) => g.pinyin),
     pos = { id: s.id, paragraph: s.paragraph, chapter: ch?.id || '', index };
   const note = async (d: Destination) => {
@@ -649,7 +747,19 @@ export default function SentenceReader({
               <Markdown content={s.text} preserveLineBreaks />
             </div>
           ) : (
-            <div className={'sr-line' + (hasGloss ? ' interlinear' : '')}>
+            <div
+              className={'sr-line' + (hasGloss ? ' interlinear' : '')}
+              data-ruby={
+                groups.some(
+                  (g, i) =>
+                    g.pinyin &&
+                    (temporary.pinyin ??
+                      (p.assistance === 'manual'
+                        ? p.pinyin
+                        : inline[i].pinyin)),
+                ) || undefined
+              }
+            >
               {groups.map((g, i) =>
                 g.gloss ? (
                   <button
@@ -664,11 +774,18 @@ export default function SentenceReader({
                     }
                     onClick={() => word(g)}
                   >
-                    {visible.pinyin && g.pinyin && (
-                      <span className="sr-ruby">{g.pinyin}</span>
+                    {(temporary.pinyin ??
+                      (p.assistance === 'manual'
+                        ? visible.pinyin
+                        : inline[i].pinyin)) &&
+                      g.pinyin && <span className="sr-ruby">{g.pinyin}</span>}
+                    {visible.text && (
+                      <span className="sr-surface">{g.text}</span>
                     )}
-                    {visible.text && <span>{g.text}</span>}
-                    {visible.gloss && (
+                    {(temporary.gloss ??
+                      (p.assistance === 'manual'
+                        ? visible.gloss
+                        : inline[i].gloss)) && (
                       <span
                         className="sr-gloss"
                         lang={book.translationLanguage}
@@ -806,6 +923,9 @@ export default function SentenceReader({
       )}
       {panel === 'index' && (
         <Sheet title={book.title} close={close}>
+          {rows.some((row) => row.groups.some((g) => g.gloss)) && (
+            <button onClick={() => show('preview')}>Preview vocabulary</button>
+          )}
           <label>
             Chapter{' '}
             <select
@@ -845,6 +965,29 @@ export default function SentenceReader({
       )}
       {panel === 'more' && (
         <Sheet title="Sentence actions" close={close}>
+          <button
+            onClick={() => {
+              reveal({
+                text: true,
+                pinyin: true,
+                gloss: true,
+                translation: true,
+              });
+              close();
+            }}
+          >
+            Show all support for this sentence
+          </button>
+          {Object.keys(temporary).length > 0 && (
+            <button
+              onClick={() => {
+                reveal({});
+                close();
+              }}
+            >
+              Use my reading settings
+            </button>
+          )}
           <button
             onClick={() => {
               mark(pos);
@@ -915,84 +1058,300 @@ export default function SentenceReader({
           <output>{status}</output>
         </Sheet>
       )}
-      {phrase && (
-        <Sheet title={phrase.text} close={close}>
-          <div className="sr-definition">
-            <p className="sr-ruby">{phrase.pinyin}</p>
-            <p>{phrase.gloss}</p>
+      {panel === 'preview' && preview && (
+        <Sheet title="Preview vocabulary" close={close}>
+          <p>
+            {preview.entries.length} annotated expressions ·{' '}
+            {
+              preview.entries.filter((w) =>
+                ['familiar', 'established'].includes(w.level),
+              ).length
+            }{' '}
+            familiar in scheduled study ·{' '}
+            {
+              preview.entries.filter(
+                (w) => w.level === 'learning' || w.level === 'difficult',
+              ).length
+            }{' '}
+            learning ·{' '}
+            {preview.entries.filter((w) => w.level === 'unclassified').length}{' '}
+            without matching evidence.
+          </p>
+          {preview.unannotated > 0 && (
+            <p>
+              {preview.unannotated} text groups lack word-level annotations.
+            </p>
+          )}
+          {preview.suggestions.map((w) => (
+            <div
+              className="vocab-preview"
+              key={w.sentence + w.phrase.text + w.phrase.gloss}
+            >
+              <strong>{w.phrase.text}</strong>
+              <small>
+                {w.phrase.pinyin} · {w.phrase.gloss}
+              </small>
+              <button
+                onClick={() => {
+                  prepareSound();
+                  void speak(w.phrase, false);
+                }}
+              >
+                Hear {w.phrase.text}
+              </button>
+              {canSave && w.match && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={previewIds.includes(w.match.card.$id)}
+                    onChange={(e) =>
+                      pickPreview((ids) =>
+                        e.target.checked
+                          ? [...ids, w.match!.card.$id]
+                          : ids.filter((id) => id !== w.match!.card.$id),
+                      )
+                    }
+                  />{' '}
+                  Practise
+                </label>
+              )}
+              {canSave && !w.match && (
+                <button
+                  disabled={busy}
+                  onClick={async () => {
+                    saving(true);
+                    try {
+                      await prepareVocabulary(owner, classId);
+                      const v = await localVocabulary(owner),
+                        sentence = rows.find((row) => row.id === w.sentence)!;
+                      const choice = wordEvidence(v, book.language, w.phrase, {
+                        book: book.id,
+                        sentence: sentence.id,
+                      }).match;
+                      if (
+                        !choice &&
+                        matches(v.index, book.language, w.phrase).length
+                      ) {
+                        tell(
+                          'Inspect this expression in its sentence to choose a meaning.',
+                        );
+                        return;
+                      }
+                      tell(
+                        await saveReadingWord({
+                          owner,
+                          book,
+                          sentence,
+                          phrase: w.phrase,
+                          choice: choice || undefined,
+                          destination: p.destination,
+                          classId,
+                        }),
+                      );
+                      reloadInventory((n) => n + 1);
+                    } catch (e) {
+                      tell((e as Error).message);
+                    } finally {
+                      saving(false);
+                    }
+                  }}
+                >
+                  Save with source sentence
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  const at = rows.findIndex((row) => row.id === w.sentence);
+                  go(at);
+                  word(w.phrase);
+                }}
+              >
+                Inspect in sentence
+              </button>
+            </div>
+          ))}
+          {canSave && previewIds.length > 0 && (
             <button
               onClick={() => {
-                prepareSound();
-                void speak(phrase, false);
+                const selected = preview.suggestions.flatMap((w) =>
+                  w.match && previewIds.includes(w.match.card.$id)
+                    ? [w.match.card]
+                    : [],
+                );
+                const deckIds = [...new Set(selected.map((c) => c.deckId))];
+                if (!deckIds.length) return;
+                try {
+                  sessionStorage.setItem(
+                    'vocabulary-session:' + owner,
+                    JSON.stringify({
+                      userId: owner,
+                      deckIds,
+                      cardIds: selected.map((c) => c.$id),
+                    }),
+                  );
+                  window.location.hash =
+                    '/decks/combined/review?autostart=1&mode=unlimited&selection=vocabulary&decks=' +
+                    encodeURIComponent(deckIds.join(','));
+                } catch {
+                  tell('Practice could not open on this device.');
+                }
               }}
             >
-              Hear phrase
+              Practise selected words
             </button>
-            <blockquote lang={book.language}>{s.text}</blockquote>
-            {!phrase.gloss && (
-              <>
-                <p>
-                  {available.length
-                    ? 'Matches in your vocabulary'
-                    : 'No prepared definition for this word.'}
-                </p>
-                {canSave && (
-                  <label>
-                    My meaning{' '}
-                    <input
-                      maxLength={500}
-                      value={ownMeaning}
-                      onChange={(e) => define(e.target.value)}
-                    />
-                  </label>
-                )}
-              </>
-            )}
-            {canSave &&
-              (available.length ? (
+          )}
+          <button onClick={close}>Continue reading</button>
+          <output>{status}</output>
+        </Sheet>
+      )}
+      {phrase && (
+        <Sheet title={phrase.text} close={close}>
+          {wordDetail &&
+          vocab &&
+          available.some((m) => m.card.$id === wordDetail) ? (
+            <PreparedWordPanel
+              owner={owner}
+              match={available.find((m) => m.card.$id === wordDetail)!}
+              inventory={vocab}
+              revisit={(c) => {
+                if (c.book !== book.id) return false;
+                const at = rows.findIndex((row) => row.id === c.sentence);
+                if (at < 0) return false;
+                go(at);
+                return true;
+              }}
+              onClose={() => detail('')}
+            />
+          ) : (
+            <div className="sr-definition">
+              <p className="sr-ruby">{phrase.pinyin}</p>
+              <p>{phrase.gloss}</p>
+              <button
+                onClick={() => {
+                  prepareSound();
+                  void speak(phrase, false);
+                }}
+              >
+                Hear phrase
+              </button>
+              <blockquote lang={book.language}>{s.text}</blockquote>
+              {!phrase.gloss && (
                 <>
-                  <p>Link this example to an existing card</p>
-                  {available.map((m) => (
+                  <p>
+                    {available.length
+                      ? 'Matches in your vocabulary'
+                      : 'No prepared definition for this word.'}
+                  </p>
+                  {canSave && (
+                    <label>
+                      My meaning{' '}
+                      <input
+                        maxLength={500}
+                        value={ownMeaning}
+                        onChange={(e) => define(e.target.value)}
+                      />
+                    </label>
+                  )}
+                </>
+              )}
+              {canSave &&
+                (available.length ? (
+                  <>
+                    <p>Link this example to an existing card</p>
+                    {available.map((m) => (
+                      <button
+                        key={m.card.$id}
+                        disabled={busy}
+                        onClick={() => void save(m)}
+                      >
+                        {m.deck} ·{' '}
+                        {m.kind === 'word' ? m.pron : m.kind + ' prompt'} ·{' '}
+                        {m.meaning}
+                      </button>
+                    ))}
                     <button
-                      key={m.card.$id}
-                      disabled={busy}
-                      onClick={() => void save(m)}
+                      disabled={busy || (!phrase.gloss && !ownMeaning.trim())}
+                      onClick={() => void save(undefined, true)}
                     >
-                      {m.deck} ·{' '}
-                      {m.kind === 'word' ? m.pron : m.kind + ' prompt'} ·{' '}
-                      {m.meaning}
+                      Save as a distinct sense
                     </button>
-                  ))}
+                  </>
+                ) : (
                   <button
                     disabled={busy || (!phrase.gloss && !ownMeaning.trim())}
-                    onClick={() => void save(undefined, true)}
+                    onClick={() => void save()}
                   >
-                    Save as a distinct sense
+                    {busy ? 'Saving…' : 'Save to my vocabulary'}
                   </button>
-                </>
-              ) : (
-                <button
-                  disabled={busy || (!phrase.gloss && !ownMeaning.trim())}
-                  onClick={() => void save()}
-                >
-                  {busy ? 'Saving…' : 'Save to my vocabulary'}
-                </button>
-              ))}
-            {available.some((m) => vocab?.contexts.get(m.card.$id)?.length) && (
-              <details>
-                <summary>Saved examples</summary>
-                {available.flatMap((m) =>
-                  (vocab?.contexts.get(m.card.$id) || []).map((c) => (
-                    <blockquote key={m.card.$id + c.book + c.sentence}>
-                      {c.text}
-                      <cite> {c.title}</cite>
-                    </blockquote>
-                  )),
-                )}
-              </details>
-            )}
-            <output role="status">{status}</output>
-          </div>
+                ))}
+              {canSave &&
+                available.map((m) => (
+                  <div key={m.card.$id}>
+                    {vocab?.states.get(m.card.$id)?.reviewCount ? (
+                      <small>
+                        {vocab.states.get(m.card.$id)?.reviewCount} scheduled
+                        reviews · {vocab.contexts.get(m.card.$id)?.length || 0}{' '}
+                        saved examples
+                      </small>
+                    ) : null}
+                    <button
+                      onClick={() => {
+                        stop();
+                        detail(m.card.$id);
+                      }}
+                    >
+                      Open My Vocabulary · {m.meaning}
+                    </button>
+                    {m.kind === 'word' && (
+                      <label>
+                        Assistance for this meaning{' '}
+                        <select
+                          value={
+                            vocab?.fields.get(m.card.$id + ':support')
+                              ?.choices[0]?.value || ''
+                          }
+                          onChange={async (e) => {
+                            try {
+                              await editVocabulary(
+                                owner,
+                                m.card,
+                                'support',
+                                e.target.value,
+                              );
+                              reloadInventory((n) => n + 1);
+                            } catch (err) {
+                              tell((err as Error).message);
+                            }
+                          }}
+                        >
+                          <option value="">Follow reading settings</option>
+                          <option value="show">
+                            Always show pronunciation
+                          </option>
+                          <option value="hide">Hide word assistance</option>
+                        </select>
+                      </label>
+                    )}
+                  </div>
+                ))}
+              {available.some(
+                (m) => vocab?.contexts.get(m.card.$id)?.length,
+              ) && (
+                <details>
+                  <summary>Saved examples</summary>
+                  {available.flatMap((m) =>
+                    (vocab?.contexts.get(m.card.$id) || []).map((c) => (
+                      <blockquote key={m.card.$id + c.book + c.sentence}>
+                        {c.text}
+                        <cite> {c.title}</cite>
+                      </blockquote>
+                    )),
+                  )}
+                </details>
+              )}
+              <output role="status">{status}</output>
+            </div>
+          )}
         </Sheet>
       )}
     </section>
