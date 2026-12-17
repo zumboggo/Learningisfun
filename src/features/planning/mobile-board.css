@@ -37,7 +37,7 @@
  .phone-board .row-caption {height:auto}
  .phone-board #board .card:not(.empty) {height:auto;min-height:48px;padding:12px 14px;border:0;border-top:1px solid #dddeda;border-radius:0;background:white;line-height:1.4;font-size:16px;color:#17324a;text-align:left}
  .phone-board #board .card .number {display:none}
- .phone-board #board .card .preview {margin:0;font-size:inherit}
+ .phone-board #board .card .preview {margin:0;font-size:inherit;min-width:0;-webkit-line-clamp:2}
  .phone-board .unused-columns {display:block;align-self:flex-start;min-height:44px;background:transparent;border:0;color:#506575;font-size:14px;padding:8px}
  .phone-board .phone-board-tools #print-board {width:auto}
  .phone-board .phone-board-tools #print-board::after {content:'Print board';margin-left:6px}
@@ -62,7 +62,8 @@
  .phone-board #board .row {border-color:#c2cdbb;background:#fffefa}
  .phone-board .outline-head,.phone-board .calendar-disclosure summary {background:#e7eddf;color:#173f28}
  .phone-board .outline-head button {height:40px}
- .phone-board #board .card:not(.empty) {display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;min-height:40px;padding:1px 10px;background:#fffefa;color:#193c29}
+ .phone-board #board .card:not(.empty) {display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;min-height:38px;line-height:1.2;padding:1px 10px;background:#fffefa;color:#193c29}
+ .phone-board .phone-card-grip {flex-shrink:0}
  .phone-board #board .folded-column>.card:not(.empty) {display:none}
  .phone-board .unused-columns {border:1px solid #c8d2c0;border-radius:9px;min-height:36px;color:#31513a}
  .phone-board .calendar-disclosure summary {min-height:40px}
