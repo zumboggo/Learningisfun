@@ -5,6 +5,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useNotes } from '@/features/notes/use-notes';
 import { type Block, type Template, type NoteTask, noteDay, shiftDay, tagsIn, matchesSearch } from '@/features/notes/model';
 import type { NotesStore } from '@/features/notes/store';
+import { BlockHandle } from '@/features/notes/BlockHandle';
 import { documentBlocks } from '@/features/notes/document-flow';
 import { listNoteBoards, type NoteBoard } from '@/features/notes/boards';
 import '@/features/notes/notes.css';
@@ -26,10 +27,11 @@ function NoteIcon({name}:{name:'search'|'calendar'|'settings'}) {
  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{name==='search'?<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></>:name==='calendar'?<><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 11h16"/></>:<><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></>}</svg>;
 }
 function closeNotePopovers(){document.querySelectorAll<HTMLDetailsElement>('.notes-popover[open]').forEach(menu=>menu.open=false);}
-function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplace,onMove,onDelete,onPage,focusId,onBoundary,showPlaceholder,report}: {
+function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplace,onMove,onDropBlock,onDelete,onPage,focusId,onBoundary,showPlaceholder,report}: {
  block:Block; store:NotesStore; task?:NoteTask; templates:Template[]; allTags:string[];
  actions:ReaderActions; onInsert:(block:Block,text?:string)=>void;
  onReplace:(block:Block,pieces:Piece[])=>Promise<void>;
+ onDropBlock?:(target:string,side:'before'|'after')=>void;
  onMove:(id:string,direction:number)=>void; onDelete:(block:Block)=>void; onPage:(block:Block)=>void;
  focusId:string; onBoundary:(block:Block,direction:number,merge:boolean)=>void;
  showPlaceholder:boolean; report:(message:string)=>void;
@@ -187,8 +189,10 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
   {focused&&!writing&&<FormatBar apply={format}/>}
   {pending&&<span role="status">Saving paragraphs…</span>}
  </>;
- return <article id={'block-'+block.id} className={'notes-block '+block.style+(linked?' has-task':'')+(checked&&linked?' completed':'')}>
-  <details className="notes-popover notes-block-menu"><summary aria-label="Block options" title="Block options">⋮</summary>
+ return <article id={'block-'+block.id} data-block-id={onDropBlock ? block.id : undefined} className={'notes-block '+block.style+(linked?' has-task':'')+(checked&&linked?' completed':'')}>
+  <details className="notes-popover notes-block-menu">
+   <BlockHandle onDrop={pending?undefined:onDropBlock}
+    label={writing ? writingTitle || 'Saved writing' : file ? file.name : pageRef.exec(text)?.[1] || text.trim().slice(0,100) || 'Empty block'}/>
    <div className="notes-menu-content" role="group" aria-label="Block options">
     {!file&&!writing&&<label>Style <select aria-label="Block style" value={block.style}
       onChange={e=>{commit(text,{style:e.target.value as Block['style']});closeNotePopovers();}}>
@@ -309,6 +313,10 @@ export function NotesPage(){
    setFocusId(neighbor.id);
    requestAnimationFrame(()=>{const field=document.querySelector<HTMLTextAreaElement>('#block-'+CSS.escape(neighbor.id)+' textarea');field?.focus();field?.setSelectionRange(caret,caret);});
   }catch(error){setMessage(String(error));}
+ };
+ const dropBlock=(block:Block,target:string,side:'before'|'after')=>{
+  const anchor=dayBlocks.find(b=>b.id===target);
+  if(anchor)void store.reorderBlocks(block,anchor,side).catch(e=>setMessage(e.message));
  };
  const move=async(id:string,direction:number)=>{const index=dayBlocks.findIndex(b=>b.id===id),other=dayBlocks[index+direction];if(index<0||!other)return;await store.reorderBlocks(dayBlocks[index],other);};
  const remove=async(block:Block)=>{try{setUndoLinked(notebook.tasks.some(t=>t.blockId===block.id&&!t.detached&&!t.removed));await store.saveBlock({...block,deleted:true},block.text);setUndo(block);setMessage(attachment(block.text)?'Attachment removed from this note. The original stays in your private history.':pageKey?'Paragraph deleted.':'Block deleted. Any Planning item was kept and unlinked.');}catch(e){setMessage(String(e));}};
@@ -439,7 +447,9 @@ export function NotesPage(){
        {!!find.trim()&&<button className="nw-jump" onClick={()=>{setFocusId(b.id);setReading(false);setFind('');}}>Edit this paragraph ↗</button>}
       </article>)}
       {!documentView.length&&<p className="notes-empty">{find.trim()?'No matching passages.':'Nothing written yet.'}</p>}
-    </div>:shown.map(block=><NoteBlock key={block.id} block={block} store={store} task={notebook.tasks.find(t=>t.blockId===block.id)} templates={availableTemplates} allTags={allTags} actions={actions} onPage={setConverting} onReplace={replaceBlock} onInsert={(b,text)=>void insert(b,text)} onMove={(id,d)=>void move(id,d).catch(e=>setMessage(e.message))} onDelete={b=>void remove(b)} focusId={focusId} onBoundary={(block,direction,merge)=>void boundary(block,direction,merge)} showPlaceholder={!dayBlocks.some(b=>b.text.trim())&&block.id===editingBlocks[0]?.id} report={setMessage}/>)}
+    </div>:shown.map(block=><NoteBlock key={block.id} block={block} store={store} task={notebook.tasks.find(t=>t.blockId===block.id)} templates={availableTemplates} allTags={allTags} actions={actions} onPage={setConverting} onReplace={replaceBlock}
+      onDropBlock={block.id===blank.id || !block.text.trim() && block.style!=='writing' ? undefined : (target,side)=>dropBlock(block,target,side)}
+      onInsert={(b,text)=>void insert(b,text)} onMove={(id,d)=>void move(id,d).catch(e=>setMessage(e.message))} onDelete={b=>void remove(b)} focusId={focusId} onBoundary={(block,direction,merge)=>void boundary(block,direction,merge)} showPlaceholder={!dayBlocks.some(b=>b.text.trim())&&block.id===editingBlocks[0]?.id} report={setMessage}/>)}
     {shown.length>=10&&pagination}
    </>}
    </section></div>:<section>

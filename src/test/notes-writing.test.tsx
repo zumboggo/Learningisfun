@@ -226,3 +226,18 @@ it('exports relative Markdown links between Pages even after the target is renam
   const md=pageMarkdown(store.notebook).find(f=>f.id===page);
   expect(md?.text).toContain('[Red lentils](Archive/Red%20lentils%20-%20'+id+'.md)');
 });
+
+it('inserts a Page block at the drop line, keeps its draft and leaves other Pages untouched',async()=>{
+ const page=await store.newPage(), other=await store.newPage();
+ const rows=['One','Two','Three','Four'].map((text,i)=>({...block(text,i+1),id:partId(page)}));
+ const outside={...block('Outside'),id:partId(other)};
+ await store.writeParagraphs([...rows,outside]);
+ await store.saveBlock({...rows[3],text:'Edited'},'Four');
+ await store.reorderBlocks(rows[3],rows[1],'before');
+ await store.reload();
+ const entries=indexPages(store.notebook,tagsIn);
+ expect(entries.find(e=>e.page.id===page)?.body).toBe('One\nEdited\nTwo\nThree');
+ expect(entries.find(e=>e.page.id===other)?.body).toBe('Outside');
+ await expect(store.reorderBlocks(rows[1],outside,'after')).rejects.toThrow('same note');
+ expect(store.notebook.blocks).toEqual([]);
+});

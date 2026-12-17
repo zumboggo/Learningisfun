@@ -20,3 +20,36 @@ describe('durable Notes storage',()=>{
  it('saves writing once per session and includes it in cloud history',async()=>{const store=await open();const a=await store.saveWriting('session-1','Full writing text',5);const b=await store.saveWriting('session-1','Full writing text',5);expect(a.id).toBe(b.id);await store.sync();expect(store.notebook.blocks).toHaveLength(1);expect(cloud.operations.some(op=>op.patch.text==='Full writing text')).toBe(true);});
  it('restores backups without duplicates and rejects changed identities atomically',async()=>{const store=await open();await store.saveBlock(block);await store.sync();const backup={version:1,operations:store.operations};await store.restore(backup);expect(store.notebook.blocks).toHaveLength(1);await expect(store.restore({version:1,operations:[{...store.operations[0],patch:{text:'changed'}}]})).rejects.toThrow();expect(store.notebook.blocks[0].text).toBe('A thought');});
 });
+
+it('inserts a freshly typed task between blocks without swapping them or changing its Planning link',async()=>{
+ const store=await open();
+ const rows=['First','Second','Third','Fourth'].map((text,i)=>({...block,id:'row-'+i,text,order:i+1}));
+ await store.writeParagraphs(rows);
+ await store.saveBlock({...rows[0],text:'Call #Todo'},'First');
+ await store.reorderBlocks(rows[0],rows[2],'after');
+ const ordered=(s:NotesStore)=>[...s.notebook.blocks].sort((a,b)=>a.order-b.order).map(b=>b.text);
+ expect(ordered(store)).toEqual(['Second','Third','Call #Todo','Fourth']);
+ expect(store.operations.at(-1)).toMatchObject({kind:'block',entity:rows[0].id,patch:{order:3.5}});
+ expect(store.notebook.tasks).toHaveLength(1);
+ const task=store.notebook.tasks[0];
+ expect(task).toMatchObject({blockId:rows[0].id,text:'Call'});
+ await store.sync();
+ const remote=await open();
+ expect(ordered(remote)).toEqual(ordered(store));
+ await remote.reorderBlocks(rows[0],rows[1],'before');
+ expect(ordered(remote)).toEqual(['Call #Todo','Second','Third','Fourth']);
+ expect(remote.notebook.tasks).toEqual([task]);
+});
+
+it('keeps moves within a single day and recovers when the insertion gap is exhausted',async()=>{
+ const store=await open();
+ const rows=[1,1+Number.EPSILON,3].map((order,i)=>({...block,id:'row-'+i,order,text:String(i)}));
+ const outside={...block,id:'other',date:'2026-12-11'};
+ await store.writeParagraphs([...rows,outside]);
+ await expect(store.reorderBlocks(rows[0],outside,'before')).rejects.toThrow('same note');
+ await store.reorderBlocks(rows[2],rows[1],'before');
+ await store.reload();
+ const daily=store.notebook.blocks.filter(b=>b.date===block.date).sort((a,b)=>a.order-b.order);
+ expect(daily.map(b=>b.text)).toEqual(['0','2','1']);
+ expect(store.notebook.blocks.find(b=>b.id===outside.id)).toEqual(outside);
+});

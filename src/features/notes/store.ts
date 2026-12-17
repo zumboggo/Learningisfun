@@ -200,17 +200,37 @@ export class NotesStore {
    await this.appendRecords([pageRecord(id, { name: name.trim(), icon: icon.trim() }, this.nextStamp())]);
   });
  }
- async reorderBlocks(a: Block, b: Block) {
-  if (ownerPage(a.id)) {
-   await this.pageWrite(async () => {
-    if (ownerPage(a.id) !== ownerPage(b.id)) throw Error('Choose paragraphs on the same page.');
-    await this.appendRecords([pageRecord(a.id, { order: b.order }, this.nextStamp()),
-      pageRecord(b.id, { order: a.order }, this.nextStamp())]);
-   });
-  } else {
-   await this.change('block', a.id, { order: b.order });
-   await this.change('block', b.id, { order: a.order });
-  }
+ async reorderBlocks(source: Block, target: Block, side?: 'before' | 'after') {
+  if (source.id === target.id) return;
+  // A typing draft also contains its old order. Promote it before saving a move.
+  await this.flushDrafts();
+  await this.pageWrite(async () => {
+   const page = ownerPage(source.id);
+   const ordered = (page ? this.notebook.pageBlocks : this.notebook.blocks)
+    .filter(b => !b.deleted && (page ? ownerPage(b.id) === page : b.date === source.date))
+    .sort((a,b) => a.order - b.order || a.id.localeCompare(b.id));
+   const from = ordered.findIndex(b => b.id === source.id);
+   const to = ordered.findIndex(b => b.id === target.id);
+   if (from < 0 || to < 0 || (page && !this.notebook.pages.some(p => p.id === page && !p.trashed))) {
+    throw new RangeError('The note changed. Choose two blocks in the same note.');
+   }
+   const after = side ? side === 'after' : from < to;
+   const index = to + Number(after) - Number(from < to);
+   if (index === from) return;
+   const [moving] = ordered.splice(from, 1);
+   const left = ordered[index - 1]?.order, right = ordered[index]?.order;
+   const order = left === undefined ? right - 1 : right === undefined ? left + 1 : (left + right) / 2;
+   const record = (id: string, order: number): Operation => page
+    ? pageRecord(id, { order }, this.nextStamp())
+    : { id:crypto.randomUUID(), kind:'block', entity:id, patch:{ order }, stamp:this.nextStamp() };
+   if ((left === undefined || left < order) && (right === undefined || order < right) && Math.abs(order) <= 1e15) {
+    await this.appendRecords([record(moving.id, order)]);
+   } else {
+    // Equal positions from concurrent edits or a gap too small for another midpoint.
+    ordered.splice(index, 0, moving);
+    await this.appendRecords(ordered.flatMap((b,i) => b.order === i + 1 ? [] : [record(b.id, i + 1)]));
+   }
+  });
  }
  async init() {
   this.operations = (await this.db.operations.toArray()).map(({pending: _pending, ...op}) => op); this.cursor = (await this.db.metadata.get('cursor'))?.value || '';
