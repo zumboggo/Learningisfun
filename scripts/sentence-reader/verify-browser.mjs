@@ -13,6 +13,7 @@ const base =
 if (
   ![
     'http://127.0.0.1:4196',
+    'http://127.0.0.1:4197',
     'http://127.0.0.1:4195',
     'https://zumboggo.github.io',
   ].includes(origin)
@@ -238,6 +239,24 @@ try {
     console.log(
       'Read-only production account confirmed 409 Super Supportive cards, one 朋友 entry, all three optional atlas/context decks, and all three native readings.',
     );
+  }
+  if(process.argv.includes('--episodes')){
+    for(const slug of ['today-youre-the-teacher','a-message-from-tomorrow']){
+      await page.goto(base+'#/chinese');
+      await page.locator('.episode-shelf a[href$="/'+slug+'"]').click();
+      await page.getByRole('button',{name:'Accept',exact:true}).click();
+      await page.getByRole('button',{name:/Continue to story/}).click();
+      await page.locator('[data-next]').click();
+      const line=await page.locator('.story-dialogue .mandarin-line').first().innerText();
+      await page.reload();
+      await page.locator('[data-next]').waitFor();
+      assert.equal(await page.locator('.story-dialogue .mandarin-line').first().innerText(),line);
+      await page.getByText('Enjoy the Story · Viewing options',{exact:true}).click();
+      await page.getByLabel('Experience',{exact:true}).selectOption('Listening Immersion');
+      await page.locator('.story-dialogue .mandarin-hidden').waitFor();
+      await page.getByLabel('Experience',{exact:true}).selectOption('Enjoy the Story');
+      console.log('Published independent shelf, opening, private resume and immersion verified:',slug);
+    }
   }
   assert.equal(actualReads.size, 3);
   console.log(

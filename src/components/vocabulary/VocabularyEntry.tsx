@@ -225,7 +225,7 @@ export function VocabularyEntry({
                   }}
                 >
                   {c.sourceType === 'episode'
-                    ? 'Return to episode'
+                    ? 'Revisit conversation'
                     : 'Revisit sentence'}
                 </Link>
               )}
@@ -447,10 +447,12 @@ export function VocabularyEntry({
 export function WordPanel({
   owner,
   id,
+  revisit,
   onClose,
 }: {
   owner: string;
   id: string;
+  revisit?: (context: Context) => boolean;
   onClose: () => void;
 }) {
   const data = useLiveQuery(() => library(owner), [owner]);
@@ -463,6 +465,7 @@ export function WordPanel({
           owner={owner}
           entry={entry}
           data={data}
+          revisit={revisit}
           onClose={onClose}
         />
       ) : (

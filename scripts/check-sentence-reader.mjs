@@ -16,8 +16,9 @@ const { chromium } = await import(
 const base = process.env.LIF_PREVIEW || 'http://127.0.0.1:4195/Learningisfun/';
 if (!['localhost', '127.0.0.1'].includes(new URL(base).hostname))
   throw Error('Use a local preview for fixtures.');
+const episodeCheck = process.argv.includes('--episodes');
 const travel = process.argv.includes('--travel');
-const profile = travel
+const profile = travel || (episodeCheck && process.argv.includes('--installed'))
   ? await mkdtemp(join(tmpdir(), 'lif-session6-chrome-'))
   : undefined;
 const options = { executablePath: process.env.CHROME_PATH || undefined };
@@ -34,9 +35,9 @@ const ctx =
     persistent || (await browser.newContext({ reducedMotion: 'reduce' })),
   now = new Date().toISOString();
 const user = {
-  $id: 's4-fixture',
+  $id: episodeCheck ? '6a7bc5ea003e7aecc810' : 's4-fixture',
   name: 'Practice learner',
-  role: 'student',
+  role: episodeCheck ? 'teacher' : 'student',
   email: 'fixture@example.invalid',
   lastSyncAt: now,
   deviceId: 'test',
@@ -106,7 +107,7 @@ const fixtures = {
   ],
   student_card_state: [state],
 };
-const vocabularyCheck = process.argv.includes('--vocabulary');
+const vocabularyCheck = episodeCheck || process.argv.includes('--vocabulary');
 if (vocabularyCheck) {
   card.languageMedia = JSON.stringify({
     ...JSON.parse(card.languageMedia),
@@ -393,7 +394,9 @@ try {
   );
   await page.reload();
 
-  if (travel) {
+  if (episodeCheck) {
+    await (await import('./independent-episodes/browser.mjs')).checkEpisodes({ctx,page,base,user,records,backendRows,browser,installed:!!profile,retried:()=>retriedContext,setPage:p=>{page=p},episodeWrites:()=>episodeWrites,traffic:()=>network,offline:async v=>{offline=v;await ctx.setOffline(v)}});
+  } else if (travel) {
     await (
       await import('./vocabulary/travel.mjs')
     ).travelChecks({

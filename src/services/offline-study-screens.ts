@@ -1,5 +1,5 @@
 /** Preserve on-demand review code even when the first navigation preceded service-worker control. */
-export async function prepareStudyScreens(demo:boolean, signal:AbortSignal, feature?:'reader') {
+export async function prepareStudyScreens(demo:boolean, signal:AbortSignal, feature?:'reader'|'episodes') {
   if (!import.meta.env.PROD) return;
   if (!('caches' in window) || !('serviceWorker' in navigator)) throw Error('Offline storage unavailable.');
   await navigator.serviceWorker.ready;

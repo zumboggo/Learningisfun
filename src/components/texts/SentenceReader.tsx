@@ -441,6 +441,7 @@ export default function SentenceReader({
       index,
     });
     remember(prefKey + ':last', book.id);
+    remember(prefKey + ':lastAt', Date.now());
     if (!p.continuous) {
       session.current.add(s.id);
       setCount(session.current.size);

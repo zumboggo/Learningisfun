@@ -1,0 +1,832 @@
+{
+ "episode": "a-message-from-tomorrow",
+ "edition": "first",
+ "packagePath": "stories/shared/chinese-demos/a-message-from-tomorrow/episode.json",
+ "sha256": "b98c53deabf64d4a1ff5f05d16240504908807c04d5aff1a44c16640c5202ac4",
+ "lines": {
+  "4": {
+   "id": "l11c2bde25f",
+   "branch": "opening",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "xa1a33310",
+    "x56924256",
+    "x3ee9059c",
+    "x40731652"
+   ]
+  },
+  "5": {
+   "id": "l0a3572d924",
+   "branch": "opening",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "x3bea9c6d",
+    "xe3f85484",
+    "x42cfb6a3",
+    "x2d0f42f3"
+   ]
+  },
+  "6": {
+   "id": "le3cb47bc76",
+   "branch": "opening",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "x1dc59e65",
+    "x94e2c1d2",
+    "xcb9f1e76",
+    "xe02ef46c"
+   ]
+  },
+  "7": {
+   "id": "ld7cb51eda7",
+   "branch": "opening",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "xfd2d10e2",
+    "x966ee4e2",
+    "xb5ce2b68"
+   ]
+  },
+  "8": {
+   "id": "l74187472a9",
+   "branch": "opening",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "xdb88a755",
+    "xfa413d6e"
+   ]
+  },
+  "9": {
+   "id": "l329d3b019a",
+   "branch": "opening",
+   "scene": "opening",
+   "speaker": "Ning",
+   "expressions": [
+    "x7c28af88",
+    "xe38a0154",
+    "x9d73483b"
+   ]
+  },
+  "10": {
+   "id": "l1018603f3f",
+   "branch": "opening",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "xd7d0c888",
+    "x28c75569",
+    "x4f392709",
+    "x22499350"
+   ]
+  },
+  "13": {
+   "id": "l1c128d10ea",
+   "branch": "again",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "x76f01b0e",
+    "xfe195410",
+    "x6d8783e6"
+   ]
+  },
+  "14": {
+   "id": "le64ffbbffd",
+   "branch": "again",
+   "scene": "opening",
+   "speaker": "Ning",
+   "expressions": [
+    "x358a2f8e",
+    "xf466a614",
+    "x324a8a6c"
+   ]
+  },
+  "17": {
+   "id": "l11d7c484fa",
+   "branch": "reply",
+   "scene": "opening",
+   "speaker": "Ning",
+   "expressions": [
+    "x7a200669"
+   ]
+  },
+  "18": {
+   "id": "lb0e5a283b2",
+   "branch": "reply",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "xef586207",
+    "x3dc16bbd",
+    "xe7644b91",
+    "xa92e6170"
+   ]
+  },
+  "20": {
+   "id": "lbc5165d611",
+   "branch": "knock",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "xce021f7f",
+    "x1ca71cde",
+    "x95d8e331"
+   ]
+  },
+  "25": {
+   "id": "l86b1cbc5e2",
+   "branch": "knock",
+   "scene": "opening",
+   "speaker": "Chen",
+   "expressions": [
+    "xc9322580",
+    "xd30ba677",
+    "xdb522ae4"
+   ]
+  },
+  "26": {
+   "id": "l3cca80315f",
+   "branch": "knock",
+   "scene": "opening",
+   "speaker": "Ning",
+   "expressions": [
+    "xb805adfc",
+    "xa0a1fdd3"
+   ]
+  },
+  "27": {
+   "id": "l4c05e2a022",
+   "branch": "knock",
+   "scene": "opening",
+   "speaker": "Chen",
+   "expressions": [
+    "x581f637e",
+    "xcb823691"
+   ]
+  },
+  "28": {
+   "id": "l4a3f16ff7f",
+   "branch": "knock",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "x7181f85a",
+    "x603cee02"
+   ]
+  },
+  "29": {
+   "id": "l85cc1b9e5a",
+   "branch": "knock",
+   "scene": "opening",
+   "speaker": "Ning",
+   "expressions": [
+    "xcfe305da",
+    "x44cd7501"
+   ]
+  },
+  "30": {
+   "id": "laf0aff3f59",
+   "branch": "knock",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "xdb0d2a33",
+    "x4e60d287"
+   ]
+  },
+  "32": {
+   "id": "lf46068a956",
+   "branch": "knock",
+   "scene": "opening",
+   "speaker": "Chen",
+   "expressions": [
+    "x5d6504ff",
+    "xcfb64c1f"
+   ]
+  },
+  "35": {
+   "id": "l0e677b41d7",
+   "branch": "accept",
+   "scene": "opening",
+   "speaker": "Chen",
+   "expressions": [
+    "x8b023424",
+    "x557870f3",
+    "x26263ef7"
+   ]
+  },
+  "36": {
+   "id": "lc8a52fead8",
+   "branch": "accept",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "xcd7b7120",
+    "xc57de97b",
+    "xf52f8b6a",
+    "x0fda6362"
+   ]
+  },
+  "40": {
+   "id": "l2dbfb6930d",
+   "branch": "explain",
+   "scene": "opening",
+   "speaker": "Chen",
+   "expressions": [
+    "xfc8733d8",
+    "xec25d172",
+    "xe85e5a20",
+    "xeffc538e",
+    "xd51aeb0d"
+   ]
+  },
+  "41": {
+   "id": "lc240638eb3",
+   "branch": "explain",
+   "scene": "opening",
+   "speaker": "I",
+   "expressions": [
+    "x9cac649e",
+    "xe0f4d9a0",
+    "x8034fbfe",
+    "x2c890775"
+   ]
+  },
+  "46": {
+   "id": "ld75b38d170",
+   "branch": "morning",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "xf2a55e2d",
+    "xe01c0b32",
+    "x95570cdf",
+    "x545216d2"
+   ]
+  },
+  "47": {
+   "id": "l7c498df392",
+   "branch": "morning",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "xb1cf85e5",
+    "x653ca0c1"
+   ]
+  },
+  "48": {
+   "id": "l3cd0fa05cf",
+   "branch": "morning",
+   "scene": "morning",
+   "speaker": "Ning",
+   "expressions": [
+    "xd8967085",
+    "xc2271ac4",
+    "x4bac2c96"
+   ]
+  },
+  "49": {
+   "id": "l6c9c32de1e",
+   "branch": "morning",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "xe35c5189",
+    "xa1da5fb8",
+    "x8a595ffe",
+    "x31eb9769",
+    "x444ca47c"
+   ]
+  },
+  "52": {
+   "id": "le104e1b1ff",
+   "branch": "left",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "x750593c6",
+    "x108854a1"
+   ]
+  },
+  "53": {
+   "id": "l8d1f7f0e4a",
+   "branch": "left",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "x4adba3e3",
+    "x64a6f332",
+    "x1c33337f",
+    "xe237bfcd"
+   ]
+  },
+  "56": {
+   "id": "l0f0adb38d9",
+   "branch": "test",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "x2eb1a664",
+    "xd8473a94",
+    "x073698b4",
+    "xa2e242c3",
+    "xe53d8913"
+   ]
+  },
+  "57": {
+   "id": "lf325edd667",
+   "branch": "test",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "x2738e11d",
+    "x967491b1",
+    "xcf4a48b8",
+    "x99fb9655",
+    "x12c7a876"
+   ]
+  },
+  "58": {
+   "id": "l8440e1a979",
+   "branch": "test",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "x6d7c346f",
+    "xd7d68ce5",
+    "x765f98ab",
+    "x6528a23d"
+   ]
+  },
+  "64": {
+   "id": "l0efb35b5dd",
+   "branch": "boxes",
+   "scene": "morning",
+   "speaker": "Ning",
+   "expressions": [
+    "x15497db2",
+    "xbe7e3f28"
+   ]
+  },
+  "65": {
+   "id": "l8acd4006b7",
+   "branch": "boxes",
+   "scene": "morning",
+   "speaker": "Chen",
+   "expressions": [
+    "xb2d09d45",
+    "x41766011",
+    "xd7edbf96",
+    "x1c8e6e4f"
+   ]
+  },
+  "66": {
+   "id": "l54397c6b49",
+   "branch": "boxes",
+   "scene": "morning",
+   "speaker": "Ning",
+   "expressions": [
+    "x853abf24"
+   ]
+  },
+  "67": {
+   "id": "laa9503af92",
+   "branch": "boxes",
+   "scene": "morning",
+   "speaker": "Chen",
+   "expressions": [
+    "x786df2ee",
+    "x861b0cb5"
+   ]
+  },
+  "69": {
+   "id": "l6c4ac5a39a",
+   "branch": "boxes",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "x183a53b0",
+    "x699374ea",
+    "xfb60dcb8"
+   ]
+  },
+  "72": {
+   "id": "l6d743b464f",
+   "branch": "memory",
+   "scene": "morning",
+   "speaker": "Chen",
+   "expressions": [
+    "x267c122d",
+    "xab969cbc",
+    "x80d9eeac",
+    "xfed2d390",
+    "x5c6d9474"
+   ]
+  },
+  "73": {
+   "id": "l2d3ac381e4",
+   "branch": "memory",
+   "scene": "morning",
+   "speaker": "Chen",
+   "expressions": [
+    "xff7bc7f8",
+    "x059a40b4",
+    "xa0fa82b5"
+   ]
+  },
+  "74": {
+   "id": "l086fd0139c",
+   "branch": "memory",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "x1041c573",
+    "xb3089b37",
+    "x6ff4fce0"
+   ]
+  },
+  "78": {
+   "id": "lf0e81063f7",
+   "branch": "phone",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "xd3e0538f",
+    "x994b6eb6"
+   ]
+  },
+  "79": {
+   "id": "l4cf7e4683f",
+   "branch": "phone",
+   "scene": "morning",
+   "speaker": "Chen",
+   "expressions": [
+    "x20c458fd"
+   ]
+  },
+  "80": {
+   "id": "lfc28b7d8d8",
+   "branch": "phone",
+   "scene": "morning",
+   "speaker": "Ning",
+   "expressions": [
+    "x5c1eeeac",
+    "xa568b4d1",
+    "xde8505e2"
+   ]
+  },
+  "81": {
+   "id": "lac06309f50",
+   "branch": "phone",
+   "scene": "morning",
+   "speaker": "Chen",
+   "expressions": [
+    "x59b49bd6",
+    "xf2733ebc",
+    "xad056af4",
+    "x253cece8",
+    "xcf0888a5"
+   ]
+  },
+  "83": {
+   "id": "l5309d7bfa0",
+   "branch": "phone",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "xa73e6cb7",
+    "x68ef7793",
+    "x0b97f8d1",
+    "xb422a659"
+   ]
+  },
+  "86": {
+   "id": "l78b9a74506",
+   "branch": "leaving",
+   "scene": "morning",
+   "speaker": "Chen",
+   "expressions": [
+    "xc656fb23",
+    "x89ed1656",
+    "x844c1ee1"
+   ]
+  },
+  "87": {
+   "id": "l5e10910956",
+   "branch": "leaving",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "x77f35168",
+    "xded2f418",
+    "xb4707642",
+    "xf58f88a3"
+   ]
+  },
+  "88": {
+   "id": "l42df08fd04",
+   "branch": "leaving",
+   "scene": "morning",
+   "speaker": "Ning",
+   "expressions": [
+    "x2e3a4432",
+    "x1a942501"
+   ]
+  },
+  "89": {
+   "id": "lc72774b5fa",
+   "branch": "leaving",
+   "scene": "morning",
+   "speaker": "Chen",
+   "expressions": [
+    "x45ec4c13",
+    "xb9f2fa50"
+   ]
+  },
+  "90": {
+   "id": "lfc078567ce",
+   "branch": "leaving",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "xa876080a",
+    "x2c22a9dd",
+    "x2f43cbac",
+    "xef413691"
+   ]
+  },
+  "91": {
+   "id": "l24d8d01b8e",
+   "branch": "leaving",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "x2d485f66",
+    "x76634d5a",
+    "xb801d4fc",
+    "x8c13cf79"
+   ]
+  },
+  "92": {
+   "id": "lf6a3087f41",
+   "branch": "leaving",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "x24f51116",
+    "xf0d35469",
+    "x2a8cf5c5"
+   ]
+  },
+  "93": {
+   "id": "ld450ea8e06",
+   "branch": "leaving",
+   "scene": "morning",
+   "speaker": "I",
+   "expressions": [
+    "xa99b5a36",
+    "x361c394d",
+    "xd02769d9",
+    "x21bd7989"
+   ]
+  },
+  "98": {
+   "id": "l078a68234e",
+   "branch": "leaving",
+   "scene": "leaving",
+   "speaker": "I",
+   "expressions": [
+    "x871febbe",
+    "x824bb654",
+    "xa434fbff"
+   ]
+  },
+  "99": {
+   "id": "l0732ffb4a7",
+   "branch": "leaving",
+   "scene": "leaving",
+   "speaker": "Chen",
+   "expressions": [
+    "x883326a5",
+    "xb52bae9e"
+   ]
+  },
+  "102": {
+   "id": "l4635471345",
+   "branch": "invite",
+   "scene": "leaving",
+   "speaker": "Ning",
+   "expressions": [
+    "x0a497548",
+    "xd2fafbca",
+    "x110a9ffe"
+   ]
+  },
+  "103": {
+   "id": "lfa342a6f19",
+   "branch": "invite",
+   "scene": "leaving",
+   "speaker": "Chen",
+   "expressions": [
+    "xb8cb93d4"
+   ]
+  },
+  "104": {
+   "id": "l5d53067897",
+   "branch": "invite",
+   "scene": "leaving",
+   "speaker": "Ning",
+   "expressions": [
+    "xc3f26911",
+    "x924ce5f2",
+    "x6b85dc53",
+    "xf2be01ac"
+   ]
+  },
+  "107": {
+   "id": "l4f4def4f5c",
+   "branch": "help",
+   "scene": "leaving",
+   "speaker": "Ning",
+   "expressions": [
+    "x53685477",
+    "x2904761d",
+    "x4b8f04ee"
+   ]
+  },
+  "108": {
+   "id": "l3338773c14",
+   "branch": "help",
+   "scene": "leaving",
+   "speaker": "Chen",
+   "expressions": [
+    "x3739570a",
+    "x8c50bb01"
+   ]
+  },
+  "109": {
+   "id": "l61a09b981f",
+   "branch": "help",
+   "scene": "leaving",
+   "speaker": "Ning",
+   "expressions": [
+    "xe1a2c2d9",
+    "x0b0ad430"
+   ]
+  },
+  "110": {
+   "id": "la13983cd52",
+   "branch": "help",
+   "scene": "leaving",
+   "speaker": "Chen",
+   "expressions": [
+    "x5747bb70",
+    "x36875929",
+    "x35c8b1db"
+   ]
+  },
+  "114": {
+   "id": "l0a6c98397f",
+   "branch": "dinner",
+   "scene": "leaving",
+   "speaker": "I",
+   "expressions": [
+    "x0ca297af",
+    "x8df5c15a",
+    "xf6373bdf"
+   ]
+  },
+  "119": {
+   "id": "l0fa0bacc09",
+   "branch": "dinner",
+   "scene": "dinner",
+   "speaker": "I",
+   "expressions": [
+    "xb9a45882",
+    "xf92be59a",
+    "x9479403f",
+    "x349e9fd7"
+   ]
+  },
+  "120": {
+   "id": "l4014871963",
+   "branch": "dinner",
+   "scene": "dinner",
+   "speaker": "Chen",
+   "expressions": [
+    "x0e225e24",
+    "x7a6baa3f"
+   ]
+  },
+  "121": {
+   "id": "l9c6c375178",
+   "branch": "dinner",
+   "scene": "dinner",
+   "speaker": "Ning",
+   "expressions": [
+    "x885a2305",
+    "xa1dd1c6f",
+    "x1954bb17"
+   ]
+  },
+  "122": {
+   "id": "l3f97c26570",
+   "branch": "dinner",
+   "scene": "dinner",
+   "speaker": "Chen",
+   "expressions": [
+    "xdf4469cb",
+    "x3af7d04a"
+   ]
+  },
+  "123": {
+   "id": "l3e498e8223",
+   "branch": "dinner",
+   "scene": "dinner",
+   "speaker": "Ning",
+   "expressions": [
+    "xdeb5bda5"
+   ]
+  },
+  "124": {
+   "id": "l39a1bb98a1",
+   "branch": "dinner",
+   "scene": "dinner",
+   "speaker": "I",
+   "expressions": [
+    "x6d496834",
+    "x06e16c5f",
+    "x4068c1b6",
+    "xf54912f3"
+   ]
+  },
+  "125": {
+   "id": "l7aeeb889cf",
+   "branch": "dinner",
+   "scene": "dinner",
+   "speaker": "I",
+   "expressions": [
+    "x5e9d18a4",
+    "xa09ffdce",
+    "x05861649"
+   ]
+  },
+  "128": {
+   "id": "l001cae304e",
+   "branch": "dinner",
+   "scene": "dinner",
+   "speaker": "Chen",
+   "expressions": [
+    "xd78877cf",
+    "x1d3e8fcf",
+    "xa5fdbc8c"
+   ]
+  },
+  "129": {
+   "id": "l3f93cae55e",
+   "branch": "dinner",
+   "scene": "dinner",
+   "speaker": "I",
+   "expressions": [
+    "xa7ee54b5",
+    "x42c9cf45",
+    "xcea7064c",
+    "x28f8ce60"
+   ]
+  },
+  "130": {
+   "id": "lfce6459ef2",
+   "branch": "dinner",
+   "scene": "dinner",
+   "speaker": "Ning",
+   "expressions": [
+    "x318f2796"
+   ]
+  },
+  "131": {
+   "id": "lc223d4f49d",
+   "branch": "dinner",
+   "scene": "dinner",
+   "speaker": "Chen",
+   "expressions": [
+    "x331e45c9"
+   ]
+  },
+  "132": {
+   "id": "l1c54f6ae78",
+   "branch": "dinner",
+   "scene": "dinner",
+   "speaker": "I",
+   "expressions": [
+    "x2f0db3e5",
+    "x0e2941bd",
+    "x1f93ca84"
+   ]
+  }
+ }
+}

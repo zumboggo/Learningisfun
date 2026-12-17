@@ -21,6 +21,7 @@ export type EpisodeSelection = {
   translation: string;
   lineId: string;
   audio?: string;
+  location?: string;
 };
 export default function EpisodeWord({
   owner,
@@ -101,6 +102,16 @@ export default function EpisodeWord({
         tell('Choose a meaning for this example.');
         return;
       }
+      if(choice && s.location){
+        const others=(fresh.contexts.get(choice.card.$id)||[]).filter(c=>c.book===slug&&c.sourceType==='episode');
+        for(const c of others){
+          if(c.sentence===s.lineId+'-'+fingerprint(s.text)){tell('Already saved from this conversation.');return;}
+          const from:string=c.sentence.split('.')[0],to:string=s.location.split('.')[0];if(!c.sentence.includes('.')||from===to)continue;
+          const {editionFor,compatibleContext}=await import('@/services/episode-edition');
+          const previous:import('@/services/episode-edition').EpisodeEdition|null=await editionFor(slug,from).catch(()=>null),current=await editionFor(slug,to).catch(()=>null);
+          if(previous&&current&&compatibleContext(c,previous,current)?.sentence===s.location){tell('Already saved from this conversation.');return;}
+        }
+      }
       tell(
         await saveReadingWord({
           owner,
@@ -109,7 +120,7 @@ export default function EpisodeWord({
           choice,
           sourceType: 'episode',
           sentence: {
-            id: s.lineId + '-' + fingerprint(s.text),
+            id: s.location || s.lineId + '-' + fingerprint(s.text),
             paragraph: s.lineId,
             text: s.text,
             translation: s.translation,
@@ -147,7 +158,7 @@ export default function EpisodeWord({
             match={list.find((m) => m.card.$id === detail)!}
             inventory={vocab}
             revisit={(c) => {
-              if (c.sourceType !== 'episode' || c.book !== slug) return false;
+              if (c.sourceType !== 'episode' || c.book !== slug || s.location) return false;
               close();
               return true;
             }}

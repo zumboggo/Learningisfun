@@ -50,8 +50,8 @@ export async function walkthrough(ctx, base) {
   }
 }
 
-export async function recordReaderUI(page, destination, interact) {
-  await page.evaluate(() => {
+export async function recordReaderUI(page, destination, interact, captureMedia = false) {
+  await page.evaluate((captureMedia) => {
     const canvas = document.createElement('canvas');
     canvas.width = 412;
     canvas.height = 915;
@@ -59,6 +59,11 @@ export async function recordReaderUI(page, destination, interact) {
       mix = mic.createMediaStreamDestination();
     const original = AudioNode.prototype.connect;
     const taps = new Map();
+    const play = HTMLMediaElement.prototype.play, captured = new WeakSet();
+    if(captureMedia)HTMLMediaElement.prototype.play=function(){
+      if(this instanceof HTMLAudioElement&&!captured.has(this)){const source=mic.createMediaElementSource(this);source.connect(mix);source.connect(mic.destination);captured.add(this);void mic.resume();}
+      return play.call(this);
+    };
     AudioNode.prototype.connect = function (...args) {
       const out = original.apply(this, args);
       if (args[0] instanceof AudioDestinationNode && this.context !== mic) {
@@ -88,6 +93,7 @@ export async function recordReaderUI(page, destination, interact) {
     const result = new Promise((r) => (resolve = r));
     rec.onstop = async () => {
       AudioNode.prototype.connect = original;
+      if(captureMedia)HTMLMediaElement.prototype.play=play;
       stream.getTracks().forEach((t) => t.stop());
       await mic.close();
       const data = await new Blob(chunks).arrayBuffer();
@@ -106,7 +112,7 @@ export async function recordReaderUI(page, destination, interact) {
         return result;
       },
     };
-  });
+  }, captureMedia);
   let running = true;
   const frame = async () => {
     const b = await page.screenshot({ type: 'jpeg', quality: 75 });

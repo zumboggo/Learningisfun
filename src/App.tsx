@@ -33,6 +33,7 @@ const CreatePage = lazy(() => import('./pages/CreatePage'));
 const LegacyEpisodeCreate = lazy(() => import('./pages/CreatePage').then(module => ({ default: module.LegacyEpisodeCreate })));
 const WorkshopPage = lazy(() => import('./pages/WorkshopPage'));
 const TeacherAccessPage = lazy(() => import('./pages/TeacherAccessPage'));
+const IndependentEpisodePage = lazy(() => import('./pages/IndependentEpisodePage'));
 const ChineseDemoPage = lazy(() => import('./pages/ChineseDemoPage'));
 const EpisodeExamplePage = lazy(() => import('@/pages/EpisodeExamplePage'));
 const PublicEpisodePage = lazy(() => import('@/pages/PublicEpisodePage'));
@@ -247,7 +248,7 @@ export default function App() {
           <Route path="/game/examples/:slug" element={<ProtectedRoute><TeacherRoute><Suspense fallback={<p>Opening episode…</p>}><EpisodeExamplePage/></Suspense></TeacherRoute></ProtectedRoute>} />
           <Route path="/read/:slug" element={<Suspense fallback={<p>Opening reading…</p>}><StoryReaderPage/></Suspense>} />
           <Route path="/chinese" element={<ProtectedRoute><ChineseWorkspace /></ProtectedRoute>} />
-          <Route path="/chinese/episodes/:slug" element={<ProtectedRoute><ChineseWorkspace><Suspense fallback={<p>Opening Mandarin story…</p>}><ChineseDemoPage/></Suspense></ChineseWorkspace></ProtectedRoute>} />
+          <Route path="/chinese/episodes/:slug" element={<ProtectedRoute><ChineseWorkspace><Suspense fallback={<p>Opening Mandarin story…</p>}><IndependentEpisodePage/></Suspense></ChineseWorkspace></ProtectedRoute>} />
           <Route path="/game/chinese/:slug" element={<ProtectedRoute><TeacherRoute><Suspense fallback={<p>Opening Mandarin story…</p>}><ChineseDemoPage/></Suspense></TeacherRoute></ProtectedRoute>} />
           <Route path="/game" element={<ProtectedRoute><Suspense fallback={<p className="p-6">Opening Episodes…</p>}><GamePage /></Suspense></ProtectedRoute>} />
           <Route path="/classes/:classId/principles" element={<ProtectedRoute><Suspense fallback={<p className="p-6">Opening portfolio…</p>}><PrinciplesPortfolioPage /></Suspense></ProtectedRoute>} />

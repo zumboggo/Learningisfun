@@ -142,7 +142,7 @@ export function sourcePath(c: Context) {
     return ['today-youre-the-teacher', 'a-message-from-tomorrow'].includes(
       c.book,
     )
-      ? '/chinese/episodes/' + c.book
+      ? '/chinese/episodes/' + c.book + '?context=' + encodeURIComponent(c.id)
       : '';
   if (c.sourceTextId)
     return (

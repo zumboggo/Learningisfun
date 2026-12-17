@@ -15,7 +15,7 @@ import type {FlashcardCard} from '@/types';
 export interface FaceActions {play:(kind:Track)=>void;side:Side;stop:()=>void}
 type Props=ComponentProps<typeof StudyCard>&{
   capitalCue?:boolean;prefs:Preferences;audio:AudioSettings;owner:string;seed:string;paused:boolean;focus:boolean;arrival:number;
-  examples?:Context[];favourite?:string;rotation?:number;
+  onContext?:(context:Context)=>void;examples?:Context[];favourite?:string;rotation?:number;
   actions:RefObject<FaceActions|null>;
 };
 export function Speaker({playing=false}:{playing?:boolean}){
@@ -31,7 +31,7 @@ function Picture({owner,card,src,alt}:{owner:string;card:FlashcardCard;src:strin
   if(!privateAsset(src)&&!localPreview(owner,src))return <ReadingImage source={src} alt={alt}/>;
   return url?<img src={url} alt={alt}/>:null;
 }
-export function ReviewFace({owner,examples,favourite,rotation=0,capitalCue=false,seed,actions,prefs,audio,focus,paused,arrival,...props}:Props){
+export function ReviewFace({owner,onContext,examples,favourite,rotation=0,capitalCue=false,seed,actions,prefs,audio,focus,paused,arrival,...props}:Props){
   const {card,revealed,onReveal}=props;
   const original=useMemo(()=>parseMedia(card.languageMedia),[card.languageMedia]);
   const changingExample=useRef(false);
@@ -120,5 +120,5 @@ export function ReviewFace({owner,examples,favourite,rotation=0,capitalCue=false
   return <StudyCard {...props} next={!generated&&audio.mode==='standard'&&!props.next?.languageMedia?.includes('"generated"')?props.next:undefined} promptLength={prompt.length} timer={timer} content={rich?content:undefined} tools={(rich||revealed&&sorted.length>0)&&<><div className="pronounce-controls">
     {tracks?.includes('word')&&(revealed||locate||!generated&&side==='standard')&&speaker('word','Play pronunciation')}
     {revealed&&tracks?.includes('meaning')&&speaker('meaning','Play meaning')}{revealed&&tracks?.includes('example')&&speaker('example','Play example')}
-    </div>{revealed&&audio.examples!=='none'&&sorted.length>0&&<div className="pronounce-controls">{example&&<small>{example.title}</small>}<button onClick={()=>{stop();changingExample.current=true;choose(index+1>=sorted.length?-1:index+1);}}>Change example</button></div>}{status&&<p role="status" className="audio-status">{status}</p>}</>}/>;
+    </div>{revealed&&audio.examples!=='none'&&sorted.length>0&&<div className="pronounce-controls">{example&&<small>{example.title}</small>}{example?.sourceType==='episode'&&!example.book.startsWith('assignment:')&&onContext&&<button onClick={()=>{stop();onContext(example)}}>Revisit conversation</button>}<button onClick={()=>{stop();changingExample.current=true;choose(index+1>=sorted.length?-1:index+1);}}>Change example</button></div>}{status&&<p role="status" className="audio-status">{status}</p>}</>}/>;
 }

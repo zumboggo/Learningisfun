@@ -1,7 +1,9 @@
 import {Suspense} from 'react';
 import {lazy} from 'react';
 import {WordPanel} from '@/components/vocabulary/VocabularyEntry';
-import {collectContexts,fieldValue} from '@/services/vocabulary-private';
+import {hasChineseWorkspace} from '@/services/personal-workspace';
+const FlashcardConversation=lazy(()=>import('./IndependentEpisodePage').then(m=>({default:m.FlashcardConversation})));
+import {collectContexts,fieldValue,type Context} from '@/services/vocabulary-private';
 import {ReviewFace,type FaceActions} from '@/components/flashcards/ReviewFace';
 import {setDeckAudio,useDeckAudio} from '@/services/study-preferences';
 import {canPlay,prepareSound} from '@/services/pronunciation';
@@ -118,7 +120,8 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
   const [busy,setBusy] = useState(false);
   const locked = useRef(false);
   const [leaving,setLeaving] = useState<ReviewRating | null>(null);
-  const [entryOpen,setEntryOpen]=useState(false);
+  const [entryOpen,setEntryOpen]=useState(false),[conversation,revisitConversation]=useState<Context|null>(null);
+  const openConversation=(c:Context)=>{if(!isTeacher||auth.workshopMode||!hasChineseWorkspace(user)||c.sourceType!=='episode'||c.book.startsWith('assignment:'))return false;revisitConversation(c);setMenu(true);return true};
   const [menu,setMenu] = useState(false);
   const prefs=useStudyPreferences(user?.$id);
   const face=useRef<FaceActions|null>(null);
@@ -617,13 +620,13 @@ export function FlashcardReviewPage({demo}:{demo?:{cards:FlashcardCard[];title:s
     {eligibility&&!prefs.flow&&<p className="audio-status">{eligibility}</p>}
     {manualPause&&<button className="book-reveal" onClick={()=>setManualPause(false)}>Resume study</button>}
     {currentCard&&<ReviewFace key={currentCard.$id+':'+currentIndex+':'+lapCount} card={currentCard} next={cards[currentIndex+1]} title={label} position={isParent||unlimited?position:''} mastery={prefs.mastery?mastery:''} sensitivity={{light:32,standard:48,firm:72}[prefs.sensitivity]}
-      actions={face} seed={seed+':'+currentCard.$id+(unlimited?':'+lapCount:'')} prefs={prefs} audio={audio} owner={owner||''} focus={!isParent&&focusEnabled} paused={studyPaused} arrival={motion==='none'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:motion==='expressive'?280:motion==='quiet'?80:180}
+      onContext={isTeacher&&!auth.workshopMode&&hasChineseWorkspace(user)?openConversation:undefined} actions={face} seed={seed+':'+currentCard.$id+(unlimited?':'+lapCount:'')} prefs={prefs} audio={audio} owner={owner||''} focus={!isParent&&focusEnabled} paused={studyPaused} arrival={motion==='none'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:motion==='expressive'?280:motion==='quiet'?80:180}
       examples={personal?.contexts.get(currentCard.$id)} favourite={personal&&fieldValue(personal.fields,currentCard.$id,'favourite')} rotation={(state?.reviewCount||0)+lapCount} memoryAid={(personal&&fieldValue(personal.fields,currentCard.$id,'note'))??memoryAid} revealed={showAnswer} disabled={busy||manualPause||!!listening||menu||preferencesOpen||!!reportingCard} leaving={leaving} browse={isParent} onReveal={()=>setShowAnswer(true)} onRate={handleRate} onBrowse={browseNext}/>}
     {!isParent&&<div className="book-ratings" data-concealed={!prefs.buttons||prefs.flow} aria-label="Choose a rating">{ratingControls.map(r=><button key={r.rating} disabled={!showAnswer||busy} aria-label={r.label+', keyboard '+prefs.keys[r.rating]} onClick={()=>handleRate(r.rating)}><span>{r.arrow}</span>{r.label}</button>)}</div>}
     {!isParent&&prefs.guide&&!prefs.flow&&<p className="book-guide">Reveal, then swipe. ← Again · ↑ Hard · → Good · ↓ Easy <button onClick={()=>user&&savePreferences(user.$id,{...prefs,guide:false})}>Got it</button></p>}
     {controlMessage&&!reportingCard&&<p role="status" className="book-message">{controlMessage}</p>}
-    {menu&&<Modal open title="Study controls" onClose={()=>{setMenu(false);setEntryOpen(false);}}><div className="book-actions">
-      {entryOpen&&currentCard&&owner?<WordPanel owner={owner} id={currentCard.$id} onClose={()=>setEntryOpen(false)}/>:<>
+    {menu&&<Modal open title="Study controls" onClose={()=>{setMenu(false);setEntryOpen(false);revisitConversation(null);}}><div className="book-actions">
+      {conversation?<Suspense fallback={<p>Opening conversation…</p>}><FlashcardConversation slug={conversation.book} id={conversation.id} close={()=>{revisitConversation(null);setMenu(false);setEntryOpen(false)}}/></Suspense>:entryOpen&&currentCard&&owner?<WordPanel revisit={openConversation} owner={owner} id={currentCard.$id} onClose={()=>setEntryOpen(false)}/>:<>
       {showAnswer&&!demo&&!isParent&&!auth.workshopMode&&<button onClick={()=>setEntryOpen(true)}>My Vocabulary</button>}
       {user&&<><button onClick={()=>{setMenu(false);setPreferencesOpen(true)}}>Study preferences</button>
       <label><input type="checkbox" checked={prefs.flow} onChange={e=>savePreferences(user.$id,{...prefs,flow:e.target.checked})}/> Flow Mode</label>
