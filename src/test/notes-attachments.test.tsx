@@ -49,6 +49,10 @@ function mount(store:NotesStore,id=''){
   state.store=store;
   render(<MemoryRouter initialEntries={['/notes?date='+day+(id?'&page='+id:'')]}><NotesPage/></MemoryRouter>);
 }
+// Wait for the verified object URL inside the editor. Polling every role in
+// the workspace (including the calendar) can starve async IndexedDB callbacks.
+const photoReady=(area='Daily note')=>within(screen.getByLabelText(area))
+  .findByRole('button',{name:'Enlarge 桥.png'},{timeout:3500});
 const click=(name:string)=>fireEvent.click(screen.getByRole('button',{name}));
 beforeEach(()=>{
   online(false);state.execute.mockReset();
@@ -206,7 +210,7 @@ it('pastes after the active paragraph, previews, edits, reads, removes and undoe
   })));
   mount(a);
   fireEvent.paste(screen.getByDisplayValue('First'),{clipboardData:{files:[file()]}});
-  const photo=await screen.findByRole('button',{name:'Enlarge 桥.png'});
+  const photo=await photoReady();
   expect(a.notebook.blocks.find(b=>attachment(b.text))?.order).toBe(0.5);
   fireEvent.click(photo);
   expect(screen.getByRole('dialog',{name:'桥.png'})).toBeInTheDocument();
@@ -217,13 +221,13 @@ it('pastes after the active paragraph, previews, edits, reads, removes and undoe
   click('Save caption');
   await waitFor(()=>expect(a.notebook.blocks.some(b=>b.text.endsWith('Fresh #Food'))).toBe(true));
   click('Read');
-  expect(await screen.findByRole('img',{name:'Fresh #Food'})).toBeVisible();
+  expect(await within(screen.getByLabelText('Daily note')).findByRole('img',{name:'Fresh #Food'},{timeout:3500})).toBeVisible();
   click('Edit');
-  const article=(await screen.findByRole('button',{name:'Enlarge 桥.png'})).closest('article')!;
+  const article=(await photoReady()).closest('article')!;
   fireEvent.click(within(article).getByTitle('Block options'));
   fireEvent.click(within(article).getByText('Remove attachment'));
   fireEvent.click(await screen.findByText('Undo'));
-  await screen.findByRole('button',{name:'Enlarge 桥.png'});
+  await photoReady();
   expect(URL.revokeObjectURL).toHaveBeenCalled();
 });
 
@@ -232,7 +236,7 @@ it('accepts a PDF in the Page picker, pages through it, handles drops and keeps 
   const picker=screen.getByLabelText('Add images or PDFs');
   expect(picker.getAttribute('accept')).not.toContain('audio');
   fireEvent.change(picker,{target:{files:[documentFile()]}});
-  const button=await screen.findByRole('button',{name:'Open Menu.pdf'});
+  const button=await within(screen.getByLabelText('Private page')).findByRole('button',{name:'Open Menu.pdf'},{timeout:3500});
   await waitFor(()=>expect(button).toBeEnabled());fireEvent.click(button);
   await waitFor(()=>expect(state.render).toHaveBeenCalledWith(1));
   click('Next ›');
@@ -240,7 +244,7 @@ it('accepts a PDF in the Page picker, pages through it, handles drops and keeps 
   click('Close');
   expect(state.destroy).toHaveBeenCalled();
   fireEvent.drop(screen.getByLabelText('Private page'),{dataTransfer:{files:[file()]}});
-  await screen.findByRole('button',{name:'Enlarge 桥.png'});
+  await photoReady('Private page');
   expect(a.notebook.blocks).toEqual([]);
   expect(a.notebook.pageBlocks).toHaveLength(2);
   expect(document.body.textContent).not.toContain('lif-file:');
