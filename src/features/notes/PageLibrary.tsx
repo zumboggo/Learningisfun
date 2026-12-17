@@ -204,8 +204,8 @@ function Organize({ store, page, patch, tags }: {
   </div>;
 }
 
-export function PageHeading({ entry, store, open, report, tags, back }: Actions & {
-  entry: PageEntry; tags: string[]; back: () => void;
+export function PageHeading({ entry, store, open, report, tags, back, saveTemplate, onTag }: Actions & {
+  entry: PageEntry; tags: string[]; back: () => void; saveTemplate: () => void; onTag: (tag:string) => void;
 }) {
   const { page, type, collections } = entry;
   const [organizing, setOrganizing] = useState(false);
@@ -225,6 +225,7 @@ export function PageHeading({ entry, store, open, report, tags, back }: Actions 
         {page.trashed || page.archived ? <button className="pl-primary" onClick={() => patch({trashed:false,archived:false})}>Restore page</button> :
           <details className="notes-popover"><summary aria-label="Page actions">•••</summary>
             <div className="notes-menu-content">
+              <button onClick={saveTemplate}>Save as template…</button>
               <button onClick={() => void store.newPage(page).then(open).catch(e => report(e.message))}>Duplicate</button>
               <button onClick={() => void move({archived:true})}>Archive</button>
               <button onClick={() => void move({trashed:true})}>Move to trash</button>
@@ -240,9 +241,11 @@ export function PageHeading({ entry, store, open, report, tags, back }: Actions 
     <button className="pl-summary" aria-expanded={organizing} disabled={page.trashed} onClick={() => setOrganizing(!organizing)}>
       <span>{type.icon} {type.name}</span>
       {collections.map(name => <span key={name}>{name}</span>)}
-      {page.tags.map(t => <span className="pl-tag" key={t}>#{t}</span>)}
+
       <span>{organizing ? 'Done' : 'Organize'}</span>
     </button>
+    {!!page.tags.length && <div className="nw-page-tags">{page.tags.map(t =>
+      <button className="nw-tag" key={t} onClick={()=>onTag(normalize(t))}>#{t}</button>)}</div>}
     {organizing && !page.trashed && <Organize store={store} page={page} tags={tags} patch={patch} />}
     {!!versions.length && !page.trashed && <details className="notes-panel"><summary>Earlier paragraph versions ({versions.length})</summary>
       {versions.map(v => <div className="notes-recovery" key={v.id}>{v.text}

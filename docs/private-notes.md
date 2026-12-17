@@ -16,6 +16,16 @@ The deployed private function supports a fixed set of record kinds. The Pages co
 
 Run `npx vitest run src/test/notes-pages.test.tsx src/test/private-notes.test.ts src/test/notes-store.test.ts` to exercise the editor, disconnection, replay, backup validation and compatibility with the existing function. The Capacities archive remains separate from this feature.
 
+## Writing and reading
+
+- Select a paragraph to edit its Markdown. The compact toolbar supports bold, italic, strikeout, heading, bullet, number, checklist and quote. Command or Control with B or I formats a selection. Enter continues lists and an empty list item exits the list. Shift+Enter keeps a line break. Click outside a paragraph to see the result, or choose **Read** for a clean document, including simple pipe tables. Find in this note searches all sections.
+- Checkboxes stored as `- [ ]` and `- [x]` belong to the note. Only the existing explicit Daily Note `#Todo` syntax links to Planning. Tap a tag in a preview or open Tags to read complete passages by date. Adjacent tags, punctuation, Chinese text and explicit multiword `#[Family meal]` tags work. Whole-page matches take precedence over duplicate inline matches. The source button returns to the Page or exact paragraph.
+- **Add Templates → Save as template** opens an editable snapshot. Checkboxes reset. Saved writing entries and Page references stay out of the template. The same command is in Page actions. Insert from the menu or type a slash command and press Enter. Earlier notes do not change when a template changes.
+- **Block options → Turn into Page** opens a title dialog. Conversion leaves a link at the source unless Keep the original paragraph is checked. Linked Planning tasks and saved writing always use Copy to Page. The Page header, copied paragraphs and optional source replacement are committed in one local transaction.
+- Large pastes are stored in sections of up to 8,000 UTF-16 units, with surrogate pairs kept intact. A continuation is a storage boundary inside a single paragraph. Continuation IDs start with `cont1-` in Pages or `continued-` in Daily Notes. The editor renders up to 20 blocks at once. Document sections are navigable from the top and, for longer views, the bottom. A long paste into a Planning task or a saved writing entry must go into a separate paragraph.
+
+The tests in `src/test/notes-writing.test.tsx` use synthetic documents. No personal export is bundled.
+
 ## Storage and recovery
 
 `brainstorming/private_note_operations` stores immutable, idempotently appended operations. A monotonically ordered stamp merges field patches; conflicting block text is retained as an earlier version with a recovery action. Deletion markers survive stale devices. Blocks have an assigned Shanghai calendar date separate from creation time; there are no day documents to create merely by navigating.

@@ -34,8 +34,11 @@ export const genericType = defaults[0].id;
 export const normalize = (s: string) => s.normalize('NFC').trim().toLowerCase();
 export const pageTitle = (p: Page) => p.title.trim() || 'Untitled page';
 export const pageId = () => 'page1-' + crypto.randomUUID();
-export const partId = (page: string) => 'part1-' + page.slice(6) + '-' + crypto.randomUUID();
-const partPattern = /^part1-([a-f0-9-]{36})-[a-f0-9-]{36}$/;
+// Continuations are storage boundaries inside a long paragraph. Keep them
+// distinct from user-inserted paragraph breaks when searching or exporting.
+export const partId = (page: string, continuation=false) => (continuation?'cont1-':'part1-') + page.slice(6) + '-' + crypto.randomUUID();
+export const continues = (id:string) => id.startsWith('cont1-') || id.startsWith('continued-');
+const partPattern = /^(?:part1|cont1)-([a-f0-9-]{36})-[a-f0-9-]{36}$/;
 export function ownerPage(id: string) {
   const match = partPattern.exec(id);
   return match ? 'page1-' + match[1] : '';
@@ -156,7 +159,8 @@ export function indexPages(state: PageState, inlineTags: (s: string) => string[]
     parts.set(id, list);
   }
   return state.pages.map(page => {
-    const body = (parts.get(page.id) ?? []).sort((a,b) => a.order-b.order || a.id.localeCompare(b.id)).map(b => (markdown && b.style === 'heading' ? '## ' : '') + b.text).join(markdown ? '\n\n' : '\n');
+    const body = (parts.get(page.id) ?? []).sort((a,b) => a.order-b.order || a.id.localeCompare(b.id)).map((b,i) =>
+      (i && !continues(b.id) ? (markdown ? '\n\n' : '\n') : '') + (markdown && b.style === 'heading' ? '## ' : '') + b.text).join('');
     const collections = page.collections.map(id => byId.get(id)?.name ?? '').filter(Boolean);
     const type = byId.get(page.typeId) ?? defaults[0];
     const tags = [...new Set([...page.tags.map(normalize), ...inlineTags(body)])];
@@ -167,15 +171,34 @@ export function indexPages(state: PageState, inlineTags: (s: string) => string[]
 export function matchesPage(entry: PageEntry, query: string) {
   return normalize(query).split(/\s+/).every(word => entry.search.includes(word.replace(/^#/, '')));
 }
+export const pageRef = /^\[([^\n]*)\]\(lif-page:(page1-[a-f0-9-]{36})\)$/;
+
+export function linkInBackup(text: string, targets: Map<string,{path:string;title:string}>, from='') {
+  const ref=pageRef.exec(text);
+  if (!ref) return text;
+  const target=targets.get(ref[2]);
+  if (!target) return text;
+  const path=target.path.split('/');
+  const dirs=from.split('/').slice(0,-1);
+  while (dirs.length && dirs[0]===path[0]) { dirs.shift(); path.shift(); }
+  const link='../'.repeat(dirs.length)+path.map(part=>encodeURIComponent(part).replaceAll('(','%28').replaceAll(')','%29')).join('/');
+  return '['+target.title.replaceAll(']','\\]')+']('+link+')';
+}
+
 export function pageMarkdown(state: PageState) {
   const entries = indexPages(state, () => [], true);
-  return entries.map(({ page, type, collections, body }) => {
+  const targets = new Map<string,{path:string;title:string}>();
+  for (const {page} of entries) {
     const name = pageTitle(page).replace(/[^\p{L}\p{N} _-]/gu, '_').slice(0, 90);
     const dir = page.trashed ? 'Trash/' : page.archived ? 'Archive/' : '';
+    targets.set(page.id, {path:'Pages/' + dir + name + ' - ' + page.id + '.md', title:pageTitle(page)});
+  }
+  return entries.map(({ page, type, collections, body }) => {
+    const {path}=targets.get(page.id)!;
     const meta = { title: pageTitle(page), type: type.name, collections, tags: page.tags,
       pinned: page.pinned, createdAt: page.createdAt, updatedAt: page.updatedAt };
     const header = Object.entries(meta).map(([k,v]) => k + ': ' + JSON.stringify(v)).join('\n');
-    return { path: 'Pages/' + dir + name + ' - ' + page.id + '.md',
-      text: '---\n' + header + '\n---\n\n# ' + pageTitle(page) + '\n\n' + body };
+    const content=body.includes('](lif-page:') ? body.split('\n').map(line=>linkInBackup(line,targets,path)).join('\n') : body;
+    return { id:page.id, title:meta.title, path, text:'---\n' + header + '\n---\n\n# ' + meta.title + '\n\n' + content };
   });
 }

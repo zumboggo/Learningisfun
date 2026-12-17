@@ -9,7 +9,7 @@ export interface Template { id: string; name: string; text: string; deleted?: bo
 export interface NoteTask { id: string; blockId: string; boardId: string; text: string; date: string; done: boolean; archived?: boolean; detached?: boolean; removed?: boolean; slot?: number | null; order: number }
 export interface Conflict { id: string; blockId: string; text: string; date: string }
 export interface Notebook extends PageState { blocks: Block[]; templates: Template[]; tasks: NoteTask[]; settings: { defaultBoardId?: string; timezone: string }; conflicts: Conflict[] }
-export const tagsIn = (text: string) => [...new Set([...text.matchAll(/(?:^|\s)#([\p{L}\p{N}_-]+)/gu)].map(m => m[1].toLocaleLowerCase()))];
+export { tagsIn } from './writing';
 export const taskText = (text: string) => text.replace(/(^|\s)#todo(?=$|[^\p{L}\p{N}_-])/giu, '$1').trim();
 export const noteDay = (date = new Date(), timezone = 'Asia/Shanghai') => new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 export const shiftDay = (day: string, count: number) => { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + count); return d.toISOString().slice(0, 10); };

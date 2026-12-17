@@ -1,7 +1,8 @@
-import { genericType, normalize, ownerPage, pageId, pageMarkdown, pageRecord, partId, type Page, type PageLabel, type PagePatch } from './pages';
+import { continues, linkInBackup, genericType, normalize, ownerPage, pageId, pageMarkdown, pageRecord, partId, type Page, type PageLabel, type PagePatch } from './pages';
+import { pageRef, planningTodo, splitText } from './writing';
 import Dexie, { type Table } from 'dexie';
 import { functions } from '@/lib/appwrite';
-import { materialize, noteDay, tagsIn, taskText, validateBackup, type Block, type Notebook, type NoteKind, type NoteTask, type Operation } from './model';
+import { materialize, noteDay, taskText, validateBackup, type Block, type Notebook, type NoteKind, type NoteTask, type Operation } from './model';
 interface Stored extends Operation { pending: number }
 interface Draft { id:string; block:Block; baseText:string; stamp:string }
 class NotesDatabase extends Dexie {
@@ -54,7 +55,7 @@ export class NotesStore {
   this.queue = pending.catch(() => {});
   return pending;
  }
- private async appendPages(records: Operation[]) {
+ private async appendRecords(records: Operation[]) {
   await this.db.transaction('rw',this.db.operations,async () => {
    await this.db.operations.bulkAdd(records.map(op => ({ ...op, pending: 1 })));
   });
@@ -75,13 +76,18 @@ export class NotesStore {
    this.pageDrafts.set(key, op);
   });
  }
- private async promotePageDrafts() {
-  await this.db.transaction('rw', this.db.metadata, this.db.operations, async () => {
+ private async promoteDrafts() {
+  return this.db.transaction('rw', this.db.metadata, this.db.operations, this.db.drafts, async () => {
    const pending = this.db.metadata.where('key').startsWith('page-draft:');
-   const drafts = await pending.toArray();
-   if (!drafts.length) return;
-   await this.db.operations.bulkAdd(drafts.map(d => ({ ...JSON.parse(d.value), pending: 1 })));
-   await pending.delete();
+   const [pages, daily] = await Promise.all([pending.toArray(), this.db.drafts.toArray()]);
+   const records: Operation[] = pages.map(d => JSON.parse(d.value));
+   for (const draft of daily) records.push(this.blockRecord(draft.block, draft.baseText, draft.stamp));
+   if (records.length) {
+    await this.db.operations.bulkAdd(records.map(op => ({ ...op, pending:1 })));
+    await pending.delete();
+    await this.db.drafts.bulkDelete(daily.map(d => d.id));
+   }
+   return daily;
   });
  }
  async newPage(source?: Page, initialType = genericType, collection = '') {
@@ -97,16 +103,16 @@ export class NotesStore {
     for (const block of this.notebook.pageBlocks) {
      if (block.deleted || ownerPage(block.id) !== source.id) continue;
      const { id: _id, ...delta } = block;
-     records.push(pageRecord(partId(id), { ...delta, createdAt }, this.nextStamp()));
+     records.push(pageRecord(partId(id,continues(block.id)), { ...delta, createdAt }, this.nextStamp()));
     }
    }
-   await this.appendPages(records);
+   await this.appendRecords(records);
   });
   return id;
  }
  setPageTitle(id: string, title: string) { return this.draftPage(id, { title }); }
  setPage(id: string, delta: PagePatch) {
-  return this.pageWrite(() => this.appendPages([pageRecord(id, delta, this.nextStamp())]));
+  return this.pageWrite(() => this.appendRecords([pageRecord(id, delta, this.nextStamp())]));
  }
  savePageLabel(label: PageLabel) {
   const { id, name, icon } = label;
@@ -114,14 +120,14 @@ export class NotesStore {
    if (this.notebook.labels.some(l => l.id !== id && l.id.split('-')[0] === id.split('-')[0] && normalize(l.name) === normalize(name))) {
     throw new RangeError('That name is already in use.');
    }
-   await this.appendPages([pageRecord(id, { name: name.trim(), icon: icon.trim() }, this.nextStamp())]);
+   await this.appendRecords([pageRecord(id, { name: name.trim(), icon: icon.trim() }, this.nextStamp())]);
   });
  }
  async reorderBlocks(a: Block, b: Block) {
   if (ownerPage(a.id)) {
    await this.pageWrite(async () => {
     if (ownerPage(a.id) !== ownerPage(b.id)) throw Error('Choose paragraphs on the same page.');
-    await this.appendPages([pageRecord(a.id, { order: b.order }, this.nextStamp()),
+    await this.appendRecords([pageRecord(a.id, { order: b.order }, this.nextStamp()),
       pageRecord(b.id, { order: a.order }, this.nextStamp())]);
    });
   } else {
@@ -164,20 +170,66 @@ export class NotesStore {
   });
   this.queue=run.catch(()=>{});await run;clearTimeout(this.timer);this.timer=setTimeout(()=>void this.sync(),900);
  }
- async flushDrafts(){
-  await this.queue;
-  await this.promotePageDrafts();
-  for(const draft of await this.db.drafts.toArray()){
-   const {id,...patch}=draft.block;
-   await this.change('block',id,patch,draft.baseText);
-   await this.db.transaction('rw',this.db.drafts,async()=>{const current=await this.db.drafts.get(draft.id);if(current?.stamp===draft.stamp)await this.db.drafts.delete(draft.id);});
-   await this.reconcileTask(draft.block);
+ async flushDrafts() {
+  let daily: Draft[] = [];
+  const run = this.queue.then(async () => {
+   daily = await this.promoteDrafts();
+   await this.reload();
+  });
+  this.queue = run.catch(() => {});
+  await run;
+  for (const d of daily) await this.reconcileTask(d.block);
+ }
+ private blockRecord(block: Block, baseText?: string, stamp=this.nextStamp()): Operation {
+  const { id, ...patch } = block;
+  if (ownerPage(id)) return pageRecord(id,patch,stamp,baseText);
+  const op: Operation = { id:crypto.randomUUID(), entity:id, kind:'block', stamp, patch,
+   ...(baseText !== undefined ? {baseText} : {}) };
+  if (new TextEncoder().encode(JSON.stringify(op)).length > 120000) throw new RangeError('Split the paragraph before saving.');
+  return op;
+ }
+ private checkSource(source: Block) {
+  const list = ownerPage(source.id) ? this.notebook.pageBlocks : this.notebook.blocks;
+  const current = list.find(b => b.id === source.id);
+  if (current && (current.deleted || current.text !== source.text || current.order !== source.order)) {
+   throw new RangeError('This paragraph changed. Check it before trying again.');
   }
-  await this.reload();
+ }
+ // Paste, slash expansion and conversion each commit in one local transaction.
+ // A failed write cannot leave a half-replaced source paragraph.
+ async writeParagraphs(blocks: Block[], source?: Block) {
+  if (!blocks.length) return;
+  if (source) await this.flushDrafts();
+  await this.pageWrite(async () => {
+   if (source) this.checkSource(source);
+   await this.appendRecords(blocks.map(b => this.blockRecord(b,b.id===source?.id ? source.text : undefined)));
+  });
+  for (const b of blocks) if (!ownerPage(b.id) && planningTodo(b.text)) await this.reconcileTask(b);
+ }
+ async turnIntoPage(source: Block, title: string, keepOriginal: boolean) {
+  const name = title.trim().replace(/[\r\n]+/g,' ');
+  if (!name || name.length>300 || !source.text.trim() || pageRef.test(source.text)) throw new RangeError('Choose a title and paragraph.');
+  await this.flushDrafts();
+  const id = pageId();
+  await this.pageWrite(async () => {
+   this.checkSource(source);
+   const records = [pageRecord(id, { title:name, createdAt:new Date().toISOString() }, this.nextStamp())];
+   splitText(source.text).forEach((text, order) => records.push(this.blockRecord({
+    id:partId(id,order>0), text, date:source.date, createdAt:source.createdAt, order, style:source.style==='heading'?'heading':'paragraph',
+   })));
+   const protectedSource = source.style==='writing' || planningTodo(source.text) ||
+     this.notebook.tasks.some(t=>t.blockId===source.id && !t.detached && !t.removed);
+   if (!keepOriginal && !protectedSource) {
+    const ref = '[' + name.replaceAll('#','＃') + '](lif-page:' + id + ')';
+    records.push(this.blockRecord({...source,text:ref,style:'paragraph'},source.text));
+   }
+   await this.appendRecords(records);
+  });
+  return id;
  }
  async reconcileTask(block: Block) {
   const task = this.notebook.tasks.find(t => t.blockId === block.id);
-  const isTodo = !block.deleted && tagsIn(block.text).includes('todo') && !!taskText(block.text);
+  const isTodo = !block.deleted && !pageRef.test(block.text) && planningTodo(block.text) && !!taskText(block.text);
   if (task?.detached || task?.removed) return;
   if (!isTodo) { if (task) await this.change('task', task.id, { detached: true }); return; }
   if (!task) await this.change('task', block.id, { blockId: block.id, boardId: this.notebook.settings.defaultBoardId || '', text: taskText(block.text), date: block.date, done: false, order: Date.now(), slot: null });
@@ -239,12 +291,16 @@ export class NotesStore {
   await this.flushDrafts();
   const { default: JSZip } = await import('jszip'); const zip = new JSZip();
   zip.file('notes-backup.json', JSON.stringify({ version: 1, operations: this.operations }, null, 2));
-  for (const page of pageMarkdown(this.notebook)) zip.file(page.path, page.text);
+  const pageFiles = pageMarkdown(this.notebook);
+  const targets = new Map(pageFiles.map(file=>[file.id,file]));
+  for (const page of pageFiles) zip.file(page.path, page.text);
   const days = new Set(this.notebook.blocks.filter(b => !b.deleted && b.text.trim()).map(b => b.date));
-  for (const date of days) zip.file(date + '.md', '# ' + date + '\n\n' + this.notebook.blocks.filter(b => b.date === date && !b.deleted).sort((a,b)=>a.order-b.order).map(b => {
+  for (const date of days) zip.file(date + '.md', '# ' + date + '\n\n' + this.notebook.blocks.filter(b => b.date === date && !b.deleted).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id)).map((b,i) => {
+   const separator = i && !continues(b.id) ? '\n\n' : '';
    const task = this.notebook.tasks.find(t => t.blockId === b.id && !t.detached && !t.removed);
-   return (b.style === 'heading' ? '## ' : b.style === 'writing' ? '## ' + (b.title || 'Dangerous Writing') + '\n\n' : task ? `- [${task.done ? 'x' : ' '}] ` : '') + b.text;
-  }).join('\n\n'));
+   if (pageRef.test(b.text)) return separator+linkInBackup(b.text,targets);
+   return separator + (b.style === 'heading' ? '## ' : b.style === 'writing' ? '## ' + (b.title || 'Dangerous Writing') + '\n\n' : task ? `- [${task.done ? 'x' : ' '}] ` : '') + b.text;
+  }).join(''));
   const blob = await zip.generateAsync({ type:'blob' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'private-notes-' + noteDay() + '.zip'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
  }
  close() { this.active = false; clearTimeout(this.timer); this.channel?.close(); this.listeners.clear(); void this.queue.finally(() => this.db.close()); }
