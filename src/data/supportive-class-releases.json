@@ -1,0 +1,112 @@
+[
+  {
+    "slug": "supportive-22",
+    "order": 22,
+    "title": "A Little Good Luck",
+    "chinese": "一点好运",
+    "description": "A familiar wordchain brings back the night Alden needed it most, and the person who wanted her life to matter.",
+    "cover": "https://zumboggo.github.io/ChunkyChinese/stories/animated/cutscenes/supportive-22.poster.jpg",
+    "assignment": "a6366e8c25964707e49fbdc875ee54e8",
+    "sha256": "0f04b6dfc18dd12edc48af4eaf97bd8e89993853c29c50c717f013aeb09aa360"
+  },
+  {
+    "slug": "supportive-23",
+    "order": 23,
+    "title": "Flattened Bread",
+    "chinese": "压扁的面包",
+    "description": "Connie leaves a note. Alden tries to reason his fear away, but a bag of groceries and a pair of tiger shorts make an ordinary evening harder.",
+    "cover": "https://zumboggo.github.io/ChunkyChinese/stories/animated/cutscenes/supportive-23.poster.jpg",
+    "assignment": "356e836e116c8bfa936f432b01c199c2",
+    "sha256": "e090183cbe74c204cc3b038ef3add1834704632e0ed4a64c30ffa100caa76b51"
+  },
+  {
+    "slug": "supportive-24",
+    "order": 24,
+    "title": "Where’s the Cat Food?",
+    "chinese": "猫粮呢？",
+    "description": "Victor comes home hungry. Alden welcomes the company, but a missing dinner and a silent phone test his patience.",
+    "cover": "https://zumboggo.github.io/ChunkyChinese/stories/animated/cutscenes/supportive-24.poster.jpg",
+    "assignment": "a5d5283132416a653db50b25415d8cb4",
+    "sha256": "57931432fc881b975245549bb24941e64c4e81c6e6d58c0de3149faa0ea255d0"
+  },
+  {
+    "slug": "supportive-25",
+    "order": 25,
+    "title": "The Decision Is Made",
+    "chinese": "决定做了",
+    "description": "One difficult phone call, one decision made—and an unusual invitation for Victor.",
+    "cover": "https://zumboggo.github.io/ChunkyChinese/stories/animated/cutscenes/supportive-25.poster.jpg",
+    "assignment": "2b754043846d0d2b7cdfaa961d33feb8",
+    "sha256": "91408b33908434b359bb9f4804e42ed846b90c41885001959aaf73462db52e9e"
+  },
+  {
+    "slug": "supportive-26",
+    "order": 26,
+    "title": "That’s Not for You",
+    "chinese": "不是给你吃的",
+    "description": "An unplanned midnight visit, a furious cat, and a very unusual slumber party. Feltboard × American comics × Art Nouveau.",
+    "cover": "https://zumboggo.github.io/ChunkyChinese/stories/animated/cutscenes/supportive-26.poster.jpg",
+    "assignment": "00928997618c70ebd5c76b574255ec7c",
+    "sha256": "9e6fa8b490cd0efb66d2777ffdeb9cd4ddc9790b49e089f1e21c7cfd88851ace"
+  },
+  {
+    "slug": "supportive-27",
+    "order": 27,
+    "title": "Are You Laughing at Me?",
+    "chinese": "你在笑我吗",
+    "description": "A midnight tour, a tuna peace offering, and a laugh Alden has never heard. Oil painting × storybook × Mexican relief printmaking.",
+    "cover": "",
+    "assignment": "c4337705e9d9d6ee408c38d4f4417a32",
+    "sha256": "7f5499d8a50d2720d1da79f83baee4f072c08f6d48167370e1625756fb003fa1"
+  },
+  {
+    "slug": "supportive-28",
+    "order": 28,
+    "title": "Why Aren’t You Saying Anything?",
+    "chinese": "你为什么不说话",
+    "description": "An awkward offer, an unreadable silence, and the first time Gorgon meets Alden’s eyes. Pixel art × cinematic × Bauhaus geometry.",
+    "cover": "https://zumboggo.github.io/ChunkyChinese/stories/animated/cutscenes/supportive-28.poster.jpg",
+    "assignment": "163efe30a2d6398d50040f108ed6cddd",
+    "sha256": "ad3e9d98aa88b35fa428578ebea4140704ea27c516c2b15d2c4f6a82844164d0"
+  },
+  {
+    "slug": "supportive-29",
+    "order": 29,
+    "title": "Are You a God?",
+    "chinese": "你是神吗",
+    "description": "Alden wakes on the cold floor, with a bandaged hand and a question he can hardly believe he is asking.",
+    "cover": "https://zumboggo.github.io/ChunkyChinese/stories/animated/cutscenes/supportive-29.poster.jpg",
+    "assignment": "d8ff6ce009a635601f73927b9302272c",
+    "sha256": "6956a7479dc1c5cdea212d2c3b303fa0b61e4272f290e5870a0d519372d09a68"
+  },
+  {
+    "slug": "supportive-30",
+    "order": 30,
+    "title": "Aren’t We Friends?",
+    "chinese": "我们不是朋友吗",
+    "description": "Alden asks whether they are friends. Gorgon offers a warning he cannot fully explain.",
+    "cover": "https://zumboggo.github.io/ChunkyChinese/stories/animated/cutscenes/supportive-30.poster.jpg",
+    "assignment": "89282294fe7ff8844a32caaf1cceac09",
+    "sha256": "6400a36d5190148d819a2153ebc91b7499954814d8b318e0ad7b50df76dea71b"
+  },
+  {
+    "slug": "supportive-31",
+    "order": 31,
+    "title": "Just a Few Drops",
+    "chinese": "就那么几滴",
+    "description": "Alden offers Gorgon something he cannot take back. At a quiet desk before dawn, a jar of salsa becomes very hard to look away from.",
+    "cover": "https://zumboggo.github.io/ChunkyChinese/stories/animated/cutscenes/supportive-31.poster.jpg",
+    "assignment": "5c2d2ef13e4c8f16a3d1047afaac7ad8",
+    "sha256": "8c36d7b1843fc9e80d84176a041746f92a5f98df7c5ffd37fe2817ce9e53680c"
+  },
+  {
+    "slug": "supportive-32",
+    "order": 32,
+    "title": "That’s It?",
+    "chinese": "就这样？",
+    "description": "Alden is ready for something extraordinary. Gorgon has a much more ordinary suggestion, and Victor has plans of his own.",
+    "cover": "https://zumboggo.github.io/ChunkyChinese/stories/animated/cutscenes/supportive-32.poster.jpg",
+    "assignment": "ca795b2ec186def302328926f587c0b9",
+    "sha256": "8293902de86b3d15a0f4440d9060d3cb32c1a9b3886125006f75184816f589f1"
+  }
+]

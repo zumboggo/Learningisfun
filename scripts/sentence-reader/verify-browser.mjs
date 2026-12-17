@@ -49,6 +49,7 @@ const browser = await chromium.launch({
   ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
 const slugs = ['lost-in-chengdu', 'wrong-train', 'tomorrow-shop'],
   actualReads = new Set();
+const series = process.argv.includes('--supportive') ? (await import('../../src/data/supportive-class-releases.json',{with:{type:'json'}})).default : [];
 const vocabularyCheck = process.argv.includes('--vocabulary'),
   allowedDecks = new Set();
 let supportiveCount = 0;
@@ -62,6 +63,7 @@ try {
   await ctx.route('**/*', async (route) => {
     const req = route.request(),
       url = new URL(req.url());
+    if(series.length && url.origin==='https://zumboggo.github.io' && /^\/ChunkyChinese\/stories\/animated\/cutscenes\/supportive-\d+\.(?:mp4|poster\.jpg)$/.test(url.pathname))return route.continue();
     if (url.origin === origin) {
       requests++;
       if (url.pathname.endsWith('.mp3')) media++;
@@ -89,7 +91,8 @@ try {
         (data.action === 'readFlashcardDeck' &&
           allowedDecks.has(data.deckId)) ||
         data.action === 'readingWordContexts');
-    if (!isReading && !isVocabulary) return route.abort();
+    const isClassEpisode = series.length && (data.action==='animatedLibrary' || (data.action==='animatedRead' && series.some(s=>s.assignment===data.assignmentId)));
+    if (!isReading && !isVocabulary && !isClassEpisode) return route.abort();
     const r = await remote.createExecution({
       functionId: 'learning-content',
       body: JSON.stringify(data),
@@ -257,6 +260,64 @@ try {
       await page.getByLabel('Experience',{exact:true}).selectOption('Enjoy the Story');
       console.log('Published independent shelf, opening, private resume and immersion verified:',slug);
     }
+  }
+  if(series.length) {
+    await page.addInitScript(() => {
+      window.mandarinPlays=0;
+      const play=HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play=function() {
+        if(this instanceof HTMLAudioElement)this.addEventListener('playing',()=>window.mandarinPlays++,{once:true});
+        return play.call(this);
+      };
+    });
+    await page.reload();
+    for (const release of series) {
+      await page.goto(base+'#/chinese');
+      const shelf=page.getByRole('region',{name:'Super Supportive',exact:true});
+      await shelf.waitFor();
+      assert.deepEqual(await shelf.locator('article h3').allTextContents(),series.map(x=>x.title));
+      await shelf.locator('a[href$="/'+release.slug+'"]').click();
+      await page.getByRole('button',{name:'Accept',exact:true}).click();
+      if(release.cover) await page.getByRole('button',{name:/Continue to story/}).click();
+      await page.locator('[data-next]').waitFor();
+      if(release.order<=30) await page.waitForFunction(()=>document.querySelector('.story-comic-panel')?.naturalWidth>0);
+      else await page.locator('.story-stage').waitFor();
+      const count=await page.evaluate(()=>window.mandarinPlays);
+      await page.keyboard.press('6');
+      await page.waitForFunction(n=>window.mandarinPlays>n,count);
+      await page.locator('[data-next]').click();
+      if(release.order===22||release.order===32) {
+        const current=await page.locator('.story-dialogue .mandarin-line').first().innerText();
+        await page.reload();
+        assert.equal(await page.locator('.story-dialogue .mandarin-line').first().innerText(),current);
+      }
+      console.log('Verified class shelf, opening, original stage or panel, recorded Mandarin and advance',release.slug);
+    }
+    for(const release of [series[0],series.at(-1)]) {
+      await page.goto(base+'#/game/play/'+release.assignment);
+      await page.getByRole('button',{name:'Accept',exact:true}).click();
+      await page.getByRole('button',{name:/Continue to story/}).click();
+      await page.locator('[data-next]').waitFor();
+      await page.getByRole('button',{name:/Listen ↻/}).first().click();
+      await page.waitForFunction(()=>window.mandarinPlays>0);
+      console.log('Verified normal classroom teacher preview and recording',release.slug);
+    }
+    await page.goto(base+'#/chinese/episodes/supportive-22?prepare=1');
+    await page.getByRole('button',{name:'Prepare offline',exact:true}).click();
+    await page.getByText('Ready for offline viewing.',{exact:true}).waitFor({timeout:120000});
+    await page.goto(base+'#/chinese/episodes/supportive-22');
+    await page.locator('[data-next]').waitFor();
+    await page.evaluate(()=>navigator.serviceWorker.ready);
+    await ctx.setOffline(true);
+    try {
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.locator('[data-next]').waitFor();
+      const count=await page.evaluate(()=>window.mandarinPlays);
+      await page.keyboard.press('6');
+      await page.waitForFunction(n=>window.mandarinPlays>n,count);
+      assert.ok(await page.locator('.story-comic-panel').evaluate(img=>img.naturalWidth>0));
+      console.log('Prepared episode 22 reopened and played its recording offline.');
+    } finally {await ctx.setOffline(false);}
   }
   assert.equal(actualReads.size, 3);
   console.log(

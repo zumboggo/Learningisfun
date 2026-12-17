@@ -1,6 +1,6 @@
-// Only independently released material belongs here. Assigned packages use their own access path.
+import classReleases from '@/data/supportive-class-releases.json';
 const root = 'stories/shared/chinese-demos/';
-export const personalEpisodes = [
+const demos = [
   {
     slug: 'today-youre-the-teacher',
     title: 'Today, You’re the Teacher',
@@ -24,6 +24,16 @@ export const personalEpisodes = [
   edition: 'first',
   cover: root + item.slug + '.webp',
 }));
+export const classRelease = (slug: string) =>
+  classReleases.find((item) => item.slug === slug);
+export const personalEpisodes = [
+  ...demos,
+  ...classReleases.map((item) => ({
+    ...item,
+    series: 'Super Supportive',
+    edition: 'first',
+  })),
+];
 export type PersonalEpisode = (typeof personalEpisodes)[number];
 export const findEpisode = (slug: string) =>
   personalEpisodes.find((item) => item.slug === slug);

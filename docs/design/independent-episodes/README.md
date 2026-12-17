@@ -1,6 +1,12 @@
 # Independent Mandarin stories
 
-Open the Chinese workspace, choose **Begin episode** or **Continue episode**, then **Accept → Continue to story**. The latest unfinished story or recent reading appears first. The shelf lists two released stories in order. Each has its own bookmark. The progress summary counts completed stories and deliberately saved lines and can be hidden. [Open Chinese](https://zumboggo.github.io/Learningisfun/#/chinese) · [Today, You’re the Teacher](https://zumboggo.github.io/Learningisfun/#/chinese/episodes/today-youre-the-teacher) · [A Message from Tomorrow](https://zumboggo.github.io/Learningisfun/#/chinese/episodes/a-message-from-tomorrow)
+Open the Chinese workspace, choose **Begin episode** or **Continue episode**, then **Accept → Continue to story**. The latest unfinished story or recent reading appears first. The shelf groups the two original Mandarin stories and the Super Supportive series in episode order. Each has its own bookmark. The progress summary counts completed stories and deliberately saved lines and can be hidden. [Open Chinese](https://zumboggo.github.io/Learningisfun/#/chinese) · [Today, You’re the Teacher](https://zumboggo.github.io/Learningisfun/#/chinese/episodes/today-youre-the-teacher) · [A Message from Tomorrow](https://zumboggo.github.io/Learningisfun/#/chinese/episodes/a-message-from-tomorrow)
+
+## Super Supportive in Mr. Hepting’s Chinese class
+
+Episodes 22–32 open from the Super Supportive shelf with the same private bookmark, assistance, controller and offline controls. The class edition keeps the recorded Mandarin, annotated dialogue and branching script. Episodes 22–30 use their original comic panels. Episodes 31–32 use the animated stage. The ten optional opening films stream from their original published locations and are included when the episode is prepared for offline viewing.
+
+Class members can also open the published episodes through the normal class episode library. These editions have no quiz. The class packages live in LIF’s existing private animated-episode storage. The independent workspace reads them with the signed-in account’s class access and keeps downloads in that account’s cache. [Start Episode 22](https://zumboggo.github.io/Learningisfun/#/chinese/episodes/supportive-22)
 
 ## Watch, learn and listen
 

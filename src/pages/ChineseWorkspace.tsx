@@ -34,11 +34,17 @@ function Cover({
   episode: PersonalEpisode;
   owner: string;
 }) {
-  const original = import.meta.env.BASE_URL + episode.cover,
+  const original = episode.cover
+      ? new URL(
+          episode.cover,
+          new URL(import.meta.env.BASE_URL, location.origin),
+        ).href
+      : '',
     [src, setSrc] = useState('');
   useEffect(() => {
     let active = true,
       url = '';
+    if (!original) return;
     (async () => {
       const cache =
         typeof caches === 'undefined'
@@ -188,41 +194,45 @@ function Home({ owner }: { owner: string }) {
           <span>Everyday Mandarin</span>
         </Link>
       </nav>
-      <section>
-        <h2>Mandarin stories</h2>
-        <div className="episode-shelf">
-          {entries.map(({ item, route, complete }) => (
-            <article key={item.slug}>
-              <Link to={episodePath(item.slug)}>
-                <Cover episode={item} owner={owner} />
-                <span>
-                  Episode {item.order}
-                  {route && !route.complete
-                    ? ' · In progress'
-                    : complete
-                      ? ' · Completed'
-                      : ''}
-                  <DownloadState
-                    owner={owner}
-                    item={item}
-                    edition={route?.edition || item.edition}
-                  />
-                </span>
-                <h3>{item.title}</h3>
-                <p lang="zh-CN">{item.chinese}</p>
-              </Link>
-              <Link to={episodePath(item.slug) + '?prepare=1'}>
-                Prepare &amp; download
-              </Link>
-              {complete && (
-                <Link to={episodePath(item.slug) + '?listen=1'}>
-                  Listen again
-                </Link>
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
+      {['Mandarin stories', 'Super Supportive'].map((series) => (
+        <section key={series} aria-label={series}>
+          <h2>{series}</h2>
+          <div className="episode-shelf">
+            {entries
+              .filter(({ item }) => item.series === series)
+              .map(({ item, route, complete }) => (
+                <article key={item.slug}>
+                  <Link to={episodePath(item.slug)}>
+                    <Cover episode={item} owner={owner} />
+                    <span>
+                      Episode {item.order}
+                      {route && !route.complete
+                        ? ' · In progress'
+                        : complete
+                          ? ' · Completed'
+                          : ''}
+                      <DownloadState
+                        owner={owner}
+                        item={item}
+                        edition={route?.edition || item.edition}
+                      />
+                    </span>
+                    <h3>{item.title}</h3>
+                    <p lang="zh-CN">{item.chinese}</p>
+                  </Link>
+                  <Link to={episodePath(item.slug) + '?prepare=1'}>
+                    Prepare &amp; download
+                  </Link>
+                  {complete && (
+                    <Link to={episodePath(item.slug) + '?listen=1'}>
+                      Listen again
+                    </Link>
+                  )}
+                </article>
+              ))}
+          </div>
+        </section>
+      ))}
       <section>
         <h2>Mandarin readings</h2>
         <div className="episode-readings">

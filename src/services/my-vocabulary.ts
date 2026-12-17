@@ -4,6 +4,7 @@ import { parseMedia } from './card-media';
 import { fieldValue, type Context } from './vocabulary-private';
 import { masteryBucketForState } from './flashcard.service';
 import type { StudentCardState } from '@/types';
+import { findEpisode } from './episode-catalog';
 import { isStory } from './sentence-book';
 export const foldSearch = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().trim();
@@ -139,9 +140,7 @@ export function sourcePath(c: Context) {
   if (c.sourceType === 'episode' && /^assignment:[\w.-]{1,36}$/.test(c.book))
     return '/game/play/' + encodeURIComponent(c.book.slice(11));
   if (c.sourceType === 'episode')
-    return ['today-youre-the-teacher', 'a-message-from-tomorrow'].includes(
-      c.book,
-    )
+    return findEpisode(c.book)
       ? '/chinese/episodes/' + c.book + '?context=' + encodeURIComponent(c.id)
       : '';
   if (c.sourceTextId)

@@ -5,7 +5,7 @@ import {
 } from '../../functions/learning-content/src/story-engine.js';
 import type { StoryProgress } from '@/components/animated/StoryPlayer';
 import type { Context } from './vocabulary-private';
-import { findEpisode } from './episode-catalog';
+import { classRelease, findEpisode } from './episode-catalog';
 import { fingerprint } from './sentence-book';
 export interface LineIdentity {
   id: string;
@@ -188,6 +188,7 @@ const safeEdition = (id: unknown): id is string =>
   typeof id === 'string' && /^[a-z][a-z0-9-]{0,31}$/.test(id);
 export async function checkEditions(slug: string) {
   if (!findEpisode(slug)) throw Error('Unknown episode.');
+  if (classRelease(slug)) return {current:'first', releases:['first']};
   const response = await fetch(editionsRoot(slug) + 'editions.json', {
     cache: 'no-cache',
   });
@@ -208,6 +209,11 @@ export async function editionFor(
 ): Promise<EpisodeEdition> {
   if (!findEpisode(slug) || !safeEdition(edition))
     throw Error('Unknown episode edition.');
+  const release = classRelease(slug);
+  if (release) {
+    if (edition !== 'first') throw Error('Unavailable class edition.');
+    return {episode:slug, edition, sha256:release.sha256, packagePath:'private-episodes/'+release.assignment+'/episode.json', lines:{}};
+  }
   if (edition !== 'first') {
     const path = editionsRoot(slug) + 'editions/' + edition + '/identity.json',
       cache = await caches.open('lif-published-episode-identities-v1');

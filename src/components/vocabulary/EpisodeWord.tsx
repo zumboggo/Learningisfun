@@ -124,7 +124,7 @@ export default function EpisodeWord({
             paragraph: s.lineId,
             text: s.text,
             translation: s.translation,
-            audio: s.audio,
+            audio: s.audio?.startsWith('data:') ? undefined : s.audio,
             groups: [],
           },
         }),

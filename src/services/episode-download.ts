@@ -10,6 +10,8 @@ import {
   publicAsset,
   type Clip,
 } from './pronunciation-pack';
+import { classRelease } from './episode-catalog';
+import { CHINESE_WORKSPACE_CLASS_ID } from './personal-workspace';
 import { prepareStudyScreens } from './offline-study-screens';
 import { prepareVocabulary } from './reader-words';
 import { validateIdentities, type EpisodeEdition } from './episode-edition';
@@ -19,14 +21,50 @@ export type EpisodePack = StoryPackage & {
 const cacheName = (owner: string, e: EpisodeEdition) =>
   'independent-episode:' + owner + ':' + e.episode + ':' + e.edition;
 const url = (path: string) =>
-  new URL(import.meta.env.BASE_URL + path, location.origin).href;
+  new URL(path, new URL(import.meta.env.BASE_URL, location.origin)).href;
 const membership = (e: EpisodeEdition) =>
   'independent:' + e.episode + ':' + e.edition;
 export function episodeClips(e: EpisodeEdition, p: EpisodePack): Clip[] {
+  if (classRelease(e.episode)) return []; // Its recorded lines are inside the checked private package.
   return [...new Set(Object.values(p.chinese.audio))].map((ref) => {
     if (!publicAsset(ref)) throw Error('Unsupported independent recording.');
     return { ref, card: { $id: 'episode-sound', deckId: membership(e) } };
   });
+}
+async function classPackage(
+  owner: string,
+  release: NonNullable<ReturnType<typeof classRelease>>,
+  saved?: Response,
+) {
+  if (!navigator.onLine) {
+    if (saved) return saved;
+    throw Error('Prepare this class episode while connected.');
+  }
+  if (saved) {
+    const { readAnimatedLibrary } = await import('./use-animated-library');
+    const library = await readAnimatedLibrary(owner);
+    if (
+      !library.assignments.some(
+        (a: { assignmentId: string; classId: string }) =>
+          a.assignmentId === release.assignment &&
+          a.classId === CHINESE_WORKSPACE_CLASS_ID,
+      )
+    ) {
+      throw Error('This episode is unavailable to this class account.');
+    }
+    return saved;
+  }
+  const { executeLearningContent } = await import('./learning-content.service');
+  const result = await executeLearningContent<{
+    pack: EpisodePack;
+    assignment: { id: string; classId: string };
+  }>({ action: 'animatedRead', assignmentId: release.assignment });
+  if (
+    result.assignment.id !== release.slug ||
+    result.assignment.classId !== CHINESE_WORKSPACE_CLASS_ID
+  )
+    throw Error('Unexpected class episode.');
+  return Response.json(result.pack);
 }
 async function bundle(owner: string, e: EpisodeEdition, signal?: AbortSignal) {
   const cache =
@@ -35,7 +73,11 @@ async function bundle(owner: string, e: EpisodeEdition, signal?: AbortSignal) {
         : null,
     path = url(e.packagePath);
   const saved = await cache?.match(path),
-    res = saved ?? (await fetch(path, { signal }));
+    release = classRelease(e.episode),
+    res = release
+      ? await classPackage(owner, release, saved)
+      : (saved ?? (await fetch(path, { signal })));
+  signal?.throwIfAborted();
   if (!res.ok) throw Error('Connect to download this episode edition.');
   const bytes = await res.arrayBuffer(),
     digest = Array.from(
@@ -58,6 +100,25 @@ async function bundle(owner: string, e: EpisodeEdition, signal?: AbortSignal) {
     pack.writing
   )
     throw Error('Unavailable independent edition.');
+  if (release) {
+    // Cursors only identify occurrences inside this SHA-pinned release. A revised edition needs its own mapping.
+    let branch = 'opening',
+      scene = 'opening';
+    for (const [cursor, node] of compiled.story.nodes.entries()) {
+      if (node.type === 'label') branch = node.id;
+      if (node.type === 'scene') scene = node.asset;
+      if (node.type !== 'say') continue;
+      e.lines[cursor] = {
+        id: 'line-' + cursor,
+        branch: branch || 'opening',
+        scene: scene || 'opening',
+        speaker: node.actor,
+        expressions: pack.chinese.lines[node.text].interlinear.map(
+          (_, i) => 'phrase-' + i,
+        ),
+      };
+    }
+  }
   validateIdentities(e, compiled.story, pack);
   return { pack, story: compiled.story, bytes };
 }
@@ -69,6 +130,14 @@ export async function openEdition(
   return bundle(owner, e, signal);
 }
 function art(e: EpisodeEdition, p: EpisodePack) {
+  if (classRelease(e.episode)) {
+    const prefix =
+      'https://zumboggo.github.io/ChunkyChinese/stories/animated/cutscenes/' +
+      e.episode;
+    return [p.chinese.intro?.poster, p.chinese.intro?.video].filter(
+      (s): s is string => s === prefix + '.poster.jpg' || s === prefix + '.mp4',
+    );
+  }
   const prefix = 'stories/shared/chinese-demos/' + e.episode;
   return [
     prefix + '.webp',
@@ -100,8 +169,13 @@ export async function episodeReadiness(
         paths.map((path) => caches.match(url(path), { ignoreVary: true })),
       )
     ).every(Boolean);
+  const embedded = classRelease(e.episode)
+    ? new Set(Object.values(p.chinese.audio)).size
+    : 0;
   return {
     ...audio,
+    available: audio.available + embedded,
+    downloaded: audio.downloaded + (files[0] ? embedded : 0),
     ready:
       audio.available === audio.downloaded && files.every(Boolean) && screens,
     bytes:
@@ -180,10 +254,13 @@ export async function downloadedStory(
   if (typeof caches === 'undefined' || !(await caches.has(key))) return false;
   const cache = await caches.open(key),
     base = 'stories/shared/chinese-demos/' + slug + '/',
+    release = classRelease(slug),
     path = url(
-      base +
-        (edition === 'first' ? '' : 'editions/' + edition + '/') +
-        'episode.json',
+      release
+        ? 'private-episodes/' + release.assignment + '/episode.json'
+        : base +
+            (edition === 'first' ? '' : 'editions/' + edition + '/') +
+            'episode.json',
     );
   const index = await cache.match(path + '?inventory'),
     screens = await cache.match(path + '?screens');
@@ -231,6 +308,10 @@ export async function episodeAudio(
   ref: string,
   signal: AbortSignal,
 ) {
+  if (classRelease(e.episode) && /^data:audio\/mpeg;base64,/.test(ref)) {
+    signal.throwIfAborted();
+    return (await fetch(ref, { signal })).blob();
+  }
   if (!publicAsset(ref)) throw Error('Unavailable recording.');
   return readClip(
     owner,
