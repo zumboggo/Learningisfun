@@ -37,6 +37,7 @@ import {episodeTextAction} from './episode-text.js';
 import {ethicsPortfolioAction} from './ethics-portfolio.js';
 import {episodeAction} from './episodes.js';
 import {saveFlashcardBatch} from './flashcard-batch.js';
+import {readingWordContext} from './reading-word-context.js';
 import {cardMediaAction} from './card-media.js';
 import {readFlashcardDeck} from './flashcard-read.js';
 import { stoneAction } from './stone.js';
@@ -201,6 +202,10 @@ export default async ({ req, res, error }) => {
     const memberships = {documents:(await allRows(db,databaseId,'class_members',[Query.equal('userId',userId)])).filter(m=>!workshop.learner||(m.classId===WORKSHOP_CLASS_ID&&m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>Date.now())))};
     const nowTime = Date.now();
     const memberClassIds = new Set(memberships.documents.filter(row => row.role !== 'substitute' || (row.expiresAt && new Date(row.expiresAt).getTime() > nowTime)).map(row => row.classId));
+    if(['readingWordContexts','saveReadingContext'].includes(body.action)){
+      try{return res.json(await readingWordContext({db,databaseId,body,userId,profile,memberClassIds:new Set(memberships.documents.filter(m=>!m.expiresAt||Date.parse(m.expiresAt)>nowTime).map(m=>m.classId))}));}
+      catch(e){return res.json({error:e.message},[403,404,409].includes(e.code)?e.code:400);}
+    }
     if(['uploadCardMedia','readCardMedia'].includes(body.action)){try{return res.json(await cardMediaAction({body,userId,profile,memberClassIds,db,databaseId,storage:new Storage(client),tokens:new Tokens(client),endpoint:process.env.APPWRITE_ENDPOINT,projectId:process.env.APPWRITE_FUNCTION_PROJECT_ID}));}catch(e){return res.json({error:e.message},[403,404].includes(e.code)?e.code:400);}}
     if(POLL_ACTIONS.includes(body.action)){try{return res.json(await classPollAction({body,profile,userId,memberClassIds:new Set(memberships.documents.filter(m=>m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>nowTime)).map(m=>m.classId)),db,databaseId}));}catch(e){return res.json({error:e.message},[400,403,404,409].includes(e.code)?e.code:500);}}
     if(FAITHFUL_ACTIONS.includes(body.action)){try{return res.json(await faithfulAction({body,profile,userId,memberClassIds:new Set(memberships.documents.filter(m=>m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>nowTime)).map(m=>m.classId)),db,databaseId}));}catch(e){return res.json({error:e.message},e.code||500);}}

@@ -7,6 +7,7 @@ import type { SyncOperation } from '@/types';
 
 const MAX_RETRIES = 5;
 const SYNC_DEBOUNCE_MS = 2000;
+let readerRetry:ReturnType<typeof setTimeout>|undefined;
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
 let practiceTimer: ReturnType<typeof setTimeout> | null = null;
 const PRACTICE_BATCH_DELAY_MS=30_000;
@@ -128,6 +129,7 @@ async function processQueueUnlocked(): Promise<void> {
         await db.sync_queue.update(op.id!, { syncStatus: 'synced' });
       } catch (err) {
         const error = err instanceof Error ? err.message : 'Unknown error';
+        if(!readerRetry&&op.retryCount+1<MAX_RETRIES&&/^(?:rc|rd|rw)_/.test(op.entityId))readerRetry=setTimeout(()=>{readerRetry=undefined;void processQueue();},2000*2**op.retryCount);
         await db.sync_queue.update(op.id!, {
           syncStatus: op.retryCount + 1 >= MAX_RETRIES ? 'failed' : 'pending',
           retryCount: op.retryCount + 1,
@@ -148,6 +150,9 @@ async function executeSyncOperation(op: SyncOperation): Promise<void> {
   const { entityType, entityId, operationType, payload } = op;
   const data = payload as Record<string, unknown>;
 
+  if(entityType==='reading_word_context'){
+    await executeLearningContent({...data,action:'saveReadingContext'});return;
+  }
   const secureCollection = collectionForEntity(entityType);
   if (FUNCTION_IDS.learningContent && secureCollection && [
     'quiz', 'quiz_assignment', 'quiz_question', 'quiz_attempt', 'writing_prompt',
@@ -241,7 +246,11 @@ async function upsertDocument(collectionId: string, data: Record<string, unknown
   const id = data.$id as string;
   try {
     await databases.createDocument(DATABASE_ID, collectionId, id, toRemoteDocument(data));
-  } catch {
+  } catch (error) {
+    if((collectionId===COLLECTIONS.flashcard_cards&&id.startsWith('rw_'))||(collectionId===COLLECTIONS.flashcard_decks&&id.startsWith('rd_'))){
+      if((error as {code?:number}).code!==409)throw error;
+      return;
+    }
     await databases.updateDocument(DATABASE_ID, collectionId, id, toRemoteDocument(data));
   }
 }
@@ -350,6 +359,8 @@ export async function clearSyncedOperations(): Promise<void> {
 export function setupSyncListeners(): void {
   if (listenersInstalled) return;
   listenersInstalled = true;
+  // Recover reader saves when a closed PWA first reopens already connected.
+  if(isOnline())void db.sync_queue.where('entityType').equals('reading_word_context').filter(op=>op.syncStatus!=='synced'&&op.retryCount<MAX_RETRIES).first().then(op=>{if(op)scheduleSync();}).catch(()=>{});
   window.addEventListener('online', () => {
     void processQueue();
   });

@@ -34,6 +34,7 @@ export default defineConfig({
         };
         const study = ['workbox-window.prod.es5','FlashcardReviewPage', 'ListeningPractice', 'StudyPreferences', 'AudioPreferences','AtlasPreviewPage'];
         this.emitFile({type:'asset',fileName:'study-offline.json',source:JSON.stringify({
+          reader:routes([...study,'StoryReaderPage','SentenceReader','ArticleSentenceReader','TextReaderPage','ChineseWorkspace','DecksListPage']),
           demo:routes([...study,'PronunciationDemo']),
           account:routes([...study,'DashboardPage','SourceDeskPage','DecksListPage','ChineseWorkspace','class-material-refresh.service']),
         })});

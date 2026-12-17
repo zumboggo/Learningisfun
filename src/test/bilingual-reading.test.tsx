@@ -8,13 +8,13 @@ beforeEach(()=>{localStorage.clear();vi.clearAllMocks();api.getTranslation.mockR
 afterEach(cleanup);
 it.each(['original','supported','highly_supported'])('supports both modes with %s English and remembers choice',async level=>{
  render(<BilingualReading {...props} level={level}/>);
- expect(screen.getByRole('button',{name:'Off'})).toHaveAttribute('aria-pressed','true');
+ expect(screen.getByRole('button',{name:'Source only'})).toHaveAttribute('aria-pressed','true');
  fireEvent.change(screen.getByLabelText('Your language'),{target:{value:'zh-Hans'}});
- await screen.findByText('你好。 世界。');expect(screen.getByRole('button',{name:'Paragraph Mode'})).toHaveAttribute('aria-pressed','true');
- fireEvent.click(screen.getByRole('button',{name:'Sentence Mode'}));await screen.findByText('你好。');expect(api.getTranslation).toHaveBeenCalledTimes(1);
+ await screen.findByText('你好。 世界。');expect(screen.getByRole('button',{name:'Parallel Mode'})).toHaveAttribute('aria-pressed','true');
+ fireEvent.click(screen.getByRole('button',{name:'Sentence Mode'}));await screen.findByRole('region',{name:'Sentence reader'});fireEvent.click(screen.getByRole('button',{name:'Translation'}));await screen.findByText('你好。');expect(api.getTranslation).toHaveBeenCalledTimes(1);
  expect(api.getTranslation.mock.calls[0][0].level).toBe(level);
  expect(JSON.parse(localStorage.getItem('bilingual:reader')!).mode).toBe('sentence');
- fireEvent.click(screen.getByRole('button',{name:'Off'}));expect(screen.queryByText('你好。')).not.toBeInTheDocument();expect(screen.getByText('Hello. World.')).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Exit sentence reader'}));expect(screen.queryByText('你好。')).not.toBeInTheDocument();expect(screen.getByText('Hello. World.')).toBeInTheDocument();
 });
 it('ignores late language responses and renders RTL',async()=>{
  let resolve!:(value:unknown)=>void;api.getTranslation.mockImplementationOnce(()=>new Promise(r=>{resolve=r;}));

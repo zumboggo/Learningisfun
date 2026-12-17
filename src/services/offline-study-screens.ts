@@ -1,5 +1,5 @@
 /** Preserve on-demand review code even when the first navigation preceded service-worker control. */
-export async function prepareStudyScreens(demo:boolean, signal:AbortSignal) {
+export async function prepareStudyScreens(demo:boolean, signal:AbortSignal, feature?:'reader') {
   if (!import.meta.env.PROD) return;
   if (!('caches' in window) || !('serviceWorker' in navigator)) throw Error('Offline storage unavailable.');
   await navigator.serviceWorker.ready;
@@ -9,7 +9,7 @@ export async function prepareStudyScreens(demo:boolean, signal:AbortSignal) {
   const response=navigator.onLine ? await fetch(indexUrl,{cache:'no-cache',signal}) : await cache.match(indexUrl);
   if(!response?.ok)throw Error('The offline study screens are missing.');
   const manifest=await response.clone().json();
-  const files:unknown=manifest[demo?'demo':'account'];
+  const files:unknown=manifest[feature||(demo?'demo':'account')];
   if(!Array.isArray(files)||!files.length)throw Error('No study screens listed.');
   for(const file of files){
     signal.throwIfAborted();

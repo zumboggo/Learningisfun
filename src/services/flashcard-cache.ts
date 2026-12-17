@@ -12,6 +12,7 @@ export async function ensureDeckCards(userId:string,deckId:string,force=false):P
   const cached=await db.app_metadata.get(key);
   const deck=await db.flashcard_decks.get(deckId);
   const hasCards=await db.flashcard_cards.where('deckId').equals(deckId).count()>0;
+  if(deck?.creatorId===userId&&deckId.startsWith('rd_')&&await db.sync_queue.where('entityId').equals(deckId).filter(op=>op.entityType==='deck'&&op.operationType==='create'&&op.syncStatus!=='synced').count())return;
   if(!navigator.onLine){
    if(cached||deck?.creatorId===userId)return;
    throw new Error('Open this deck while online to download it for offline practice.');

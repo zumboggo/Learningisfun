@@ -25,6 +25,7 @@ function landingScreen(load: () => Promise<{ default: ComponentType }>) {
 
 const PlannerAccess = lazy(() => import('./components/teachers/PlannerAccess'));
 const PrivateEpisodeGate = lazy(() => import('./components/teachers/PrivateEpisodeGate'));
+const StoryReaderPage = lazy(() => import('@/pages/StoryReaderPage'));
 const ChineseWorkspace = lazy(() => import('@/pages/ChineseWorkspace').then(module => ({ default: module.ChineseWorkspace })));
 const ClassPollPage = lazy(() => import('@/pages/ClassPollPage').then(module => ({ default: module.ClassPollPage })));
 const KnowledgeGymPage = lazy(() => import('@/pages/KnowledgeGymPage').then(module => ({ default: module.KnowledgeGymPage })));
@@ -242,6 +243,7 @@ export default function App() {
           <Route path="/game/create" element={<ProtectedRoute><TeacherRoute><Suspense fallback={<p>Opening studio…</p>}><LegacyEpisodeCreate /></Suspense></TeacherRoute></ProtectedRoute>} />
           <Route path="/game/play/:assignmentId" element={<ProtectedRoute><Suspense fallback={<p>Opening episode…</p>}><AnimatedEpisodePage /></Suspense></ProtectedRoute>} />
           <Route path="/game/examples/:slug" element={<ProtectedRoute><TeacherRoute><Suspense fallback={<p>Opening episode…</p>}><EpisodeExamplePage/></Suspense></TeacherRoute></ProtectedRoute>} />
+          <Route path="/read/:slug" element={<Suspense fallback={<p>Opening reading…</p>}><StoryReaderPage/></Suspense>} />
           <Route path="/chinese" element={<ProtectedRoute><ChineseWorkspace /></ProtectedRoute>} />
           <Route path="/chinese/episodes/:slug" element={<ProtectedRoute><ChineseWorkspace><Suspense fallback={<p>Opening Mandarin story…</p>}><ChineseDemoPage/></Suspense></ChineseWorkspace></ProtectedRoute>} />
           <Route path="/game/chinese/:slug" element={<ProtectedRoute><TeacherRoute><Suspense fallback={<p>Opening Mandarin story…</p>}><ChineseDemoPage/></Suspense></TeacherRoute></ProtectedRoute>} />

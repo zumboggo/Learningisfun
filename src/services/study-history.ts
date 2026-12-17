@@ -14,6 +14,8 @@ export type Day = {
   reviews: number;
   seconds: number;
   reading: number;
+  sentences?: number;
+  readingMs?: number;
   quizzes: number;
   episodes: number;
 };
@@ -45,7 +47,8 @@ export function buildDays(
   return days;
 }
 export function activity(d: Day, filter: Activity) {
-  return filter === 'all' ? d.reviews + d.reading + d.quizzes + d.episodes : d[filter];
+  const reading=d.reading+(d.sentences||0);
+  return filter === 'all' ? d.reviews + reading + d.quizzes + d.episodes : filter==='reading'?reading:d[filter];
 }
 export function dateRange(range: string, now = new Date()) {
   const start = new Date(now),

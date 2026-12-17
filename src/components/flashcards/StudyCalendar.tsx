@@ -33,12 +33,17 @@ export default function StudyCalendar({ owner }: { owner: string }) {
         .filter((a) => a.status === 'complete' && !a.preview)
         .toArray(),
     ]);
-    return buildDays(
+    const days=buildDays(
       events,
       annotations.map((a) => a.createdAt),
       attempts.flatMap((a) => (a.completedAt ? [a.completedAt] : [])),
       episodes.map((a) => a.updatedAt),
     );
+    for(const row of await db.app_metadata.where('key').startsWith('reader-day:'+owner+':').toArray()){
+      const saved=JSON.parse(row.value) as import('@/services/reader-activity').ReaderDay;
+      const d=days.get(saved.day)||emptyDay();d.sentences=(d.sentences||0)+saved.ids.length;d.readingMs=(d.readingMs||0)+saved.ms;days.set(saved.day,d);
+    }
+    return days;
   }, [owner]);
   const history = useLiveQuery(async () => {
     const row = await db.app_metadata.get('study-calendar-history:' + owner);
@@ -133,6 +138,7 @@ export default function StudyCalendar({ owner }: { owner: string }) {
               (filter === 'all' || filter === 'reading') &&
                 d.reading > 0 &&
                 d.reading + ' reading annotations',
+              (filter==='all'||filter==='reading')&&!!d.sentences&&d.sentences+' distinct sentences · '+Math.round((d.readingMs||0)/6000)/10+' active reading minutes on this device',
               (filter === 'all' || filter === 'episodes') &&
                 d.episodes > 0 &&
                 d.episodes + ' completed episodes',
