@@ -1,9 +1,13 @@
+import { AttachmentView } from './AttachmentView';
+import { attachment } from './attachments';
+import type { NotesStore } from './store';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Block } from './model';
 import { pageTitle, type Page } from './pages';
 import { checklist, pageRef, tagSpans } from './writing';
 
 export interface ReaderActions {
+  store?:NotesStore;
   pages: Page[];
   onTag: (tag: string) => void;
   openPage: (id: string) => void;
@@ -47,9 +51,13 @@ function inline(text: string, onTag: ReaderActions['onTag']) {
 }
 
 const cells = (line:string) => line.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
-export function ReadText({text, pages, onTag, openPage, check}: ReaderActions & {
-  text:string; check?:(line:number)=>void;
+export function ReadText({text, pages, onTag, openPage, check, store, onCaption}: ReaderActions & {
+  text:string; onCaption?:(value:string)=>void; check?:(line:number)=>void;
 }) {
+  const file=attachment(text);
+  if(file&&store)return <AttachmentView key={[store.userId,file.hash,file.size,file.ext].join(':')} store={store} file={file} onCaption={onCaption}>
+    {file.caption&&<div className="nf-description">{tagged(file.caption,onTag)}</div>}
+  </AttachmentView>;
   const ref = pageRef.exec(text);
   if (ref) {
     const page = pages.find(p => p.id === ref[2]);

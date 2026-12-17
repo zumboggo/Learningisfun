@@ -1,15 +1,38 @@
+import { downloadBlob } from '@/lib/download-blob';
+import { assetPath, attachment, attachmentMarkdown, attachmentText, filePacket, joinFile, packet, prepareFile, unpack, type Attachment, type FilePart } from './attachments';
+import { fileInventory, readArchive } from './attachment-backup';
 import { continues, linkInBackup, genericType, normalize, ownerPage, pageId, pageMarkdown, pageRecord, partId, type Page, type PageLabel, type PagePatch } from './pages';
-import { pageRef, planningTodo, splitText } from './writing';
+import { pageRef, planningTodo, placedBlocks, splitText } from './writing';
 import Dexie, { type Table } from 'dexie';
 import { functions } from '@/lib/appwrite';
 import { materialize, noteDay, taskText, validateBackup, type Block, type Notebook, type NoteKind, type NoteTask, type Operation } from './model';
 interface Stored extends Operation { pending: number }
 interface Draft { id:string; block:Block; baseText:string; stamp:string }
+// The server canonicalizes top-level keys. Replaying a local backup over a
+// second device must compare the actual operation, independent of key order.
+function sameOperation(a:Operation,b:Operation) {
+ return a.kind===b.kind && a.entity===b.entity && a.stamp===b.stamp && a.baseText===b.baseText &&
+  Object.keys(a.patch).length===Object.keys(b.patch).length &&
+  Object.entries(a.patch).every(([key,value])=>b.patch[key]===value);
+}
 class NotesDatabase extends Dexie {
  operations!: Table<Stored, string>;
  drafts!: Table<Draft,string>;
  metadata!: Table<{ key: string; value: string }, string>;
- constructor(userId: string) { super('lif-private-notes-' + userId); this.version(1).stores({ operations: 'id,pending', metadata: 'key', drafts:'id' }); }
+ fileParts!: Table<FilePart,string>;
+ constructor(userId: string) {
+  super('lif-private-notes-' + userId);
+  this.version(1).stores({ operations:'id,pending', metadata:'key', drafts:'id' });
+  this.version(2).stores({ fileParts:'id,pending,hash' }).upgrade(async tx=>{
+   // An older app may already have pulled hidden transport records.
+   const journal=tx.table<Stored,string>('operations');
+   const existing=await journal.filter(filePacket).toArray();
+   if(existing.length) {
+    await tx.table('fileParts').bulkPut(existing.map(op=>({...unpack(op),pending:op.pending})));
+    await journal.bulkDelete(existing.map(op=>op.id));
+   }
+  });
+ }
 }
 export async function notesRequest(action: string, extra = {}) {
  const result = await functions.createExecution('private-notes', JSON.stringify({ action, ...extra }));
@@ -25,6 +48,59 @@ export class NotesStore {
  constructor(userId: string) { this.userId=userId; this.db = new NotesDatabase(userId); }
  emit() { if (this.active) this.listeners.forEach(fn => fn()); }
  subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
+ fileRevision = 0;
+ fileStatus = '';
+ async readFile(ref:Attachment) {
+  if (!this.active) throw Error('Notes account changed.');
+  const parts=await this.db.fileParts.where('hash').equals(ref.hash).toArray();
+  const bytes=await joinFile(ref,parts);
+  if (!this.active) throw Error('Notes account changed.');
+  return bytes;
+ }
+ private async addMissing(parts:FilePart[]) {
+  if(!parts.length)return;
+  const unique=[...new Map(parts.map(part=>[part.id,part])).values()];
+  // Only verified originals enter this path. Repair damaged pieces without
+  // re-queuing intact copies or holding a second full backup in memory.
+  for(let start=0;start<unique.length;start+=128){
+   const batch=unique.slice(start,start+128);
+   const existing=await this.db.fileParts.bulkGet(batch.map(p=>p.id));
+   const missing=batch.filter((part,i)=>{
+    const prior=existing[i];
+    return !prior || prior.hash!==part.hash || prior.index!==part.index ||
+     prior.bytes.length!==part.bytes.length || prior.bytes.some((value,n)=>value!==part.bytes[n]);
+   });
+   if(missing.length)await this.db.fileParts.bulkPut(missing);
+  }
+ }
+ async attachFiles(files:File[], date:string, page='', afterId='') {
+  if(!files.length)return [];
+  if(files.length>12 || files.reduce((n,f)=>n+f.size,0)>40*1024*1024)throw new RangeError('Choose up to 12 files and 40 MB at a time.');
+  const prepared=[];
+  for(const file of files)prepared.push(await prepareFile(file));
+  const pieces=prepared.map(f=>({style:'paragraph' as const,text:attachmentText(f.ref)}));
+  const parts=prepared.flatMap(f=>f.parts);
+  let added:Block[]=[];
+  await this.pageWrite(async()=>{
+   if(page&&!this.notebook.pages.some(p=>p.id===page&&!p.trashed))throw new RangeError('This Page is no longer available.');
+   const ordered=(page?this.notebook.pageBlocks:this.notebook.blocks)
+    .filter(b=>!b.deleted && (page?ownerPage(b.id)===page:b.date===date))
+    .sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
+   const anchor=ordered.findIndex(b=>b.id===afterId);
+   const after=anchor<0?ordered.at(-1):ordered[anchor];
+   const next=anchor<0?undefined:ordered[anchor+1];
+   added=placedBlocks(pieces,date,page,after?.order??Date.now(),next?.order);
+   const records=added.map(b=>this.blockRecord(b));
+   await this.db.transaction('rw',this.db.operations,this.db.fileParts,async()=>{
+    await this.addMissing(parts);
+    await this.db.operations.bulkAdd(records.map(op=>({...op,pending:1})));
+   });
+   this.operations.push(...records);
+   this.fileRevision++;
+   this.channel?.postMessage('files');
+  });
+  return added;
+ }
  private pageDrafts = new Map<string, Operation>();
  private async loadPageDrafts() {
   const rows = await this.db.metadata.where('key').startsWith('page-draft:').toArray();
@@ -38,6 +114,7 @@ export class NotesStore {
   if (!this.active) return Promise.reject(Error('Notes account changed.'));
   const pending = this.queue.then(async () => {
    try {
+    if(!this.active)throw Error('Notes account changed.');
     await action();
    } catch (error) {
     if (error instanceof RangeError) throw error;
@@ -138,7 +215,7 @@ export class NotesStore {
  async init() {
   this.operations = (await this.db.operations.toArray()).map(({pending: _pending, ...op}) => op); this.cursor = (await this.db.metadata.get('cursor'))?.value || '';
   this.drafts=await this.db.drafts.toArray(); await this.loadPageDrafts(); this.rebuild(); this.status = navigator.onLine ? 'Saved on this device · syncing…' : 'Offline—saved on this device'; this.emit();
-  if (typeof BroadcastChannel !== 'undefined') { this.channel = new BroadcastChannel('lif-notes-' + this.userId); this.channel.onmessage = () => { void this.reload(); }; }
+  if (typeof BroadcastChannel !== 'undefined') { this.channel = new BroadcastChannel('lif-notes-' + this.userId); this.channel.onmessage = e => { if(e.data==='files')this.fileRevision++; void this.reload(); }; }
   void this.sync(); return this;
  }
  async reload() { if (!this.active) return; this.operations = (await this.db.operations.toArray()).map(({pending: _pending,...op}) => op); this.drafts=await this.db.drafts.toArray(); await this.loadPageDrafts(); this.rebuild(); this.emit(); }
@@ -249,8 +326,22 @@ export class NotesStore {
   try {
    await this.flushDrafts();
    if(!navigator.onLine){this.status='Offline—saved on this device';return;}
-   let pending = await this.db.operations.where('pending').equals(1).limit(20).toArray();
-   while (pending.length && this.active) {
+   let sentParts=0, receivedParts=0;
+   while (this.active) {
+    const pending = await this.db.operations.where('pending').equals(1).limit(20).toArray();
+    if(!pending.length){
+     const pieces=await this.db.fileParts.where('pending').equals(1).limit(24).toArray();
+     if(!pieces.length)break;
+     const left=await this.db.fileParts.where('pending').equals(1).count();
+     this.fileStatus='Syncing attachments · '+Math.floor(100*sentParts/(sentParts+left))+'%';
+     this.emit();
+     const {accepted}=await notesRequest('append',{operations:pieces.map(packet)});
+     if(!Array.isArray(accepted)||!pieces.every(p=>accepted.includes(p.id)))throw Error('File sync incomplete. Will retry.');
+     await this.db.fileParts.bulkPut(pieces.map(p=>({...p,pending:0})));
+     sentParts+=pieces.length;
+     if(this.active&&(this.drafts.length||this.pageDrafts.size))await this.flushDrafts();
+     continue;
+    }
     const batch: Stored[] = [];
     let bytes = 0;
     for (const item of pending) {
@@ -260,37 +351,70 @@ export class NotesStore {
     } const { accepted } = await notesRequest('append', { operations: batch.map(({pending: _pending,...op}) => op) });
     if (!Array.isArray(accepted) || !batch.every(op => accepted.includes(op.id))) throw Error('Sync incomplete. Will retry.');
     await this.db.transaction('rw', this.db.operations, async () => { for (const id of accepted) await this.db.operations.update(id, { pending: 0 }); });
-    pending = await this.db.operations.where('pending').equals(1).limit(20).toArray();
    }
    let more = true;
+   if(sentParts)this.fileStatus='Checking synced files…';
    // Re-read cursor because another tab may have advanced it.
    this.cursor = (await this.db.metadata.get('cursor'))?.value || '';
    while (more && this.active) {
     const result = await notesRequest('list', this.cursor ? { cursor: this.cursor } : {});
-    await this.db.transaction('rw', this.db.operations, this.db.metadata, async () => {
-     for (const op of result.operations as Operation[]) if (!await this.db.operations.get(op.id)) await this.db.operations.put({ ...op, pending: 0 });
+    const files:FilePart[]=[], records:Operation[]=[];
+    for (const op of result.operations as Operation[]) {
+     if(filePacket(op))files.push(unpack(op)); else records.push(op);
+    }
+    await this.db.transaction('rw', this.db.operations, this.db.metadata, this.db.fileParts, async () => {
+     if(files.length)await this.db.fileParts.bulkPut(files);
+     for (const op of records) if (!await this.db.operations.get(op.id)) await this.db.operations.put({ ...op, pending: 0 });
      await this.db.metadata.put({ key: 'cursor', value: result.cursor });
     }); this.cursor = result.cursor; more = result.more;
+    if(more&&records.length)await this.reload();
+    if(files.length) {
+     receivedParts+=files.length;
+     this.fileStatus='Saving attachments for offline use…';
+     this.emit();
+    }
    }
+   if(receivedParts)this.fileRevision++;
    await this.reload();
    // Complete a task link if the browser closed between saving a block and linking it.
    for (const block of this.notebook.blocks) await this.reconcileTask(block);
-   this.status = this.pageDrafts.size || this.drafts.length || await this.db.operations.where('pending').equals(1).count() ? 'Saved on this device · syncing…' : 'Saved';
-   this.channel?.postMessage('changed');
+   this.status = this.pageDrafts.size || this.drafts.length || await this.db.operations.where('pending').equals(1).count() || await this.db.fileParts.where('pending').equals(1).count() ? 'Saved on this device · syncing…' : 'Saved';
+   this.channel?.postMessage(receivedParts?'files':'changed');
   } catch (error) { this.status = 'Saved on this device · ' + (error instanceof Error ? error.message : 'Sync will retry'); }
-  finally { this.busy = false; this.emit(); }
+  finally { this.fileStatus=''; this.busy = false; this.emit(); }
  }
  async restore(input: unknown) {
-  const operations = validateBackup(input);
-  await this.db.transaction('rw', this.db.operations, async () => {
-   for (const op of operations) { const existing = await this.db.operations.get(op.id); if (!existing) await this.db.operations.add({ ...op, pending: 1 }); else { const { pending: _pending, ...original } = existing; if (JSON.stringify(original) !== JSON.stringify(op)) throw Error('A backup operation conflicts with existing history. Nothing imported.'); } }
-  });
-  await this.reload(); this.channel?.postMessage('changed'); void this.sync();
+  const operations=validateBackup(input);
+  for(const ref of fileInventory(operations)) {
+   try { await this.readFile(ref); } catch { throw Error('This JSON needs original attachments. Choose the complete LIF backup ZIP.'); }
+  }
+  await this.restoreRecords(operations,[]);
  }
- async export() {
+ async restoreArchive(bytes:ArrayBuffer) {
+  const {operations,parts}=await readArchive(bytes);
+  await this.restoreRecords(operations,parts);
+ }
+ private async restoreRecords(operations:Operation[],parts:FilePart[]) {
+  if(!this.active)throw Error('Notes account changed.');
+  await this.db.transaction('rw', this.db.operations,this.db.fileParts, async () => {
+   await this.addMissing(parts);
+   for(const op of operations) {
+    const existing=await this.db.operations.get(op.id);
+    if(!existing)await this.db.operations.add({...op,pending:1});
+    else if(!sameOperation(existing,op))throw Error('A backup operation conflicts with existing history. Nothing imported.');
+   }
+  });
+  this.fileRevision++;
+  await this.reload(); this.channel?.postMessage('files'); void this.sync();
+ }
+ async backup() {
   await this.flushDrafts();
   const { default: JSZip } = await import('jszip'); const zip = new JSZip();
-  zip.file('notes-backup.json', JSON.stringify({ version: 1, operations: this.operations }, null, 2));
+  const refs=fileInventory(this.operations);
+  const json=JSON.stringify({version:1,operations:this.operations},null,2);
+  if(new TextEncoder().encode(json).length>50_000_000||this.operations.length>100000||refs.reduce((n,r)=>n+r.size,0)>220_000_000)
+   throw Error('This notebook exceeds the current backup size limit.');
+  zip.file('notes-backup.json',json);
   const pageFiles = pageMarkdown(this.notebook);
   const targets = new Map(pageFiles.map(file=>[file.id,file]));
   for (const page of pageFiles) zip.file(page.path, page.text);
@@ -298,10 +422,23 @@ export class NotesStore {
   for (const date of days) zip.file(date + '.md', '# ' + date + '\n\n' + this.notebook.blocks.filter(b => b.date === date && !b.deleted).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id)).map((b,i) => {
    const separator = i && !continues(b.id) ? '\n\n' : '';
    const task = this.notebook.tasks.find(t => t.blockId === b.id && !t.detached && !t.removed);
+   const file=attachment(b.text);
+   if(file)return separator+attachmentMarkdown(file);
    if (pageRef.test(b.text)) return separator+linkInBackup(b.text,targets);
    return separator + (b.style === 'heading' ? '## ' : b.style === 'writing' ? '## ' + (b.title || 'Dangerous Writing') + '\n\n' : task ? `- [${task.done ? 'x' : ' '}] ` : '') + b.text;
   }).join(''));
-  const blob = await zip.generateAsync({ type:'blob' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'private-notes-' + noteDay() + '.zip'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  for(const ref of refs) {
+   try { zip.file(assetPath(ref),await this.readFile(ref)); }
+   catch {throw Error('A file is missing or incomplete. Finish syncing before exporting a full backup.');}
+  }
+  return zip;
+ }
+ async export() {
+  const zip=await this.backup();
+  const blob = await zip.generateAsync({ type:'blob' });
+  if(blob.size>300_000_000)throw Error('Backup exceeds the 300 MB ZIP restore limit.');
+  if(!this.active)throw Error('Notes account changed.');
+  downloadBlob(blob,'private-notes-'+noteDay()+'.zip');
  }
  close() { this.active = false; clearTimeout(this.timer); this.channel?.close(); this.listeners.clear(); void this.queue.finally(() => this.db.close()); }
 }

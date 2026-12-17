@@ -20,11 +20,27 @@ Run `npx vitest run src/test/notes-pages.test.tsx src/test/private-notes.test.ts
 
 - Select a paragraph to edit its Markdown. The compact toolbar supports bold, italic, strikeout, heading, bullet, number, checklist and quote. Command or Control with B or I formats a selection. Enter continues lists and an empty list item exits the list. Shift+Enter keeps a line break. Click outside a paragraph to see the result, or choose **Read** for a clean document, including simple pipe tables. Find in this note searches all sections.
 - Checkboxes stored as `- [ ]` and `- [x]` belong to the note. Only the existing explicit Daily Note `#Todo` syntax links to Planning. Tap a tag in a preview or open Tags to read complete passages by date. Adjacent tags, punctuation, Chinese text and explicit multiword `#[Family meal]` tags work. Whole-page matches take precedence over duplicate inline matches. The source button returns to the Page or exact paragraph.
-- **Add Templates → Save as template** opens an editable snapshot. Checkboxes reset. Saved writing entries and Page references stay out of the template. The same command is in Page actions. Insert from the menu or type a slash command and press Enter. Earlier notes do not change when a template changes.
+- **Add Templates → Save as template** opens an editable snapshot. Checkboxes reset. Saved writing entries, files and Page references stay out of the template. The same command is in Page actions. Insert from the menu or type a slash command and press Enter. Earlier notes do not change when a template changes.
 - **Block options → Turn into Page** opens a title dialog. Conversion leaves a link at the source unless Keep the original paragraph is checked. Linked Planning tasks and saved writing always use Copy to Page. The Page header, copied paragraphs and optional source replacement are committed in one local transaction.
 - Large pastes are stored in sections of up to 8,000 UTF-16 units, with surrogate pairs kept intact. A continuation is a storage boundary inside a single paragraph. Continuation IDs start with `cont1-` in Pages or `continued-` in Daily Notes. The editor renders up to 20 blocks at once. Document sections are navigable from the top and, for longer views, the bottom. A long paste into a Planning task or a saved writing entry must go into a separate paragraph.
 
 The tests in `src/test/notes-writing.test.tsx` use synthetic documents. No personal export is bundled.
+
+## Images and PDFs
+
+In a Daily Note or Page, choose **Attach** to append files. You can also paste a screenshot or drop files on a paragraph to insert them immediately after it. Choose JPEG, PNG, WebP, GIF or PDF, up to 10 MB each and 12 files or 40 MB per batch. The whole batch must pass validation before anything is saved. Audio, SVG and embedded remote images are outside this feature.
+
+Tap a picture to enlarge it or a PDF name to page through it. **Download** saves the original. **Add caption** accepts searchable text and tags. Search matches filenames and captions. PDF contents and text in pictures are not indexed. Files and their captions stay out of templates, Planning and classroom Texts, even when a caption includes `#Todo`. Use the block menu to move or remove an attachment. **Undo** restores it. Removing a placement leaves the original in private history for recovery and other uses.
+
+Once Notes has opened online, you can attach files and view locally saved originals offline. Leave Notes open until the status reads **Saved** before switching devices. A second device needs time to fetch the originals. If the built-in viewer is unavailable offline or the PDF requires a password, use **Download**. Local storage and exported ZIPs are unencrypted.
+
+### Storage and backups
+
+- Each placement is a private paragraph with a content hash, size, file type, safe filename and optional caption. The binary original lives in the account's IndexedDB fileParts table. Each distinct file is stored once per account. The app verifies size, signature and SHA-256 before displaying, downloading or backing it up.
+- The existing owner-only Notes function carries the bytes in deterministic, hidden `file1-` records. The versioned template envelope is reserved for transport. Keep these records during history maintenance. Chunks are 6 KiB so a 100-record response of file chunks stays under 1 MB. Retries reuse the same IDs. Client text operations have priority between file batches. Loading or saving an attachment never uses a student-facing URL.
+- **Notes settings → Export complete ZIP** includes dated Markdown, Pages, relative links, the JSON history and an Attachments directory containing originals, including earlier revisions and removed placements. If an original is missing or damaged, export stops. Finish syncing or restore a verified backup first.
+- **Restore Notes ZIP or JSON** merges a LIF backup into the current notebook. Choose the ZIP on a fresh device. A legacy JSON restore requires any referenced files to exist locally. Restore checks required files before committing changes, skips existing identical records and rejects conflicting history. Limits are 300 MB for the ZIP, 220 MB of originals, 50 MB of JSON and 100,000 history entries. A Capacities export requires a separate import step.
+- Run `npx vitest run src/test/notes-attachments.test.tsx` for synthetic coverage of selection, drop, paste, viewer controls, owner access, interrupted sync, account isolation, deduplication, offline upgrades, tampered backups and restoration.
 
 ## Storage and recovery
 
@@ -32,7 +48,7 @@ The tests in `src/test/notes-writing.test.tsx` use synthetic documents. No perso
 
 IndexedDB is scoped to the signed-in account. Every typing change writes a durable local draft; idle sync folds drafts into history operations, then uploads pending operations and pulls paginated changes. Drafts survive reload and failed sync. The app never sends note text to AI providers. Local device storage is not encrypted. The visible save status distinguishes local persistence from successful cloud sync.
 
-The ZIP export contains Markdown by date and `notes-backup.json`. Restore validates the backup and adds missing operation IDs transactionally, retaining existing notes. Templates are copied into independent blocks; future template edits do not modify past notes.
+Templates are copied into independent blocks. Future template edits do not modify past notes.
 
 ## Planning compatibility
 

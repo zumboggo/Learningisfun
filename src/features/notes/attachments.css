@@ -1,0 +1,35 @@
+.notes-workspace .nf-attach{display:inline-flex;align-items:center;gap:5px;color:#335e4b;font-weight:500;padding-inline:6px}
+.notes-writing.nf-drop{outline:2px dashed #789988;outline-offset:8px;border-radius:10px;background:#f4f8f5}
+.notes-workspace .nf-card{margin:14px 0 20px;max-width:100%;font:13px/1.5 system-ui,sans-serif;color:#646f66;white-space:normal}
+.notes-workspace .nf-picture{display:block;max-width:100%;padding:0;border-radius:10px;overflow:hidden;cursor:zoom-in}
+.nf-picture img{display:block;max-width:100%;max-height:min(55vh,440px);object-fit:contain}
+.nf-card figcaption{margin-top:5px}
+.nf-meta,.nf-card form,.nf-pager,.nf-viewer header{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.nf-meta{column-gap:12px}
+.nf-meta:has(.nf-kind){background:#fafaf8;border:1px solid #e4e6df;border-radius:10px;padding:9px 14px}
+.nf-kind{padding:5px 6px;border-radius:5px;background:#f4e6df;color:#98402c;font-weight:650;font-size:11px}
+.notes-workspace .nf-name{min-width:0;text-align:left;overflow-wrap:anywhere;font-weight:550;padding:5px 0;color:#34443b}
+.nf-meta a,.nf-viewer a{color:#315f48;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.nf-meta a{margin-left:auto}
+.nf-description{font:16px/1.5 Georgia,serif;color:#39463f;white-space:pre-wrap;overflow-wrap:anywhere}
+.notes-workspace .nf-caption{font-size:12px;padding:5px 0}
+.notes-workspace .nf-card form input{min-width:10ch;flex:1 1 180px;padding:7px 9px;font-size:16px}
+.nf-viewer[open]{display:flex;flex-direction:column;position:fixed;inset:0;margin:auto;width:min(1080px,96vw);height:94dvh;max-height:94dvh;max-width:96vw;padding:0;border:0;border-radius:12px;color:#253f31;background:#fafaf8;overflow:hidden}
+.nf-viewer::backdrop{background:rgb(16 25 20 / 75%)}
+.nf-viewer header{padding:8px 14px;background:white;border-bottom:1px solid #e2e7e2}
+.nf-viewer header strong{flex:1;min-width:9ch;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.nf-viewer button,.nf-viewer a{min-height:38px;min-width:34px}
+.nf-viewer a{display:inline-flex;align-items:center}
+.nf-pager{justify-content:center;padding:4px}
+.nf-scroll{overflow:auto;min-height:0;flex:1;background:#e9ece9;overscroll-behavior:contain}
+.nf-scroll img,.nf-scroll canvas{max-width:none;height:auto;margin:auto}
+.nf-viewer p{padding:18px}
+@media(max-width:600px){
+ .nf-viewer header strong{flex-basis:100%}
+ .nf-viewer header{gap:2px;justify-content:space-between;padding:8px}
+ .notes-workspace .nf-viewer button{padding-inline:6px}
+ .notes-workspace .nf-card button,.nf-card a{min-height:36px}
+ .notes-workspace .nf-attach{min-height:38px}
+ .nf-card form input{flex-basis:100%}
+ .nf-meta{column-gap:8px}
+}

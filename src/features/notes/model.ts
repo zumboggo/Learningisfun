@@ -1,3 +1,4 @@
+import { visibleText, filePacket } from './attachments';
 import { isPageOperation, pageState, type PageState } from './pages';
 import { PERSONAL_WORKSPACE_OWNER_ID } from '@/services/personal-workspace';
 export const NOTES_OWNER_ID = PERSONAL_WORKSPACE_OWNER_ID;
@@ -13,7 +14,7 @@ export { tagsIn } from './writing';
 export const taskText = (text: string) => text.replace(/(^|\s)#todo(?=$|[^\p{L}\p{N}_-])/giu, '$1').trim();
 export const noteDay = (date = new Date(), timezone = 'Asia/Shanghai') => new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 export const shiftDay = (day: string, count: number) => { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + count); return d.toISOString().slice(0, 10); };
-export const matchesSearch = (block: Block, query: string) => query.toLocaleLowerCase().trim().split(/\s+/).every(word => `${block.title || ''} ${block.text}`.toLocaleLowerCase().includes(word));
+export const matchesSearch = (block: Block, query: string) => query.toLocaleLowerCase().trim().split(/\s+/).every(word => `${block.title || ''} ${visibleText(block.text)}`.toLocaleLowerCase().includes(word));
 export function materialize(operations: Operation[], strict = false): Notebook {
  const pageOps: Operation[] = [];
  const entities = new Map<string, Record<string, unknown>>(), conflicts: Conflict[] = [];
@@ -37,6 +38,7 @@ export function validateBackup(input: unknown): Operation[] {
  const ids = new Set<string>();
  for (const op of value.operations) {
   if (!op || !Object.hasOwn(fields, op.kind) || typeof op.id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(op.id) || ids.has(op.id) || typeof op.entity !== 'string' || !/^[a-zA-Z0-9-]{1,100}$/.test(op.entity) || !/^\d{16}:[a-zA-Z0-9-]+$/.test(op.stamp) || !op.patch || Array.isArray(op.patch) || typeof op.patch !== 'object' || new TextEncoder().encode(JSON.stringify(op)).length > 120000) throw Error('Invalid Notes backup. Nothing imported.');
+  if(filePacket(op))throw Error('Choose a complete Notes ZIP with original files.');
   ids.add(op.id);
   for (const [key, data] of Object.entries(op.patch)) {
    if (!fields[op.kind].includes(key)) throw Error('Unknown backup field.');

@@ -1,3 +1,4 @@
+import { acceptedFiles, attachment, attachmentText, visibleText } from '@/features/notes/attachments';
 import { useMemo, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useNotes } from '@/features/notes/use-notes';
@@ -147,6 +148,7 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
   update(text.slice(0,start));
   void saveQueue.current.then(()=>onInsert(latest.current,after));
  };
+ const file=!writing&&attachment(text);
  const editor=<>
   {writing&&<input className="notes-writing-title" aria-label="Writing title" value={writingTitle} onFocus={()=>setFocused(true)}
     onBlur={()=>setFocused(false)} onChange={e=>{setWritingTitle(e.target.value);commit(text,{title:e.target.value});}}/>}
@@ -186,18 +188,18 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
  return <article id={'block-'+block.id} className={'notes-block '+block.style+(linked?' has-task':'')+(checked&&linked?' completed':'')}>
   <details className="notes-popover notes-block-menu"><summary aria-label="Block options" title="Block options">⋮</summary>
    <div className="notes-menu-content" role="group" aria-label="Block options">
-    {!writing&&<label>Style <select aria-label="Block style" value={block.style}
+    {!file&&!writing&&<label>Style <select aria-label="Block style" value={block.style}
       onChange={e=>{commit(text,{style:e.target.value as Block['style']});closeNotePopovers();}}>
       <option value="paragraph">Paragraph</option><option value="heading">Heading</option></select></label>}
-    {!writing&&!linked&&<button onClick={()=>{format('check');closeNotePopovers();}}>Toggle checklist</button>}
-    {!!text.trim()&&!pageRef.test(text)&&<button onClick={()=>{
+    {!file&&!writing&&!linked&&<button onClick={()=>{format('check');closeNotePopovers();}}>Toggle checklist</button>}
+    {!file&&!!text.trim()&&!pageRef.test(text)&&<button onClick={()=>{
       closeNotePopovers();void saveQueue.current.then(()=>onPage(latest.current));
     }}>{protectedSource?'Copy to Page':'Turn into Page'}</button>}
     {tagsIn(text).map(tag=><button key={tag} onClick={()=>{actions.onTag(tag);closeNotePopovers();}}>View #{tag}</button>)}
     {[...new Set(text.match(/https?:\/\/[^\s<>]+/g)||[])].map(url=><a key={url} href={url} target="_blank" rel="noopener noreferrer">Open {url.length>35?url.slice(0,32)+'…':url}</a>)}
     <button onClick={()=>{onMove(block.id,-1);closeNotePopovers();}}>Move up</button>
     <button onClick={()=>{onMove(block.id,1);closeNotePopovers();}}>Move down</button>
-    {!!text.trim()&&<button onClick={()=>{onDelete({...block,text});closeNotePopovers();}}>Delete block</button>}
+    {!!text.trim()&&<button onClick={()=>{onDelete({...block,text});closeNotePopovers();}}>{file?'Remove attachment':'Delete block'}</button>}
     {linked&&<button onClick={()=>{if(confirm('Unlink this task? The Planning item and this note will both be kept.'))void store.setTask(task.id,{detached:true}).catch(err=>report(err.message));closeNotePopovers();}}>Unlink task</button>}
    </div>
   </details>
@@ -205,7 +207,7 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
    const value=e.target.checked;setChecked(value);
    void store.complete(task.id,value).catch(err=>{setChecked(!value);report(err.message);});
   }}/>}
-  {writing?<details open={expanded} onToggle={e=>setExpanded(e.currentTarget.open)}><summary>{block.title||'Dangerous Writing'}</summary>
+  {file?<ReadText {...actions} text={text} onCaption={caption=>update(attachmentText({...file,caption}))}/>:writing?<details open={expanded} onToggle={e=>setExpanded(e.currentTarget.open)}><summary>{block.title||'Dangerous Writing'}</summary>
    <p className="notes-writing-meta">{text.trim().split(/\s+/).filter(Boolean).length} words{block.duration?' · '+block.duration+' min':''}</p>{editor}</details>:editor}
  </article>;
 }
@@ -221,6 +223,9 @@ export function NotesPage(){
  const [templateId,setTemplateId]=useState('daily'),[templateName,setTemplateName]=useState('Daily'),[templateText,setTemplateText]=useState('## Priorities\n\n## Schedule\n\n## Notes\n\n## Reflection');
  const [converting,setConverting]=useState<Block|null>(null);
  const [reading,setReading]=useState(false),[find,setFind]=useState('');
+ const picker=useRef<HTMLInputElement>(null);
+ const [adding,setAdding]=useState(false),[dragging,setDragging]=useState(false);
+ const [backingUp,setBackingUp]=useState(false);
  const loadedBoardUser=useRef('');
  useEffect(()=>{
   const outside=(event:PointerEvent)=>document.querySelectorAll<HTMLDetailsElement>('.notes-popover[open]').forEach(menu=>{if(!menu.contains(event.target as Node))menu.open=false;});
@@ -244,7 +249,7 @@ export function NotesPage(){
  const notebook=store.notebook,blocks=notebook.blocks.filter(b=>!b.deleted&&b.text.trim()),dayBlocks=(savedBlocks||[]).filter(b=>!b.deleted&&(pageKey?ownerPage(b.id)===pageKey:b.date===day)).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
  const editingBlocks=ownerPage(blank.id)===pageKey && blank.date===day ? documentBlocks(dayBlocks,blank,focusId) : [];
  const pageActions={store,report:setMessage,open:openPage};
- const actions:ReaderActions={pages:notebook.pages,openPage,onTag:value=>{setTag(value);setView('tags');}};
+ const actions:ReaderActions={store,pages:notebook.pages,openPage,onTag:value=>{setTag(value);setView('tags');}};
  const sectionSize=20;
  const documentView=reading?dayBlocks.filter(b=>b.text.trim()&&(!find.trim()||matchesSearch(b,find))):editingBlocks;
  const section=Math.max(0,Math.floor(documentView.findIndex(b=>b.id===focusId)/sectionSize));
@@ -288,7 +293,7 @@ export function NotesPage(){
   let caret=direction<0?neighbor.text.length:0;
   try{
    if(merge&&block.style!=='writing'&&neighbor.style!=='writing'){
-    const linked=(b:Block)=>pageRef.test(b.text)||(!pageKey&&planningTodo(b.text))||notebook.tasks.some(t=>t.blockId===b.id&&!t.detached&&!t.removed);
+    const linked=(b:Block)=>!!attachment(b.text)||pageRef.test(b.text)||(!pageKey&&planningTodo(b.text))||notebook.tasks.some(t=>t.blockId===b.id&&!t.detached&&!t.removed);
     if(!block.text.trim()||(!linked(block)&&!linked(neighbor))){
      if(block.text.trim()){
       if(neighbor.text.length+block.text.length>sectionLimit){setMessage('Keep a paragraph break here so both sections can sync.');return;}
@@ -303,7 +308,7 @@ export function NotesPage(){
   }catch(error){setMessage(String(error));}
  };
  const move=async(id:string,direction:number)=>{const index=dayBlocks.findIndex(b=>b.id===id),other=dayBlocks[index+direction];if(index<0||!other)return;await store.reorderBlocks(dayBlocks[index],other);};
- const remove=async(block:Block)=>{try{setUndoLinked(notebook.tasks.some(t=>t.blockId===block.id&&!t.detached&&!t.removed));await store.saveBlock({...block,deleted:true},block.text);setUndo(block);setMessage(pageKey?'Paragraph deleted.':'Block deleted. Any Planning item was kept and unlinked.');}catch(e){setMessage(String(e));}};
+ const remove=async(block:Block)=>{try{setUndoLinked(notebook.tasks.some(t=>t.blockId===block.id&&!t.detached&&!t.removed));await store.saveBlock({...block,deleted:true},block.text);setUndo(block);setMessage(attachment(block.text)?'Attachment removed from this note. The original stays in your private history.':pageKey?'Paragraph deleted.':'Block deleted. Any Planning item was kept and unlinked.');}catch(e){setMessage(String(e));}};
  const results=blocks.filter(b=>view==='search'&&query.trim()&&matchesSearch(b,query)).sort((a,b)=>b.date.localeCompare(a.date)||a.order-b.order);
  const first=month+'-01',offset=(new Date(first+'T12:00:00Z').getUTCDay()+6)%7,days=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate();
  const addTemplate=async(template:Template)=>{
@@ -317,13 +322,25 @@ export function NotesPage(){
  const prepareTemplate=()=>{
   closeNotePopovers();
   const draft=asTemplate(dayBlocks);
-  if(!draft){setMessage('Write a paragraph first. Saved writing and Page links stay private to their source.');return;}
+  if(!draft){setMessage('Write a paragraph first. Saved writing, files and Page links stay private to their source.');return;}
   if(draft.length>40000 || new TextEncoder().encode(JSON.stringify(draft)).length>115000){
    setMessage('This document is too long for one template. Use a shorter set of paragraphs.');return;
   }
   const suggested=(currentPage?.page.title||'').replace(/[^\p{L}\p{N}_-]/gu,'').slice(0,40);
   setTemplateId(crypto.randomUUID());setTemplateName(suggested);setTemplateText(draft);setSettings(true);
   requestAnimationFrame(()=>{const el=document.querySelector<HTMLInputElement>('[aria-label="Template name"]');el?.select();el?.scrollIntoView?.({block:'center'});});
+ };
+ const canAttach=!reading&&!currentPage?.page.trashed;
+ const attach=async(files:File[],target?:EventTarget)=>{
+  if(!canAttach||!files.length)return;
+  if(adding){setMessage('Wait for the current files to finish saving.');return;}
+  const anchor=target instanceof Element?target.closest('[id^="block-"]')?.id.slice(6):undefined;
+  setAdding(true);
+  try{
+   const added=await store.attachFiles(files,day,pageKey,anchor);
+   setFocusId(added.at(-1)?.id||'');
+  }catch(e){setMessage(e instanceof RangeError?e.message:'Could not save these files. Check the storage available on this device.');}
+  finally{setAdding(false);}
  };
  const defaultMissing=!notebook.settings.defaultBoardId||!boards.some(b=>b.id===notebook.settings.defaultBoardId);
  return <main className="notes-workspace">
@@ -337,25 +354,71 @@ export function NotesPage(){
     onClose={()=>setConverting(null)}
     onCreate={async(title,keep)=>{const id=await store.turnIntoPage(converting,title,keep);setConverting(null);openPage(id);}}/>}
   {message&&<div className="notes-error" role="status">{message} {undo&&<button onClick={()=>{void store.saveBlock({...undo,deleted:false},undo.text).then(async()=>{if(undoLinked){const task=store.notebook.tasks.find(t=>t.blockId===undo.id);if(task)await store.setTask(task.id,{detached:false,removed:false});}setUndo(null);setMessage('Block restored.');}).catch(e=>setMessage(e.message));}}>Undo</button>} <button onClick={()=>setMessage('')}>Dismiss</button></div>}
-  {!!notebook.conflicts.length&&<details className="notes-panel"><summary>{notebook.conflicts.length} earlier text version(s) preserved</summary>{notebook.conflicts.map(c=><div key={c.id} className="notes-recovery"><small>{c.date}</small><p>{c.text}</p><button onClick={()=>void store.saveBlock({...newBlock(c.date),id:'recovered-'+c.id,text:c.text,title:'Recovered text'}).catch(e=>setMessage(e.message))}>Keep as a separate block</button></div>)}</details>}
+  {!!notebook.conflicts.length&&<details className="notes-panel"><summary>{notebook.conflicts.length} earlier text version(s) preserved</summary>{notebook.conflicts.map(c=><div key={c.id} className="notes-recovery"><small>{c.date}</small><p>{visibleText(c.text)}</p><button onClick={()=>void store.saveBlock({...newBlock(c.date),id:'recovered-'+c.id,text:c.text,title:'Recovered text'}).catch(e=>setMessage(e.message))}>Keep as a separate block</button></div>)}</details>}
   {settings&&<section className="notes-panel" aria-label="Notes settings"><h2>Notebook settings</h2><p>Calendar timezone: Asia/Shanghai</p><label>Default Planning board <select value={notebook.settings.defaultBoardId||''} onChange={e=>{const boardId=e.target.value;void store.change('settings','preferences',{defaultBoardId:boardId}).then(async()=>{for(const task of notebook.tasks.filter(t=>!t.boardId))await store.setTask(task.id,{boardId});}).catch(e=>setMessage(e.message));}}><option value="">Choose a board</option>{boards.map(b=><option key={b.id} value={b.id}>{b.title}</option>)}</select></label>{defaultMissing&&<p>Tasks stay safely pending until you choose an available board. <Link to="/brainstorming">Open Planning to create a board</Link></p>}
    <button onClick={()=>void listNoteBoards(store.userId).then(setBoards).catch(e=>setMessage(e.message))}>Refresh boards</button>
    {notebook.tasks.some(t=>!t.removed&&!t.archived&&!boards.some(b=>b.id===t.boardId))&&<button disabled={defaultMissing} onClick={()=>{void Promise.all(notebook.tasks.filter(t=>!t.removed&&!t.archived&&!boards.some(b=>b.id===t.boardId)).map(t=>store.setTask(t.id,{boardId:notebook.settings.defaultBoardId!,slot:null}))).catch(e=>setMessage(e.message));}}>Move pending tasks to default board</button>}
    <h2 className="mt-5">Templates</h2><div className="notes-tags">{availableTemplates.map(t=><button key={t.id} onClick={()=>{setTemplateId(t.id);setTemplateName(t.name);setTemplateText(t.text);}}>/{t.name}</button>)}<button onClick={()=>{setTemplateId(crypto.randomUUID());setTemplateName('');setTemplateText('');}}>New template</button></div>
    <label>Template name<input aria-label="Template name" value={templateName} onChange={e=>setTemplateName(e.target.value.replace(/[^\p{L}\p{N}_-]/gu,''))} maxLength={40}/></label><label>Template text<textarea rows={8} value={templateText} onChange={e=>setTemplateText(e.target.value)} maxLength={40000}/></label><button disabled={!templateName.trim()||!templateText.trim()} onClick={()=>{if(templates.some(t=>t.id!==templateId&&t.name.toLowerCase()===templateName.toLowerCase())){setMessage('Choose a unique template name.');return;}void store.change('template',templateId,{name:templateName,text:templateText,deleted:false}).then(()=>setMessage('Template saved. Existing notes are unchanged.')).catch(e=>setMessage(e.message));}}>Save template</button>
    {templates.some(t=>t.id===templateId)&&<button onClick={()=>void store.change('template',templateId,{deleted:true}).catch(e=>setMessage(e.message))}>Delete template</button>}
-   <h2 className="mt-5">Your writing, backed up</h2><button onClick={()=>void store.export().catch(e=>setMessage(e.message))}>Export Markdown + JSON backup</button><label>Restore Notes JSON<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>50000000)throw Error('Backup exceeds 50 MB.');await store.restore(JSON.parse(await file.text()));setMessage('Backup restored. Existing notes kept.');}catch(err){setMessage(String(err));}e.target.value='';}}/></label>
+   <h2 className="mt-5">Your writing, backed up</h2>
+   <p>The ZIP includes Markdown, history and original files, including attachments removed from notes. Keep it somewhere private.</p>
+   <button disabled={backingUp} onClick={async()=>{
+    setBackingUp(true);
+    try{await store.export();}catch(e){setMessage(String(e));}finally{setBackingUp(false);}
+   }}>{backingUp?'Preparing backup…':'Export complete ZIP'}</button>
+   <label>Restore Notes ZIP or JSON<input type="file" accept=".zip,.json,application/zip,application/json" onChange={async e=>{
+    const file=e.target.files?.[0];if(!file)return;e.target.value='';
+    try{
+     if(/\.zip$/i.test(file.name)){
+      if(file.size>300_000_000)throw Error('Backup exceeds 300 MB.');
+      await store.restoreArchive(await file.arrayBuffer());
+     }else{
+      if(file.size>50_000_000)throw Error('JSON exceeds 50 MB.');
+      await store.restore(JSON.parse(await file.text()));
+     }
+     setMessage('Backup restored. Existing notes kept.');
+    }catch(err){setMessage(String(err));}
+   }}/></label>
   </section>}
   {view==='tags'?<TagReader index={index} tag={tag} actions={actions} jump={item=>{
     if(item.page)openPage(item.page,item.whole?'':item.id);else go(item.date,item.id);
    }}/>:view==='pages'?<PageLibrary {...pageActions} entries={entries} filters={filters} change={setFilters}/>:
    pageKey&&!currentPage?<section><h2>Page unavailable on this device</h2><p className="notes-empty">Check your connection or return to your saved pages.</p><button onClick={()=>setView('pages')}>All pages</button></section>:
    view==='day'||currentPage?<div className="notes-layout">
-   <section className="notes-writing" aria-label={currentPage?'Private page':'Daily note'}>
+   <section className={'notes-writing'+(dragging?' nf-drop':'')} aria-label={currentPage?'Private page':'Daily note'}
+    onPasteCapture={e=>{
+     if(!canAttach||e.target instanceof HTMLInputElement)return;
+     const files=Array.from(e.clipboardData.files||[]);
+     if(!files.length)for(const item of Array.from(e.clipboardData.items||[])){
+      const file=item.kind==='file'&&item.getAsFile();if(file)files.push(file);
+     }
+     if(files.length){e.preventDefault();e.stopPropagation();void attach(files,e.target);}
+    }}
+    onDragOver={e=>{
+     if(!Array.from(e.dataTransfer.types||[]).includes('Files'))return;
+     e.preventDefault();e.dataTransfer.dropEffect=canAttach?'copy':'none';setDragging(canAttach);
+    }}
+    onDragLeave={e=>{if(!(e.relatedTarget instanceof Node)||!e.currentTarget.contains(e.relatedTarget))setDragging(false);}}
+    onDrop={e=>{
+     setDragging(false);
+     if(!e.dataTransfer.files?.length)return;
+     e.preventDefault();e.stopPropagation();void attach(Array.from(e.dataTransfer.files),e.target);
+    }}>
    {currentPage?<PageHeading {...pageActions} saveTemplate={prepareTemplate} onTag={actions.onTag} key={currentPage.page.id} entry={currentPage} tags={allTags} back={()=>setView('pages')}/>:<header className="notes-date-heading"><p className="notes-weekday">{new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})}</p><h1 className="notes-day-title">{new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</h1></header>}
-   {currentPage?.page.trashed?<div className="pl-trashed">{dayBlocks.map(b=><p key={b.id}>{b.text}</p>)}</div>:<>
+   {currentPage?.page.trashed?<div className="pl-trashed">{dayBlocks.map(b=><p key={b.id}>{visibleText(b.text)}</p>)}</div>:<>
    <div className="notes-template-row" id="notes-section-start">
-    {!reading&&<details className="notes-popover notes-template-menu"><summary>Add Templates <span aria-hidden="true">⌄</span></summary><div className="notes-menu-content" role="group" aria-label="Add Templates">{availableTemplates.map(template=><button key={template.id} onClick={()=>void addTemplate(template)}>{template.name}<small>/{template.name}</small></button>)}<button onClick={()=>{closeNotePopovers();setSettings(true);setTemplateId(crypto.randomUUID());setTemplateName('');setTemplateText('');requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('[aria-label="Template name"]')?.focus());}}>Create a template…</button><button onClick={()=>{closeNotePopovers();setSettings(true);}}>Manage templates…</button><button onClick={prepareTemplate}>Save as template…</button></div></details>}{!reading&&<span className="notes-template-hint">Type / for templates. Use # for tags.</span>}
+    {!reading&&<details className="notes-popover notes-template-menu"><summary>Add Templates <span aria-hidden="true">⌄</span></summary><div className="notes-menu-content" role="group" aria-label="Add Templates">{availableTemplates.map(template=><button key={template.id} onClick={()=>void addTemplate(template)}>{template.name}<small>/{template.name}</small></button>)}<button onClick={()=>{closeNotePopovers();setSettings(true);setTemplateId(crypto.randomUUID());setTemplateName('');setTemplateText('');requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('[aria-label="Template name"]')?.focus());}}>Create a template…</button><button onClick={()=>{closeNotePopovers();setSettings(true);}}>Manage templates…</button><button onClick={prepareTemplate}>Save as template…</button></div></details>}
+    {!reading&&<>
+     <input hidden ref={picker} aria-label="Add images or PDFs" type="file" multiple accept={acceptedFiles}
+      onChange={e=>{void attach(Array.from(e.currentTarget.files||[]));e.currentTarget.value='';}}/>
+     <button className="nf-attach" disabled={adding} title="Choose, paste or drop images and PDFs up to 10 MB each" onClick={()=>picker.current?.click()}>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+       <path d="M20 11.5 11.5 20a6 6 0 0 1-8.5-8.5L12 2.6a4 4 0 0 1 5.7 5.7l-8.9 8.9a2 2 0 0 1-2.8-2.8l8-8"/>
+      </svg>{adding?'Saving files…':'Attach'}
+     </button>
+    </>}
+    {!reading&&<span className="notes-template-hint">Type / for templates. Use # for tags.</span>}
     {reading&&<input type="search" className="nw-find" aria-label="Find in this note" placeholder="Find in this note…" value={find}
       onChange={e=>{setFind(e.target.value);setFocusId('');}}/>}
     <button className="nw-mode" aria-pressed={reading} onClick={()=>{setReading(v=>!v);setFind('');}}>{reading?'Edit':'Read'}</button>
@@ -375,8 +438,8 @@ export function NotesPage(){
    <label htmlFor="notes-search">Search your writing</label><input autoFocus id="notes-search" type="search" className="notes-search" placeholder="Find a phrase, idea, or person…" value={query} onChange={e=>setQuery(e.target.value)}/><p className="notes-status">{store.status==='Saved'?'All synced notes, including saved writing.':'Searching writing currently available on this device.'}</p>
    {!!pageMatches.length&&<section className="pl-library"><h2>Pages</h2><PageRows {...pageActions} entries={pageMatches} query={view==='search'?query:''}/></section>}
    {!!pageMatches.length&&!!results.length&&<h2 className="pl-results-day">Daily notes</h2>}
-   <div className="notes-results">{results.map(b=>{const position=b.text.toLowerCase().indexOf(query.toLowerCase().trim().split(/\s+/)[0]),start=Math.max(0,position-80),excerpt=(start?'…':'')+b.text.slice(start,start+350)+(b.text.length>start+350?'…':'');return <button className="notes-result" key={b.id} onClick={()=>go(b.date,b.id)}><small>{dateLabel(b.date)}{b.title?' · '+b.title:''}</small><p><Highlight text={excerpt} query={view==='search'?query:''}/></p></button>;})}</div>{!pageMatches.length&&!results.length&&(view==='search'?query:tag)&&<p className="notes-empty">No matching writing yet.</p>}
+   <div className="notes-results">{results.map(b=>{const content=visibleText(b.text),position=content.toLowerCase().indexOf(query.toLowerCase().trim().split(/\s+/)[0]),start=Math.max(0,position-80),excerpt=(start?'…':'')+content.slice(start,start+350)+(content.length>start+350?'…':'');return <button className="notes-result" key={b.id} onClick={()=>go(b.date,b.id)}><small>{dateLabel(b.date)}{b.title?' · '+b.title:''}</small><p><Highlight text={excerpt} query={view==='search'?query:''}/></p></button>;})}</div>{!pageMatches.length&&!results.length&&(view==='search'?query:tag)&&<p className="notes-empty">No matching writing yet.</p>}
   </section>}
-  <p className={'notes-status notes-save-status'+(/could not|unavailable|failed|error/i.test(store.status)?' is-error':'')} role="status" title="Private to your account">{store.status==='Saved'?'Saved':store.status}</p>
+  <p className={'notes-status notes-save-status'+(/could not|unavailable|failed|error/i.test(store.status)?' is-error':'')} role="status" title="Private to your account">{store.fileStatus||store.status}</p>
  </main>;
 }

@@ -1,3 +1,4 @@
+import { attachment } from './attachments';
 import type { Block, Notebook } from './model';
 import { normalize, ownerPage, pageTitle, partId, pageRef } from './pages';
 
@@ -6,6 +7,8 @@ export const tagToken = (tag: string) => /^[\p{L}\p{N}_-]+$/u.test(tag) ? '#'+ta
 // Match punctuation and adjacent tags without indexing URL fragments or inline code.
 export function tagSpans(text: string) {
   const out: { tag:string; start:number; end:number }[] = [];
+  const file=attachment(text);
+  if(file)text=' '.repeat(text.length-file.caption.length)+file.caption;
   const tokens = /https?:\/\/[^\s<>]+|`[^`\n]*`|#(?:\[([^\]\r\n]{1,80})\]|([\p{L}\p{N}_-]+))/giu;
   for (const match of text.matchAll(tokens)) {
     if (!match[0].startsWith('#')) continue;
@@ -19,7 +22,7 @@ export function tagSpans(text: string) {
 export const tagsIn = (s: string) => [...new Set(tagSpans(s).map(m => m.tag))];
 // This is the original Planning trigger. Recognizing more tags must never
 // retroactively send incidental text or historical checklists to Planning.
-export const planningTodo = (s: string) => /(?:^|\s)#todo(?=$|[^\p{L}\p{N}_-])/iu.test(s);
+export const planningTodo = (s: string) => !attachment(s) && /(?:^|\s)#todo(?=$|[^\p{L}\p{N}_-])/iu.test(s);
 export const checklist = /^(\s*[-*] \[)([ xX])(\](?:[ \t]+|$))/;
 export { pageRef } from './pages';
 export const sectionLimit = 8000;
@@ -39,7 +42,7 @@ export function continueList(line: string) {
 }
 
 export function asTemplate(blocks: Block[]) {
-  return blocks.filter(b=>!b.deleted && b.text.trim() && b.style !== 'writing' && !pageRef.test(b.text))
+  return blocks.filter(b=>!b.deleted && b.text.trim() && b.style !== 'writing' && !pageRef.test(b.text) && !attachment(b.text))
     .map(b => (b.style === 'heading' ? '## ' : '') + b.text.replace(/^([ \t]*[-*] \[)[xX]\]/gm,'$1 ]'))
     .join('\n\n');
 }

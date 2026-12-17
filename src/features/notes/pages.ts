@@ -1,3 +1,4 @@
+import { visibleText, attachment, attachmentMarkdown } from './attachments';
 import type { Block, Operation } from './model';
 
 export interface Page {
@@ -160,7 +161,7 @@ export function indexPages(state: PageState, inlineTags: (s: string) => string[]
   }
   return state.pages.map(page => {
     const body = (parts.get(page.id) ?? []).sort((a,b) => a.order-b.order || a.id.localeCompare(b.id)).map((b,i) =>
-      (i && !continues(b.id) ? (markdown ? '\n\n' : '\n') : '') + (markdown && b.style === 'heading' ? '## ' : '') + b.text).join('');
+      (i && !continues(b.id) ? (markdown ? '\n\n' : '\n') : '') + (markdown && b.style === 'heading' ? '## ' : '') + (markdown ? b.text : visibleText(b.text))).join('');
     const collections = page.collections.map(id => byId.get(id)?.name ?? '').filter(Boolean);
     const type = byId.get(page.typeId) ?? defaults[0];
     const tags = [...new Set([...page.tags.map(normalize), ...inlineTags(body)])];
@@ -174,6 +175,8 @@ export function matchesPage(entry: PageEntry, query: string) {
 export const pageRef = /^\[([^\n]*)\]\(lif-page:(page1-[a-f0-9-]{36})\)$/;
 
 export function linkInBackup(text: string, targets: Map<string,{path:string;title:string}>, from='') {
+  const file=attachment(text);
+  if(file)return attachmentMarkdown(file,from.split('/').length-1);
   const ref=pageRef.exec(text);
   if (!ref) return text;
   const target=targets.get(ref[2]);
@@ -198,7 +201,7 @@ export function pageMarkdown(state: PageState) {
     const meta = { title: pageTitle(page), type: type.name, collections, tags: page.tags,
       pinned: page.pinned, createdAt: page.createdAt, updatedAt: page.updatedAt };
     const header = Object.entries(meta).map(([k,v]) => k + ': ' + JSON.stringify(v)).join('\n');
-    const content=body.includes('](lif-page:') ? body.split('\n').map(line=>linkInBackup(line,targets,path)).join('\n') : body;
+    const content=body.includes('](lif-page:') || body.includes('](lif-file:') ? body.split('\n').map(line=>linkInBackup(line,targets,path)).join('\n') : body;
     return { id:page.id, title:meta.title, path, text:'---\n' + header + '\n---\n\n# ' + meta.title + '\n\n' + content };
   });
 }

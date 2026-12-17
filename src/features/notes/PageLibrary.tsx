@@ -1,3 +1,4 @@
+import { visibleText } from './attachments';
 import { useEffect, useRef, useState } from 'react';
 import { initialFilters, genericType, matchesPage, normalize, ownerPage, pageTitle, partId, type Page, type PageEntry, type PageLabel, type PagePatch } from './pages';
 import { noteDay } from './model';
@@ -248,7 +249,7 @@ export function PageHeading({ entry, store, open, report, tags, back, saveTempla
       <button className="nw-tag" key={t} onClick={()=>onTag(normalize(t))}>#{t}</button>)}</div>}
     {organizing && !page.trashed && <Organize store={store} page={page} tags={tags} patch={patch} />}
     {!!versions.length && !page.trashed && <details className="notes-panel"><summary>Earlier paragraph versions ({versions.length})</summary>
-      {versions.map(v => <div className="notes-recovery" key={v.id}>{v.text}
+      {versions.map(v => <div className="notes-recovery" key={v.id}>{visibleText(v.text)}
         <button onClick={() => void store.saveBlock({id:partId(page.id),text:v.text,date:noteDay(),order:Date.now(),
           createdAt:new Date().toISOString(),style:'paragraph'}).catch(e => report(e.message))}>Copy into page</button>
       </div>)}</details>}
