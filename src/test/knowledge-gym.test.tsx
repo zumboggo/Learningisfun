@@ -13,6 +13,18 @@ function open(){render(<MemoryRouter><KnowledgeGymPage/></MemoryRouter>);}
 beforeEach(()=>{vi.clearAllMocks();storage.get.mockResolvedValue(undefined);storage.put.mockResolvedValue(undefined);storage.delete.mockResolvedValue(undefined);});
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 describe('Knowledge Gym',()=>{
+ it('blocks pastes and drops only in student answer fields, leaving drafts intact',async()=>{
+   request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang',enabled:true}]}:learner());
+   open();
+   const input=await screen.findByLabelText('Your response');
+   await waitFor(()=>expect(input).toBeEnabled());
+   fireEvent.change(input,{target:{value:'Own idea'}});
+   expect(fireEvent.paste(input)).toBe(false);
+   expect(fireEvent.drop(input)).toBe(false);
+   expect(fireEvent.copy(input)).toBe(true);
+   expect(input).toHaveValue('Own idea');
+   expect(screen.getByText(/Please type your own answer/)).toBeVisible();
+ });
  it('restores account-scoped drafts and keeps them when submission fails',async()=>{storage.get.mockResolvedValue({value:'My saved reasoning'});request.mockImplementation(async b=>{if(b.action==='gymLibrary')return {items:[{id:'class',name:'AP Lang',enabled:true}]};if(b.action==='gymSubmit')throw Error('Connection interrupted');return learner();});open();const input=await screen.findByLabelText('Your response');await waitFor(()=>expect(input).toHaveValue('My saved reasoning'));expect(storage.get).toHaveBeenCalledWith('gym-draft:learner:class:2026-11-30:1:0:a');fireEvent.change(input,{target:{value:'Revised reasoning'}});await waitFor(()=>expect(storage.put).toHaveBeenCalledWith({key:expect.stringContaining('learner:class:'),value:'Revised reasoning'}));fireEvent.click(screen.getByText('Submit response'));await screen.findByText(/Connection interrupted/);expect(storage.delete).not.toHaveBeenCalled();expect(input).toHaveValue('Revised reasoning');});
  it('records help before revealing teaching and labels supported work',async()=>{let helped=false;request.mockImplementation(async b=>{if(b.action==='gymLibrary')return {items:[{id:'class',name:'AP Lang',enabled:true}]};if(b.action==='gymHelp'){helped=true;return {ok:true};}const d=learner();if(helped){d.session.items[0].support=true;d.session.items[0].activity={...activity,teach:'Explain why the fact supports your claim.'};}return d;});open();fireEvent.click(await screen.findByText('Show a teaching hint'));await screen.findByText('Explain why the fact supports your claim.');expect(request).toHaveBeenCalledWith({action:'gymHelp',classId:'class',index:0});expect(screen.getByText(/recorded as supported/)).toBeVisible();});
  it('shows teacher approval controls without exposing student submission UI',async()=>{request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang',enabled:false}]}:{teacher:true,revision:0,config:{enabled:false,priorities:['claim'],approved:{}},activities:[{...activity,anchor:'Accept defensible alternatives.'}],targets:[],standards:[],heldOut:[],budget:{limit:5}});open();fireEvent.click(await screen.findByText('Activities & approval'));await screen.findByText('Pilot awaiting your review');expect(screen.getByText('Approve this version')).toBeInTheDocument();expect(screen.queryByText('Submit response')).toBeNull();fireEvent.click(screen.getByText('Approve this version'));await waitFor(()=>expect(request).toHaveBeenCalledWith({action:'gymApprove',classId:'class',activityId:'a',approved:true,revision:0}));});
@@ -23,6 +35,7 @@ it('runs a teacher-only pilot with saved answers, feedback, and isolated schedul
  request.mockImplementation(async b=>b.action==='gymLibrary'?{items:[{id:'class',name:'AP Lang',enabled:false}]}:b.action==='gymPreviewBank'?{items:[item]}:b.action==='gymPreviewAssess'?{verdict:'demonstrated',feedback:'You identified the criticism. Keep distinguishing it from purpose.',criteria:[{result:'met',evidence:'Criticism'}]}:{teacher:true,revision:0,config:{enabled:false,priorities:[],approved:{}},activities:[],targets:[],standards:[],heldOut:[]});
  open();await waitFor(()=>expect(screen.getByText('Train Now')).toBeEnabled());fireEvent.click(screen.getByText('Train Now'));
  const dialog=screen.getByRole('dialog',{name:'Knowledge Gym teacher pilot'});expect(dialog).toHaveAttribute('open');
+ expect(fireEvent.paste(screen.getByLabelText('Your answer'))).toBe(true);
  fireEvent.change(screen.getByLabelText('Your answer'),{target:{value:'Criticism of filming the kindness prompted the post.'}});
  fireEvent.click(screen.getByText('Get feedback'));
  await screen.findByText('You identified the criticism. Keep distinguishing it from purpose.');
@@ -115,7 +128,10 @@ it('submits with Return but preserves Shift+Return and input-method confirmation
  const item={id:'repair',track:'repair',area:'clarity',kind:'writing',skill:'Sentence repair',standard:'Writing practice',variant:'one',prompt:'Repair this sentence.',hint:'Separate clauses.',criteria:['Clear']};
  request.mockImplementation(async b=>{if(b.action==='gymLibrary')return {items:[{id:'class',name:'World Literature'}]};if(b.action==='gymTrainRead')return {items:[item],state:{version:1,cards:{},attempts:[]}};if(b.action==='gymTrainAssess')return {verdict:'uncertain',feedback:'Saved for review.',criteria:[{result:'uncertain',evidence:''}]};return {training:true,trainingOnly:true};});
  open();await waitFor(()=>expect(screen.getByText('Train Now')).toBeEnabled());fireEvent.click(screen.getByText('Train Now'));
- const input=screen.getByLabelText('Your answer');fireEvent.keyDown(input,{key:'Enter'});
+ const input=screen.getByLabelText('Your answer');
+ expect(fireEvent.paste(input)).toBe(false);
+ expect(fireEvent.drop(input)).toBe(false);
+ fireEvent.keyDown(input,{key:'Enter'});
  fireEvent.change(input,{target:{value:'My sentence.'}});
  expect(fireEvent.keyDown(input,{key:'Enter',shiftKey:true})).toBe(true);
  expect(fireEvent.keyDown(input,{key:'Enter',isComposing:true})).toBe(true);

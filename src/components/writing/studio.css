@@ -1,0 +1,262 @@
+.ws {
+  color: #1b343a;
+  background: white;
+  border: 1px solid #dce6e5;
+  border-radius: 18px;
+  padding: clamp(14px, 3vw, 32px);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.ws-stack,
+.ws-replay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.ws h2,
+.ws h3,
+.ws h4 {
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.ws h2 {
+  font-size: 1.4rem;
+}
+.ws h3 {
+  font-size: 1.18rem;
+}
+.ws :is(button, select, input:not([type='checkbox'], [type='range']), textarea) {
+  border: 1px solid #cbdad9;
+  border-radius: 9px;
+  padding: 9px 13px;
+  background: #fff;
+  max-width: 100%;
+  color: inherit;
+}
+.ws button {
+  font-size: 0.91rem;
+  min-height: 42px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.ws button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.ws button:hover:enabled,
+.ws button[aria-pressed='true'] {
+  background: #ebf7f5;
+  border-color: #42867e;
+  color: #07574f;
+}
+.ws button.ws-primary,
+.ws button.ws-primary:hover:enabled {
+  background: #10665d;
+  color: white;
+  border-color: #10665d;
+}
+.ws button.ws-primary:hover:enabled {
+  background: #074941;
+}
+.ws :focus-visible {
+  outline: 3px solid #4d9d99;
+  outline-offset: 2px;
+}
+.ws .ws-note,
+.ws small,
+.ws-sharing p {
+  color: #516770;
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+.ws-row,
+.ws-sharing,
+.ws button.ws-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ws-row :is(h2, h3, h4):first-child,
+.ws-row.ws-note > :first-child {
+  margin-right: auto;
+}
+.ws button.ws-item {
+  width: 100%;
+  text-align: left;
+  padding: 18px;
+  justify-content: space-between;
+  border-radius: 12px;
+}
+.ws-item > span,
+.ws-sharing > div {
+  flex: 1 1 250px;
+  min-width: 0;
+}
+.ws-item small,
+.ws-item strong,
+.ws-compare strong {
+  display: block;
+  font-weight: 400;
+}
+.ws-item strong,
+.ws-compare strong {
+  font-size: 1.05rem;
+  margin: 4px 0;
+  font-weight: 650;
+}
+.ws-item b {
+  color: #10665d;
+  font-size: 0.86rem;
+}
+.ws form label {
+  display: block;
+  font-weight: 550;
+  font-size: 0.93rem;
+}
+.ws form :is(input:not([type='checkbox']), select, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-weight: 400;
+}
+.ws input {
+  accent-color: #10665d;
+}
+.ws input[type='checkbox'] {
+  vertical-align: middle;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+}
+.ws input[type='range'] {
+  flex: 1 1 125px;
+  min-width: 75px;
+  height: 40px;
+}
+.ws select {
+  font-size: 0.91rem;
+}
+.ws-columns,
+.ws-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.ws-prompt {
+  display: grid;
+  gap: 8px;
+}
+.ws-prompt p:last-child,
+.ws article,
+.ws-prose {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ws-sharing,
+.ws [role='alert'] {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #edf7f4;
+  font-size: 0.9rem;
+}
+.ws-private {
+  background: #f0f2f6;
+}
+.ws [role='alert'] {
+  background: #fff3dd;
+  color: #734310;
+}
+.ws-sheet,
+.ws-paper {
+  border: 1px solid #cfdddc;
+  border-radius: 12px;
+  padding: 16px;
+}
+.ws-sheet:focus-within {
+  border-color: #14665c;
+}
+.ws .ws-sheet textarea,
+.ws-prose {
+  display: block;
+  width: 100%;
+  font:
+    1.18rem/1.75 Georgia,
+    serif;
+  min-height: 16rem;
+  max-height: 65vh;
+  overflow-y: auto;
+  padding: 16px 2px;
+  border: 0;
+}
+.ws-sheet textarea:focus-visible {
+  outline: none;
+}
+.ws-paper {
+  background: #f7f9f9;
+}
+.ws-prose {
+  max-height: 380px;
+}
+.ws mark {
+  background: #ffe29c;
+  color: #452c0b;
+}
+.ws-caret {
+  border-right: 2px solid #12746a;
+}
+.ws summary {
+  cursor: pointer;
+  font-weight: 550;
+  padding: 9px 0;
+}
+.ws article {
+  padding: 12px;
+  background: #f7f9f9;
+  max-height: 420px;
+  overflow: auto;
+}
+.ws-events {
+  max-height: 340px;
+  overflow: auto;
+}
+.ws-events button {
+  display: grid;
+  grid-template-columns: 145px 115px minmax(0, 1fr) 90px;
+  gap: 10px;
+  text-align: left;
+  font-size: 0.83rem;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #d5dfde;
+}
+.ws-events button span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width:620px) {
+  .ws-columns,
+  .ws-compare {
+    grid-template-columns: 1fr;
+  }
+  .ws-events button {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ws-sheet,
+  .ws-paper {
+    padding: 10px;
+  }
+  .ws .ws-sheet textarea {
+    min-height: 15rem;
+    font-size: 1.08rem;
+  }
+  .ws button {
+    min-height: 44px;
+  }
+  .ws-row input[type='range'] {
+    flex-basis: 100%;
+    order: 1;
+  }
+}

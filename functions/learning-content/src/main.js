@@ -1,5 +1,6 @@
 import { gradingChanges } from './grading-changes.js';
 import { POLL_ACTIONS, classPollAction } from './class-polls.js';
+import {STUDIO_ACTIONS,studioAction,expireStudioHistory} from './writing-studio.js';
 import {FAITHFUL_ACTIONS,faithfulAction} from './faithful-translation.js';
 import {englishCornerAction,ENGLISH_CORNER_ACTIONS,runEnglishCornerSchedule} from './english-corner.js';
 import {gymAction,GYM_ACTIONS} from './knowledge-gym.js';
@@ -161,6 +162,7 @@ export default async ({ req, res, error }) => {
   try {
     if(req.headers['x-appwrite-trigger']==='schedule'){
       const scheduledClient=new Client().setEndpoint(process.env.APPWRITE_ENDPOINT).setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID).setKey(process.env.APPWRITE_API_KEY);
+      await expireStudioHistory(new Databases(scheduledClient),process.env.APPWRITE_DATABASE_ID||'main').catch(()=>error('Writing Studio retention pass failed'));
       return res.json(await runEnglishCornerSchedule({db:new Databases(scheduledClient),databaseId:process.env.APPWRITE_DATABASE_ID||'main',storage:new Storage(scheduledClient)}));
     }
     const userId = req.headers['x-appwrite-user-id'];
@@ -209,6 +211,11 @@ export default async ({ req, res, error }) => {
     }
     if(['uploadCardMedia','readCardMedia'].includes(body.action)){try{return res.json(await cardMediaAction({body,userId,profile,memberClassIds,db,databaseId,storage:new Storage(client),tokens:new Tokens(client),endpoint:process.env.APPWRITE_ENDPOINT,projectId:process.env.APPWRITE_FUNCTION_PROJECT_ID}));}catch(e){return res.json({error:e.message},[403,404].includes(e.code)?e.code:400);}}
     if(POLL_ACTIONS.includes(body.action)){try{return res.json(await classPollAction({body,profile,userId,memberClassIds:new Set(memberships.documents.filter(m=>m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>nowTime)).map(m=>m.classId)),db,databaseId}));}catch(e){return res.json({error:e.message},[400,403,404,409].includes(e.code)?e.code:500);}}
+    if(STUDIO_ACTIONS.includes(body.action)){
+      const students = new Set(memberships.documents.filter(m=>m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>nowTime)).map(m=>m.classId));
+      try{return res.json(await studioAction({body,profile,userId,memberClassIds:students,db,databaseId}));}
+      catch(e){return res.json({error:e.message},e.code||500);}
+    }
     if(FAITHFUL_ACTIONS.includes(body.action)){try{return res.json(await faithfulAction({body,profile,userId,memberClassIds:new Set(memberships.documents.filter(m=>m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>nowTime)).map(m=>m.classId)),db,databaseId}));}catch(e){return res.json({error:e.message},e.code||500);}}
     if(body.action==='ethicsPresentationSuggestions'){try{return res.json(await ethicsPresentationAction({body,profile,userId,memberClassIds:new Set(memberships.documents.filter(m=>m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>nowTime)).map(m=>m.classId)),db,databaseId}));}catch(e){return res.json({error:e.message},e.code||500);}}
     if(QFT_ACTIONS.includes(body.action)){try{return res.json(await qftAction({body,profile,userId,memberClassIds:new Set(memberships.documents.filter(m=>m.role==='student'&&(!m.expiresAt||Date.parse(m.expiresAt)>nowTime)).map(m=>m.classId)),db,databaseId,tokens:new Tokens(client),endpoint:process.env.APPWRITE_ENDPOINT,projectId:process.env.APPWRITE_FUNCTION_PROJECT_ID}));}catch(e){return res.json({error:e.message},e.code||500);}}
