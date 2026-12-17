@@ -266,3 +266,9 @@
     aspect-ratio: 1.55;
   }
 }
+
+.offline-study article { padding: .8rem 0; border-block-start: 1px solid var(--border-color, #80908366); }
+.offline-study article h2 { font-size: 1.15rem; margin: 0 0 .35rem; }
+.offline-study article p { margin-block: .25rem; }
+.offline-study button { padding: .5rem .75rem; border: 1px solid currentColor; border-radius: .45rem; }
+.offline-study button:disabled { opacity: .6; }

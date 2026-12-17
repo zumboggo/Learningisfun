@@ -32,8 +32,9 @@ export default defineConfig({
           }
           return [...files].sort();
         };
-        const study = ['workbox-window.prod.es5','FlashcardReviewPage', 'ListeningPractice', 'StudyPreferences', 'AudioPreferences','AtlasPreviewPage','MyVocabularyPage'];
+        const study = ['OfflineStudy','workbox-window.prod.es5','FlashcardReviewPage', 'ListeningPractice', 'StudyPreferences', 'AudioPreferences','AtlasPreviewPage','MyVocabularyPage'];
         this.emitFile({type:'asset',fileName:'study-offline.json',source:JSON.stringify({
+          entry:Object.values(bundle).find(chunk=>chunk.type==='chunk' && chunk.isEntry && chunk.name==='index')?.fileName,
           episodes:routes([...study,'IndependentEpisodePage','today-youre-the-teacher','a-message-from-tomorrow','EpisodeWord','ChineseWorkspace','DashboardPage','DecksListPage','class-material-refresh.service']),
           reader:routes([...study,'StoryReaderPage','SentenceReader','ArticleSentenceReader','TextReaderPage','ChineseWorkspace','DecksListPage']),
           demo:routes([...study,'PronunciationDemo']),
@@ -89,11 +90,12 @@ export default defineConfig({
           };
         }],
         globIgnores: ['stories/**', 'icons/icon-*.png', 'favicon.svg'],
-        navigateFallbackDenylist: [/\/stories\//, /\/resources\//, /\.pdf$/i],
+        navigateFallbackDenylist: [/\/mandarin-field-guide\.html$/,/\/stories\//, /\/resources\//, /\.pdf$/i],
         runtimeCaching: [
           {
             urlPattern: ({sameOrigin, url}) => sameOrigin && [
               '/Learningisfun/resources/ap-lang-exam-texts.html',
+              '/Learningisfun/mandarin-field-guide.html',
               '/Learningisfun/images/knowledge-gym/brain-day.webp',
               '/Learningisfun/images/student-hero-illustration.png',
               '/Learningisfun/icons.svg',

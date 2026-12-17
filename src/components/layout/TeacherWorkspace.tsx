@@ -84,7 +84,7 @@ export function TeacherWorkspace({ children, accountStatus, quiet }: { children:
       {views.length > 0 && <nav key={section?.label || 'settings'} aria-label={(section?.label || 'Settings') + ' views'} className="workbench-views">
         {views.map(view => <Link key={view.to} to={view.to} aria-current={matches(path, view) ? 'page' : undefined}>{view.label}</Link>)}
       </nav>}
-      {chinese && pathname !== '/chinese' && <nav className="workbench-views" aria-label="Chinese views"><Link to="/chinese">← Mandarin episodes</Link></nav>}
+      {chinese && pathname !== '/chinese' && <nav className="workbench-views" aria-label="Chinese views"><Link to="/chinese">{pathname === '/chinese/downloads' ? '← Chinese workspace' : '← Mandarin episodes'}</Link></nav>}
     </header>
     <main className={quiet ? 'workbench-content' : 'workbench-content teacher-workspace'}>{children}</main>
     {!chinese && <nav id="teaching-navigation" className="workbench-dock" aria-label="Teaching navigation" data-app-chrome>

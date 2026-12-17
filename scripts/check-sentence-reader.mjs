@@ -394,7 +394,9 @@ try {
   );
   await page.reload();
 
-  if (episodeCheck) {
+  if(process.argv.includes('--migration-trial')) {
+    await (await import('./selective-migration/browser.mjs')).rehearse({page,base,fixtures,records,offline:async v=>{offline=v;await ctx.setOffline(v)}});
+  } else if (episodeCheck) {
     await (await import('./independent-episodes/browser.mjs')).checkEpisodes({ctx,page,base,user,records,backendRows,browser,installed:!!profile,retried:()=>retriedContext,setPage:p=>{page=p},episodeWrites:()=>episodeWrites,traffic:()=>network,offline:async v=>{offline=v;await ctx.setOffline(v)}});
   } else if (travel) {
     await (

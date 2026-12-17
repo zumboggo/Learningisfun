@@ -291,7 +291,17 @@ export async function checkEpisodes({
   await btn('Change example').waitFor();
   assert.deepEqual(await mark(), original);
   await prepare(story);
+  if(await btn('Remove opening film').count()){
+    await btn('Remove opening film').click();
+    await page.getByText('Opening film · available online').waitFor();
+    await btn('Check download').waitFor();
+    await page.getByLabel('Include the optional opening film').uncheck();
+    await btn('Check download').click();
+    await page.getByText('Ready for offline viewing.',{exact:true}).waitFor();
+    console.log('Opening film removed; required dialogue remains ready.');
+  }
   await snap('download');
+  await (await import('../selective-migration/offline-browser.mjs')).checkDownloads({page,base,story,out});
   await page
     .getByRole('heading', { name: 'Five expressions from the opening' })
     .scrollIntoViewIfNeeded();
@@ -388,6 +398,15 @@ export async function checkEpisodes({
     assert.equal(await btn('View line in my current edition').count(), 0);
   }
   await prepare(story);
+  if(await btn('Remove opening film').count()){
+    await btn('Remove opening film').click();
+    await page.getByText('Opening film · available online').waitFor();
+    await btn('Check download').waitFor();
+    await page.getByLabel('Include the optional opening film').uncheck();
+    await btn('Check download').click();
+    await page.getByText('Ready for offline viewing.',{exact:true}).waitFor();
+    console.log('Opening film removed; required dialogue remains ready.');
+  }
   await offline(true);
   await page.reload();
   await go(oldView);

@@ -12,7 +12,10 @@ import {
 } from './pronunciation-pack';
 import { classRelease } from './episode-catalog';
 import { CHINESE_WORKSPACE_CLASS_ID } from './personal-workspace';
-import { prepareStudyScreens } from './offline-study-screens';
+import {
+  prepareStudyScreens,
+  studyScreensReady,
+} from './offline-study-screens';
 import { prepareVocabulary } from './reader-words';
 import { validateIdentities, type EpisodeEdition } from './episode-edition';
 export type EpisodePack = StoryPackage & {
@@ -149,42 +152,69 @@ function art(e: EpisodeEdition, p: EpisodePack) {
       [prefix + '.webp', prefix + '.poster.jpg', prefix + '.mp4'].includes(s),
   );
 }
+type Inventory = { refs: string[]; files: string[]; embedded?: number };
+function inventory(e: EpisodeEdition, p: EpisodePack): Inventory {
+  return {
+    refs: episodeClips(e, p).map((c) => c.ref),
+    files: [e.packagePath, ...art(e, p)],
+    embedded: classRelease(e.episode)
+      ? new Set(Object.values(p.chinese.audio)).size
+      : 0,
+  };
+}
+async function inspectEpisode(
+  owner: string,
+  slug: string,
+  edition: string,
+  cache: Cache,
+  index: Inventory,
+  screens: boolean,
+) {
+  const hits = await Promise.all(index.files.map((f) => cache.match(url(f))));
+  const audio = await inspectPack(
+    owner,
+    index.refs.map((ref) => ({
+      ref,
+      card: {
+        $id: 'episode-sound',
+        deckId: 'independent:' + slug + ':' + edition,
+      },
+    })),
+  );
+  const film = index.files.findIndex((f) => f.endsWith('.mp4'));
+  const required = index.files.every(
+    (f, i) => f.endsWith('.mp4') || Boolean(hits[i]),
+  );
+  const story = !!hits[0];
+  return {
+    story,
+    screens,
+    hasFilm: film >= 0,
+    filmReady: film >= 0 && !!hits[film],
+    available: audio.available + (index.embedded || 0),
+    downloaded: audio.downloaded + (story ? index.embedded || 0 : 0),
+    ready: story && required && screens && audio.downloaded === audio.available,
+    bytes:
+      audio.bytes +
+      hits.reduce(
+        (n, r) => n + Number(r?.headers.get('x-stored-bytes') || 0),
+        0,
+      ),
+  };
+}
 export async function episodeReadiness(
   owner: string,
   e: EpisodeEdition,
   p: EpisodePack,
 ) {
-  const clips = episodeClips(e, p),
-    audio = await inspectPack(owner, clips),
-    cache = await caches.open(cacheName(owner, e));
-  const files = await Promise.all(
-    [e.packagePath, ...art(e, p)].map((path) => cache.match(url(path))),
+  return inspectEpisode(
+    owner,
+    e.episode,
+    e.edition,
+    await caches.open(cacheName(owner, e)),
+    inventory(e, p),
+    await studyScreensReady('episodes'),
   );
-  const code = await cache.match(url(e.packagePath) + '?screens'),
-    paths: string[] = code ? await code.json() : [];
-  const screens =
-    paths.length > 0 &&
-    (
-      await Promise.all(
-        paths.map((path) => caches.match(url(path), { ignoreVary: true })),
-      )
-    ).every(Boolean);
-  const embedded = classRelease(e.episode)
-    ? new Set(Object.values(p.chinese.audio)).size
-    : 0;
-  return {
-    ...audio,
-    available: audio.available + embedded,
-    downloaded: audio.downloaded + (files[0] ? embedded : 0),
-    ready:
-      audio.available === audio.downloaded && files.every(Boolean) && screens,
-    bytes:
-      audio.bytes +
-      files.reduce(
-        (n, r) => n + Number(r?.headers.get('x-stored-bytes') || 0),
-        0,
-      ),
-  };
 }
 export async function prepareEpisode(
   owner: string,
@@ -193,20 +223,13 @@ export async function prepareEpisode(
   bytes: ArrayBuffer,
   signal: AbortSignal,
   show: (n: number, f: number) => void,
+  includeFilm = true,
 ) {
-  const cache = await caches.open(cacheName(owner, e));
+  const cache = await caches.open(cacheName(owner, e)),
+    index = inventory(e, p);
   await prepareStudyScreens(false, signal, 'episodes');
   await prepareVocabulary(owner);
-  const index = await (
-    await caches.open('lif-feature-code-v1')
-  ).match(url('study-offline.json'));
-  if (index) {
-    const manifest = await index.json();
-    await cache.put(
-      url(e.packagePath) + '?screens',
-      Response.json(manifest.episodes),
-    );
-  }
+  signal.throwIfAborted();
   await cache.put(
     url(e.packagePath),
     new Response(bytes, {
@@ -216,14 +239,20 @@ export async function prepareEpisode(
       },
     }),
   );
-  for (const path of art(e, p)) {
+  await cache.put(url(e.packagePath) + '?inventory', Response.json(index));
+  async function save(path: string) {
     signal.throwIfAborted();
-    if (await cache.match(url(path))) continue;
+    if (await cache.match(url(path))) return;
     const res = await fetch(url(path), { signal });
-    if (!res.ok) throw Error('Artwork or opening film unavailable.');
+    if (!res.ok) throw Error('Could not download episode media.');
     const blob = await res.blob();
-    if (!blob.size || !/^(image|video)\//.test(blob.type))
-      throw Error('Artwork or film could not be prepared.');
+    if (
+      !blob.size ||
+      !(path.endsWith('.mp4')
+        ? blob.type.startsWith('video/')
+        : blob.type.startsWith('image/'))
+    )
+      throw Error('Unsupported episode media.');
     await cache.put(
       url(path),
       new Response(blob, {
@@ -234,69 +263,83 @@ export async function prepareEpisode(
       }),
     );
   }
+  for (const path of index.files.slice(1).filter((f) => !f.endsWith('.mp4')))
+    await save(path);
   await downloadPack(owner, episodeClips(e, p), signal, show);
   signal.throwIfAborted();
-  await cache.put(
-    url(e.packagePath) + '?inventory',
-    Response.json({
-      refs: episodeClips(e, p).map((c) => c.ref),
-      files: [e.packagePath, ...art(e, p)],
-    }),
-  );
+  const film = index.files.find((f) => f.endsWith('.mp4'));
+  if (film && includeFilm) {
+    try {
+      await save(film);
+    } catch {
+      signal.throwIfAborted(); /* A missing optional opening never invalidates prepared dialogue. */
+    }
+  }
   return episodeReadiness(owner, e, p);
+}
+export async function removeOpeningFilm(
+  owner: string,
+  e: EpisodeEdition,
+  p: EpisodePack,
+) {
+  const film = art(e, p).find((f) => f.endsWith('.mp4'));
+  if (film) await (await caches.open(cacheName(owner, e))).delete(url(film));
+}
+export async function storedEpisode(
+  owner: string,
+  slug: string,
+  edition: string,
+  screens?: boolean,
+) {
+  const key = 'independent-episode:' + owner + ':' + slug + ':' + edition;
+  if (typeof caches === 'undefined' || !(await caches.has(key))) return null;
+  const cache = await caches.open(key),
+    release = classRelease(slug);
+  const path = release
+    ? 'private-episodes/' + release.assignment + '/episode.json'
+    : 'stories/shared/chinese-demos/' +
+      slug +
+      '/' +
+      (edition === 'first' ? '' : 'editions/' + edition + '/') +
+      'episode.json';
+  const stored = await cache.match(url(path) + '?inventory');
+  if (!stored) return null;
+  const index: Inventory = await stored.json();
+  if (index.files[0] !== path || !Array.isArray(index.refs)) return null;
+  if (release && index.embedded === undefined) {
+    // Session 7 manifests omitted embedded recording counts.
+    const saved = await cache.match(url(path));
+    if (saved)
+      index.embedded = new Set(
+        Object.values((await saved.json()).chinese.audio),
+      ).size;
+  }
+  return inspectEpisode(
+    owner,
+    slug,
+    edition,
+    cache,
+    index,
+    screens ?? (await studyScreensReady('episodes')),
+  );
 }
 export async function downloadedStory(
   owner: string,
   slug: string,
   edition: string,
 ) {
-  const key = 'independent-episode:' + owner + ':' + slug + ':' + edition;
-  if (typeof caches === 'undefined' || !(await caches.has(key))) return false;
-  const cache = await caches.open(key),
-    base = 'stories/shared/chinese-demos/' + slug + '/',
-    release = classRelease(slug),
-    path = url(
-      release
-        ? 'private-episodes/' + release.assignment + '/episode.json'
-        : base +
-            (edition === 'first' ? '' : 'editions/' + edition + '/') +
-            'episode.json',
-    );
-  const index = await cache.match(path + '?inventory'),
-    screens = await cache.match(path + '?screens');
-  if (!index || !screens) return false;
-  const { refs, files } = (await index.json()) as {
-      refs: string[];
-      files: string[];
-    },
-    code = (await screens.json()) as string[];
-  const clips = await inspectPack(
-    owner,
-    refs.map((ref) => ({
-      ref,
-      card: {
-        $id: 'episode-sound',
-        deckId: 'independent:' + slug + ':' + edition,
-      },
-    })),
-  );
-  return (
-    clips.downloaded === refs.length &&
-    code.length > 0 &&
-    (await Promise.all(files.map((f) => cache.match(url(f))))).every(Boolean) &&
-    (
-      await Promise.all(
-        code.map((f) => caches.match(url(f), { ignoreVary: true })),
-      )
-    ).every(Boolean)
-  );
+  return !!(await storedEpisode(owner, slug, edition))?.ready;
 }
 export async function artwork(owner: string, e: EpisodeEdition, path: string) {
   const res =
     typeof caches !== 'undefined'
       ? await (await caches.open(cacheName(owner, e))).match(url(path))
       : null;
-  return res ? URL.createObjectURL(await res.blob()) : url(path);
+  return res
+    ? URL.createObjectURL(await res.blob())
+    : navigator.onLine
+      ? url(path)
+      : '';
 }
 export async function removeEpisode(owner: string, e: EpisodeEdition) {
   await removePack(owner, membership(e));

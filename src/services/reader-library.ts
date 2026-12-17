@@ -12,6 +12,13 @@ import { playTrack } from './pronunciation';
 import { prepareStudyScreens } from './offline-study-screens';
 import type { FlashcardCard } from '@/types';
 const packageKey = (id: string) => 'reader-package:v1:' + id;
+export async function storedBook(id:string) {
+  if(!isStory(id))return null;
+  const row=await db.app_metadata.get(packageKey(id));
+  if(!row)return null;
+  const book=validateBook(JSON.parse(row.value));
+  return book.id===id?book:null;
+}
 export async function openStory(id: string): Promise<Book> {
   if (!isStory(id)) throw Error('Unknown reading.');
   const account = db,

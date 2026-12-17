@@ -350,11 +350,9 @@ export async function getSyncStatus(userId?: string): Promise<{
   return { pending, failed, lastSyncAt: meta?.value || null };
 }
 
-export async function retryFailedOperations(userId: string): Promise<void> {
-  const failed = await db.sync_queue.where('syncStatus').equals('failed').and(operation => operation.userId === userId).toArray();
-  await db.transaction('rw', db.sync_queue, async () => {
-    for (const operation of failed) if (operation.id) await db.sync_queue.update(operation.id, { syncStatus: 'pending', retryCount: 0, error: undefined });
-  });
+export async function retryFailedOperations(userId: string, types?: readonly string[]): Promise<void> {
+  const account=db;
+  await account.sync_queue.where('syncStatus').equals('failed').and(op=>op.userId===userId && (!types || types.includes(op.entityType))).modify({syncStatus:'pending',retryCount:0,error:undefined});
 }
 
 export async function clearSyncedOperations(): Promise<void> {
@@ -365,7 +363,7 @@ export function setupSyncListeners(): void {
   if (listenersInstalled) return;
   listenersInstalled = true;
   // Recover reader saves when a closed PWA first reopens already connected.
-  if(isOnline())void db.sync_queue.where('entityType').anyOf('reading_word_context','vocabulary_edit').filter(op=>op.syncStatus!=='synced'&&op.retryCount<MAX_RETRIES).first().then(op=>{if(op)scheduleSync();}).catch(()=>{});
+  if(isOnline())void db.sync_queue.where('entityType').anyOf('reading_word_context','vocabulary_edit','card_review','flashcard_review_event','flashcard_study_session').filter(op=>op.syncStatus!=='synced'&&op.retryCount<MAX_RETRIES).first().then(op=>{if(op)scheduleSync();}).catch(()=>{});
   window.addEventListener('online', () => {
     void processQueue();
   });

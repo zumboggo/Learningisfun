@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   episodeReadiness,
+  removeOpeningFilm,
   prepareEpisode,
   removeEpisode,
   type EpisodePack,
@@ -20,7 +21,8 @@ export default function EpisodeDownload({
   const [state, show] =
       useState<Awaited<ReturnType<typeof episodeReadiness>>>(),
     [status, tell] = useState(''),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [includeFilm, setIncludeFilm] = useState(true);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => {
     let valid = true;
@@ -51,6 +53,7 @@ export default function EpisodeDownload({
         token.signal,
         (n, f) =>
           tell(n + ' recordings checked' + (f ? ' · ' + f + ' to retry' : '')),
+        includeFilm,
       );
       show(result);
       tell(
@@ -84,6 +87,36 @@ export default function EpisodeDownload({
             ' MB'
           : 'Checking this device…'}
       </p>
+      {state?.hasFilm && (
+        <>
+          <label>
+            <input
+              type="checkbox"
+              checked={includeFilm}
+              disabled={busy}
+              onChange={(ev) => setIncludeFilm(ev.target.checked)}
+            />{' '}
+            Include the optional opening film
+          </label>
+          <p>
+            Opening film ·{' '}
+            {state.filmReady ? 'stored on this device' : 'available online'}
+          </p>
+          {state.filmReady && (
+            <button
+              disabled={busy}
+              onClick={() =>
+                void removeOpeningFilm(owner, e, pack)
+                  .then(() => episodeReadiness(owner, e, pack))
+                  .then(show)
+                  .catch(() => tell('Could not remove the opening film.'))
+              }
+            >
+              Remove opening film
+            </button>
+          )}
+        </>
+      )}
       <button disabled={busy} onClick={() => void prepare()}>
         {state?.ready ? 'Check download' : 'Prepare offline'}
       </button>

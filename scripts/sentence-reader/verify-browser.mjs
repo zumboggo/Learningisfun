@@ -243,6 +243,16 @@ try {
       'Read-only production account confirmed 409 Super Supportive cards, one 朋友 entry, all three optional atlas/context decks, and all three native readings.',
     );
   }
+  if(process.argv.includes('--daily-learning')){
+    await page.goto(base+'#/chinese');
+    await page.getByRole('link',{name:'Offline study',exact:true}).click();
+    await page.getByRole('heading',{name:'Offline study',exact:true}).waitFor();
+    await page.locator('.offline-study article').last().waitFor();
+    assert.equal(await page.locator('.offline-study article').count(),17);
+    await page.getByRole('link',{name:'Phone checklist and seven-day trial'}).click();
+    await page.getByRole('button',{name:'Download my results'}).waitFor();
+    console.log('Verified live class entry, 17 offline inventory entries and field guide.');
+  }
   if(process.argv.includes('--episodes')){
     for(const slug of ['today-youre-the-teacher','a-message-from-tomorrow']){
       await page.goto(base+'#/chinese');

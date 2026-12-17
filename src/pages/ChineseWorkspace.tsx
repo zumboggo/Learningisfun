@@ -137,7 +137,7 @@ function Home({ owner }: { owner: string }) {
     <main className="independent-home">
       <header>
         <h1>Chinese</h1>
-        <Link to={'/vocabulary?classId=' + classId}>My Vocabulary</Link>
+        <nav><Link to="/chinese/downloads">Offline study</Link> · <Link to={'/vocabulary?classId=' + classId}>My Vocabulary</Link></nav>
       </header>
       <article className="episode-feature">
         {!readFirst && <Cover episode={first.item} owner={owner} />}
