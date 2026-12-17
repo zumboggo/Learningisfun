@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { acceptedFiles, attachment, attachmentText, visibleText } from '@/features/notes/attachments';
 import { useMemo, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
@@ -13,6 +14,7 @@ import { TagReader } from '@/features/notes/TagReader';
 import '@/features/notes/writing.css';
 import { initialFilters, indexPages, matchesPage, ownerPage, partId } from '@/features/notes/pages';
 import { PageHeading, PageLibrary, PageRows } from '@/features/notes/PageLibrary';
+const CapacitiesImport=lazy(()=>import('@/features/notes/CapacitiesImport'));
 const newBlock = (date: string, order = Date.now(), page = ''): Block => ({ id: page ? partId(page) : crypto.randomUUID(), date, order, text:'', style:'paragraph', createdAt:new Date().toISOString() });
 const dateLabel = (date: string) => new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB',{ weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC' });
 function Highlight({text,query}:{text:string;query:string}) {
@@ -225,6 +227,7 @@ export function NotesPage(){
  const [reading,setReading]=useState(false),[find,setFind]=useState('');
  const picker=useRef<HTMLInputElement>(null);
  const [adding,setAdding]=useState(false),[dragging,setDragging]=useState(false);
+ const [importing,setImporting]=useState(false);
  const [backingUp,setBackingUp]=useState(false);
  const loadedBoardUser=useRef('');
  useEffect(()=>{
@@ -361,6 +364,11 @@ export function NotesPage(){
    <h2 className="mt-5">Templates</h2><div className="notes-tags">{availableTemplates.map(t=><button key={t.id} onClick={()=>{setTemplateId(t.id);setTemplateName(t.name);setTemplateText(t.text);}}>/{t.name}</button>)}<button onClick={()=>{setTemplateId(crypto.randomUUID());setTemplateName('');setTemplateText('');}}>New template</button></div>
    <label>Template name<input aria-label="Template name" value={templateName} onChange={e=>setTemplateName(e.target.value.replace(/[^\p{L}\p{N}_-]/gu,''))} maxLength={40}/></label><label>Template text<textarea rows={8} value={templateText} onChange={e=>setTemplateText(e.target.value)} maxLength={40000}/></label><button disabled={!templateName.trim()||!templateText.trim()} onClick={()=>{if(templates.some(t=>t.id!==templateId&&t.name.toLowerCase()===templateName.toLowerCase())){setMessage('Choose a unique template name.');return;}void store.change('template',templateId,{name:templateName,text:templateText,deleted:false}).then(()=>setMessage('Template saved. Existing notes are unchanged.')).catch(e=>setMessage(e.message));}}>Save template</button>
    {templates.some(t=>t.id===templateId)&&<button onClick={()=>void store.change('template',templateId,{deleted:true}).catch(e=>setMessage(e.message))}>Delete template</button>}
+   <h2 className="mt-5">Capacities</h2>
+   <button className="nw-mode" onClick={()=>setImporting(true)}>Preview Capacities export</button>
+   {importing&&<Suspense fallback={<p role="status">Loading importer…</p>}>
+    <CapacitiesImport key={store.userId} store={store} close={()=>setImporting(false)}/>
+   </Suspense>}
    <h2 className="mt-5">Your writing, backed up</h2>
    <p>The ZIP includes Markdown, history and original files, including attachments removed from notes. Keep it somewhere private.</p>
    <button disabled={backingUp} onClick={async()=>{

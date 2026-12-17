@@ -70,12 +70,17 @@ export function partsFor(hash:string,bytes:Uint8Array):FilePart[] {
 export async function prepareFile(file:File):Promise<PreparedFile> {
   if(!file.size||file.size>maxFileBytes)throw new RangeError('Each image or PDF must be between 1 byte and 10 MB.');
   const bytes=new Uint8Array(await file.arrayBuffer());
+  const ref=await describeAttachment(file.name,bytes,file.type);
+  return {ref,parts:partsFor(ref.hash,bytes)};
+}
+
+export async function describeAttachment(name:string,bytes:Uint8Array,type=''):Promise<Attachment> {
   const ext=fileExtension(bytes);
-  if(file.type && file.type!=='application/octet-stream' && file.type!==mime[ext]) {
+  if(type && type!=='application/octet-stream' && type!==mime[ext]) {
     throw new RangeError('The file type does not match its contents.');
   }
   const hash=await digest(bytes);
-  return { ref:{name:safeName(file.name,ext),hash,size:bytes.length,ext,caption:''},parts:partsFor(hash,bytes) };
+  return {name:safeName(name,ext),hash,size:bytes.length,ext,caption:''};
 }
 export async function verifiedBytes(ref:Attachment, bytes:Uint8Array) {
   if(bytes.length!==ref.size || fileExtension(bytes)!==ref.ext || await digest(bytes)!==ref.hash) {

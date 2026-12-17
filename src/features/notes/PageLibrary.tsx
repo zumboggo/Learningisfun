@@ -26,6 +26,7 @@ function Pin({ page, toggle }: { page: Page; toggle: () => void }) {
 }
 
 function editedLabel(iso: string) {
+  if(iso==='1970-01-01T00:00:00.000Z')return 'Undated';
   const edited = new Date(iso), date = noteDay(edited), today = noteDay();
   return date === today ? 'Today' : edited.toLocaleDateString('en-GB',
     { timeZone: 'Asia/Shanghai', day: 'numeric', month: 'short', ...(date.slice(0,4) !== today.slice(0,4) ? { year: 'numeric' } : {}) });

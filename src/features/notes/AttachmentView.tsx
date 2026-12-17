@@ -95,7 +95,7 @@ function Viewer({file,blob,url,close}:{file:Attachment;blob:Blob;url:string;clos
 }
 
 interface Props {
-  store:NotesStore;
+  store:Pick<NotesStore,'readFile'|'fileRevision'|'sync'>;
   file:Attachment;
   children?:ReactNode;
   onCaption?:(caption:string)=>void;

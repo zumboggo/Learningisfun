@@ -21,7 +21,7 @@ export function fileInventory(ops:Operation[]) {
 }
 
 // Limit actual decompressed bytes. Only exact, generated paths are read.
-function limited(entry:JSZip.JSZipObject|null, max:number):Promise<Uint8Array> {
+export function limited(entry:JSZip.JSZipObject|null, max:number):Promise<Uint8Array> {
   if(!entry || entry.dir || (entry.unsafeOriginalName && entry.unsafeOriginalName!==entry.name)) {
     throw Error('A file is missing from this backup. Nothing was restored.');
   }

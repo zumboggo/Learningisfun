@@ -42,6 +42,25 @@ Once Notes has opened online, you can attach files and view locally saved origin
 - **Restore Notes ZIP or JSON** merges a LIF backup into the current notebook. Choose the ZIP on a fresh device. A legacy JSON restore requires any referenced files to exist locally. Restore checks required files before committing changes, skips existing identical records and rejects conflicting history. Limits are 300 MB for the ZIP, 220 MB of originals, 50 MB of JSON and 100,000 history entries. A Capacities export requires a separate import step.
 - Run `npx vitest run src/test/notes-attachments.test.tsx` for synthetic coverage of selection, drop, paste, viewer controls, owner access, interrupted sync, account isolation, deduplication, offline upgrades, tampered backups and restoration.
 
+## Previewing an export from Capacities
+
+1. In **Notes → Notes settings → Preview Capacities export**, choose the original Markdown ZIP. The app reads it locally. Closing the preview discards the selection. Scanning, previewing files and reviewing items do not upload them or add them to Notes.
+2. Filter by folder or search by title, date, tag, collection or filename. Select an item's title to read it and its checkbox to include it. Start with a few familiar notes. Check **What carries over** for excluded items. The group selector covers matching rows across all result pages. Existing dates and same-title Pages require individual selection.
+3. Choose **Review selection** to check the list, file sizes and warnings. **Import into private Notes** saves the selected records and their verified originals together on this device. Leave Notes open until the status says **Saved**. Each batch enters private sync history. You can export a complete ZIP before importing.
+4. To continue, open the ZIP again. LIF checks the source path and a revision fingerprint in the private journal, including after backup restoration. Matching paths are skipped, even when the original was edited or deleted. Changed sources are flagged. Renaming a source file or its containing folder can give it a new identity. Review those items individually.
+
+| Export | Destination |
+| --- | --- |
+| Pages, Songs, Recipes, Writings and other objects | Private Pages with a single Type, tags and all collections listed in the Markdown metadata. Existing label names are reused. Undated objects sort below dated Pages. |
+| Daily Notes | Writing appends to the calendar date from the filename. A second file for the same date can be selected separately. Empty days are skipped. Historical blocks never create Planning tasks. New paragraphs retain normal #Todo behavior. |
+| Image and PDF originals | Inline attachments wherever referenced. Selecting the file's own record also creates a standalone Page. Reused bytes are stored once. |
+| External media and saved websites | Ordinary links. The importer makes no remote fetches. |
+| Internal references | Readable labels, or a web address when the target is a saved web link. No backlinks. |
+| Explicit templates | Compatible text templates with available slash names. Unsupported ones become Pages. Ordinary Pages can be saved as templates after import. |
+| Audio, generic Files and CSV indexes | Excluded. File references can remain as text. |
+
+The importer accepts the flat metadata and folder layout of Capacities Markdown exports. Limits include a 500 MB ZIP, 5,000 Markdown records, 6 MB per Markdown file, 35 MB total writing and the existing Notes backup and per-file limits. Original filenames and any imported text stay out of application source and deployment artifacts. Tests in `src/test/notes-capacities.test.tsx` use synthetic ZIPs.
+
 ## Storage and recovery
 
 `brainstorming/private_note_operations` stores immutable, idempotently appended operations. A monotonically ordered stamp merges field patches; conflicting block text is retained as an earlier version with a recovery action. Deletion markers survive stale devices. Blocks have an assigned Shanghai calendar date separate from creation time; there are no day documents to create merely by navigating.

@@ -305,6 +305,9 @@ export class NotesStore {
   return id;
  }
  async reconcileTask(block: Block) {
+  // Historical Daily Notes never schedule present-day tasks, even after
+  // restoring a backup or replaying the journal on another device.
+  if(/^(?:continued-)?capday-/.test(block.id))return;
   const task = this.notebook.tasks.find(t => t.blockId === block.id);
   const isTodo = !block.deleted && !pageRef.test(block.text) && planningTodo(block.text) && !!taskText(block.text);
   if (task?.detached || task?.removed) return;
@@ -326,7 +329,8 @@ export class NotesStore {
   try {
    await this.flushDrafts();
    if(!navigator.onLine){this.status='Offline—saved on this device';return;}
-   let sentParts=0, receivedParts=0;
+   let sentParts=0, receivedParts=0, sentText=0;
+   const queuedText=await this.db.operations.where('pending').equals(1).count();
    while (this.active) {
     const pending = await this.db.operations.where('pending').equals(1).limit(20).toArray();
     if(!pending.length){
@@ -350,9 +354,14 @@ export class NotesStore {
      batch.push(item);
     } const { accepted } = await notesRequest('append', { operations: batch.map(({pending: _pending,...op}) => op) });
     if (!Array.isArray(accepted) || !batch.every(op => accepted.includes(op.id))) throw Error('Sync incomplete. Will retry.');
-    await this.db.transaction('rw', this.db.operations, async () => { for (const id of accepted) await this.db.operations.update(id, { pending: 0 }); });
+    await this.db.operations.bulkPut(batch.map(op=>({...op,pending:0})));
+    sentText+=batch.length;
+    if(queuedText>100&&sentText%100<batch.length){
+     this.fileStatus='Syncing Notes · '+Math.min(sentText,queuedText)+' of '+queuedText;
+     this.emit();
+    }
    }
-   let more = true;
+   let more = true, showedFirstPage = false;
    if(sentParts)this.fileStatus='Checking synced files…';
    // Re-read cursor because another tab may have advanced it.
    this.cursor = (await this.db.metadata.get('cursor'))?.value || '';
@@ -362,12 +371,18 @@ export class NotesStore {
     for (const op of result.operations as Operation[]) {
      if(filePacket(op))files.push(unpack(op)); else records.push(op);
     }
-    await this.db.transaction('rw', this.db.operations, this.db.metadata, this.db.fileParts, async () => {
+    const added=await this.db.transaction('rw', this.db.operations, this.db.metadata, this.db.fileParts, async () => {
      if(files.length)await this.db.fileParts.bulkPut(files);
-     for (const op of records) if (!await this.db.operations.get(op.id)) await this.db.operations.put({ ...op, pending: 0 });
-     await this.db.metadata.put({ key: 'cursor', value: result.cursor });
-    }); this.cursor = result.cursor; more = result.more;
-    if(more&&records.length)await this.reload();
+     const known=await this.db.operations.bulkGet(records.map(op=>op.id));
+     const fresh=records.filter((_,i)=>!known[i]);
+     if(fresh.length)await this.db.operations.bulkPut(fresh.map(op=>({...op,pending:0})));
+     await this.db.metadata.put({key:'cursor',value:result.cursor});
+     return fresh.length;
+    });
+    this.cursor=result.cursor;more=result.more;
+    // Show incoming text promptly, then rebuild once at the end. Replaying a
+    // large local upload should never rematerialize the journal per cursor.
+    if(more&&added&&!showedFirstPage){showedFirstPage=true;await this.reload();}
     if(files.length) {
      receivedParts+=files.length;
      this.fileStatus='Saving attachments for offline use…';
@@ -382,6 +397,27 @@ export class NotesStore {
    this.channel?.postMessage(receivedParts?'files':'changed');
   } catch (error) { this.status = 'Saved on this device · ' + (error instanceof Error ? error.message : 'Sync will retry'); }
   finally { this.fileStatus=''; this.busy = false; this.emit(); }
+ }
+ async commitImport(parts:FilePart[],prepare:(book:Notebook,history:Operation[])=>Promise<Operation[]>) {
+  if(!this.active)throw Error('Notes account changed.');
+  await this.flushDrafts();
+  await this.pageWrite(async()=>{
+   const history=this.operations;
+   const records=await prepare(this.notebook,history);
+   if(!this.active)throw new RangeError('Notes account changed.');
+   const combined=history.concat(records);
+   if(combined.length>100000 || fileInventory(combined).reduce((n,f)=>n+f.size,0)>220_000_000 ||
+      new TextEncoder().encode(JSON.stringify({version:1,operations:combined},null,2)).length>50_000_000)
+    throw new RangeError('These items would exceed the backup limit. Choose fewer items.');
+   validateBackup({version:1,operations:combined});
+   await this.db.transaction('rw',this.db.operations,this.db.fileParts,async()=>{
+    if(await this.db.operations.count()!==history.length)throw new RangeError('Notes changed while preparing. Review your selection again.');
+    await this.addMissing(parts);
+    await this.db.operations.bulkAdd(records.map(op=>({...op,pending:1})));
+   });
+   this.operations=combined;
+   if(parts.length){this.fileRevision++;this.channel?.postMessage('files');}
+  });
  }
  async restore(input: unknown) {
   const operations=validateBackup(input);
