@@ -247,7 +247,7 @@ try {
     await page.goto(base+'#/chinese');
     await page.getByRole('link',{name:'Offline study',exact:true}).click();
     await page.getByRole('heading',{name:'Offline study',exact:true}).waitFor();
-    await page.locator('.offline-study article').last().waitFor();
+    await page.locator('.offline-study article').last().waitFor({state:'attached'});
     assert.equal(await page.locator('.offline-study article').count(),17);
     await page.getByRole('link',{name:'Phone checklist and seven-day trial'}).click();
     await page.getByRole('button',{name:'Download my results'}).waitFor();

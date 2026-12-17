@@ -26,6 +26,8 @@ import {
 } from '@/services/offline-study-screens';
 import { SUPER_SUPPORTIVE_DECK_ID as deck } from '@/services/personal-workspace';
 import { retryFailedOperations, scheduleSync } from '@/services/sync.service';
+import { privateScheduleInventory } from '@/services/private-schedule-inventory';
+import { downloadBlob } from '@/lib/download-blob';
 import './independent-episodes.css';
 const changes = [
   'card_review',
@@ -128,7 +130,7 @@ async function inventory(owner: string): Promise<Row[]> {
           ' recordings · ' +
           size(status.bytes) +
           (status.hasFilm
-            ? ' · opening film ' + (status.filmReady ? 'stored' : 'online only')
+            ? ' · opening film ' + (status.filmReady ? 'stored' : 'not stored')
             : '')
         : 'Requires download',
     });
@@ -211,6 +213,20 @@ export default function OfflineStudy() {
       refresh((n) => n + 1);
     }
   }
+  async function exportSchedule() {
+    try {
+      const snapshot = await privateScheduleInventory(owner);
+      downloadBlob(
+        new Blob([JSON.stringify(snapshot, null, 2)], {
+          type: 'application/json',
+        }),
+        'my-vocabulary-schedule.json',
+      );
+      tell(snapshot.records.length + ' personal card states included.');
+    } catch {
+      tell('Could not read your schedule on this device.');
+    }
+  }
   async function retry() {
     try {
       await retryFailedOperations(owner, changes);
@@ -268,6 +284,17 @@ export default function OfflineStudy() {
           {listed(rows.filter((r) => !r.stored))}
         </details>
       )}
+      <details>
+        <summary>My schedule inventory</summary>
+        <p>
+          Save a private copy of the Super Supportive card IDs, due dates and
+          scheduling fields held on this device. This diagnostic file supports
+          manual comparison. LIF has no restore command for it.
+        </p>
+        <button onClick={() => void exportSchedule()}>
+          Download my schedule inventory
+        </button>
+      </details>
       <p>
         <a href={import.meta.env.BASE_URL + 'mandarin-field-guide.html'}>
           Phone checklist and seven-day trial

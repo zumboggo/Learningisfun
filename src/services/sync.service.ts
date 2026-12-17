@@ -360,10 +360,11 @@ export async function clearSyncedOperations(): Promise<void> {
 }
 
 export function setupSyncListeners(): void {
+  // Each sign-in can open a different database with its own pending work.
+  const account=db;
+  if(isOnline())void account.sync_queue.where('entityType').anyOf('reading_word_context','vocabulary_edit','card_review','flashcard_review_event','flashcard_study_session').filter(op=>op.syncStatus!=='synced'&&op.retryCount<MAX_RETRIES).first().then(op=>{if(op&&account===db)scheduleSync();}).catch(()=>{});
   if (listenersInstalled) return;
   listenersInstalled = true;
-  // Recover reader saves when a closed PWA first reopens already connected.
-  if(isOnline())void db.sync_queue.where('entityType').anyOf('reading_word_context','vocabulary_edit','card_review','flashcard_review_event','flashcard_study_session').filter(op=>op.syncStatus!=='synced'&&op.retryCount<MAX_RETRIES).first().then(op=>{if(op)scheduleSync();}).catch(()=>{});
   window.addEventListener('online', () => {
     void processQueue();
   });

@@ -13,6 +13,20 @@ export async function checkDownloads({ page, base, story, out }) {
   await page.goto(url);
   await ready().waitFor();
   assert.equal(await page.locator('.offline-study article').count(), 17);
+  await page.getByText('My schedule inventory', { exact: true }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page
+      .getByRole('button', { name: 'Download my schedule inventory' })
+      .click(),
+  ]);
+  const chunks = [];
+  for await (const chunk of await download.createReadStream())
+    chunks.push(chunk);
+  const snapshot = JSON.parse(Buffer.concat(chunks).toString());
+  assert.equal(snapshot.format, 'lif-personal-schedule-inventory-v1');
+  assert.deepEqual(snapshot.records, []);
+  await page.getByText('My schedule inventory', { exact: true }).click();
   const oldSize = page.viewportSize(),
     folder = join(out, 'downloads');
   await mkdir(folder, { recursive: true });

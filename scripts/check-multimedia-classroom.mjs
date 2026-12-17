@@ -12,10 +12,11 @@ const decks=['ordinary','mandarin'].map(id=>({$id:id,creatorId:'teacher-fixture'
 const data=JSON.parse(await readFile('src/data/pronunciation-demo.json'));
 const cards=decks.flatMap(d=>(d.$id==='ordinary'?[{word:'Anaphora',meaning:'Repetition at the beginning of successive clauses.'}]:data.zh.slice(0,3)).map((r,i)=>({$id:d.$id+i,deckId:d.$id,front:r.word,back:r.meaning,frontMarkdown:r.word,backMarkdown:r.meaning,tags:[],hint:'',sortOrder:i,createdAt:now,...(r.language?{languageMedia:JSON.stringify({language:r.language,translationLanguage:'en-US',audio:r.audio_filename,meaningAudio:r.meaning_audio_filename,reverse:true,pronunciation:r.pinyin})}:{})})));
 const fixtures={users:[user],app_metadata:[{key:'currentUserId',value:user.$id}],classes:[cls],class_members:[{$id:'member',userId:user.$id,classId:cls.$id,role:'student'}],flashcard_decks:decks,deck_assignments:decks.map(d=>({$id:'assign-'+d.$id,deckId:d.$id,classId:cls.$id,isRequired:true,dailyTarget:5,assignedAt:now})),flashcard_cards:cards};
+let dropNextReview=false,lostReview='';
 const sent=new Map(),ops=[],uploads=[];let page=await ctx.newPage();page.setDefaultTimeout(10000);
 page.on('pageerror',e=>console.error('Fixture browser error:',e.message));
 page.on('console',msg=>{if(msg.type()==='error'&&msg.text().includes('module'))console.error(msg.text());});
-page.on('requestfailed',req=>{if(req.url().includes('/assets/'))console.error('Unavailable study code:',req.url().split('/').pop());});
+page.on('requestfailed',req=>{if(req.url().includes('/assets/'))console.error('Study code request ended:',req.url().split('/').pop(),req.failure()?.errorText);});
 const btn=name=>page.getByRole('button',{name,exact:true});
 await ctx.addInitScript(id=>localStorage.setItem('learning-account-scope',id),user.$id);
 await ctx.route('**/*',async route=>{
@@ -26,7 +27,7 @@ await ctx.route('**/*',async route=>{
  if(!url.pathname.includes('/executions')||req.method()!=='POST')return route.abort();
  const envelope=req.postDataJSON(),b=JSON.parse(envelope.body||'{}');let result;
  if(b.action==='readFlashcardDeck')result={deck:decks.find(d=>d.$id===b.deckId),revision:now,cards:cards.filter(c=>c.deckId===b.deckId),unchanged:false};
- else if(b.action==='saveFlashcardBatch'){for(const op of b.operations){if(op.entityType==='card_review'||op.entityType==='flashcard_review_event'){ops.push(op.id);if(sent.has(op.id))assert.deepEqual(op,sent.get(op.id),'A retried ID changed its review');else sent.set(op.id,op);}}result={results:b.operations.map(o=>({id:o.id,ok:true}))};}
+ else if(b.action==='saveFlashcardBatch'){for(const op of b.operations){if(op.entityType==='card_review'||op.entityType==='flashcard_review_event'){ops.push(op.id);if(sent.has(op.id))assert.deepEqual(op,sent.get(op.id),'A retried ID changed its review');else sent.set(op.id,op);}}if(dropNextReview && b.operations.some(op=>op.entityType==='card_review')){dropNextReview=false;lostReview=b.operations.find(op=>op.entityType==='card_review').id;return route.abort();}result={results:b.operations.map(o=>({id:o.id,ok:true}))};}
  else if(b.action==='scopedData'&&b.operation==='list')result={documents:fixtures[b.collection]||[],total:fixtures[b.collection]?.length||0};
  else if(b.action==='scopedData'&&b.operation==='get')result=fixtures[b.collection]?.find(d=>d.$id===b.id)||{};
  else if(b.action==='scopedData'&&['create','update'].includes(b.operation)){
@@ -60,7 +61,11 @@ try{
  await page.close();page=await ctx.newPage();await page.goto(base+'#/decks/mandarin/review');await btn('Start mixed session').waitFor();
  const reviews=await records('card_reviews'),events=await records('flashcard_review_events'),states=await records('student_card_state');
  assert.equal(reviews.length,4);assert.equal(events.length,4);assert.equal(states.length,4);assert.equal(reviews.filter(r=>r.presentation==='audio').length,3);
+ dropNextReview=true;
  await ctx.setOffline(false);
+ for(let i=0;i<300&&!lostReview;i++)await page.waitForTimeout(200);
+ assert(lostReview,'Expected a committed review with a lost acknowledgement');
+ await page.reload();await btn('Start mixed session').waitFor();
  const until=Date.now()+60000;let synced=false;
  while(Date.now()<until){
    const rows=await records('card_reviews');
@@ -69,6 +74,7 @@ try{
  }
  if(!synced)console.error('Sync diagnostics', {acknowledged:sent.size,attempted:ops.length,online:await page.evaluate(()=>navigator.onLine),queue:(await records('sync_queue')).map(({entityType,syncStatus,error,retryCount,sendAfter})=>({entityType,syncStatus,error,retryCount,hold:(sendAfter||0)>Date.now()}))});
  assert(synced,'Review and event acknowledgments did not arrive');
+ assert.ok(ops.filter(id=>id===lostReview).length>=2);console.log('Lost rating acknowledgement recovered after a client restart.');
  assert.equal(new Set(ops).size,8);assert.equal([...sent.values()].filter(op=>op.entityType==='card_review').length,4);assert((await records('student_card_state')).every(r=>r.reviewCount===1));
  await page.evaluate(async id=>{
    const db=await new Promise(r=>{const q=indexedDB.open('LearningIsFunDB:'+id);q.onsuccess=()=>r(q.result);});

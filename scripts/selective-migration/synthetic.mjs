@@ -24,7 +24,7 @@ export async function fixture() {
       createdAt: '2025-01-01T00:00:00Z',
       updatedAt: time,
       fsrsState: state,
-      fsrsDueAt: time,
+      ...(state === 'New' ? {} : { fsrsDueAt: time }),
       fsrsIntervalDays: state === 'Review' ? 18 : 0,
       fsrsStability: state === 'New' ? 0 : 12.351,
       fsrsDifficulty: state === 'New' ? 0 : 4.672,

@@ -93,7 +93,9 @@ try {
     });
   for (let i = 0; i < 20 && (await entry().catch(() => old)) === old; i++) {
     await page.waitForTimeout(250);
-    await page.reload();
+    await page.reload().catch((e) => {
+      if (!String(e).includes('ERR_ABORTED')) throw e;
+    });
     await next.waitFor();
   }
   assert.notEqual(await entry(), old);

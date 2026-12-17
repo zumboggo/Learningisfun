@@ -100,7 +100,7 @@ export default function EpisodeDownload({
           </label>
           <p>
             Opening film ·{' '}
-            {state.filmReady ? 'stored on this device' : 'available online'}
+            {state.filmReady ? 'stored on this device' : 'not stored'}
           </p>
           {state.filmReady && (
             <button

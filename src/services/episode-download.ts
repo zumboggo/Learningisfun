@@ -152,6 +152,9 @@ function art(e: EpisodeEdition, p: EpisodePack) {
       [prefix + '.webp', prefix + '.poster.jpg', prefix + '.mp4'].includes(s),
   );
 }
+const openingMedia = (file: string) =>
+  file.endsWith('.mp4') || file.endsWith('.poster.jpg');
+
 type Inventory = { refs: string[]; files: string[]; embedded?: number };
 function inventory(e: EpisodeEdition, p: EpisodePack): Inventory {
   return {
@@ -183,7 +186,7 @@ async function inspectEpisode(
   );
   const film = index.files.findIndex((f) => f.endsWith('.mp4'));
   const required = index.files.every(
-    (f, i) => f.endsWith('.mp4') || Boolean(hits[i]),
+    (f, i) => openingMedia(f) || Boolean(hits[i]),
   );
   const story = !!hits[0];
   return {
@@ -263,14 +266,13 @@ export async function prepareEpisode(
       }),
     );
   }
-  for (const path of index.files.slice(1).filter((f) => !f.endsWith('.mp4')))
+  for (const path of index.files.slice(1).filter((f) => !openingMedia(f)))
     await save(path);
   await downloadPack(owner, episodeClips(e, p), signal, show);
   signal.throwIfAborted();
-  const film = index.files.find((f) => f.endsWith('.mp4'));
-  if (film && includeFilm) {
+  for (const file of includeFilm ? index.files.filter(openingMedia) : []) {
     try {
-      await save(film);
+      await save(file);
     } catch {
       signal.throwIfAborted(); /* A missing optional opening never invalidates prepared dialogue. */
     }
@@ -282,8 +284,12 @@ export async function removeOpeningFilm(
   e: EpisodeEdition,
   p: EpisodePack,
 ) {
-  const film = art(e, p).find((f) => f.endsWith('.mp4'));
-  if (film) await (await caches.open(cacheName(owner, e))).delete(url(film));
+  const cache = await caches.open(cacheName(owner, e));
+  await Promise.all(
+    art(e, p)
+      .filter(openingMedia)
+      .map((path) => cache.delete(url(path))),
+  );
 }
 export async function storedEpisode(
   owner: string,

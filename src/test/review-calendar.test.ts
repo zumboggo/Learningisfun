@@ -58,3 +58,28 @@ it('forecasts selected, eligible cards through the week and keeps earlier work s
   expect(result.week.map(d=>d.planned)).toEqual([false,true,false,false,false,true,false]);
   expect((await db.student_card_state.get('forecast-thursday'))!.dueDate).toBe(states[1].dueDate);
 });
+
+it('keeps scheduled recalls and new allowances accurate through a missed day, an interruption and a longer break',async()=>{
+  vi.useFakeTimers({toFake:['Date']});
+  try {
+    const owner='journey-owner',deck='journey',first='journey-1';
+    vi.setSystemTime(at(14,10)); // Monday
+    await db.users.put({$id:owner,reviewDays:(1<<1)|(1<<4)} as User);
+    await db.app_metadata.put({key:'deckStudySettings:'+owner+':'+deck,value:'{"newLimit":1}'});
+    await db.flashcard_cards.bulkPut([first,'journey-2','journey-3'].map(($id,sortOrder)=>({$id,deckId:deck,sortOrder}) as FlashcardCard));
+    expect((await buildFlashcardQueue(owner,deck,'new')).map(c=>c.$id)).toEqual([first]);
+    const deliberate=await reviewCard(owner,first,deck,'easy',{reviewId:'journey-first'});
+    expect(await buildFlashcardQueue(owner,deck,'new')).toHaveLength(0);
+    vi.setSystemTime(at(15,10)); // Tuesday permits unlimited practice
+    expect(await buildFlashcardQueue(owner,deck,'new')).toHaveLength(0);
+    expect(await buildFlashcardQueue(owner,deck,'all')).toHaveLength(3);
+    expect(await db.student_card_state.get(deliberate.$id)).toEqual(deliberate);
+    vi.setSystemTime(at(28,10)); // two weeks later; multiple study days missed
+    expect((await buildFlashcardQueue(owner,deck,'mixed')).map(c=>c.$id)).toEqual([first]);
+    expect((await buildFlashcardQueue(owner,deck,'new')).map(c=>c.$id)).toEqual(['journey-2']);
+    await reviewCard(owner,first,deck,'hard',{reviewId:'journey-return'});
+    await reviewCard(owner,first,deck,'hard',{reviewId:'journey-return'});
+    expect(await db.flashcard_review_events.where('userId').equals(owner).count()).toBe(2);
+    expect((await db.student_card_state.get(deliberate.$id))?.reviewCount).toBe(2);
+  } finally {vi.useRealTimers()}
+});

@@ -65,6 +65,32 @@ export async function checkEpisodes({
     await page.getByRole('button', { name: /Continue to story/ }).click();
     await next().waitFor();
   }
+  async function checkOptionalFilm(){
+    if(!await btn('Remove opening film').count())return;
+    await btn('Remove opening film').click();
+    await page.getByText('Opening film · not stored').waitFor();
+    // Inject at the fetch boundary so a service-worker cache hit cannot mask the fault.
+    await page.evaluate(()=>{
+      const original=window.fetch;window.restoreFilmFetch=()=>{window.fetch=original};
+      window.failedOpeningFiles=0;
+      window.fetch=(input,...args)=>{
+        const path=new URL(input instanceof Request?input.url:String(input),location.href).pathname;
+        if(path.endsWith('.mp4')||path.endsWith('.poster.jpg')){
+          window.failedOpeningFiles++;return Promise.resolve(new Response('Offline fixture',{status:503}));
+        }
+        return original.call(window,input,...args);
+      }
+    });
+    try {
+      await btn('Check download').click();
+      await btn('Check download').waitFor({state:'visible'});
+      await page.waitForFunction(()=>!document.querySelector('.episode-download button:disabled'));
+      await page.getByText('Ready for offline viewing.',{exact:true}).waitFor();
+      await page.getByText('Opening film · not stored').waitFor();
+      assert(await page.evaluate(()=>window.failedOpeningFiles>=1));
+    }finally{await page.evaluate(()=>window.restoreFilmFetch());}
+    console.log('Optional film and poster unavailable; required dialogue remains ready.');
+  }
   async function prepare(link) {
     await go(link + '?prepare=1');
     await btn('Prepare offline').click();
@@ -291,15 +317,7 @@ export async function checkEpisodes({
   await btn('Change example').waitFor();
   assert.deepEqual(await mark(), original);
   await prepare(story);
-  if(await btn('Remove opening film').count()){
-    await btn('Remove opening film').click();
-    await page.getByText('Opening film · available online').waitFor();
-    await btn('Check download').waitFor();
-    await page.getByLabel('Include the optional opening film').uncheck();
-    await btn('Check download').click();
-    await page.getByText('Ready for offline viewing.',{exact:true}).waitFor();
-    console.log('Opening film removed; required dialogue remains ready.');
-  }
+  await checkOptionalFilm();
   await snap('download');
   await (await import('../selective-migration/offline-browser.mjs')).checkDownloads({page,base,story,out});
   await page
@@ -398,15 +416,7 @@ export async function checkEpisodes({
     assert.equal(await btn('View line in my current edition').count(), 0);
   }
   await prepare(story);
-  if(await btn('Remove opening film').count()){
-    await btn('Remove opening film').click();
-    await page.getByText('Opening film · available online').waitFor();
-    await btn('Check download').waitFor();
-    await page.getByLabel('Include the optional opening film').uncheck();
-    await btn('Check download').click();
-    await page.getByText('Ready for offline viewing.',{exact:true}).waitFor();
-    console.log('Opening film removed; required dialogue remains ready.');
-  }
+  await checkOptionalFilm();
   await offline(true);
   await page.reload();
   await go(oldView);

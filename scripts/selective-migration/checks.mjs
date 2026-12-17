@@ -41,6 +41,11 @@ test('unknown source stays unknown and selected owners and version must match', 
         [k]: 'someone-else',
       }),
     );
+  f.source.words[0].owner = 'another-reader';
+  assert.equal(plan(f).rows[0].action, 'Excluded');
+  f.destination.cards[0].historyOwner = 'another-reader';
+  assert.throws(() => plan(f), /owner/);
+  delete f.destination.cards[0].historyOwner;
   f.source.scheduler = 'other';
   assert.throws(() => plan(f));
 });
@@ -90,6 +95,13 @@ test('untouched unscheduled vocabulary remains new with no fabricated due date',
   assert.ok(
     !trialGroups([item])[1].rows.some(([k]) => k === 'student_card_state'),
   );
+  const scheduledNew = {
+    ...base.source.words[3],
+    fsrsDueAt: base.source.words[3].updatedAt,
+  };
+  const edited = clone();
+  edited.source.words[3] = scheduledNew;
+  assert.equal(plan(edited).rows[3].action, 'Review');
   w.lastReviewedAt = w.createdAt;
   assert.equal(plan(f).rows[3].action, 'Review');
 });
@@ -166,7 +178,7 @@ test('atomic apply, retries after interruption and lost acknowledgement, clean r
     assert.equal((await run('apply', 3)).applied, 3);
     assert.equal((await run('apply')).applied, groups.length - 3);
     assert.equal((await run('apply')).reused, groups.length);
-    assert.equal((await read('student_card_state')).length, 10);
+    assert.equal((await read('student_card_state')).length, 8);
     assert.equal((await read('card_reviews')).length, 0);
     assert.equal((await read('flashcard_review_events')).length, 0);
     assert.equal((await run('rollback', 4)).removed, 4);

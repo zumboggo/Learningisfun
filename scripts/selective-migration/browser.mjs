@@ -45,6 +45,10 @@ export async function rehearse({ page, base, records, offline, fixtures }) {
     const s = (await records('student_card_state')).find(
       (r) => r.cardId === item.id,
     );
+    if (!item.card) {
+      assert.equal(s, undefined);
+      continue;
+    }
     assert.deepEqual(JSON.parse(s.fsrsState), item.card);
     assert.equal(s.dueDate, item.card.due);
   }

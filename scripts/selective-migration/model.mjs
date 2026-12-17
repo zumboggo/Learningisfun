@@ -110,6 +110,8 @@ export function planMigration(source, destination, scope) {
   const bySpelling = new Map(),
     byOrigin = new Map();
   for (const card of destination.cards) {
+    if (card.historyOwner && card.historyOwner !== destination.owner)
+      throw Error('Destination contains another owner’s learning evidence.');
     const k = norm(card.language) + '|' + norm(card.word);
     const group = bySpelling.get(k) || [];
     group.push(card);
@@ -154,7 +156,11 @@ export function planMigration(source, destination, scope) {
       bytes: null,
     };
     rows.push(row);
-    if (w.authorized !== true || w.archivedAt) {
+    if (
+      w.authorized !== true ||
+      (w.owner && w.owner !== source.owner) ||
+      w.archivedAt
+    ) {
       row.action = 'Excluded';
       row.reason = 'Outside selected authorized active vocabulary';
       continue;
@@ -181,6 +187,11 @@ export function planMigration(source, destination, scope) {
         w.fsrsStability,
         w.fsrsDifficulty,
       ].every((x) => x === undefined || x === 0);
+    if (card?.state === 0) {
+      row.reason =
+        'Explicit due date on an unintroduced word requires a scheduling decision';
+      continue;
+    }
     if (!card && !unstarted) {
       row.reason = 'Incomplete or inconsistent scheduler evidence';
       continue;
@@ -275,7 +286,8 @@ export function planMigration(source, destination, scope) {
   }
   const episodes = source.episodes.map((e) => {
     const existing = destination.episodes.find((d) => d.id === e.id),
-      permitted = e.authorized === true;
+      permitted =
+        e.authorized === true && (!e.owner || e.owner === source.owner);
     const exact =
       existing &&
       /^[a-f0-9]{64}$/.test(e.digest) &&
