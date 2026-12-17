@@ -82,3 +82,21 @@
 @media(max-width:600px){.notes-workspace{padding:18px 28px 44px 40px}.notes-toolbar{gap:12px;flex-wrap:wrap;margin-bottom:36px;font-size:12px}.notes-date-tools{gap:3px;margin-left:auto}.notes-toolbar button{padding:6px 8px}.notes-template-row{gap:6px;margin-bottom:28px}.notes-template-hint{flex-basis:100%}.notes-workspace .notes-day-title{font-size:29px;letter-spacing:-.6px}.notes-block-menu>summary{opacity:.55}.notes-calendar{right:-30px;max-width:calc(100vw - 36px)}.notes-text-mirror,.notes-workspace .notes-block textarea{font-size:18px}}
 /* Keep keyboard navigation visible without inheriting the teacher shell's green ring. */
 .notes-workspace .notes-toolbar :is(button,summary):focus-visible,.notes-workspace .notes-popover :is(button,summary,select,a):focus-visible{outline:2px solid #777;outline-offset:3px}
+
+.capacities-preview{border-top:1px solid #e1e3da;margin-top:24px;padding-top:20px;overflow-wrap:anywhere;line-height:1.55}
+.capacities-preview h2{font-size:16px}
+.capacities-preview p{margin:6px 0;color:#51594e}
+.capacities-preview details{margin:10px 0}
+.capacities-preview summary{cursor:pointer;color:#3d5743}
+.capacities-preview input[hidden]{display:none}
+.capacities-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0}
+.capacities-preview button,.capacities-preview select{border:1px solid #d9ddd3;background:white;border-radius:7px;min-height:38px;padding:7px 12px}
+.capacities-preview label select{display:block;width:100%;margin-top:5px}
+.capacities-preview dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:14px;margin:16px 0}
+.capacities-preview dt{color:#586253;font-size:12px}
+.capacities-preview dd{font:600 21px/1.4 system-ui,sans-serif;color:#253827;margin:0}
+.capacities-sample{border-left:3px solid #a9b89e;background:#fff;padding:14px 16px}
+.capacities-sample h3{font:600 18px/1.4 Georgia,serif;margin:6px 0}
+.capacities-sample blockquote{margin:12px 0;white-space:pre-wrap;font:16px/1.6 Georgia,serif}
+.capacities-sample img{display:block;max-width:100%;max-height:320px;object-fit:contain}
+.capacities-preview .capacities-warning{color:#884317}

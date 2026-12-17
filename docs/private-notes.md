@@ -24,7 +24,7 @@ Run `scripts/verify-private-notes.mjs` with the same environment for live owner 
 
 Focused tests: private-notes, notes-store, notes-planning, planning-editor, planning-sync, planning-server, dangerous-writing, writing-feedback-page. Run TypeScript and the production build, then the existing master-branch Pages workflow.
 
-Initial templates: editable `/Daily` with Priorities, Schedule, Notes and Reflection headings. David's second template can be added in Settings; its exact text has not been supplied. Existing Capacities content is not imported.
+Initial templates: editable `/Daily` with Priorities, Schedule, Notes and Reflection headings. David's second template can be added in Settings; its exact text has not been supplied. The [Capacities preview and Pages plan](notes-capacities.md) explains how to inspect an export locally. The preview does not import content.
 
 Verification: the full 255-file Vitest suite and downstream Node checks pass, and the production build passes. Browser checks cover typing, linked completion, tag results, search expanding saved writing, template insertion, empty dates, and 390px/1360px layouts. Pricing fixtures now use a fixed verification date, with an explicit expired-price rejection test; production pricing limits remain unchanged.
 

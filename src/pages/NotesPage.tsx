@@ -5,6 +5,7 @@ import { type Block, type Template, type NoteTask, noteDay, shiftDay, tagsIn, ma
 import type { NotesStore } from '@/features/notes/store';
 import { documentBlocks } from '@/features/notes/document-flow';
 import { listNoteBoards, type NoteBoard } from '@/features/notes/boards';
+import { CapacitiesPreview } from '@/features/notes/CapacitiesPreview';
 import '@/features/notes/notes.css';
 const newBlock = (date: string, order = Date.now()): Block => ({ id: crypto.randomUUID(), date, order, text:'', style:'paragraph', createdAt:new Date().toISOString() });
 const dateLabel = (date: string) => new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB',{ weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC' });
@@ -145,6 +146,7 @@ export function NotesPage(){
    <label>Template name<input aria-label="Template name" value={templateName} onChange={e=>setTemplateName(e.target.value.replace(/[^\p{L}\p{N}_-]/gu,''))} maxLength={40}/></label><label>Template text<textarea rows={8} value={templateText} onChange={e=>setTemplateText(e.target.value)} maxLength={40000}/></label><button disabled={!templateName.trim()||!templateText.trim()} onClick={()=>{if(templates.some(t=>t.id!==templateId&&t.name.toLowerCase()===templateName.toLowerCase())){setMessage('Choose a unique template name.');return;}void store.change('template',templateId,{name:templateName,text:templateText,deleted:false}).then(()=>setMessage('Template saved. Existing notes are unchanged.')).catch(e=>setMessage(e.message));}}>Save template</button>
    {templates.some(t=>t.id===templateId)&&<button onClick={()=>void store.change('template',templateId,{deleted:true}).catch(e=>setMessage(e.message))}>Delete template</button>}
    <h2 className="mt-5">Your writing, backed up</h2><button onClick={()=>void store.export().catch(e=>setMessage(e.message))}>Export Markdown + JSON backup</button><label>Restore Notes JSON<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>50000000)throw Error('Backup exceeds 50 MB.');await store.restore(JSON.parse(await file.text()));setMessage('Backup restored. Existing notes kept.');}catch(err){setMessage(String(err));}e.target.value='';}}/></label>
+   <CapacitiesPreview occupiedDays={new Set(blocks.map(block => block.date))} />
   </section>}
   {view==='day'?<div className="notes-layout">
    <section className="notes-writing" aria-label="Daily note"><header className="notes-date-heading"><p className="notes-weekday">{new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})}</p><h1 className="notes-day-title">{new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</h1></header>
