@@ -109,6 +109,7 @@ export function planMigration(source, destination, scope) {
       }
   const bySpelling = new Map(),
     byOrigin = new Map();
+  const destinationIds = new Set(destination.cards.map((c) => c.id));
   for (const card of destination.cards) {
     if (card.historyOwner && card.historyOwner !== destination.owner)
       throw Error('Destination contains another owner’s learning evidence.');
@@ -235,17 +236,26 @@ export function planMigration(source, destination, scope) {
     }
     if (candidate) {
       row.destination = candidate.id;
-      row.action = (
-        candidate.fsrs
+      const eventsKey = (list) =>
+        list
+          .map((e) => JSON.stringify([e?.id, e?.at, e?.rating]))
+          .sort()
+          .join('\n');
+      const competingEvents =
+        Array.isArray(candidate.reviews) &&
+        Array.isArray(w.reviews) &&
+        eventsKey(candidate.reviews) !== eventsKey(w.reviews);
+      row.action =
+        competingEvents ||
+        (candidate.fsrs
           ? !card || !sameState(candidate.fsrs, card)
-          : (card?.reps || 0) > 0
-      )
-        ? 'Conflicting history'
-        : 'Reuse existing';
+          : (card?.reps || 0) > 0)
+          ? 'Conflicting history'
+          : 'Reuse existing';
       row.reason = 'Preserve destination identity and history';
       continue;
     }
-    if (destination.cards.some((c) => c.id === id)) {
+    if (destinationIds.has(id)) {
       row.reason = 'Destination identity collision';
       continue;
     }

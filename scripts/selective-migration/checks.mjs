@@ -65,6 +65,11 @@ test('stable origin changed meaning and two homographs require review', () => {
 });
 test('existing history never overwritten; unknown destination state flagged', () => {
   const f = clone();
+  f.destination.cards[0].reviews = [
+    { id: 'another-event', at: f.source.words[10].updatedAt, rating: 'hard' },
+  ];
+  assert.equal(plan(f).rows[10].action, 'Conflicting history');
+  delete f.destination.cards[0].reviews;
   delete f.destination.cards[0].fsrs;
   assert.equal(plan(f).rows[10].action, 'Conflicting history');
 });
