@@ -1,3 +1,4 @@
+import { genericType, normalize, ownerPage, pageId, pageMarkdown, pageRecord, partId, type Page, type PageLabel, type PagePatch } from './pages';
 import Dexie, { type Table } from 'dexie';
 import { functions } from '@/lib/appwrite';
 import { materialize, noteDay, tagsIn, taskText, validateBackup, type Block, type Notebook, type NoteKind, type NoteTask, type Operation } from './model';
@@ -23,14 +24,119 @@ export class NotesStore {
  constructor(userId: string) { this.userId=userId; this.db = new NotesDatabase(userId); }
  emit() { if (this.active) this.listeners.forEach(fn => fn()); }
  subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
+ private pageDrafts = new Map<string, Operation>();
+ private async loadPageDrafts() {
+  const rows = await this.db.metadata.where('key').startsWith('page-draft:').toArray();
+  this.pageDrafts = new Map(rows.map(row => [row.key, JSON.parse(row.value) as Operation]));
+ }
+ private nextStamp() {
+  this.clock = Math.max(Date.now(), this.clock + 1);
+  return String(this.clock).padStart(16, '0') + ':' + this.device;
+ }
+ private pageWrite(action: () => Promise<void>) {
+  if (!this.active) return Promise.reject(Error('Notes account changed.'));
+  const pending = this.queue.then(async () => {
+   try {
+    await action();
+   } catch (error) {
+    if (error instanceof RangeError) throw error;
+    this.status = 'Could not save Page. Keep this tab open and copy your writing.';
+    this.emit();
+    throw error;
+   }
+   this.rebuild();
+   this.status = navigator.onLine ? 'Saved on this device · syncing…' : 'Offline—saved on this device';
+   this.emit();
+   this.channel?.postMessage('changed');
+   clearTimeout(this.timer);
+   if (this.active) this.timer = setTimeout(() => void this.sync(), 900);
+  });
+  this.queue = pending.catch(() => {});
+  return pending;
+ }
+ private async appendPages(records: Operation[]) {
+  await this.db.transaction('rw',this.db.operations,async () => {
+   await this.db.operations.bulkAdd(records.map(op => ({ ...op, pending: 1 })));
+  });
+  this.operations.push(...records);
+ }
+ // A single durable draft per field or paragraph keeps keystrokes out of history.
+ // Titles are independent of pin and type changes made on another device.
+ private draftPage(id: string, delta: PagePatch, baseText?: string) {
+  return this.pageWrite(async () => {
+   const key = 'page-draft:' + this.device + ':' + id;
+   const op = await this.db.transaction('rw', this.db.metadata, async () => {
+    const previous = await this.db.metadata.get(key);
+    const before = previous ? JSON.parse(previous.value) as Operation : undefined;
+    const next = pageRecord(id, delta, this.nextStamp(), before?.baseText ?? baseText);
+    await this.db.metadata.put({ key, value: JSON.stringify(next) });
+    return next;
+   });
+   this.pageDrafts.set(key, op);
+  });
+ }
+ private async promotePageDrafts() {
+  await this.db.transaction('rw', this.db.metadata, this.db.operations, async () => {
+   const pending = this.db.metadata.where('key').startsWith('page-draft:');
+   const drafts = await pending.toArray();
+   if (!drafts.length) return;
+   await this.db.operations.bulkAdd(drafts.map(d => ({ ...JSON.parse(d.value), pending: 1 })));
+   await pending.delete();
+  });
+ }
+ async newPage(source?: Page, initialType = genericType, collection = '') {
+  const id = pageId();
+  await this.pageWrite(async () => {
+   const createdAt = new Date().toISOString();
+   const header: PagePatch = { title: source ? (source.title || 'Untitled page') + ' (copy)' : '',
+    typeId: source?.typeId ?? initialType, collections: source?.collections ?? (collection ? [collection] : []),
+    tags: source?.tags ?? [], createdAt };
+   if (header.title) header.title = header.title.slice(0, 300);
+   const records = [pageRecord(id, header, this.nextStamp())];
+   if (source) {
+    for (const block of this.notebook.pageBlocks) {
+     if (block.deleted || ownerPage(block.id) !== source.id) continue;
+     const { id: _id, ...delta } = block;
+     records.push(pageRecord(partId(id), { ...delta, createdAt }, this.nextStamp()));
+    }
+   }
+   await this.appendPages(records);
+  });
+  return id;
+ }
+ setPageTitle(id: string, title: string) { return this.draftPage(id, { title }); }
+ setPage(id: string, delta: PagePatch) {
+  return this.pageWrite(() => this.appendPages([pageRecord(id, delta, this.nextStamp())]));
+ }
+ savePageLabel(label: PageLabel) {
+  const { id, name, icon } = label;
+  return this.pageWrite(async () => {
+   if (this.notebook.labels.some(l => l.id !== id && l.id.split('-')[0] === id.split('-')[0] && normalize(l.name) === normalize(name))) {
+    throw new RangeError('That name is already in use.');
+   }
+   await this.appendPages([pageRecord(id, { name: name.trim(), icon: icon.trim() }, this.nextStamp())]);
+  });
+ }
+ async reorderBlocks(a: Block, b: Block) {
+  if (ownerPage(a.id)) {
+   await this.pageWrite(async () => {
+    if (ownerPage(a.id) !== ownerPage(b.id)) throw Error('Choose paragraphs on the same page.');
+    await this.appendPages([pageRecord(a.id, { order: b.order }, this.nextStamp()),
+      pageRecord(b.id, { order: a.order }, this.nextStamp())]);
+   });
+  } else {
+   await this.change('block', a.id, { order: b.order });
+   await this.change('block', b.id, { order: a.order });
+  }
+ }
  async init() {
   this.operations = (await this.db.operations.toArray()).map(({pending: _pending, ...op}) => op); this.cursor = (await this.db.metadata.get('cursor'))?.value || '';
-  this.drafts=await this.db.drafts.toArray(); this.rebuild(); this.status = navigator.onLine ? 'Saved on this device · syncing…' : 'Offline—saved on this device'; this.emit();
+  this.drafts=await this.db.drafts.toArray(); await this.loadPageDrafts(); this.rebuild(); this.status = navigator.onLine ? 'Saved on this device · syncing…' : 'Offline—saved on this device'; this.emit();
   if (typeof BroadcastChannel !== 'undefined') { this.channel = new BroadcastChannel('lif-notes-' + this.userId); this.channel.onmessage = () => { void this.reload(); }; }
   void this.sync(); return this;
  }
- async reload() { if (!this.active) return; this.operations = (await this.db.operations.toArray()).map(({pending: _pending,...op}) => op); this.drafts=await this.db.drafts.toArray(); this.rebuild(); this.emit(); }
- rebuild() { this.notebook = materialize([...this.operations,...this.drafts.map(d=>{const {id,...patch}=d.block;return {id:d.id,entity:id,kind:'block' as const,patch,baseText:d.baseText,stamp:'9999999999999999:'+d.stamp};})]); this.notebook.conflicts=this.notebook.conflicts.filter(c=>this.operations.some(op=>op.id===c.id)); for (const op of this.operations) this.clock = Math.max(this.clock, Number(op.stamp.split(':')[0])); }
+ async reload() { if (!this.active) return; this.operations = (await this.db.operations.toArray()).map(({pending: _pending,...op}) => op); this.drafts=await this.db.drafts.toArray(); await this.loadPageDrafts(); this.rebuild(); this.emit(); }
+ rebuild() { this.notebook = materialize([...this.operations,...this.pageDrafts.values(),...this.drafts.map(d=>{const {id,...patch}=d.block;return {id:d.id,entity:id,kind:'block' as const,patch,baseText:d.baseText,stamp:'9999999999999999:'+d.stamp};})]); this.notebook.conflicts=this.notebook.conflicts.filter(c=>this.operations.some(op=>op.id===c.id)); for (const op of [...this.operations,...this.pageDrafts.values()]) this.clock = Math.max(this.clock, Number(op.stamp.split(':')[0])); }
  async change(kind: NoteKind, entity: string, patch: Operation['patch'], baseText?: string) {
   const op: Operation = { id: crypto.randomUUID(), entity, kind, patch, stamp: String(this.clock = Math.max(Date.now(), this.clock + 1)).padStart(16,'0') + ':' + this.device, ...(baseText !== undefined ? { baseText } : {}) };
   if(new TextEncoder().encode(JSON.stringify(op)).length>120000)throw Error('This block is too long to sync. Split it into smaller blocks.');
@@ -44,6 +150,10 @@ export class NotesStore {
   this.queue = run.catch(() => {}); await run;
  }
  async saveBlock(block: Block, baseText?: string) {
+  if (ownerPage(block.id)) {
+   const { id, ...delta } = block;
+   return this.draftPage(id, delta, baseText);
+  }
   const draftId=this.device+'-'+block.id;
   const run=this.queue.then(async()=>{
    if(!this.active)throw Error('Notes account changed.');
@@ -56,6 +166,7 @@ export class NotesStore {
  }
  async flushDrafts(){
   await this.queue;
+  await this.promotePageDrafts();
   for(const draft of await this.db.drafts.toArray()){
    const {id,...patch}=draft.block;
    await this.change('block',id,patch,draft.baseText);
@@ -86,11 +197,18 @@ export class NotesStore {
   try {
    await this.flushDrafts();
    if(!navigator.onLine){this.status='Offline—saved on this device';return;}
-   let pending = await this.db.operations.where('pending').equals(1).toArray();
+   let pending = await this.db.operations.where('pending').equals(1).limit(20).toArray();
    while (pending.length && this.active) {
-    const batch = pending.slice(0, 20); const { accepted } = await notesRequest('append', { operations: batch.map(({pending: _pending,...op}) => op) });
+    const batch: Stored[] = [];
+    let bytes = 0;
+    for (const item of pending) {
+     bytes += new TextEncoder().encode(JSON.stringify(item)).length;
+     if (bytes > 800000) break;
+     batch.push(item);
+    } const { accepted } = await notesRequest('append', { operations: batch.map(({pending: _pending,...op}) => op) });
+    if (!Array.isArray(accepted) || !batch.every(op => accepted.includes(op.id))) throw Error('Sync incomplete. Will retry.');
     await this.db.transaction('rw', this.db.operations, async () => { for (const id of accepted) await this.db.operations.update(id, { pending: 0 }); });
-    pending = await this.db.operations.where('pending').equals(1).toArray();
+    pending = await this.db.operations.where('pending').equals(1).limit(20).toArray();
    }
    let more = true;
    // Re-read cursor because another tab may have advanced it.
@@ -105,7 +223,7 @@ export class NotesStore {
    await this.reload();
    // Complete a task link if the browser closed between saving a block and linking it.
    for (const block of this.notebook.blocks) await this.reconcileTask(block);
-   this.status = await this.db.operations.where('pending').equals(1).count() ? 'Saved on this device · syncing…' : 'Saved';
+   this.status = this.pageDrafts.size || this.drafts.length || await this.db.operations.where('pending').equals(1).count() ? 'Saved on this device · syncing…' : 'Saved';
    this.channel?.postMessage('changed');
   } catch (error) { this.status = 'Saved on this device · ' + (error instanceof Error ? error.message : 'Sync will retry'); }
   finally { this.busy = false; this.emit(); }
@@ -121,6 +239,7 @@ export class NotesStore {
   await this.flushDrafts();
   const { default: JSZip } = await import('jszip'); const zip = new JSZip();
   zip.file('notes-backup.json', JSON.stringify({ version: 1, operations: this.operations }, null, 2));
+  for (const page of pageMarkdown(this.notebook)) zip.file(page.path, page.text);
   const days = new Set(this.notebook.blocks.filter(b => !b.deleted && b.text.trim()).map(b => b.date));
   for (const date of days) zip.file(date + '.md', '# ' + date + '\n\n' + this.notebook.blocks.filter(b => b.date === date && !b.deleted).sort((a,b)=>a.order-b.order).map(b => {
    const task = this.notebook.tasks.find(t => t.blockId === b.id && !t.detached && !t.removed);
