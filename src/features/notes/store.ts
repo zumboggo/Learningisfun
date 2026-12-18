@@ -4,7 +4,7 @@ import { downloadBlob } from '@/lib/download-blob';
 import { assetPath, attachment, attachmentMarkdown, attachmentText, filePacket, joinFile, packet, prepareFile, unpack, type Attachment, type FilePart } from './attachments';
 import { fileInventory, readArchive } from './attachment-backup';
 import { continues, linkInBackup, genericType, normalize, ownerPage, pageId, pageMarkdown, pageRecord, partId, type Page, type PageLabel, type PagePatch } from './pages';
-import { documentPieces, pageRef, planningTodo, placedBlocks, splitText } from './writing';
+import { canSchedule, documentPieces, pageRef, planningTodo, placedBlocks, splitText } from './writing';
 import Dexie, { type Table } from 'dexie';
 import { functions } from '@/lib/appwrite';
 import { materialize, noteDay, taskText, validateBackup, type Block, type Notebook, type NoteKind, type NoteTask, type Operation } from './model';
@@ -293,12 +293,16 @@ export class NotesStore {
  }
  // Paste, slash expansion and conversion each commit in one local transaction.
  // A failed write cannot leave a half-replaced source paragraph.
- async writeParagraphs(blocks: Block[], source?: Block) {
+ async writeParagraphs(blocks: Block[], source?: Block, toggle?:boolean) {
   if (!blocks.length) return;
   if (source) await this.flushDrafts();
   await this.pageWrite(async () => {
    if (source) this.checkSource(source);
    const records=blocks.map(b => this.blockRecord(b,b.id===source?.id ? source.text : undefined));
+   // Apply slash conversion and removal of its typed token together.
+   if(source&&toggle!==undefined&&toggle!==!!this.notebook.layout.get(source.id)?.toggle){
+    records.push(layoutRecord(source.id,{toggle,folded:false},this.nextStamp()));
+   }
    const depth=source&&this.notebook.layout.get(source.id)?.depth;
    if(depth)for(const b of blocks)if(b.id!==source?.id)records.push(layoutRecord(b.id,{depth},this.nextStamp()));
    await this.appendRecords(records);
@@ -329,7 +333,7 @@ export class NotesStore {
  async reconcileTask(block: Block) {
   // Imported Daily Notes and copied task lines never schedule tasks, even after
   // restoring a backup or replaying the journal on another device.
-  if(/^(?:continued-)?(?:capday|copied)-/.test(block.id))return;
+  if(!canSchedule(block.id))return;
   const task = this.notebook.tasks.find(t => t.blockId === block.id);
   const isTodo = !block.deleted && !pageRef.test(block.text) && planningTodo(block.text) && !!taskText(block.text);
   if (task?.detached || task?.removed) return;

@@ -1,0 +1,18 @@
+.notes-slash {
+ position:absolute;left:0;top:calc(100% + 4px);z-index:32;
+ width:min(300px,100%);padding:5px;overflow:auto;overscroll-behavior:contain;
+ border:1px solid #dfe5dc;border-radius:12px;background:#fff;
+ box-shadow:0 8px 28px #1a30201a;color:#293c31;font:14px/1.4 system-ui,sans-serif;
+}
+.notes-slash.above {top:auto;bottom:calc(100% + 4px)}
+.notes-workspace .notes-slash button {display:flex;width:100%;align-items:center;touch-action:manipulation;gap:10px;padding:7px 9px;text-align:left}
+.notes-slash strong {font-weight:450;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.notes-slash span {flex:none;width:22px;text-align:center;font:18px/1.25 Georgia,serif;color:#557262}
+.notes-slash small {margin-left:auto;font-size:12px;color:#5a7160}
+.notes-workspace .notes-slash button[aria-selected=true] {background:#e6f0e8;color:#224c34}
+@media (hover:hover) {
+ .notes-workspace .notes-slash button:hover {background:#eff4ef}
+}
+@media (pointer:coarse) {
+ .notes-workspace .notes-slash button {min-height:42px}
+}

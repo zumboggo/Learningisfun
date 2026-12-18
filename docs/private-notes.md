@@ -37,6 +37,13 @@ Run `npx vitest run src/test/notes-pages.test.tsx src/test/private-notes.test.ts
 - In the teacher workspace use **⌘K** or **Ctrl+K**, or select the magnifying glass in Notes. Search the private notebook on this device by text, file name, caption, hashtag, or date. Try **#Anna**, **yesterday**, **May 2025**, or **2025-05-08**. Use the arrow keys and Enter or select a result. Escape closes search. Opening a passage reveals its folded ancestors.
 - A blank query shows the eight most recently opened active Pages on this device, falling back to recent edits. Only Page IDs are saved in account-specific browser storage. Archived and trashed Pages are excluded.
 
+## Slash menu
+
+- In a Daily Note or Page, type **/** at the beginning of a block or after a space. Choose **Toggle**, **Todo**, **Heading**, **Bulleted list**, **Numbered list** or **Quote**. A command after text keeps the text. For example, typing **Travel /tog** and pressing Enter turns Travel into a toggle. Press Enter again to add a child.
+- **Todo** creates a checkbox in the note. **Planning task** inserts the existing #Todo marker in eligible Daily Notes. A task needs some text before it appears in Planning.
+- Type **/dai** and press Enter to insert Daily at the cursor. Saved templates appear in the same menu. Typing the first two letters of the name on an otherwise empty line also shows a clickable suggestion. Pressing Enter while typing ordinary text still makes a paragraph break.
+- Click or tap a result, or use the arrow keys and Enter or Tab. Escape dismisses the menu and leaves the typed text intact.
+
 ## Writing and reading
 
 - Select a paragraph to edit its Markdown. The compact toolbar supports bold, italic, strikeout, heading, bullet, number, checklist and quote. Command or Control with B or I formats a selection. Enter continues lists and an empty list item exits the list. Shift+Enter keeps a line break. Click outside a paragraph to see the result, or choose **Read** for a clean document, including simple pipe tables. Find in this note searches all sections.

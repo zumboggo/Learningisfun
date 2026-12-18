@@ -17,7 +17,9 @@ import { BlockHandle } from '@/features/notes/BlockHandle';
 import { documentBlocks } from '@/features/notes/document-flow';
 import { listNoteBoards, type NoteBoard } from '@/features/notes/boards';
 import '@/features/notes/notes.css';
-import { asTemplate, changeCheck, continueList, documentPieces, pageRef, placedBlocks, planningTodo, sectionLimit, tagIndex, tagToken, type Piece } from '@/features/notes/writing';
+import { SlashMenu } from '@/features/notes/SlashMenu';
+import { choicesFor, convertLine, insertTemplate, triggerAt, type Choice } from '@/features/notes/slash';
+import { asTemplate, canSchedule, changeCheck, continueList, documentPieces, pageRef, placedBlocks, planningTodo, sectionLimit, tagIndex, tagToken, type Piece } from '@/features/notes/writing';
 import { FormatBar, MakePage, ReadText, type Format, type ReaderActions } from '@/features/notes/WritingTools';
 import { TagReader } from '@/features/notes/TagReader';
 import '@/features/notes/writing.css';
@@ -51,7 +53,7 @@ function placeBlockMenu(menu:HTMLDetailsElement) {
  panel.style.left=Math.min(0,window.innerWidth-12-box.left-panel.offsetWidth)+'px';
  panel.scrollTop=0;
 }
-function NoteBlock({block,row,edit,transfer,onStart,protectBranch,store,task,templates,allTags,actions,onInsert,onReplace,onMove,onDropBlock,onDelete,onPage,focusId,onBoundary,showPlaceholder,report}: {
+function NoteBlock({block:savedBlock,row:savedRow,edit,transfer,onStart,protectBranch,store,task,templates,allTags,actions,onInsert,onReplace,onMove,onDropBlock,onDelete,onPage,focusId,onBoundary,showPlaceholder,report}: {
  block:Block; row:Row; edit:Edit; onStart?:()=>void; protectBranch:boolean; transfer:(b:Block,kind:Transfer['kind'])=>void; store:NotesStore; task?:NoteTask; templates:Template[]; allTags:string[];
  actions:ReaderActions; onInsert:(block:Block,text?:string)=>void;
  onReplace:(block:Block,pieces:Piece[])=>Promise<void>;
@@ -60,9 +62,14 @@ function NoteBlock({block,row,edit,transfer,onStart,protectBranch,store,task,tem
  focusId:string; onBoundary:(block:Block,direction:number,merge:boolean)=>void;
  showPlaceholder:boolean; report:(message:string)=>void;
 }) {
+ const [conversion,setConversion]=useState<ReturnType<typeof convertLine>|null>(null);
+ const block=conversion?{...savedBlock,style:conversion.style}:savedBlock;
+ const row=conversion?{...savedRow,block,toggle:conversion.toggle}:savedRow;
  const [text,setText] = useState(block.text), [expanded,setExpanded] = useState(block.id===focusId), [focused,setFocused] = useState(false);
  const [writingTitle,setWritingTitle]=useState(block.title||'');
  const [pending,setPending]=useState(false);
+ const [cursor,setCursor]=useState({at:text.length,typed:false,selected:-1,closed:false});
+ const [composing,setComposing]=useState(false);
  const writing=block.style==='writing';
  const linked=task&&!task.detached&&!task.removed;
  const protectedSource=writing || linked || planningTodo(text);
@@ -118,8 +125,41 @@ function NoteBlock({block,row,edit,transfer,onStart,protectBranch,store,task,tem
   }catch(e){report(String(e));}
   finally{setPending(false);}
  };
- const templateQuery = !writing ? text.match(/^\/([^\s]*)$/)?.[1]?.toLowerCase() : undefined;
- const choices=templateQuery===undefined?[]:templates.filter(t=>t.name.toLowerCase().startsWith(templateQuery));
+ const menuId='commands-'+block.id;
+ const trigger=focused&&!pending&&!protectedSource&&!composing&&!cursor.closed
+   ?triggerAt(text,cursor.at,cursor.typed):undefined;
+ const choices=trigger?choicesFor(trigger,templates,!task&&canSchedule(block.id),row.depth<maxDepth):[];
+ const selected=cursor.selected<0&&trigger?.slash?0:Math.min(cursor.selected,choices.length-1);
+ useLayoutEffect(()=>{
+  if(conversion)field.current?.setSelectionRange(conversion.caret,conversion.caret);
+ },[conversion]);
+ function choose(item:Choice){
+  if(!trigger)return;
+  setCursor(previous=>({...previous,closed:true}));
+  const source=latest.current;
+  if(item.id==='template'){
+   void replace(insertTemplate(source,trigger,item.template));
+   return;
+  }
+  const next=convertLine(source.text,trigger,item.id);
+  if(next.text.length>40000){report('Split this paragraph before changing its format.');return;}
+  // Keep the caret live for the first keystroke after Enter, even while
+  // earlier typing drafts are still being promoted on a large notebook.
+  const updated={...source,style:next.style,text:next.text};
+  setConversion(next);
+  setText(next.text);
+  latest.current=updated;
+  base.current=updated.text;
+  saveQueue.current=saveQueue.current.then(()=>store.writeParagraphs([updated],source,next.toggle))
+   .catch(error=>{
+    if(latest.current.text===updated.text){
+     base.current=source.text;
+     setText(source.text);
+    }
+    report(error.message);
+   })
+   .finally(()=>setConversion(current=>current===next?null:current));
+ }
  const tagQuery=text.match(/#([\p{L}\p{N}_-]*)$/u)?.[1]?.toLowerCase();
  function format(action:Format){
   const target=field.current;
@@ -153,8 +193,22 @@ function NoteBlock({block,row,edit,transfer,onStart,protectBranch,store,task,tem
   void saveQueue.current.then(()=>edit(latest.current,action));
  };
  const key=(event:KeyboardEvent<HTMLTextAreaElement>)=>{
-  if(event.nativeEvent.isComposing||event.keyCode===229||pending)return;
+  if(composing||event.nativeEvent.isComposing||event.keyCode===229||pending)return;
   const start=event.currentTarget.selectionStart,end=event.currentTarget.selectionEnd;
+  if(choices.length&&!event.shiftKey&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
+   if(event.key==='Escape'){
+    event.preventDefault();setCursor(previous=>({...previous,closed:true}));return;
+   }
+   if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+    event.preventDefault();
+    const delta=event.key==='ArrowDown'?1:-1;
+    const index=selected<0?(delta===1?0:choices.length-1):(selected+delta+choices.length)%choices.length;
+    setCursor(previous=>({...previous,selected:index}));return;
+   }
+   if((event.key==='Enter'||event.key==='Tab')&&choices[selected]){
+    event.preventDefault();choose(choices[selected]);return;
+   }
+  }
   if(event.key==='Tab'&&!event.metaKey&&!event.ctrlKey&&!event.altKey){
    if(event.shiftKey?!row.depth:!row.index||row.depth>=maxDepth)return;
    event.preventDefault();runEdit({type:event.shiftKey?'outdent':'indent'});return;
@@ -167,8 +221,6 @@ function NoteBlock({block,row,edit,transfer,onStart,protectBranch,store,task,tem
   }
   if(event.key!=='Enter'||event.shiftKey||writing)return;
   event.preventDefault();
-  const choice=choices.find(t=>t.name.toLowerCase()===templateQuery) || (choices.length===1?choices[0]:undefined);
-  if(choice){void replace(documentPieces(choice.text));return;}
   if((row.toggle||row.block.style!=='heading'&&foldable(row))&&start===text.length){
    runEdit({type:'insert',text:'',child:true});return;
   }
@@ -196,8 +248,16 @@ function NoteBlock({block,row,edit,transfer,onStart,protectBranch,store,task,tem
   <div className={'notes-text-layer'+(focused?' is-editing':text?' nw-preview':'')}>
    {!focused && text && <div className="notes-text-mirror"><ReadText {...actions} text={text}
      check={linked?undefined:line=>update(changeCheck(text,line))} /></div>}
-   <textarea ref={field} aria-label={writing?'Saved writing':'Note block'} placeholder={showPlaceholder?'Start writing…':''}
-    value={text} readOnly={pending} onSelect={e=>{caret.current=e.currentTarget.selectionStart;}} maxLength={40000} rows={1} onFocus={()=>setFocused(true)} onBlur={e=>{caret.current=e.currentTarget.selectionStart;setFocused(false);}}
+   <textarea ref={field} aria-label={writing?'Saved writing':'Note block'} placeholder={row.toggle?'Toggle title…':block.style==='heading'?'Heading…':showPlaceholder?'Start writing…':''}
+    aria-autocomplete={choices.length?'list':undefined} aria-controls={choices.length?menuId:undefined}
+    aria-activedescendant={choices[selected]?menuId+'-'+selected:undefined}
+    onCompositionStart={()=>setComposing(true)} onCompositionEnd={()=>setComposing(false)}
+    value={text} readOnly={pending} onSelect={e=>{
+     const {selectionStart,selectionEnd}=e.currentTarget;
+     caret.current=selectionStart;
+     const at=selectionStart===selectionEnd?selectionStart:-1;
+     setCursor(previous=>previous.at===at?previous:{...previous,at,selected:-1});
+    }} maxLength={40000} rows={1} onFocus={()=>setFocused(true)} onBlur={e=>{caret.current=e.currentTarget.selectionStart;setFocused(false);}}
     onPaste={e=>{
      const clip=e.clipboardData.getData('text/plain');
      if(!clip)return;
@@ -212,18 +272,18 @@ function NoteBlock({block,row,edit,transfer,onStart,protectBranch,store,task,tem
     }}
     onChange={e=>{
      const value=e.target.value;
+     setCursor({at:e.target.selectionStart,selected:-1,typed:true,closed:false});
      if(value.length>sectionLimit && text.length<=sectionLimit && !protectedSource){
       void replace(documentPieces(value));return;
      }
      update(value);
     }} onKeyDown={key}/>
+   {!!choices.length&&<SlashMenu id={menuId} choices={choices} active={selected} choose={choose}/>}
   </div>
-  {!!(focused&&choices.length)&&<div className="notes-suggestions">{choices.map(t=><button key={t.id}
-    onMouseDown={e=>e.preventDefault()} onClick={()=>void replace(documentPieces(t.text))}>/{t.name}</button>)}</div>}
   {focused&&tagQuery!==undefined&&<div className="notes-suggestions">{allTags.filter(t=>t.startsWith(tagQuery)&&t!==tagQuery)
    .slice(0,8).map(t=><button key={t} onMouseDown={e=>e.preventDefault()}
     onClick={()=>update(text.replace(/#[\p{L}\p{N}_-]*$/u,()=>tagToken(t)+' '))}>#{t}</button>)}</div>}
-  {focused&&!writing&&<FormatBar apply={format}/>}
+  {focused&&!writing&&!choices.length&&<FormatBar apply={format}/>}
   {pending&&<span role="status">Saving paragraphs…</span>}
  </>;
  const canEdit=!!text.trim()||writing;
@@ -543,7 +603,7 @@ export function NotesPage(){
       </svg>{adding?'Saving files…':'Attach'}
      </button>
     </>}
-    {!reading&&<span className="notes-template-hint">Type / for templates. Use # for tags.</span>}
+    {!reading&&<span className="notes-template-hint">Type / for blocks and templates. Use # for tags.</span>}
     {reading&&<input type="search" className="nw-find" aria-label="Find in this note" placeholder="Find in this note…" value={find}
       onChange={e=>{setFind(e.target.value);setFocusId('');}}/>}
     {!!sections.length&&!find.trim()&&<button className="notes-fold-all" onClick={()=>edit(sections[0].block,{type:'foldAll',folded:collapse})}>{collapse?'Collapse all':'Expand all'}</button>}

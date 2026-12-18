@@ -8,6 +8,7 @@ import { NotesStore } from '@/features/notes/store';
 import { type Block, materialize, tagsIn, validateBackup } from '@/features/notes/model';
 import { indexPages, pageMarkdown, partId } from '@/features/notes/pages';
 import { asTemplate, continueList, documentPieces, placedBlocks, tagIndex, tagSpans, pageRef } from '@/features/notes/writing';
+import { convertLine, triggerAt } from '@/features/notes/slash';
 import { ReadText } from '@/features/notes/WritingTools';
 import { validateOperation } from '../../functions/private-notes/src/handler.js';
 
@@ -240,4 +241,132 @@ it('inserts a Page block at the drop line, keeps its draft and leaves other Page
  expect(entries.find(e=>e.page.id===other)?.body).toBe('Outside');
  await expect(store.reorderBlocks(rows[1],outside,'after')).rejects.toThrow('same note');
  expect(store.notebook.blocks).toEqual([]);
+});
+
+it('filters slash commands, leaves the caret on an empty toggle, and accepts immediate typing',async()=>{
+  mount();
+  const field=screen.getByLabelText('Note block') as HTMLTextAreaElement;
+  fireEvent.focus(field);
+  change(field,'/');
+  const menu=screen.getByRole('listbox',{name:'Block commands and templates'});
+  expect(within(menu).getByRole('option',{name:'Toggle'})).toHaveAttribute('aria-selected','true');
+  expect(within(menu).getByRole('option',{name:'Daily template'})).toBeInTheDocument();
+  change(field,'/ToG');
+  expect(screen.getAllByRole('option').filter(el=>el.closest('[role=listbox]'))).toHaveLength(1);
+  fireEvent.keyDown(field,{key:'Enter'});
+  expect(field).toHaveValue('');
+  expect(field).toHaveAttribute('placeholder','Toggle title…');
+  change(field,'Plans');
+  await waitFor(()=>expect(store.notebook.blocks[0]?.text).toBe('Plans'));
+  const id=store.notebook.blocks[0].id;
+  expect(store.notebook.layout.get(id)?.toggle).toBe(true);
+  fireEvent.keyDown(field,{key:'Enter'});
+  await waitFor(()=>expect(store.notebook.blocks).toHaveLength(2));
+  expect(store.notebook.layout.get(store.notebook.blocks[1].id)?.depth).toBe(1);
+  expect(store.notebook.conflicts).toEqual([]);
+});
+
+it('uses the arrow keys to select a heading and keeps the heading style when typing immediately',async()=>{
+  mount();
+  const field=screen.getByLabelText('Note block');
+  fireEvent.focus(field);
+  change(field,'/');
+  fireEvent.keyDown(field,{key:'ArrowDown'});
+  fireEvent.keyDown(field,{key:'ArrowDown'});
+  expect(within(screen.getByRole('listbox')).getByRole('option',{name:'Heading'})).toHaveAttribute('aria-selected','true');
+  fireEvent.keyDown(field,{key:'Enter'});
+  change(field,'Weekend');
+  await waitFor(()=>expect(store.notebook.blocks[0]).toMatchObject({text:'Weekend',style:'heading'}));
+  expect(store.notebook.blocks).toHaveLength(1);
+});
+
+it('converts text before the slash into a local Todo and only schedules an explicit Planning task',async()=>{
+  const one=block('Read'),two=block('Call',2);
+  await store.writeParagraphs([one,two]);
+  mount();
+  const field=screen.getByDisplayValue('Read');
+  fireEvent.focus(field);
+  change(field,'Read /todo');
+  fireEvent.click(screen.getByRole('option',{name:'Todo'}));
+  await waitFor(()=>expect(store.notebook.blocks[0].text).toBe('- [ ] Read'));
+  fireEvent.blur(field);
+  fireEvent.click(screen.getByRole('checkbox',{name:'Checklist item 1'}));
+  await waitFor(()=>expect(store.notebook.blocks[0].text).toBe('- [x] Read'));
+  expect(store.notebook.tasks).toHaveLength(0);
+  const next=screen.getByDisplayValue('Call');
+  fireEvent.focus(next);
+  change(next,'Call /task');
+  fireEvent.keyDown(next,{key:'Enter'});
+  await waitFor(()=>expect(store.notebook.tasks[0]).toMatchObject({blockId:two.id,text:'Call'}));
+  expect(store.notebook.tasks).toHaveLength(1);
+});
+
+it('offers a clickable saved template by plain prefix without taking over normal Enter',async()=>{
+  await store.change('template','ritual',{name:'Ritual',text:'## Morning\n\n- [ ] Read'});
+  await store.writeParagraphs([block('Before'),block('Replace',2),block('After',3)]);
+  mount();
+  const target=screen.getByDisplayValue('Replace');
+  fireEvent.focus(target);
+  change(target,'riT');
+  fireEvent.click(screen.getByRole('option',{name:'Ritual template'}));
+  const ordered=()=>[...store.notebook.blocks].sort((a,b)=>a.order-b.order);
+  await waitFor(()=>expect(ordered().map(b=>b.text)).toEqual(['Before','Morning','- [ ] Read','After']));
+  expect(ordered()[1].style).toBe('heading');
+  const last=screen.getByDisplayValue('After');
+  fireEvent.focus(last);
+  change(last,'Daily');
+  expect(screen.getByRole('option',{name:'Daily template'})).toHaveAttribute('aria-selected','false');
+  fireEvent.keyDown(last,{key:'Enter'});
+  await waitFor(()=>expect(ordered().at(-1)?.text).toBe('Daily'));
+  expect(ordered()).toHaveLength(4);
+});
+
+it('inserts Daily at the cursor in a nested Page and retains the surrounding text and depth',async()=>{
+  const page=await store.newPage();
+  const [parent,inside,after]=['Parent','Here','After'].map((text,i)=>({...block(text,i+1),id:partId(page)}));
+  await store.writeParagraphs([parent,inside,after]);
+  await store.editOutline(inside,{type:'indent'});
+  mount(page);
+  const input=screen.getByDisplayValue('Here') as HTMLTextAreaElement;
+  fireEvent.focus(input);
+  change(input,'Here /dai next');
+  input.setSelectionRange(9,9);
+  fireEvent.select(input);
+  fireEvent.click(screen.getByRole('option',{name:'Daily template'}));
+  await waitFor(()=>expect(store.notebook.pageBlocks).toHaveLength(8));
+  const ordered=[...store.notebook.pageBlocks].sort((a,b)=>a.order-b.order);
+  expect(ordered.map(b=>b.text)).toEqual(['Parent','Here','Priorities','Schedule','Notes','Reflection','next','After']);
+  expect(ordered.slice(1,-1).every(b=>store.notebook.layout.get(b.id)?.depth===1)).toBe(true);
+  expect(store.notebook.blocks).toEqual([]);
+});
+
+it('dismisses with Escape and ignores URLs, dates, composition and unsupported Planning destinations',async()=>{
+  const page=await store.newPage();
+  mount(page);
+  const field=screen.getByLabelText('Note block');
+  fireEvent.focus(field);
+  for(const value of ['https://example.org/tog','12/','1/2','files/dai','/unknown']){
+    change(field,value);
+    expect(screen.queryByRole('listbox')).toBeNull();
+  }
+  change(field,'/');
+  expect(screen.queryByRole('option',{name:/Planning task/})).toBeNull();
+  fireEvent.keyDown(field,{key:'Escape'});
+  expect(screen.queryByRole('listbox')).toBeNull();
+  expect(field).toHaveValue('/');
+  fireEvent.compositionStart(field);
+  change(field,'/tog');
+  fireEvent.keyDown(field,{key:'Enter',isComposing:true});
+  expect(screen.queryByRole('listbox')).toBeNull();
+  fireEvent.compositionEnd(field);
+  expect(screen.getByRole('option',{name:'Toggle'})).toBeInTheDocument();
+  await waitFor(()=>expect(store.notebook.pageBlocks[0]?.text).toBe('/tog'));
+});
+
+it('formats only the current line and removes the command without duplicating spaces',()=>{
+  const text='Before\nFind /b seeds\nAfter';
+  const trigger=triggerAt(text,text.indexOf(' seeds'),true)!;
+  expect(convertLine(text,trigger,'bullet').text).toBe('Before\n- Find seeds\nAfter');
+  expect(convertLine(text,trigger,'number').text).toBe('Before\n1. Find seeds\nAfter');
+  expect(convertLine(text,trigger,'quote').text).toBe('Before\n> Find seeds\nAfter');
 });

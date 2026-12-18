@@ -22,6 +22,7 @@ export function tagSpans(text: string) {
 export const tagsIn = (s: string) => [...new Set(tagSpans(s).map(m => m.tag))];
 // This is the original Planning trigger. Recognizing more tags must never
 // retroactively send incidental text or historical checklists to Planning.
+export const canSchedule = (id:string) => !ownerPage(id)&&!/^(?:continued-)?(?:capday|copied)-/.test(id);
 export const planningTodo = (s: string) => !attachment(s) && /(?:^|\s)#todo(?=$|[^\p{L}\p{N}_-])/iu.test(s);
 export const checklist = /^(\s*[-*] \[)([ xX])(\](?:[ \t]+|$))/;
 export { pageRef } from './pages';
