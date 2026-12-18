@@ -1,0 +1,32 @@
+.notes-memories {
+  margin: 38px 0 0;
+  border-top: 1px solid #e5e5dd;
+  color: #375c50;
+}
+.notes-memories .memory-toggle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 4px;
+  text-align: left;
+  font: 600 17px/1.35 Georgia, serif;
+}
+.notes-memories .memory-toggle:hover {background: #faf9f4}
+.memory-toggle svg:first-child {color: #a26c25}
+.memory-toggle small {margin-left:auto; font: 13px/1.4 system-ui,sans-serif; color:#6b7068}
+.memory-toggle[aria-expanded=true] .memory-chevron {transform:rotate(180deg)}
+.memory-year {position:relative; margin:8px 0 0 16px; padding:0 0 18px 18px; border-left:1px solid #d9e2db}
+.memory-year::before {content:""; position:absolute; left:-4px; top:12px; width:7px; height:7px; border-radius:50%; background:#99b0a1}
+.memory-year header {display:flex;align-items:center;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;margin:0 0 6px}
+.memory-year time {font:600 13px/1.5 system-ui,sans-serif}
+.notes-memories .memory-year header button,.notes-memories .memory-more {padding:6px 4px; color:#3a6556; font: 13px/1.45 system-ui,sans-serif}
+.memory-year .nw-passage {margin-bottom:8px}
+.notes-panel label.memory-preference {display:flex;align-items:center;gap:8px}
+.notes-panel .memory-preference input {width:16px;height:16px;accent-color:#355e4f}
+@media(max-width:520px) {
+  .memory-year {margin-left:5px; padding-left:12px}
+  .notes-memories .memory-toggle {gap:7px}
+  .notes-memories .memory-year header button,.notes-memories .memory-more {min-height:36px}
+}

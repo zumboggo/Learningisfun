@@ -2,11 +2,23 @@
 
 Notes is enabled only for David's verified Appwrite account (`6a7bc5ea003e7aecc810`). The route is `#/notes`; the Notes function independently checks its `NOTES_OWNER_ID` environment variable on every request. Set `NOTES_ENABLED=false` on the function to disable access. No client can read or write the operations collection directly, including its owner: all access goes through the function.
 
+## On this day
+
+At the bottom of a Daily Note, **On this day** appears when the same calendar date has writing from an earlier year. Open it to read a passage from each year, newest first. **Read the rest here** expands the earlier note in place. **Open note** takes you to the original date. Use **Today** to return. To turn off the invitation, uncheck **Show On this day** in Notes settings on this device.
+
+Matches use the assigned date in the notebook, including dates from imports. February 29 only matches other leap days. Empty and deleted blocks, Pages and future days are excluded. The invitation starts closed. Reading uses locally synced history and leaves past checklists read-only. Changing the preference stores only a per-account flag on the device.
+
 ## Pages
 
 Open [Notes → Pages](https://zumboggo.github.io/Learningisfun/#/notes?view=pages). Day remains the default. Choose **New page**, type a title and press Enter to write. **Organize** opens the single Type selector, collection checkboxes and tag input. Press Enter or Add to commit comma-separated tags. A label can contain spaces. Renaming a Type or Collection updates every Page that refers to its ID. The default Page type is fixed.
 
-Pins appear at the top. Choose a Type or Collection before creating a Page to use it as a starting point. Search covers titles, paragraphs, Type, Collections, page-level tags and inline hashtags. The global Notes search and Tags views include active Pages. Open the status filter for **Archive** or **Trash**. Both are reversible. A duplicate gets independent paragraphs and a new ID. The URL uses only the Page ID and navigation context, so renames leave links intact. There is no classroom publishing path. A Page's #Todo text never schedules a Planning task.
+Pins appear at the top. Choose a Type or Collection before creating a Page to use it as a starting point. Search covers titles, paragraphs, Type, Collections, page-level tags and inline hashtags. The global Notes search and Tags views include active Pages. Open the status filter for **Archive** or **Trash**. Both are reversible. A duplicate gets independent paragraphs and a new ID. The URL uses only the Page ID and navigation context, so renames leave links intact. Classroom copies require an explicit review and a separate publishing step. A Page's #Todo text never schedules a Planning task.
+
+### Copying between Pages and Texts
+
+- From a private Page, choose **Page actions → Copy to Texts…**. Review the editable title and writing. Check inline tags and any personal details before selecting **Create unpublished draft**. The new draft opens in the Edit step of the teaching studio. You can find it later through **Texts → Resume draft**. Saving uses the existing teacher draft service and needs a connection. It never selects a class, starts generation, publishes or assigns the reading.
+- In **Texts**, expand a week and select **Save a copy to Pages…** on a text you own. Review the title, byline and writing, then select **Save private Page**. A link-only text keeps its URL. The Page and paragraphs save together in the private notebook and sync through the existing Notes queue. Later edits to either copy stay independent.
+- Transfers contain only the reviewed text. Files, file captions, internal Page references, Page labels, annotations, discussions and student work stay with their source. Text drafts support 70,000 characters. Shorten a copy in the review dialog if needed.
 
 ### Persistence and compatibility
 
@@ -81,9 +93,9 @@ Run `node --env-file=$HOME/.config/learningisfun/appwrite.env scripts/setup-priv
 
 Run `scripts/verify-private-notes.mjs` with the same environment for live owner access, synthetic-account denial, anonymous denial, idempotent writes and direct database denial. It removes all synthetic records, sessions and the disposable account afterward.
 
-Focused tests: private-notes, notes-store, notes-planning, planning-editor, planning-sync, planning-server, dangerous-writing, writing-feedback-page. Run TypeScript and the production build, then the existing master-branch Pages workflow.
+Focused tests: notes-memories, notes-text-copy, private-notes, notes-store, notes-planning, planning-editor, planning-sync, planning-server, dangerous-writing, writing-feedback-page. Run TypeScript and the production build, then the existing master-branch Pages workflow.
 
-Initial templates: editable `/Daily` with Priorities, Schedule, Notes and Reflection headings. David's second template can be added in Settings; its exact text has not been supplied. Existing Capacities content is not imported.
+Initial templates: editable `/Daily` with Priorities, Schedule, Notes and Reflection headings. David's second template can be added in Settings; its exact text has not been supplied. Capacities imports are optional and run separately from template setup.
 
 Verification: the full 255-file Vitest suite and downstream Node checks pass, and the production build passes. Browser checks cover typing, linked completion, tag results, search expanding saved writing, template insertion, empty dates, and 390px/1360px layouts. Pricing fixtures now use a fixed verification date, with an explicit expired-price rejection test; production pricing limits remain unchanged.
 

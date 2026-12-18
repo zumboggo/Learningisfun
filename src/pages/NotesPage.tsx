@@ -5,6 +5,8 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useNotes } from '@/features/notes/use-notes';
 import { type Block, type Template, type NoteTask, noteDay, shiftDay, tagsIn, matchesSearch } from '@/features/notes/model';
 import type { NotesStore } from '@/features/notes/store';
+import { OnThisDay } from '@/features/notes/OnThisDay';
+import { useMemoryPreference } from '@/features/notes/memories';
 import { BlockHandle } from '@/features/notes/BlockHandle';
 import { documentBlocks } from '@/features/notes/document-flow';
 import { listNoteBoards, type NoteBoard } from '@/features/notes/boards';
@@ -219,6 +221,7 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
 }
 export function NotesPage(){
  const {store,error,allowed}=useNotes();const [params,setParams]=useSearchParams();const candidate=params.get('date');const day=candidate&&/^\d{4}-\d{2}-\d{2}$/.test(candidate)&&!Number.isNaN(Date.parse(candidate+'T12:00:00Z'))?candidate:noteDay();
+ const [memories,setMemories]=useMemoryPreference(store?.userId);
  const pageKey=params.get('page') || '';
  const view=pageKey?'page':params.get('view')||'day';
  const [filters,setFilters]=useState(initialFilters);
@@ -366,7 +369,9 @@ export function NotesPage(){
     onCreate={async(title,keep)=>{const id=await store.turnIntoPage(converting,title,keep);setConverting(null);openPage(id);}}/>}
   {message&&<div className="notes-error" role="status">{message} {undo&&<button onClick={()=>{void store.saveBlock({...undo,deleted:false},undo.text).then(async()=>{if(undoLinked){const task=store.notebook.tasks.find(t=>t.blockId===undo.id);if(task)await store.setTask(task.id,{detached:false,removed:false});}setUndo(null);setMessage('Block restored.');}).catch(e=>setMessage(e.message));}}>Undo</button>} <button onClick={()=>setMessage('')}>Dismiss</button></div>}
   {!!notebook.conflicts.length&&<details className="notes-panel"><summary>{notebook.conflicts.length} earlier text version(s) preserved</summary>{notebook.conflicts.map(c=><div key={c.id} className="notes-recovery"><small>{c.date}</small><p>{visibleText(c.text)}</p><button onClick={()=>void store.saveBlock({...newBlock(c.date),id:'recovered-'+c.id,text:c.text,title:'Recovered text'}).catch(e=>setMessage(e.message))}>Keep as a separate block</button></div>)}</details>}
-  {settings&&<section className="notes-panel" aria-label="Notes settings"><h2>Notebook settings</h2><p>Calendar timezone: Asia/Shanghai</p><label>Default Planning board <select value={notebook.settings.defaultBoardId||''} onChange={e=>{const boardId=e.target.value;void store.change('settings','preferences',{defaultBoardId:boardId}).then(async()=>{for(const task of notebook.tasks.filter(t=>!t.boardId))await store.setTask(task.id,{boardId});}).catch(e=>setMessage(e.message));}}><option value="">Choose a board</option>{boards.map(b=><option key={b.id} value={b.id}>{b.title}</option>)}</select></label>{defaultMissing&&<p>Tasks stay safely pending until you choose an available board. <Link to="/brainstorming">Open Planning to create a board</Link></p>}
+  {settings&&<section className="notes-panel" aria-label="Notes settings"><h2>Notebook settings</h2><p>Calendar timezone: Asia/Shanghai</p>
+   <label className="memory-preference"><input type="checkbox" checked={memories} onChange={e=>setMemories(e.target.checked)}/>Show On this day below daily notes on this device</label>
+   <label>Default Planning board <select value={notebook.settings.defaultBoardId||''} onChange={e=>{const boardId=e.target.value;void store.change('settings','preferences',{defaultBoardId:boardId}).then(async()=>{for(const task of notebook.tasks.filter(t=>!t.boardId))await store.setTask(task.id,{boardId});}).catch(e=>setMessage(e.message));}}><option value="">Choose a board</option>{boards.map(b=><option key={b.id} value={b.id}>{b.title}</option>)}</select></label>{defaultMissing&&<p>Tasks stay safely pending until you choose an available board. <Link to="/brainstorming">Open Planning to create a board</Link></p>}
    <button onClick={()=>void listNoteBoards(store.userId).then(setBoards).catch(e=>setMessage(e.message))}>Refresh boards</button>
    {notebook.tasks.some(t=>!t.removed&&!t.archived&&!boards.some(b=>b.id===t.boardId))&&<button disabled={defaultMissing} onClick={()=>{void Promise.all(notebook.tasks.filter(t=>!t.removed&&!t.archived&&!boards.some(b=>b.id===t.boardId)).map(t=>store.setTask(t.id,{boardId:notebook.settings.defaultBoardId!,slot:null}))).catch(e=>setMessage(e.message));}}>Move pending tasks to default board</button>}
    <h2 className="mt-5">Templates</h2><div className="notes-tags">{availableTemplates.map(t=><button key={t.id} onClick={()=>{setTemplateId(t.id);setTemplateName(t.name);setTemplateText(t.text);}}>/{t.name}</button>)}<button onClick={()=>{setTemplateId(crypto.randomUUID());setTemplateName('');setTemplateText('');}}>New template</button></div>
@@ -404,7 +409,7 @@ export function NotesPage(){
    view==='day'||currentPage?<div className="notes-layout">
    <section className={'notes-writing'+(dragging?' nf-drop':'')} aria-label={currentPage?'Private page':'Daily note'}
     onPasteCapture={e=>{
-     if(!canAttach||e.target instanceof HTMLInputElement)return;
+     if(!canAttach||e.target instanceof HTMLInputElement||!e.currentTarget.contains(e.target as Node))return;
      const files=Array.from(e.clipboardData.files||[]);
      if(!files.length)for(const item of Array.from(e.clipboardData.items||[])){
       const file=item.kind==='file'&&item.getAsFile();if(file)files.push(file);
@@ -412,13 +417,13 @@ export function NotesPage(){
      if(files.length){e.preventDefault();e.stopPropagation();void attach(files,e.target);}
     }}
     onDragOver={e=>{
-     if(!Array.from(e.dataTransfer.types||[]).includes('Files'))return;
+     if(!e.currentTarget.contains(e.target as Node)||!Array.from(e.dataTransfer.types||[]).includes('Files'))return;
      e.preventDefault();e.dataTransfer.dropEffect=canAttach?'copy':'none';setDragging(canAttach);
     }}
     onDragLeave={e=>{if(!(e.relatedTarget instanceof Node)||!e.currentTarget.contains(e.relatedTarget))setDragging(false);}}
     onDrop={e=>{
      setDragging(false);
-     if(!e.dataTransfer.files?.length)return;
+     if(!e.currentTarget.contains(e.target as Node)||!e.dataTransfer.files?.length)return;
      e.preventDefault();e.stopPropagation();void attach(Array.from(e.dataTransfer.files),e.target);
     }}>
    {currentPage?<PageHeading {...pageActions} saveTemplate={prepareTemplate} onTag={actions.onTag} key={currentPage.page.id} entry={currentPage} tags={allTags} back={()=>setView('pages')}/>:<header className="notes-date-heading"><p className="notes-weekday">{new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})}</p><h1 className="notes-day-title">{new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</h1></header>}
@@ -451,6 +456,8 @@ export function NotesPage(){
       onDropBlock={block.id===blank.id || !block.text.trim() && block.style!=='writing' ? undefined : (target,side)=>dropBlock(block,target,side)}
       onInsert={(b,text)=>void insert(b,text)} onMove={(id,d)=>void move(id,d).catch(e=>setMessage(e.message))} onDelete={b=>void remove(b)} focusId={focusId} onBoundary={(block,direction,merge)=>void boundary(block,direction,merge)} showPlaceholder={!dayBlocks.some(b=>b.text.trim())&&block.id===editingBlocks[0]?.id} report={setMessage}/>)}
     {shown.length>=10&&pagination}
+    {memories && view==='day' && !find.trim() && <OnThisDay key={day} date={day} blocks={notebook.blocks}
+      actions={actions} open={date=>{setParams({date});window.scrollTo({top:0});}}/>}
    </>}
    </section></div>:<section>
    <label htmlFor="notes-search">Search your writing</label><input autoFocus id="notes-search" type="search" className="notes-search" placeholder="Find a phrase, idea, or person…" value={query} onChange={e=>setQuery(e.target.value)}/><p className="notes-status">{store.status==='Saved'?'All synced notes, including saved writing.':'Searching writing currently available on this device.'}</p>

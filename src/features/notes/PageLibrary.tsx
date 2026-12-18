@@ -1,7 +1,8 @@
 import { visibleText } from './attachments';
-import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { initialFilters, genericType, matchesPage, normalize, ownerPage, pageTitle, partId, type Page, type PageEntry, type PageLabel, type PagePatch } from './pages';
-import { noteDay } from './model';
+import { noteDay, NOTES_OWNER_ID } from './model';
 import type { NotesStore } from './store';
 import './page-library.css';
 
@@ -206,10 +207,13 @@ function Organize({ store, page, patch, tags }: {
   </div>;
 }
 
+const CopyToTexts = lazy(() => import('./CopyWriting').then(m => ({ default:m.CopyToTexts })));
+
 export function PageHeading({ entry, store, open, report, tags, back, saveTemplate, onTag }: Actions & {
   entry: PageEntry; tags: string[]; back: () => void; saveTemplate: () => void; onTag: (tag:string) => void;
 }) {
   const { page, type, collections } = entry;
+  const [copying, setCopying] = useState(false);
   const [organizing, setOrganizing] = useState(false);
   const [title, setTitle] = useState(page.title);
   const editing = useRef(false);
@@ -220,6 +224,9 @@ export function PageHeading({ entry, store, open, report, tags, back, saveTempla
   };
   const versions = store.notebook.versions.filter(v => ownerPage(v.blockId) === page.id);
   return <header className="pl-page">
+    {copying && createPortal(<Suspense fallback={<p role="status">Opening copy…</p>}>
+      <CopyToTexts store={store} pageId={page.id} close={()=>setCopying(false)}/>
+    </Suspense>,document.body)}
     <div className="pl-heading">
       <button className="pl-back" onClick={back}>‹ Back to pages</button>
       <div className="pl-actions">
@@ -227,6 +234,10 @@ export function PageHeading({ entry, store, open, report, tags, back, saveTempla
         {page.trashed || page.archived ? <button className="pl-primary" onClick={() => patch({trashed:false,archived:false})}>Restore page</button> :
           <details className="notes-popover"><summary aria-label="Page actions">•••</summary>
             <div className="notes-menu-content">
+              {store.userId === NOTES_OWNER_ID && <button onClick={event=>{
+                event.currentTarget.closest('details')!.open=false;
+                setCopying(true);
+              }}>Copy to Texts…</button>}
               <button onClick={saveTemplate}>Save as template…</button>
               <button onClick={() => void store.newPage(page).then(open).catch(e => report(e.message))}>Duplicate</button>
               <button onClick={() => void move({archived:true})}>Archive</button>

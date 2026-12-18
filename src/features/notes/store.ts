@@ -2,7 +2,7 @@ import { downloadBlob } from '@/lib/download-blob';
 import { assetPath, attachment, attachmentMarkdown, attachmentText, filePacket, joinFile, packet, prepareFile, unpack, type Attachment, type FilePart } from './attachments';
 import { fileInventory, readArchive } from './attachment-backup';
 import { continues, linkInBackup, genericType, normalize, ownerPage, pageId, pageMarkdown, pageRecord, partId, type Page, type PageLabel, type PagePatch } from './pages';
-import { pageRef, planningTodo, placedBlocks, splitText } from './writing';
+import { documentPieces, pageRef, planningTodo, placedBlocks, splitText } from './writing';
 import Dexie, { type Table } from 'dexie';
 import { functions } from '@/lib/appwrite';
 import { materialize, noteDay, taskText, validateBackup, type Block, type Notebook, type NoteKind, type NoteTask, type Operation } from './model';
@@ -166,6 +166,17 @@ export class NotesStore {
    }
    return daily;
   });
+ }
+ async createPageFromText(title:string, content:string) {
+  const id = pageId();
+  await this.commitImport([], async () => {
+   const createdAt = new Date().toISOString(), date = noteDay();
+   const header = pageRecord(id, {title:title.trim(), typeId:genericType, collections:[], tags:[], createdAt}, this.nextStamp());
+   const parts = documentPieces(content).map(({continuation, text, style}, i) =>
+    pageRecord(partId(id,continuation), {text,style,date,createdAt,order:i+1}, this.nextStamp()));
+   return [header,...parts];
+  });
+  return id;
  }
  async newPage(source?: Page, initialType = genericType, collection = '') {
   const id = pageId();
