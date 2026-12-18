@@ -28,6 +28,15 @@ The deployed private function supports a fixed set of record kinds. The Pages co
 
 Run `npx vitest run src/test/notes-pages.test.tsx src/test/private-notes.test.ts src/test/notes-store.test.ts` to exercise the editor, disconnection, replay, backup validation and compatibility with the existing function. The Capacities archive remains separate from this feature.
 
+## Outlines and quick search
+
+- Place the cursor on a line, click the six dots and choose **Turn into toggle**. On a list, an existing indented run becomes its body. For a plain multiline paragraph, subsequent lines become the body. **Remove toggle** keeps the text and lifts its children one level.
+- Press **Enter** at the end of a toggle or choose **Add inside**. Use **Tab** and **Shift+Tab** to indent and outdent a block with its children, up to 12 levels. The menu also has **Indent** and **Outdent**.
+- Use the triangle to fold a branch in Edit or Read. A heading covers the paragraphs below it up to the next heading at its level. **Collapse all** and **Expand all** apply across document sections. Fold state and indentation sync with Notes and are included in the restorable ZIP history. Markdown exports include the text of closed sections.
+- Hold and drag the six dots to move a branch. The same menu can duplicate it, move it to another day, or move or copy it to an existing active Page. A move to another date preserves the linked task and updates its date in Planning. Copying to a Page keeps original writing sessions and tasks in place. Copying a task line does not create a second Planning task.
+- In the teacher workspace use **⌘K** or **Ctrl+K**, or select the magnifying glass in Notes. Search the private notebook on this device by text, file name, caption, hashtag, or date. Try **#Anna**, **yesterday**, **May 2025**, or **2025-05-08**. Use the arrow keys and Enter or select a result. Escape closes search. Opening a passage reveals its folded ancestors.
+- A blank query shows the eight most recently opened active Pages on this device, falling back to recent edits. Only Page IDs are saved in account-specific browser storage. Archived and trashed Pages are excluded.
+
 ## Writing and reading
 
 - Select a paragraph to edit its Markdown. The compact toolbar supports bold, italic, strikeout, heading, bullet, number, checklist and quote. Command or Control with B or I formats a selection. Enter continues lists and an empty list item exits the list. Shift+Enter keeps a line break. Click outside a paragraph to see the result, or choose **Read** for a clean document, including simple pipe tables. Find in this note searches all sections.

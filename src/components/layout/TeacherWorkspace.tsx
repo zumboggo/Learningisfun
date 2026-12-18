@@ -1,10 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LivingBook } from '@/components/common/LivingBook';
 import { useAuth } from '@/contexts/AuthContext';
 import { canUseNotes } from '@/features/notes/model';
 import { hasChineseWorkspace } from '@/services/personal-workspace';
+import { useQuickSearch } from '@/features/notes/use-quick-search';
 import './teacher-navigation.css';
+
+const WorkspaceSearch=lazy(()=>import('@/features/notes/QuickSearch'));
 
 type View = { label: string; to: string; aliases?: string[] };
 const plan: View[] = [
@@ -38,6 +41,7 @@ function matches(path: string, view: View) {
 export function TeacherWorkspace({ children, accountStatus, quiet }: { children: ReactNode; accountStatus: ReactNode; quiet: boolean }) {
   const { user, setViewAsStudent, logout } = useAuth();
   const { pathname } = useLocation();
+  const quick=useQuickSearch(canUseNotes(user)&&!/^\/(notes|brainstorming)\/?$/.test(pathname));
   const personal = hasChineseWorkspace(user);
   const chinese = personal && matches(pathname, { to: '/chinese', label: 'Chinese' });
   const path = /^\/classes\/[^/]+\/(episodes|game|teaching-stone)(\/|$)/.test(pathname) ? '/game' : pathname;
@@ -56,6 +60,7 @@ export function TeacherWorkspace({ children, accountStatus, quiet }: { children:
   }
 
   return <div className={'teacher-shell workbench' + (chinese ? ' chinese-workspace' : '') + (sidebarOpen ? '' : ' sidebar-closed')}>
+    {quick.open&&<Suspense fallback={null}><WorkspaceSearch close={()=>quick.setOpen(false)}/></Suspense>}
     <header className="workbench-head" data-app-chrome>
       <div className="workbench-bar">
         <div className="workbench-home">

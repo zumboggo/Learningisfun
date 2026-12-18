@@ -1,5 +1,7 @@
 import mobileBoard from '@/features/planning/mobile-board.js?raw';
 import mobileStyles from '@/features/planning/mobile-board.css?raw';
+import { QuickSearch } from '@/features/notes/QuickSearch';
+import { useQuickSearch } from '@/features/notes/use-quick-search';
 import { useNotes } from '@/features/notes/use-notes';
 import notesBridge from '@/features/planning/notes.js?raw';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -17,10 +19,11 @@ import sync from '@/features/planning/sync.js?raw';
 // No separate login, service worker, or public editor URL is introduced.
 export function PlanningPage() {
   const { user, isTeacher } = useAuth();
-  const {store:notesStore,allowed:notesAllowed}=useNotes();
+  const {store:notesStore,allowed:notesAllowed,error}=useNotes();
   const notesRef=useRef(notesStore);notesRef.current=notesStore;
   const navigate=useNavigate();
   const frame = useRef<HTMLIFrameElement>(null);
+  const quick=useQuickSearch(isTeacher&&notesAllowed,frame);
   const userId = user?.$id;
   const canPlan = !!user && ['student', 'teacher', 'admin'].includes(user.role);
   const document = useMemo(() => {
@@ -68,6 +71,9 @@ export function PlanningPage() {
   }, [userId, canPlan, notesAllowed, navigate]);
 
   if (!userId || !canPlan) return <Navigate to="/dashboard" replace />;
-  return <iframe key={userId} ref={frame} srcDoc={document} title="Private planning boards"
-    allow="clipboard-write" className={isTeacher ? 'planning-frame' : 'w-full border-0'} style={isTeacher ? undefined : { height: 'calc(100dvh - 130px)', minHeight: 540 }} />;
+  return <>
+    {quick.open&&<QuickSearch store={notesStore} error={error} close={()=>quick.setOpen(false)}/>}
+    <iframe key={userId} ref={frame} srcDoc={document} title="Private planning boards"
+    allow="clipboard-write" className={isTeacher ? 'planning-frame' : 'w-full border-0'} style={isTeacher ? undefined : { height: 'calc(100dvh - 130px)', minHeight: 540 }} />
+  </>;
 }

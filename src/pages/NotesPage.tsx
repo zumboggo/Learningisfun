@@ -2,11 +2,17 @@ import { lazy, Suspense } from 'react';
 import { acceptedFiles, attachment, attachmentText, visibleText } from '@/features/notes/attachments';
 import { useMemo, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { QuickSearch } from '@/features/notes/QuickSearch';
+import { rememberPage } from '@/features/notes/quick-search';
+import { useQuickSearch } from '@/features/notes/use-quick-search';
 import { useNotes } from '@/features/notes/use-notes';
 import { type Block, type Template, type NoteTask, noteDay, shiftDay, tagsIn, matchesSearch } from '@/features/notes/model';
 import type { NotesStore } from '@/features/notes/store';
 import { OnThisDay } from '@/features/notes/OnThisDay';
 import { useMemoryPreference } from '@/features/notes/memories';
+import { FoldButton, TransferDialog, type Edit, type Transfer } from '@/features/notes/OutlineTools';
+import { foldable, maxDepth, outline, visibleRows, type Row } from '@/features/notes/outline';
+import { needsOriginal, type OutlineAction } from '@/features/notes/outline-edits';
 import { BlockHandle } from '@/features/notes/BlockHandle';
 import { documentBlocks } from '@/features/notes/document-flow';
 import { listNoteBoards, type NoteBoard } from '@/features/notes/boards';
@@ -29,8 +35,24 @@ function NoteIcon({name}:{name:'search'|'calendar'|'settings'}) {
  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{name==='search'?<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></>:name==='calendar'?<><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 11h16"/></>:<><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></>}</svg>;
 }
 function closeNotePopovers(){document.querySelectorAll<HTMLDetailsElement>('.notes-popover[open]').forEach(menu=>menu.open=false);}
-function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplace,onMove,onDropBlock,onDelete,onPage,focusId,onBoundary,showPlaceholder,report}: {
- block:Block; store:NotesStore; task?:NoteTask; templates:Template[]; allTags:string[];
+function indentation(depth:number) {
+ // On a narrow phone, leave at least half the column for text at level 12.
+ const percent=depth<=4?depth*7:28+(depth-4)*3;
+ return {marginInlineStart:'min('+depth*24+'px,'+percent+'%)'};
+}
+function placeBlockMenu(menu:HTMLDetailsElement) {
+ if(!menu.open)return;
+ const panel=menu.querySelector<HTMLElement>('.notes-menu-content')!;
+ const box=menu.getBoundingClientRect();
+ const above=box.top-72,below=window.innerHeight-box.bottom-18;
+ const up=above>below;
+ menu.classList.toggle('opens-up',up);
+ panel.style.maxHeight=Math.max(125,Math.min(540,up?above:below))+'px';
+ panel.style.left=Math.min(0,window.innerWidth-12-box.left-panel.offsetWidth)+'px';
+ panel.scrollTop=0;
+}
+function NoteBlock({block,row,edit,transfer,onStart,protectBranch,store,task,templates,allTags,actions,onInsert,onReplace,onMove,onDropBlock,onDelete,onPage,focusId,onBoundary,showPlaceholder,report}: {
+ block:Block; row:Row; edit:Edit; onStart?:()=>void; protectBranch:boolean; transfer:(b:Block,kind:Transfer['kind'])=>void; store:NotesStore; task?:NoteTask; templates:Template[]; allTags:string[];
  actions:ReaderActions; onInsert:(block:Block,text?:string)=>void;
  onReplace:(block:Block,pieces:Piece[])=>Promise<void>;
  onDropBlock?:(target:string,side:'before'|'after')=>void;
@@ -47,7 +69,7 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
  useEffect(()=>{if(!focused)setWritingTitle(block.title||'');},[block.title,focused]);
  const [checked,setChecked]=useState(!!task?.done);
  useEffect(()=>setChecked(!!task?.done),[task?.done]);
- const field=useRef<HTMLTextAreaElement>(null);
+ const field=useRef<HTMLTextAreaElement>(null),caret=useRef(0);
  const latest=useRef(block);
  latest.current={...block,text,...(writing?{title:writingTitle}:{})};
  const base=useRef(block.text),saveQueue=useRef(Promise.resolve());
@@ -71,6 +93,7 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
   return ()=>{observer?.disconnect();cancelAnimationFrame(frame);};
  },[text,expanded,block.style,focused]);
  const commit=(value:string,patch:Partial<Block>={})=>{
+  onStart?.();
   const before=base.current;
   base.current=value;
   const updated={...latest.current,...patch,text:value};
@@ -125,9 +148,17 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
   update(text.slice(0,from)+changed+text.slice(to));
   select(from+changed.length);
  }
+ const runEdit=(action:OutlineAction)=>{
+  closeNotePopovers();
+  void saveQueue.current.then(()=>edit(latest.current,action));
+ };
  const key=(event:KeyboardEvent<HTMLTextAreaElement>)=>{
   if(event.nativeEvent.isComposing||event.keyCode===229||pending)return;
   const start=event.currentTarget.selectionStart,end=event.currentTarget.selectionEnd;
+  if(event.key==='Tab'&&!event.metaKey&&!event.ctrlKey&&!event.altKey){
+   if(event.shiftKey?!row.depth:!row.index||row.depth>=maxDepth)return;
+   event.preventDefault();runEdit({type:event.shiftKey?'outdent':'indent'});return;
+  }
   if((event.metaKey||event.ctrlKey)&&['b','i'].includes(event.key.toLowerCase())){
    event.preventDefault();format(event.key.toLowerCase()==='b'?'bold':'italic');return;
   }
@@ -138,6 +169,9 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
   event.preventDefault();
   const choice=choices.find(t=>t.name.toLowerCase()===templateQuery) || (choices.length===1?choices[0]:undefined);
   if(choice){void replace(documentPieces(choice.text));return;}
+  if((row.toggle||row.block.style!=='heading'&&foldable(row))&&start===text.length){
+   runEdit({type:'insert',text:'',child:true});return;
+  }
   const lineStart=start?text.lastIndexOf('\n',start-1)+1:0;
   const list=continueList(text.slice(lineStart,start));
   if(list && !linked && !planningTodo(text)){
@@ -149,6 +183,7 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
     update(text.slice(0,start)+prefix+text.slice(end));select(start+prefix.length);return;
    }
   }
+  if(!text.trim()&&row.depth){runEdit({type:'outdent'});return;}
   if(!text.trim()){update(text.slice(0,start)+'\n'+text.slice(end));select(start+1);return;}
   const after=text.slice(end);
   update(text.slice(0,start));
@@ -162,7 +197,7 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
    {!focused && text && <div className="notes-text-mirror"><ReadText {...actions} text={text}
      check={linked?undefined:line=>update(changeCheck(text,line))} /></div>}
    <textarea ref={field} aria-label={writing?'Saved writing':'Note block'} placeholder={showPlaceholder?'Start writing…':''}
-    value={text} readOnly={pending} maxLength={40000} rows={1} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}
+    value={text} readOnly={pending} onSelect={e=>{caret.current=e.currentTarget.selectionStart;}} maxLength={40000} rows={1} onFocus={()=>setFocused(true)} onBlur={e=>{caret.current=e.currentTarget.selectionStart;setFocused(false);}}
     onPaste={e=>{
      const clip=e.clipboardData.getData('text/plain');
      if(!clip)return;
@@ -191,18 +226,37 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
   {focused&&!writing&&<FormatBar apply={format}/>}
   {pending&&<span role="status">Saving paragraphs…</span>}
  </>;
- return <article id={'block-'+block.id} data-block-id={onDropBlock ? block.id : undefined} className={'notes-block '+block.style+(linked?' has-task':'')+(checked&&linked?' completed':'')}>
-  <details className="notes-popover notes-block-menu">
+ const canEdit=!!text.trim()||writing;
+ const count=row.end-row.index;
+ const send=(kind:Transfer['kind'])=>{
+  closeNotePopovers();
+  void saveQueue.current.then(()=>transfer(latest.current,kind));
+ };
+ return <article style={indentation(row.depth)} id={'block-'+block.id} data-outline-index={row.index} data-outline-end={row.end} data-outline-depth={row.depth} data-block-id={onDropBlock ? block.id : undefined} className={'notes-block '+block.style+(linked?' has-task':'')+(checked&&linked?' completed':'')}>
+  <FoldButton row={row} edit={edit}/>
+  <details className="notes-popover notes-block-menu" onToggle={e=>placeBlockMenu(e.currentTarget)}>
    <BlockHandle onDrop={pending?undefined:onDropBlock}
     label={writing ? writingTitle || 'Saved writing' : file ? file.name : pageRef.exec(text)?.[1] || text.trim().slice(0,100) || 'Empty block'}/>
    <div className="notes-menu-content" role="group" aria-label="Block options">
     {!file&&!writing&&<label>Style <select aria-label="Block style" value={block.style}
       onChange={e=>{commit(text,{style:e.target.value as Block['style']});closeNotePopovers();}}>
       <option value="paragraph">Paragraph</option><option value="heading">Heading</option></select></label>}
+    {canEdit&&!file&&!writing&&<button onClick={()=>runEdit({type:'toggle',caret:caret.current})}>
+      {row.toggle?'Remove toggle':'Turn into toggle'}</button>}
+    {count>1&&<button onClick={()=>runEdit({type:'fold',folded:!row.folded})}>{row.folded?'Expand':'Collapse'}</button>}
+    {row.depth<maxDepth&&canEdit&&<button onClick={()=>runEdit({type:'insert',text:'',child:true})}>Add inside</button>}
+    {row.index>0&&row.depth<maxDepth&&<button onClick={()=>runEdit({type:'indent'})}>Indent <kbd>Tab</kbd></button>}
+    {row.depth>0&&<button onClick={()=>runEdit({type:'outdent'})}>Outdent <kbd>Shift + Tab</kbd></button>}
+    {canEdit&&<>
+     <button onClick={()=>runEdit({type:'duplicate'})}>Duplicate</button>
+     <button onClick={()=>send('day')}>Move to another day…</button>
+     {!protectBranch&&<button onClick={()=>send('move')}>Move to Page…</button>}
+     <button onClick={()=>send('copy')}>Copy to Page…</button>
+    </>}
     {!file&&!writing&&!linked&&<button onClick={()=>{format('check');closeNotePopovers();}}>Toggle checklist</button>}
-    {!file&&!!text.trim()&&!pageRef.test(text)&&<button onClick={()=>{
+    {!file&&!!text.trim()&&!pageRef.test(text)&&count===1&&<button onClick={()=>{
       closeNotePopovers();void saveQueue.current.then(()=>onPage(latest.current));
-    }}>{protectedSource?'Copy to Page':'Turn into Page'}</button>}
+    }}>{protectedSource?'Copy to new Page':'Turn into Page'}</button>}
     {tagsIn(text).map(tag=><button key={tag} onClick={()=>{actions.onTag(tag);closeNotePopovers();}}>View #{tag}</button>)}
     {[...new Set(text.match(/https?:\/\/[^\s<>]+/g)||[])].map(url=><a key={url} href={url} target="_blank" rel="noopener noreferrer">Open {url.length>35?url.slice(0,32)+'…':url}</a>)}
     <button onClick={()=>{onMove(block.id,-1);closeNotePopovers();}}>Move up</button>
@@ -221,6 +275,7 @@ function NoteBlock({block,store,task,templates,allTags,actions,onInsert,onReplac
 }
 export function NotesPage(){
  const {store,error,allowed}=useNotes();const [params,setParams]=useSearchParams();const candidate=params.get('date');const day=candidate&&/^\d{4}-\d{2}-\d{2}$/.test(candidate)&&!Number.isNaN(Date.parse(candidate+'T12:00:00Z'))?candidate:noteDay();
+ const quick=useQuickSearch(allowed);
  const [memories,setMemories]=useMemoryPreference(store?.userId);
  const pageKey=params.get('page') || '';
  const view=pageKey?'page':params.get('view')||'day';
@@ -230,6 +285,7 @@ export function NotesPage(){
  const [settings,setSettings]=useState(false),[boards,setBoards]=useState<NoteBoard[]>([]),[message,setMessage]=useState(''),[undo,setUndo]=useState<Block|null>(null);
  const [blank,setBlank]=useState(()=>newBlock(day,Date.now(),pageKey)),[focusId,setFocusId]=useState(params.get('block')||'');
  const [templateId,setTemplateId]=useState('daily'),[templateName,setTemplateName]=useState('Daily'),[templateText,setTemplateText]=useState('## Priorities\n\n## Schedule\n\n## Notes\n\n## Reflection');
+ const [transfer,setTransfer]=useState<Transfer|null>(null);
  const [converting,setConverting]=useState<Block|null>(null);
  const [reading,setReading]=useState(false),[find,setFind]=useState('');
  const picker=useRef<HTMLInputElement>(null);
@@ -244,24 +300,35 @@ export function NotesPage(){
   return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
  },[]);
  useEffect(()=>{setBlank(newBlock(day,Date.now(),pageKey));setMonth(day.slice(0,7));},[day,pageKey]);
- useEffect(()=>{setFocusId(params.get('block')||'');setSettings(false);setConverting(null);setReading(false);setFind('');setUndo(null);setMessage('');},[params]);
+ useEffect(()=>{setFocusId(params.get('block')||'');setSettings(false);setConverting(null);setTransfer(null);setReading(false);setFind('');setUndo(null);setMessage('');},[params]);
  useEffect(()=>{if(!store||loadedBoardUser.current===store.userId)return;loadedBoardUser.current=store.userId;void listNoteBoards(store.userId).then(async list=>{setBoards(list);if(!store.notebook.settings.defaultBoardId&&list.length)await store.change('settings','preferences',{defaultBoardId:list[0].id});}).catch(e=>setMessage(e.message));},[store]);
  const savedBlocks = pageKey ? store?.notebook.pageBlocks : store?.notebook.blocks;
  useEffect(()=>{if(savedBlocks?.some(b=>b.id===blank.id))setBlank(newBlock(day,Date.now(),pageKey));},[savedBlocks,blank.id,day,pageKey]);
  const entries = useMemo(()=>store ? indexPages(store.notebook,tagsIn) : [],[store,store?.notebook]);
  const activeEntries = entries.filter(e=>!e.page.archived && !e.page.trashed);
  const currentPage = pageKey ? entries.find(e=>e.page.id===pageKey) : undefined;
+ const recentId=currentPage&&!currentPage.page.trashed&&!currentPage.page.archived?pageKey:'';
+ useEffect(()=>{if(store&&recentId)rememberPage(store.userId,recentId);},[store,recentId]);
  const setView=(name:string)=>{closeNotePopovers();if(name==='pages'&&view==='pages')setFilters(initialFilters);setParams({date:day,...(name==='day'?{}:{view:name})});};
  const openPage=(id:string,block='')=>{closeNotePopovers();setParams({date:day,page:id,...(block?{block}:{})});};
  const index=useMemo(()=>store&&view==='tags'?tagIndex(store.notebook):new Map(),[store,store?.notebook,view]);
  if(!allowed)return <Navigate to="/dashboard" replace/>;
  if(!store)return <div className="notes-workspace"><h1>Notes</h1><p role="status">{error||'Opening your private notebook…'}</p></div>;
  const notebook=store.notebook,blocks=notebook.blocks.filter(b=>!b.deleted&&b.text.trim()),dayBlocks=(savedBlocks||[]).filter(b=>!b.deleted&&(pageKey?ownerPage(b.id)===pageKey:b.date===day)).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
- const editingBlocks=ownerPage(blank.id)===pageKey && blank.date===day ? documentBlocks(dayBlocks,blank,focusId) : [];
+ const editable=ownerPage(blank.id)===pageKey && blank.date===day ? documentBlocks(dayBlocks,blank,focusId) : [];
+ const sourceRows=reading?dayBlocks:editable;
+ const trailing=!reading&&sourceRows.at(-1)?.id===blank.id;
+ const rows=outline(trailing?sourceRows.slice(0,-1):sourceRows,notebook.layout);
+ const visible=visibleRows(rows,focusId);
+ if(trailing)visible.push({...outline([sourceRows.at(-1)!],notebook.layout)[0],index:rows.length,end:rows.length+1});
+ const byId=new Map((find.trim()?rows:visible).map(r=>[r.block.id,r]));
+ const editingBlocks=visible.map(r=>r.block);
+ const sections=rows.filter(r=>r.end>r.index+1);
+ const collapse=sections.some(r=>!r.folded||byId.get(r.block.id)?.folded===false);
  const pageActions={store,report:setMessage,open:openPage};
  const actions:ReaderActions={store,pages:notebook.pages,openPage,onTag:value=>{setTag(value);setView('tags');}};
  const sectionSize=20;
- const documentView=reading?dayBlocks.filter(b=>b.text.trim()&&(!find.trim()||matchesSearch(b,find))):editingBlocks;
+ const documentView=reading?(find.trim()?dayBlocks:editingBlocks).filter(b=>b.text.trim()&&(!find.trim()||matchesSearch(b,find))):editingBlocks;
  const section=Math.max(0,Math.floor(documentView.findIndex(b=>b.id===focusId)/sectionSize));
  const windows=Math.ceil(documentView.length/sectionSize);
  const shown=documentView.slice(section*sectionSize,(section+1)*sectionSize);
@@ -282,6 +349,24 @@ export function NotesPage(){
  const allTags=[...new Set([...blocks.flatMap(b=>tagsIn(b.text)),...activeEntries.flatMap(e=>e.tags)])].sort();
  const templates=notebook.templates.filter(t=>!t.deleted);const availableTemplates=notebook.templates.some(t=>t.id==='daily'||t.name.toLowerCase()==='daily')?templates:[{id:'daily',name:'Daily',text:'## Priorities\n\n## Schedule\n\n## Notes\n\n## Reflection'},...templates];
  const go=(date:string,blockId='')=>{closeNotePopovers();setParams({date,...(blockId?{block:blockId}:{})});setFocusId(blockId);if(!blockId)requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('.notes-writing textarea')?.focus({preventScroll:true}));};
+ const edit:Edit=async(source,action)=>{
+  try{
+   if(source.id===blank.id&&!source.text.trim())await store.writeParagraphs([source]);
+   const target=await store.editOutline(source,action);
+   if(action.type==='foldAll')setFocusId('');
+   else if(action.type==='fold'){
+    const parent=byId.get(source.id),child=byId.get(focusId);
+    if(parent&&child&&child.index>parent.index&&child.index<parent.end)setFocusId(source.id);
+   }else if(target)setFocusId(target);
+   else if(action.type==='indent'||action.type==='outdent')setFocusId(source.id);
+  }catch(e){setMessage(e instanceof Error?e.message:String(e));}
+ };
+ const needsCopy=(row:Row)=>rows.slice(row.index,row.end).some(r=>needsOriginal(notebook,r.block));
+ const chooseTarget=(block:Block,kind:Transfer['kind'])=>{
+  const row=byId.get(block.id);
+  if(!row)return;
+  setTransfer({block,kind,count:row.end-row.index,protectedSource:needsCopy(row)});
+ };
  const replaceBlock=async (source:Block,pieces:Piece[])=>{
   const next=dayBlocks.find(b=>b.order>source.order);
   const created=placedBlocks(pieces,day,pageKey,source.order,next?.order,source);
@@ -294,15 +379,21 @@ export function NotesPage(){
   });
  };
  const insert=async (after:Block,text='')=>{
+  const row=byId.get(after.id);
+  if(row&&(row.depth||row.toggle||row.folded||row.end>row.index+1)){
+   edit(after,{type:'insert',text,child:row.toggle||row.block.style!=='heading'&&foldable(row)});return;
+  }
   const next=dayBlocks.find(b=>b.order>after.order);const order=next?(after.order+next.order)/2:after.order+1;
   const created:Block={...newBlock(day,order,pageKey),text:text.replace(/^#{1,3}\s/,''),style:/^#{1,3}\s/.test(text)?'heading':'paragraph'};
   if(text.trim()){try{await store.saveBlock(created);setFocusId(created.id);}catch(e){setMessage(String(e));}}else{setBlank(created);setFocusId(created.id);}
  };
  const boundary=async(block:Block,direction:number,merge:boolean)=>{
   const index=editingBlocks.findIndex(b=>b.id===block.id),neighbor=editingBlocks[index+direction];if(!neighbor)return;
-  let caret=direction<0?neighbor.text.length:0;
+  const caret=direction<0?neighbor.text.length:0;
   try{
-   if(merge&&block.style!=='writing'&&neighbor.style!=='writing'){
+   const here=byId.get(block.id),before=byId.get(neighbor.id);
+   if(merge&&here?.depth){edit(block,{type:'outdent'});return;}
+   if(merge&&here&&before&&!foldable(here)&&!foldable(before)&&here.index===before.index+1&&block.style!=='writing'&&neighbor.style!=='writing'){
     const linked=(b:Block)=>!!attachment(b.text)||pageRef.test(b.text)||(!pageKey&&planningTodo(b.text))||notebook.tasks.some(t=>t.blockId===b.id&&!t.detached&&!t.removed);
     if(!block.text.trim()||(!linked(block)&&!linked(neighbor))){
      if(block.text.trim()){
@@ -321,7 +412,13 @@ export function NotesPage(){
   const anchor=dayBlocks.find(b=>b.id===target);
   if(anchor)void store.reorderBlocks(block,anchor,side).catch(e=>setMessage(e.message));
  };
- const move=async(id:string,direction:number)=>{const index=dayBlocks.findIndex(b=>b.id===id),other=dayBlocks[index+direction];if(index<0||!other)return;await store.reorderBlocks(dayBlocks[index],other);};
+ const move=async(id:string,direction:number)=>{
+  const row=byId.get(id);
+  if(!row)return;
+  let other=rows[direction<0?row.index-1:row.end];
+  while(other?.parent&&other.depth>row.depth)other=other.parent;
+  if(other&&other.depth===row.depth&&other!==row.parent)await store.reorderBlocks(row.block,other.block);
+ };
  const remove=async(block:Block)=>{try{setUndoLinked(notebook.tasks.some(t=>t.blockId===block.id&&!t.detached&&!t.removed));await store.saveBlock({...block,deleted:true},block.text);setUndo(block);setMessage(attachment(block.text)?'Attachment removed from this note. The original stays in your private history.':pageKey?'Paragraph deleted.':'Block deleted. Any Planning item was kept and unlinked.');}catch(e){setMessage(String(e));}};
  const results=blocks.filter(b=>view==='search'&&query.trim()&&matchesSearch(b,query)).sort((a,b)=>b.date.localeCompare(a.date)||a.order-b.order);
  const first=month+'-01',offset=(new Date(first+'T12:00:00Z').getUTCDay()+6)%7,days=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate();
@@ -358,11 +455,18 @@ export function NotesPage(){
  };
  const defaultMissing=!notebook.settings.defaultBoardId||!boards.some(b=>b.id===notebook.settings.defaultBoardId);
  return <main className="notes-workspace">
-  <header className="notes-toolbar"><nav className="notes-view-switch" aria-label="Notes views"><button aria-pressed={view==='day'} onClick={()=>setView('day')}>Day</button><button aria-pressed={view==='pages'||view==='page'} onClick={()=>setView('pages')}>Pages</button><button aria-pressed={view==='tags'} onClick={()=>setView('tags')}>Tags</button><button className="notes-icon-button" aria-label="Search" title="Search notes" aria-pressed={view==='search'} onClick={()=>setView('search')}><NoteIcon name="search"/></button></nav>
+  <header className="notes-toolbar"><nav className="notes-view-switch" aria-label="Notes views"><button aria-pressed={view==='day'} onClick={()=>setView('day')}>Day</button><button aria-pressed={view==='pages'||view==='page'} onClick={()=>setView('pages')}>Pages</button><button aria-pressed={view==='tags'} onClick={()=>setView('tags')}>Tags</button><button className="notes-icon-button" aria-label="Search" title="Quick search (⌘K / Ctrl+K)" aria-keyshortcuts="Meta+K Control+K" aria-haspopup="dialog" onClick={()=>{closeNotePopovers();quick.setOpen(true);}}><NoteIcon name="search"/></button></nav>
    <div className="notes-date-tools">{view!=='pages'&&view!=='page'&&<><div className="notes-day-navigation"><button aria-label="Previous day" title="Previous day" onClick={()=>go(shiftDay(day,-1))}>‹</button><button onClick={()=>go(noteDay())}>Today</button><button aria-label="Next day" title="Next day" onClick={()=>go(shiftDay(day,1))}>›</button></div>
    <details className="notes-popover notes-calendar-menu"><summary className="notes-icon-button" aria-label="Choose date" title="Choose date"><NoteIcon name="calendar"/></summary><div className="notes-calendar" role="dialog" aria-label="Choose date"><header><button aria-label="Previous month" onClick={()=>setMonth(shiftDay(first,-1).slice(0,7))}>‹</button><strong>{new Date(first+'T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</strong><button aria-label="Next month" onClick={()=>setMonth(shiftDay(first,32).slice(0,7))}>›</button></header><div className="notes-calendar-grid">{['M','T','W','T','F','S','S'].map((d,i)=><span key={'label'+i}>{d}</span>)}{Array.from({length:offset},(_,i)=><span key={'empty'+i}/>)}{Array.from({length:days},(_,i)=>{const date=month+'-'+String(i+1).padStart(2,'0');const has=blocks.some(b=>b.date===date);return <button key={date} aria-label={date+(has?' · has notes':'')} aria-current={date===day?'date':undefined} className={has?'has-notes':''} onClick={()=>go(date)}>{i+1}</button>;})}</div><input type="date" aria-label="Note date" value={day} onChange={e=>{if(e.target.value)go(e.target.value);}}/></div></details></>}
    <button className="notes-icon-button" aria-label="Notes settings" title="Notes settings" aria-expanded={settings} onClick={()=>setSettings(!settings)}><NoteIcon name="settings"/></button></div>
   </header>
+  {quick.open&&<QuickSearch store={store} error={error} close={()=>quick.setOpen(false)}/>}
+  {transfer&&<TransferDialog action={transfer} pages={activeEntries} close={()=>setTransfer(null)}
+    submit={async(date,page)=>{
+     const id=await store.editOutline(transfer.block,{type:'transfer',date,page,copy:transfer.kind==='copy'});
+     setTransfer(null);
+     if(page)openPage(page,id);else go(date,id);
+    }}/>}
   {converting&&<MakePage block={converting}
     protectedSource={converting.style==='writing'||planningTodo(converting.text)||notebook.tasks.some(t=>t.blockId===converting.id&&!t.detached&&!t.removed)}
     onClose={()=>setConverting(null)}
@@ -442,17 +546,20 @@ export function NotesPage(){
     {!reading&&<span className="notes-template-hint">Type / for templates. Use # for tags.</span>}
     {reading&&<input type="search" className="nw-find" aria-label="Find in this note" placeholder="Find in this note…" value={find}
       onChange={e=>{setFind(e.target.value);setFocusId('');}}/>}
+    {!!sections.length&&!find.trim()&&<button className="notes-fold-all" onClick={()=>edit(sections[0].block,{type:'foldAll',folded:collapse})}>{collapse?'Collapse all':'Expand all'}</button>}
     <button className="nw-mode" aria-pressed={reading} onClick={()=>{setReading(v=>!v);setFind('');}}>{reading?'Edit':'Read'}</button>
    </div>
    {pagination}
     {reading?<div className="nw-document">{shown.filter(b=>b.text.trim()).map(b=>
-      <article className={'nw-passage '+b.style} key={b.id}>
+      <article className={'nw-passage '+b.style} style={indentation(byId.get(b.id)!.depth)} key={b.id}>
+       {!find.trim()&&<FoldButton row={byId.get(b.id)!} edit={edit} reading/>}
        {b.title&&<h3>{b.title}</h3>}
        <ReadText {...actions} text={b.text} />
        {!!find.trim()&&<button className="nw-jump" onClick={()=>{setFocusId(b.id);setReading(false);setFind('');}}>Edit this paragraph ↗</button>}
       </article>)}
       {!documentView.length&&<p className="notes-empty">{find.trim()?'No matching passages.':'Nothing written yet.'}</p>}
-    </div>:shown.map(block=><NoteBlock key={block.id} block={block} store={store} task={notebook.tasks.find(t=>t.blockId===block.id)} templates={availableTemplates} allTags={allTags} actions={actions} onPage={setConverting} onReplace={replaceBlock}
+    </div>:shown.map(block=><NoteBlock row={byId.get(block.id)!} edit={edit} transfer={chooseTarget} key={block.id} block={block} store={store} task={notebook.tasks.find(t=>t.blockId===block.id)} templates={availableTemplates} allTags={allTags} actions={actions} onPage={setConverting} onReplace={replaceBlock}
+        protectBranch={needsCopy(byId.get(block.id)!)} onStart={block.id===blank.id?()=>setFocusId(block.id):undefined}
       onDropBlock={block.id===blank.id || !block.text.trim() && block.style!=='writing' ? undefined : (target,side)=>dropBlock(block,target,side)}
       onInsert={(b,text)=>void insert(b,text)} onMove={(id,d)=>void move(id,d).catch(e=>setMessage(e.message))} onDelete={b=>void remove(b)} focusId={focusId} onBoundary={(block,direction,merge)=>void boundary(block,direction,merge)} showPlaceholder={!dayBlocks.some(b=>b.text.trim())&&block.id===editingBlocks[0]?.id} report={setMessage}/>)}
     {shown.length>=10&&pagination}

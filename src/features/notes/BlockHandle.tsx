@@ -6,11 +6,26 @@ type Drop = { id:string; side:Side; top:number };
 type Preview = { x:number; y:number; left:number; width:number; drop?:Drop };
 
 function insertionPoint(rows: HTMLElement[], source: HTMLElement, y: number): Drop | undefined {
-  const boxes = rows.map(row => row.getBoundingClientRect());
+  // Treat an expanded section as one drop target. The preview line then
+  // lands at the same edge as the complete branch in the saved document.
+  const groups:{row:HTMLElement;top:number;bottom:number;end:number}[]=[];
+  const fromIndex=Number(source.dataset.outlineIndex);
+  const fromDepth=Number(source.dataset.outlineDepth);
+  for(const row of rows){
+    const {top,bottom}=row.getBoundingClientRect();
+    const index=Number(row.dataset.outlineIndex),end=Number(row.dataset.outlineEnd);
+    const last=groups.at(-1);
+    if(last&&index<last.end){last.bottom=bottom;continue;}
+    const ancestor=index<fromIndex&&fromIndex<end;
+    const group=!ancestor&&Number(row.dataset.outlineDepth)<=fromDepth;
+    groups.push({row,top,bottom,end:group?end:index+1});
+  }
+  rows=groups.map(g=>g.row);
+  const boxes=groups;
   if (y < boxes[0].top - 56 || y > boxes[boxes.length-1].bottom + 64) return;
   const from = rows.indexOf(source);
   const next = boxes.findIndex((box, index) => {
-    const middle = box.top + box.height / 2;
+    const middle = (box.top + box.bottom) / 2;
     return index < from ? y <= middle : y < middle;
   });
   const slot = next < 0 ? rows.length : next;

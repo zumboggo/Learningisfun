@@ -94,3 +94,21 @@
 .notes-drop-line {position:absolute;height:3px;background:#217b58;border-radius:3px}
 .notes-drop-line::before {content:"";position:absolute;left:-4px;top:-3px;width:9px;height:9px;background:inherit;border-radius:50%}
 @media (hover:none), (pointer:coarse) { .notes-block-menu>summary {opacity:.65} }
+
+/* The handle stays in the gutter. A disclosure triangle reserves space only
+   on the line that owns a section. */
+.notes-workspace :is(.notes-block,.nw-passage):has(>.notes-fold){position:relative;padding-left:26px}
+.notes-workspace .notes-block.has-task:has(>.notes-fold){padding-left:52px}
+.notes-block>.notes-fold~.notes-task-check{left:26px}
+.notes-workspace .notes-fold{display:grid;place-items:center;position:absolute;left:-3px;top:0;width:26px;height:32px;padding:0;color:#66806f}
+.notes-workspace .notes-fold[aria-expanded=true] svg{transform:rotate(90deg)}
+.notes-workspace .notes-fold:hover{color:#21523c}
+.notes-block-menu .notes-menu-content{width:232px;overflow:auto;overscroll-behavior:contain;max-height:min(60dvh,540px)}
+.notes-block-menu.opens-up .notes-menu-content{top:auto;bottom:calc(100% + 4px)}
+.notes-block-menu .notes-menu-content button{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.notes-block-menu .notes-menu-content kbd{font:11px system-ui;color:#69756d}
+.notes-workspace .notes-fold-all{padding:5px 6px;color:#496653}
+.notes-destinations{max-height:35dvh;overflow:auto}
+.notes-destinations button{display:flex;width:100%;gap:8px;align-items:baseline;justify-content:space-between;text-align:left;overflow-wrap:anywhere}
+.notes-destinations small{font-size:12px;color:#607261}
+.notes-destinations button[aria-pressed=true]{background:#e3eee4;color:#19422a}
