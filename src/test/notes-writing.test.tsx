@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { useEffect, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { NotesPage } from '@/pages/NotesPage';
 import { NotesStore } from '@/features/notes/store';
@@ -328,10 +328,12 @@ it('inserts Daily at the cursor in a nested Page and retains the surrounding tex
   await store.editOutline(inside,{type:'indent'});
   mount(page);
   const input=screen.getByDisplayValue('Here') as HTMLTextAreaElement;
-  fireEvent.focus(input);
+  act(()=>input.focus());
   change(input,'Here /dai next');
-  input.setSelectionRange(9,9);
-  fireEvent.select(input);
+  act(()=>{
+    input.setSelectionRange(9,9);
+    fireEvent.select(input);
+  });
   fireEvent.click(screen.getByRole('option',{name:'Daily template'}));
   await waitFor(()=>expect(store.notebook.pageBlocks).toHaveLength(8));
   const ordered=[...store.notebook.pageBlocks].sort((a,b)=>a.order-b.order);

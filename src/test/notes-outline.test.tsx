@@ -149,7 +149,10 @@ it('makes an ordinary line a toggle, inserts inside it and supports both keyboar
   const article=screen.getByDisplayValue('Topic').closest('article')!;
   fireEvent.click(within(article).getByTitle('Block options'));
   fireEvent.click(within(article).getByRole('button',{name:'Turn into toggle'}));
-  await screen.findByRole('button',{name:'Add inside toggle'});
+  // Let the queued draft and outline writes complete before querying the
+  // button. Scanning the entire calendar on each poll can starve IndexedDB.
+  await waitFor(()=>expect(store.notebook.layout.get(first.id)?.toggle).toBe(true));
+  expect(within(article).getByRole('button',{name:'Add inside toggle'})).toBeInTheDocument();
   const field=screen.getByDisplayValue('Topic') as HTMLTextAreaElement;
   field.setSelectionRange(5,5);
   fireEvent.keyDown(field,{key:'Enter'});
