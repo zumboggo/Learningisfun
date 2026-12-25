@@ -2,6 +2,43 @@
 // board snapshots retain their presentation and source references for exports.
 (() => {
  if(!window.PLANNING_NOTES)return;
+ // Copy visible text only. The page has no live task or board references.
+ function pageSnapshot(){
+  const sections=[];
+  const line=text=>text.trim().replace(/\s*[\r\n]+\s*/g,' ');
+  function section(title,items){
+   if(title||items.length)sections.push('## '+title,...items);
+  }
+  function bullet(text,done,task){
+   const value=line(text);
+   return '- '+(done?'✓ ':'')+(task?'*'+value+'*':value);
+  }
+  const todos=(state.notes[0]||'').split('\n').flatMap((text,i)=>
+   text.trim()?[bullet(text,state.todoChecked[i],true)]:[]);
+  if(todos.length)section('To-dos',todos);
+  for(let r=0;r<state.rowCount;r++){
+   const items=[];
+   for(let c=0;c<state.columnCount;c++){
+    const i=r*10+c;
+    if(state.cards[i].trim())items.push(bullet(state.cards[i],state.cardDone[i],state.cardLinks[i]));
+   }
+   const name=line(state.rows[r]);
+   if(name||items.length)section(name||'Column '+(r+1),items);
+  }
+  if(state.footerNote.trim())section('Closing notes',[bullet(state.footerNote,false,false)]);
+  return {title:state.title.trim()||'Untitled board',content:sections.join('\n\n')};
+ }
+ const exportPage=document.createElement('button');
+ exportPage.type='button';
+ exportPage.id='export-page';
+ exportPage.textContent='Export to Notes page';
+ $('#export-markdown').before(exportPage);
+ exportPage.onclick=async()=>{
+  exportPage.disabled=true;
+  try{await window.notesPlanningRequest('notes-page',pageSnapshot())}
+  catch(error){toast(error.message||'Could not create the page.');}
+  finally{exportPage.disabled=false}
+ };
  const key='learning-notes-planning-outbox:'+window.PLANNING_USER;
  let applying=false,busy=false,known=[],observed=new Map(),outbox={};
  try{outbox=JSON.parse(localStorage.getItem(key)||'{}')}catch{}

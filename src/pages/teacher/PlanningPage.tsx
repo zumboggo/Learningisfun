@@ -40,11 +40,20 @@ export function PlanningPage() {
       const request = event.data;
       if(request?.type==='notes-open'&&notesAllowed&&typeof request.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(request.date)&&typeof request.blockId==='string'){navigate('/notes?date='+request.date+'&block='+encodeURIComponent(request.blockId));return;}
       if (request?.type !== 'planning-request' || typeof request.id !== 'string') return;
-      if (!['list', 'save', 'delete', 'notes-state', 'notes-task'].includes(request.action)) return;
+      if (!['list', 'save', 'delete', 'notes-state', 'notes-task', 'notes-page'].includes(request.action)) return;
       const target = frame.current?.contentWindow;
       try {
         if(request.action.startsWith('notes-')){
           const store=notesRef.current;if(!notesAllowed||!store)throw Error('Private Notes is not ready yet.');
+          if(request.action==='notes-page'){
+            if(typeof request.title!=='string'||typeof request.content!=='string')throw Error('Invalid board export.');
+            const page=await store.createPageFromText(request.title,request.content);
+            if(active){
+              target?.postMessage({type:'planning-response',id:request.id,data:{page}},window.location.origin);
+              navigate('/notes?page='+encodeURIComponent(page));
+            }
+            return;
+          }
           if(request.action==='notes-task'){
             const task=store.notebook.tasks.find(t=>t.id===request.taskId);if(!task)throw Error('Source task is unavailable.');
             const patch=request.patch||{};if(Object.keys(patch).some(key=>!['done','archived','removed','detached','slot','order','boardId'].includes(key)))throw Error('Invalid task update');

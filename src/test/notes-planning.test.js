@@ -22,3 +22,26 @@ test('linked checklist rows keep a compact source arrow after the text, with no 
  expect(row.lastElementChild.className).toBe('todo-source');expect(row.textContent).not.toContain('Unlink');
  row.lastElementChild.click();expect(opened).toBe('task-1');dom.window.close();
 });
+
+test('export copies ordered boxes and italic tasks without modifying the board',async()=>{
+ const {dom,w}=await setup();
+ try{
+  const board=w.testApi.getState();
+  board.title='Friday';
+  board.rows[0]='Class';
+  board.cards[1]='First\nidea';
+  board.cards[4]='Next';
+  board.cards[20]='Later';
+  board.cardDone[20]=true;
+  board.footerNote='Wrap up';
+  const before=JSON.stringify(board);
+  const requests=[];
+  w.notesPlanningRequest=async(action,data)=>requests.push({action,...data});
+  const button=w.document.querySelector('#export-page');
+  button.click();
+  button.click();
+  expect(requests).toEqual([{action:'notes-page',title:'Friday',
+   content:'## To-dos\n\n- *Call Anna*\n\n## Class\n\n- First idea\n\n- Next\n\n## Column 3\n\n- ✓ Later\n\n## Closing notes\n\n- Wrap up'}]);
+  expect(JSON.stringify(board)).toBe(before);
+ }finally{dom.window.close()}
+});

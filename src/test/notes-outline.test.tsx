@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { useEffect, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { TeacherWorkspace } from '@/components/layout/TeacherWorkspace';
 import { PlanningPage } from '@/pages/teacher/PlanningPage';
 import { NotesPage } from '@/pages/NotesPage';
@@ -225,4 +225,19 @@ it('keeps a new trailing line editable below a folded last heading',async()=>{
   fireEvent.change(blank,{target:{value:'Still typing'}});
   await waitFor(()=>expect(values(last)).toContain('Still typing'));
   expect(screen.getByDisplayValue('Still typing')).toBeInTheDocument();
+});
+
+it('opens an editable private page with headings and italic bullets from Planning',async()=>{
+  render(<MemoryRouter initialEntries={['/brainstorming']}><Routes>
+    <Route path="/brainstorming" element={<PlanningPage/>}/>
+    <Route path="/notes" element={<NotesPage/>}/>
+  </Routes></MemoryRouter>);
+  const board=screen.getByTitle('Private planning boards') as HTMLIFrameElement;
+  fireEvent(window,new MessageEvent('message',{source:board.contentWindow,origin:window.location.origin,
+    data:{type:'planning-request',id:'export',action:'notes-page',title:'Friday',content:'## To-dos\n\n- *Call Anna*\n\n## Class\n\n- Read'}}));
+  expect(await screen.findByDisplayValue('Friday')).toBeInTheDocument();
+  expect(document.querySelector('.notes-block.heading')?.textContent).toContain('To-dos');
+  expect(document.querySelector('.notes-block em')?.textContent).toBe('Call Anna');
+  expect(document.body.textContent).toContain('• Read');
+  expect(store.notebook.tasks).toHaveLength(0);
 });
