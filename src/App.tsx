@@ -78,7 +78,7 @@ const DiscussionPage = lazy(() => import('@/pages/DiscussionPage').then(module =
 const QuizzesPage = lazy(() => import('@/pages/QuizzesPage').then(module => ({ default: module.QuizzesPage })));
 const QuizTakingPage = lazy(() => import('@/pages/QuizTakingPage').then(module => ({ default: module.QuizTakingPage })));
 const LessonsPage = lazy(() => import('@/pages/LessonsPage').then(module => ({ default: module.LessonsPage })));
-const NotesPage = lazy(() => import('@/pages/NotesPage').then(module => ({ default: module.NotesPage })));
+const NotesPage = landingScreen(() => import('@/pages/NotesPage').then(module => ({ default: module.NotesPage })));
 const WritingPage = lazy(() => import('@/pages/WritingPage').then(module => ({ default: module.WritingPage })));
 const LivePresentationPage = lazy(() => import('@/pages/LivePresentationPage').then(module => ({ default: module.LivePresentationPage })));
 const TextsPage = lazy(() => import('@/pages/TextsPage').then(module => ({ default: module.TextsPage })));
@@ -110,9 +110,14 @@ const PlannerLessonPage = lazy(() => import('@/pages/PlannerLessonPage').then(mo
 const PlannerPrintPage = lazy(() => import('@/pages/PlannerPrintPage').then(module => ({ default: module.PlannerPrintPage })));
 
 
-const initialRoute = window.location.hash.slice(1).split('?')[0];
-if (initialRoute === '/brainstorming') void PlanningPage.preload().catch(() => {});
-if (initialRoute === '/dashboard') void DashboardPage.preload().catch(() => {});
+function preloadLandingPage(path: string) {
+  // Only fetch public code here. ProtectedRoute and useNotes still gate the notebook.
+  const route = path.split('?')[0];
+  if (route === '/notes') void NotesPage.preload().catch(() => {});
+  if (route === '/brainstorming') void PlanningPage.preload().catch(() => {});
+  if (route === '/dashboard') void DashboardPage.preload().catch(() => {});
+}
+preloadLandingPage(window.location.hash.slice(1));
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const location=useLocation();
@@ -162,12 +167,11 @@ function HomeRoute() {
   const { user, loading } = useAuth();
   const destination = user && landingPage(user);
   useEffect(() => {
-    if (destination === '/brainstorming') void PlanningPage.preload().catch(() => {});
-    if (destination === '/dashboard') void DashboardPage.preload().catch(() => {});
+    if (destination) preloadLandingPage(destination);
   }, [destination]);
   if (loading) return <OpeningBook />;
-  if (!user) return <Navigate to="/login" replace />;
-  return <Navigate to={landingPage(user)} replace />;
+  if (!destination) return <Navigate to="/login" replace />;
+  return <Navigate to={destination} replace />;
 }
 
 export default function App() {

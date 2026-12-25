@@ -1,3 +1,5 @@
+import { canUseNotes } from '@/features/notes/model';
+
 const TRANSIENT_ROUTES = [/\/decks\/[^/]+\/review$/, /\/quizzes\/[^/]+\/take$/, /\/presentations\/[^/]+\/live$/];
 
 export function lastPageKey(userId: string): string {
@@ -14,5 +16,7 @@ export function getLastPage(userId: string): string {
 }
 
 export function landingPage(user: { $id: string; role: string }) {
-  return user.role === 'teacher' || user.role === 'admin' ? '/brainstorming' : getLastPage(user.$id);
+  if (user.role !== 'teacher' && user.role !== 'admin') return getLastPage(user.$id);
+  // The undated Day route resolves today's Shanghai date when Notes opens.
+  return canUseNotes(user) ? '/notes' : '/brainstorming';
 }

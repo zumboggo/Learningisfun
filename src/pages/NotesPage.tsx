@@ -23,7 +23,8 @@ import { asTemplate, canSchedule, changeCheck, continueList, documentPieces, pag
 import { FormatBar, MakePage, ReadText, type Format, type ReaderActions } from '@/features/notes/WritingTools';
 import { TagReader } from '@/features/notes/TagReader';
 import '@/features/notes/writing.css';
-import { initialFilters, indexPages, matchesPage, ownerPage, partId } from '@/features/notes/pages';
+import { notebookIndex } from '@/features/notes/notebook-index';
+import { initialFilters, matchesPage, ownerPage, partId } from '@/features/notes/pages';
 import { PageHeading, PageLibrary, PageRows } from '@/features/notes/PageLibrary';
 const CapacitiesImport=lazy(()=>import('@/features/notes/CapacitiesImport'));
 const newBlock = (date: string, order = Date.now(), page = ''): Block => ({ id: page ? partId(page) : crypto.randomUUID(), date, order, text:'', style:'paragraph', createdAt:new Date().toISOString() });
@@ -53,8 +54,8 @@ function placeBlockMenu(menu:HTMLDetailsElement) {
  panel.style.left=Math.min(0,window.innerWidth-12-box.left-panel.offsetWidth)+'px';
  panel.scrollTop=0;
 }
-function NoteBlock({block:savedBlock,row:savedRow,edit,transfer,onStart,protectBranch,store,task,templates,allTags,actions,onInsert,onReplace,onMove,onDropBlock,onDelete,onPage,focusId,onBoundary,showPlaceholder,report}: {
- block:Block; row:Row; edit:Edit; onStart?:()=>void; protectBranch:boolean; transfer:(b:Block,kind:Transfer['kind'])=>void; store:NotesStore; task?:NoteTask; templates:Template[]; allTags:string[];
+function NoteBlock({block:savedBlock,row:savedRow,edit,transfer,onStart,protectBranch,store,task,templates,getTags,actions,onInsert,onReplace,onMove,onDropBlock,onDelete,onPage,focusId,onBoundary,showPlaceholder,report}: {
+ block:Block; row:Row; edit:Edit; onStart?:()=>void; protectBranch:boolean; transfer:(b:Block,kind:Transfer['kind'])=>void; store:NotesStore; task?:NoteTask; templates:Template[]; getTags:()=>string[];
  actions:ReaderActions; onInsert:(block:Block,text?:string)=>void;
  onReplace:(block:Block,pieces:Piece[])=>Promise<void>;
  onDropBlock?:(target:string,side:'before'|'after')=>void;
@@ -280,7 +281,7 @@ function NoteBlock({block:savedBlock,row:savedRow,edit,transfer,onStart,protectB
     }} onKeyDown={key}/>
    {!!choices.length&&<SlashMenu id={menuId} choices={choices} active={selected} choose={choose}/>}
   </div>
-  {focused&&tagQuery!==undefined&&<div className="notes-suggestions">{allTags.filter(t=>t.startsWith(tagQuery)&&t!==tagQuery)
+  {focused&&tagQuery!==undefined&&<div className="notes-suggestions">{getTags().filter(t=>t.startsWith(tagQuery)&&t!==tagQuery)
    .slice(0,8).map(t=><button key={t} onMouseDown={e=>e.preventDefault()}
     onClick={()=>update(text.replace(/#[\p{L}\p{N}_-]*$/u,()=>tagToken(t)+' '))}>#{t}</button>)}</div>}
   {focused&&!writing&&!choices.length&&<FormatBar apply={format}/>}
@@ -364,17 +365,17 @@ export function NotesPage(){
  useEffect(()=>{if(!store||loadedBoardUser.current===store.userId)return;loadedBoardUser.current=store.userId;void listNoteBoards(store.userId).then(async list=>{setBoards(list);if(!store.notebook.settings.defaultBoardId&&list.length)await store.change('settings','preferences',{defaultBoardId:list[0].id});}).catch(e=>setMessage(e.message));},[store]);
  const savedBlocks = pageKey ? store?.notebook.pageBlocks : store?.notebook.blocks;
  useEffect(()=>{if(savedBlocks?.some(b=>b.id===blank.id))setBlank(newBlock(day,Date.now(),pageKey));},[savedBlocks,blank.id,day,pageKey]);
- const entries = useMemo(()=>store ? indexPages(store.notebook,tagsIn) : [],[store,store?.notebook]);
- const activeEntries = entries.filter(e=>!e.page.archived && !e.page.trashed);
- const currentPage = pageKey ? entries.find(e=>e.page.id===pageKey) : undefined;
+ const notebook = store?.notebook;
+ const catalog = useMemo(()=>notebook && notebookIndex(notebook),[notebook]);
+ const currentPage = pageKey ? catalog?.pages().find(e=>e.page.id===pageKey) : undefined;
  const recentId=currentPage&&!currentPage.page.trashed&&!currentPage.page.archived?pageKey:'';
  useEffect(()=>{if(store&&recentId)rememberPage(store.userId,recentId);},[store,recentId]);
  const setView=(name:string)=>{closeNotePopovers();if(name==='pages'&&view==='pages')setFilters(initialFilters);setParams({date:day,...(name==='day'?{}:{view:name})});};
  const openPage=(id:string,block='')=>{closeNotePopovers();setParams({date:day,page:id,...(block?{block}:{})});};
  const index=useMemo(()=>store&&view==='tags'?tagIndex(store.notebook):new Map(),[store,store?.notebook,view]);
  if(!allowed)return <Navigate to="/dashboard" replace/>;
- if(!store)return <div className="notes-workspace"><h1>Notes</h1><p role="status">{error||'Opening your private notebook…'}</p></div>;
- const notebook=store.notebook,blocks=notebook.blocks.filter(b=>!b.deleted&&b.text.trim()),dayBlocks=(savedBlocks||[]).filter(b=>!b.deleted&&(pageKey?ownerPage(b.id)===pageKey:b.date===day)).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
+ if(!store || !notebook || !catalog)return <div className="notes-workspace"><h1>Notes</h1><p role="status">{error||'Opening your private notebook…'}</p></div>;
+ const dayBlocks=(savedBlocks||[]).filter(b=>!b.deleted&&(pageKey?ownerPage(b.id)===pageKey:b.date===day)).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
  const editable=ownerPage(blank.id)===pageKey && blank.date===day ? documentBlocks(dayBlocks,blank,focusId) : [];
  const sourceRows=reading?dayBlocks:editable;
  const trailing=!reading&&sourceRows.at(-1)?.id===blank.id;
@@ -405,8 +406,8 @@ export function NotesPage(){
    </select>
    <button disabled={section>=windows-1} onClick={()=>navigateSection(section+1)}>Next ›</button>
  </nav>;
- const pageMatches=activeEntries.filter(entry=>view==='search'&&!!query.trim()&&matchesPage(entry,query));
- const allTags=[...new Set([...blocks.flatMap(b=>tagsIn(b.text)),...activeEntries.flatMap(e=>e.tags)])].sort();
+ const searching=view==='search' && !!query.trim();
+ const pageMatches=searching ? catalog.activePages().filter(entry=>matchesPage(entry,query)) : [];
  const templates=notebook.templates.filter(t=>!t.deleted);const availableTemplates=notebook.templates.some(t=>t.id==='daily'||t.name.toLowerCase()==='daily')?templates:[{id:'daily',name:'Daily',text:'## Priorities\n\n## Schedule\n\n## Notes\n\n## Reflection'},...templates];
  const go=(date:string,blockId='')=>{closeNotePopovers();setParams({date,...(blockId?{block:blockId}:{})});setFocusId(blockId);if(!blockId)requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('.notes-writing textarea')?.focus({preventScroll:true}));};
  const edit:Edit=async(source,action)=>{
@@ -480,7 +481,7 @@ export function NotesPage(){
   if(other&&other.depth===row.depth&&other!==row.parent)await store.reorderBlocks(row.block,other.block);
  };
  const remove=async(block:Block)=>{try{setUndoLinked(notebook.tasks.some(t=>t.blockId===block.id&&!t.detached&&!t.removed));await store.saveBlock({...block,deleted:true},block.text);setUndo(block);setMessage(attachment(block.text)?'Attachment removed from this note. The original stays in your private history.':pageKey?'Paragraph deleted.':'Block deleted. Any Planning item was kept and unlinked.');}catch(e){setMessage(String(e));}};
- const results=blocks.filter(b=>view==='search'&&query.trim()&&matchesSearch(b,query)).sort((a,b)=>b.date.localeCompare(a.date)||a.order-b.order);
+ const results=searching ? catalog.blocks.filter(b=>matchesSearch(b,query)).sort((a,b)=>b.date.localeCompare(a.date)||a.order-b.order) : [];
  const first=month+'-01',offset=(new Date(first+'T12:00:00Z').getUTCDay()+6)%7,days=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate();
  const addTemplate=async(template:Template)=>{
   closeNotePopovers();
@@ -517,11 +518,11 @@ export function NotesPage(){
  return <main className="notes-workspace">
   <header className="notes-toolbar"><nav className="notes-view-switch" aria-label="Notes views"><button aria-pressed={view==='day'} onClick={()=>setView('day')}>Day</button><button aria-pressed={view==='pages'||view==='page'} onClick={()=>setView('pages')}>Pages</button><button aria-pressed={view==='tags'} onClick={()=>setView('tags')}>Tags</button><button className="notes-icon-button" aria-label="Search" title="Quick search (⌘K / Ctrl+K)" aria-keyshortcuts="Meta+K Control+K" aria-haspopup="dialog" onClick={()=>{closeNotePopovers();quick.setOpen(true);}}><NoteIcon name="search"/></button></nav>
    <div className="notes-date-tools">{view!=='pages'&&view!=='page'&&<><div className="notes-day-navigation"><button aria-label="Previous day" title="Previous day" onClick={()=>go(shiftDay(day,-1))}>‹</button><button onClick={()=>go(noteDay())}>Today</button><button aria-label="Next day" title="Next day" onClick={()=>go(shiftDay(day,1))}>›</button></div>
-   <details className="notes-popover notes-calendar-menu"><summary className="notes-icon-button" aria-label="Choose date" title="Choose date"><NoteIcon name="calendar"/></summary><div className="notes-calendar" role="dialog" aria-label="Choose date"><header><button aria-label="Previous month" onClick={()=>setMonth(shiftDay(first,-1).slice(0,7))}>‹</button><strong>{new Date(first+'T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</strong><button aria-label="Next month" onClick={()=>setMonth(shiftDay(first,32).slice(0,7))}>›</button></header><div className="notes-calendar-grid">{['M','T','W','T','F','S','S'].map((d,i)=><span key={'label'+i}>{d}</span>)}{Array.from({length:offset},(_,i)=><span key={'empty'+i}/>)}{Array.from({length:days},(_,i)=>{const date=month+'-'+String(i+1).padStart(2,'0');const has=blocks.some(b=>b.date===date);return <button key={date} aria-label={date+(has?' · has notes':'')} aria-current={date===day?'date':undefined} className={has?'has-notes':''} onClick={()=>go(date)}>{i+1}</button>;})}</div><input type="date" aria-label="Note date" value={day} onChange={e=>{if(e.target.value)go(e.target.value);}}/></div></details></>}
+   <details className="notes-popover notes-calendar-menu"><summary className="notes-icon-button" aria-label="Choose date" title="Choose date"><NoteIcon name="calendar"/></summary><div className="notes-calendar" role="dialog" aria-label="Choose date"><header><button aria-label="Previous month" onClick={()=>setMonth(shiftDay(first,-1).slice(0,7))}>‹</button><strong>{new Date(first+'T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</strong><button aria-label="Next month" onClick={()=>setMonth(shiftDay(first,32).slice(0,7))}>›</button></header><div className="notes-calendar-grid">{['M','T','W','T','F','S','S'].map((d,i)=><span key={'label'+i}>{d}</span>)}{Array.from({length:offset},(_,i)=><span key={'empty'+i}/>)}{Array.from({length:days},(_,i)=>{const date=month+'-'+String(i+1).padStart(2,'0');const has=catalog.dates.has(date);return <button key={date} aria-label={date+(has?' · has notes':'')} aria-current={date===day?'date':undefined} className={has?'has-notes':''} onClick={()=>go(date)}>{i+1}</button>;})}</div><input type="date" aria-label="Note date" value={day} onChange={e=>{if(e.target.value)go(e.target.value);}}/></div></details></>}
    <button className="notes-icon-button" aria-label="Notes settings" title="Notes settings" aria-expanded={settings} onClick={()=>setSettings(!settings)}><NoteIcon name="settings"/></button></div>
   </header>
   {quick.open&&<QuickSearch store={store} error={error} close={()=>quick.setOpen(false)}/>}
-  {transfer&&<TransferDialog action={transfer} pages={activeEntries} close={()=>setTransfer(null)}
+  {transfer&&<TransferDialog action={transfer} pages={catalog.activePages()} close={()=>setTransfer(null)}
     submit={async(date,page)=>{
      const id=await store.editOutline(transfer.block,{type:'transfer',date,page,copy:transfer.kind==='copy'});
      setTransfer(null);
@@ -568,7 +569,7 @@ export function NotesPage(){
   </section>}
   {view==='tags'?<TagReader index={index} tag={tag} actions={actions} jump={item=>{
     if(item.page)openPage(item.page,item.whole?'':item.id);else go(item.date,item.id);
-   }}/>:view==='pages'?<PageLibrary {...pageActions} entries={entries} filters={filters} change={setFilters}/>:
+   }}/>:view==='pages'?<PageLibrary {...pageActions} entries={catalog.pages()} filters={filters} change={setFilters}/>:
    pageKey&&!currentPage?<section><h2>Page unavailable on this device</h2><p className="notes-empty">Check your connection or return to your saved pages.</p><button onClick={()=>setView('pages')}>All pages</button></section>:
    view==='day'||currentPage?<div className="notes-layout">
    <section className={'notes-writing'+(dragging?' nf-drop':'')} aria-label={currentPage?'Private page':'Daily note'}
@@ -590,7 +591,7 @@ export function NotesPage(){
      if(!e.currentTarget.contains(e.target as Node)||!e.dataTransfer.files?.length)return;
      e.preventDefault();e.stopPropagation();void attach(Array.from(e.dataTransfer.files),e.target);
     }}>
-   {currentPage?<PageHeading {...pageActions} saveTemplate={prepareTemplate} onTag={actions.onTag} key={currentPage.page.id} entry={currentPage} tags={allTags} back={()=>setView('pages')}/>:<header className="notes-date-heading"><p className="notes-weekday">{new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})}</p><h1 className="notes-day-title">{new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</h1></header>}
+   {currentPage?<PageHeading {...pageActions} saveTemplate={prepareTemplate} onTag={actions.onTag} key={currentPage.page.id} entry={currentPage} tags={catalog.tags()} back={()=>setView('pages')}/>:<header className="notes-date-heading"><p className="notes-weekday">{new Date(day+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})}</p><h1 className="notes-day-title">{new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</h1></header>}
    {currentPage?.page.trashed?<div className="pl-trashed">{dayBlocks.map(b=><p key={b.id}>{visibleText(b.text)}</p>)}</div>:<>
    <div className="notes-template-row" id="notes-section-start">
     {!reading&&<details className="notes-popover notes-template-menu"><summary>Add Templates <span aria-hidden="true">⌄</span></summary><div className="notes-menu-content" role="group" aria-label="Add Templates">{availableTemplates.map(template=><button key={template.id} onClick={()=>void addTemplate(template)}>{template.name}<small>/{template.name}</small></button>)}<button onClick={()=>{closeNotePopovers();setSettings(true);setTemplateId(crypto.randomUUID());setTemplateName('');setTemplateText('');requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('[aria-label="Template name"]')?.focus());}}>Create a template…</button><button onClick={()=>{closeNotePopovers();setSettings(true);}}>Manage templates…</button><button onClick={prepareTemplate}>Save as template…</button></div></details>}
@@ -618,7 +619,7 @@ export function NotesPage(){
        {!!find.trim()&&<button className="nw-jump" onClick={()=>{setFocusId(b.id);setReading(false);setFind('');}}>Edit this paragraph ↗</button>}
       </article>)}
       {!documentView.length&&<p className="notes-empty">{find.trim()?'No matching passages.':'Nothing written yet.'}</p>}
-    </div>:shown.map(block=><NoteBlock row={byId.get(block.id)!} edit={edit} transfer={chooseTarget} key={block.id} block={block} store={store} task={notebook.tasks.find(t=>t.blockId===block.id)} templates={availableTemplates} allTags={allTags} actions={actions} onPage={setConverting} onReplace={replaceBlock}
+    </div>:shown.map(block=><NoteBlock row={byId.get(block.id)!} edit={edit} transfer={chooseTarget} key={block.id} block={block} store={store} task={notebook.tasks.find(t=>t.blockId===block.id)} templates={availableTemplates} getTags={catalog.tags} actions={actions} onPage={setConverting} onReplace={replaceBlock}
         protectBranch={needsCopy(byId.get(block.id)!)} onStart={block.id===blank.id?()=>setFocusId(block.id):undefined}
       onDropBlock={block.id===blank.id || !block.text.trim() && block.style!=='writing' ? undefined : (target,side)=>dropBlock(block,target,side)}
       onInsert={(b,text)=>void insert(b,text)} onMove={(id,d)=>void move(id,d).catch(e=>setMessage(e.message))} onDelete={b=>void remove(b)} focusId={focusId} onBoundary={(block,direction,merge)=>void boundary(block,direction,merge)} showPlaceholder={!dayBlocks.some(b=>b.text.trim())&&block.id===editingBlocks[0]?.id} report={setMessage}/>)}
