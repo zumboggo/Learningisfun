@@ -177,7 +177,7 @@ function HomeRoute() {
 export default function App() {
   return (
     <HashRouter>
-      <AuthProvider>
+      <AuthProvider preload={preloadLandingPage}>
         <RouteLoadBoundary>
         <Suspense fallback={<OpeningBook />}>
         <Routes>

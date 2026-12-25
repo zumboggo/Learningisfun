@@ -2,7 +2,17 @@
 
 December 25, 2026 · Based on [revision e8ea9dd](https://github.com/zumboggo/learningisfun/commit/e8ea9dd4fa9334b2d6aad5ced3f1fd0ec56a0ca5)
 
-**Opening [today’s Daily Note](https://zumboggo.github.io/Learningisfun/#/notes) directly skips Boards and defers the full search index.** Two remaining sources of delay are the online identity and permission checks, and rebuilding the local notebook after sync.
+**Opening [today’s Daily Note](https://zumboggo.github.io/Learningisfun/#/notes) directly skips Boards and defers the full search index.** The second release overlaps online checks and avoids rebuilding unchanged notes during sync.
+
+## December 26 update
+
+A returning notebook owner opening the Day view starts the account, profile and private Notes permission requests together. The app can fetch the editor code while those requests run. It keeps the notebook closed until access is confirmed. The early permission result is for one account and one visit. Explicit denials and mismatched identities block access. Previously prepared offline devices retain local access.
+
+With three equal 300 ms requests, the network wait for these checks alone would drop from 900 ms to about 300 ms. This example assumes no contention. It is not a measurement of startup time on a phone.
+
+The [authorization tests](../src/test/launch-auth.test.tsx) hold responses open independently. The [sync tests](../src/test/notes-idle-sync.test.ts) use 1,000 synthetic entries, an initial sync and three additional polls. With no changes, the app read and rebuilt the journal once in total. The three repeat polls caused no full reads, rebuilds, task scans, view updates or tab notifications.
+
+The journal only grows by adding new operations. Sync checks the record count and compares draft versions separately, so it catches typing in another tab even if the number of drafts stays the same. A file transfer can refresh an attachment without rebuilding the text. The first local read and replay are still required on every launch.
 
 ## What changed
 
@@ -10,7 +20,7 @@ For the notebook owner, a normal launch or sign-in opens the private Daily Note 
 
 The app can fetch the Notes interface while checking your session. It waits for authorization before opening your notebook. It also delays indexing Pages and hashtags until a feature needs them. Opening the calendar uses one set of dates instead of scanning the notebook for each day.
 
-## Where the time goes
+## Original bottlenecks
 
 **The extra screen.** In the [baseline build](https://github.com/zumboggo/learningisfun/commit/e8ea9dd4fa9334b2d6aad5ced3f1fd0ec56a0ca5), the app plus Notes required 239,151 compressed bytes of JavaScript and CSS. Opening Boards first and then Notes required 277,827. The direct path avoids the board editor, its embedded frame and 38,676 compressed bytes on a cold visit. A device that has cached those files may save little download time.
 
@@ -32,17 +42,15 @@ At 25,000 records, the new code saved about **61 ms per initial view preparation
 
 The test ran the app’s data functions in V8 with TypeScript annotations removed. Each size used two warmups and seven measured runs. Each group of ten shuffled records contained five dated paragraphs, one Page header and four Page paragraphs. The calendar checked 31 dates. Tests used synthetic writing only. These figures exclude storage reads, network delays and browser rendering. The build sizes count static dependencies from Vite’s production manifest, compressed separately with gzip level 9.
 
-## Recommended order of work
+## Follow-up measurements
 
-### 1. Trace a real launch and reduce the online waits
+### 1. Trace a real launch
 
 On the phone and laptop, time ten cold starts and ten repeat starts. Mark when the session is verified, Notes access is granted, local writing appears, typing works and cloud text arrives. Capture elapsed times only. Include a slow connection, a prepared offline device and a fresh device. Confirm a typed line survives reopening.
 
-If the account and profile requests dominate, run them together for returning users. Require matching IDs and honor explicit denials before opening data. Keep the server’s private Notes check. Test a changed account, an expired login, interrupted sign-out and offline recovery.
+### 2. Measure the first journal read and rebuild
 
-### 2. Rebuild only when the journal changes
-
-Target one rebuild on launch and zero full replays during an unchanged sync. Detect promoted drafts, incoming records and changes from another tab. Test two tabs, unsent edits, attachments, conflicts and crash recovery. If replay is still expensive, prototype a disposable snapshot that can always be rebuilt from the intact journal.
+If that first pass dominates launch time, prototype a disposable snapshot that can always be rebuilt from the intact journal. Check it against drafts, conflicts, missed tab notifications and recovery after an interrupted save.
 
 ### 3. Move unrelated requests out of the way
 

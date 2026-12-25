@@ -1,21 +1,64 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { SIGN_OUT_LOCK } from '@/db/schema';
 import { canUseNotes } from './model';
-import { NotesStore, notesRequest } from './store';
+import { checkNotesAccess } from './request';
+import { NotesStore } from './store';
+
 export function useNotes() {
- const { user } = useAuth(); const [store, setStore] = useState<NotesStore | null>(null); const [error, setError] = useState(''); const [, tick] = useState(0);
- useEffect(() => {
-  setStore(null); setError(''); if (!canUseNotes(user)) return;
-  const next = new NotesStore(user!.$id); let active = true;
-  const unsubscribe = next.subscribe(() => { if (active) tick(x => x + 1); });
-  void (async () => { try {
-   // Local access is still gated by the authenticated account ID when offline.
-   if (navigator.onLine) await notesRequest('access');
-   await next.init(); if (active) setStore(next);
-  } catch (err) { if (active) setError(err instanceof Error ? err.message : 'Could not open Notes'); } })();
-  const sync = () => { if (!document.hidden) void next.sync(); }; const timer = setInterval(sync, 10000);
-  window.addEventListener('online', sync); window.addEventListener('focus', sync); document.addEventListener('visibilitychange', sync);
-  return () => { active = false; clearInterval(timer); unsubscribe(); window.removeEventListener('online',sync); window.removeEventListener('focus',sync); document.removeEventListener('visibilitychange',sync); next.close(); };
- }, [user?.$id]);
- return { store: store?.userId === user?.$id ? store : null, error, allowed: canUseNotes(user) };
+  const { user, loading, takeLaunchAccess } = useAuth();
+  const userId = !loading && canUseNotes(user) ? user?.$id : undefined;
+  const [result, setResult] = useState<{ userId: string; store: NotesStore | null; error: string }>();
+  const [, tick] = useState(0);
+
+  useEffect(() => {
+    if (!userId || localStorage.getItem(SIGN_OUT_LOCK)) return;
+    let active = true;
+    const scope = localStorage.getItem('learning-account-scope');
+    const valid = () => active && !localStorage.getItem(SIGN_OUT_LOCK) &&
+      localStorage.getItem('learning-account-scope') === scope;
+    let next: NotesStore | undefined;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const sync = () => {
+      if (!document.hidden && valid()) void next?.sync();
+    };
+    const open = async () => {
+      try {
+        // A launch check is single-use. Later visits always recheck online.
+        const check = takeLaunchAccess(userId) ?? (navigator.onLine ? checkNotesAccess() : undefined);
+        if (check) await check;
+        if (!valid()) return;
+        next = new NotesStore(userId);
+        await next.init();
+        if (!valid()) {
+          if (active) next.close();
+          return;
+        }
+        next.subscribe(() => { if (active) tick(value => value + 1); });
+        setResult({ userId, store: next, error: '' });
+        // Focus, reconnect and timer events cannot race the access check.
+        timer = setInterval(sync, 10000);
+        window.addEventListener('online', sync);
+        window.addEventListener('focus', sync);
+        document.addEventListener('visibilitychange', sync);
+      } catch (err) {
+        if (active) {
+          next?.close();
+          setResult({ userId, store: null, error: err instanceof Error ? err.message : 'Could not open Notes' });
+        }
+      }
+    };
+    void open();
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener('online', sync);
+      window.removeEventListener('focus', sync);
+      document.removeEventListener('visibilitychange', sync);
+      next?.close();
+    };
+  }, [userId, takeLaunchAccess]);
+  const current = result?.userId === userId ? result : undefined;
+  const store = current?.store?.active ? current.store : null;
+  return { store, error: current?.error || '', allowed: canUseNotes(user) };
 }

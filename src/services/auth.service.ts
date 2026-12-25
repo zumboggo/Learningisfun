@@ -24,14 +24,23 @@ async function completeSignIn(userId: string, lock: string | null): Promise<User
   return profile;
 }
 
-async function loadSelfProfile(expectedUserId: string, lock: string | null): Promise<User> {
-  const { profile } = await executeLearningContent<{ profile: User }>({ action: 'selfProfile' });
-  if (profile.$id !== expectedUserId || localStorage.getItem(SIGN_OUT_LOCK) !== lock) {
-    throw new Error('The account changed. Please sign in again.');
+async function requestSelfProfile() {
+  const result = await executeLearningContent<{ profile: User }>({ action: 'selfProfile' });
+  if (!result?.profile?.$id) throw Object.assign(Error('Missing account profile'), { code: 403 });
+  return result.profile;
+}
+
+async function loadSelfProfile(expectedUserId: string, lock: string | null, verified?: User): Promise<User> {
+  const profile = verified ?? await requestSelfProfile();
+  if (!expectedUserId || profile.$id !== expectedUserId || localStorage.getItem(SIGN_OUT_LOCK) !== lock) {
+    throw Object.assign(Error('The account changed. Please sign in again.'), { code: 403 });
   }
   await selectAccountDatabase(profile.$id);
-  await db.users.put(profile);
-  await db.app_metadata.put({ key: 'currentUserId', value: profile.$id });
+  if (localStorage.getItem(SIGN_OUT_LOCK) !== lock) throw Object.assign(Error('Account changed'), { code: 403 });
+  await db.transaction('rw', db.users, db.app_metadata, async () => {
+    await db.users.put(profile);
+    await db.app_metadata.put({ key: 'currentUserId', value: profile.$id });
+  });
   return profile;
 }
 
@@ -150,19 +159,46 @@ export async function logout(): Promise<void> {
   if (await revoke) sessionStorage.removeItem(UNCONFIRMED_SIGN_OUT);
 }
 
-export async function getCurrentUser(): Promise<User | null> {
+function accessDenied(error: unknown) {
+  return !!error && typeof error === 'object' && 'code' in error && (error.code === 401 || error.code === 403);
+}
+
+// A network failure must not win a race against a denial from the other check.
+function unavailable(error: unknown) {
+  if (accessDenied(error)) throw error;
+  return null;
+}
+
+export async function getCurrentUser(cached?: User | null): Promise<User | null> {
   if (localStorage.getItem(SIGN_OUT_LOCK)) return null;
+  const previous = cached === undefined ? await getCachedUser() : cached;
+  if (localStorage.getItem(SIGN_OUT_LOCK)) return null;
+  if (!navigator.onLine) return previous;
+  const scope = localStorage.getItem('learning-account-scope');
+  const changed = () => !!localStorage.getItem(SIGN_OUT_LOCK) || localStorage.getItem('learning-account-scope') !== scope;
+  const forget = async () => {
+    if (!changed()) await db.app_metadata.delete('currentUserId');
+    return null;
+  };
   try {
-    const identity = await account.get();
-    const profile = await loadSelfProfile(identity.$id, null);
-    return localStorage.getItem(SIGN_OUT_LOCK) ? null : profile;
-  } catch (error) {
-    if (error && typeof error === 'object' && 'code' in error && (error.code === 401 || error.code === 403)) {
-      await db.app_metadata.delete('currentUserId');
-      return null;
+    // Avoid an unnecessary profile request on signed-out visits.
+    const [identity, profile] = await Promise.all([
+      account.get().catch(unavailable),
+      previous ? requestSelfProfile().catch(unavailable) : null,
+    ]);
+    if (changed()) return null;
+    if (identity && !identity.$id) return forget();
+    if (!identity || (previous && !profile)) {
+      // A partial response can disprove the cached account, never replace it.
+      if ((identity && identity.$id !== previous?.$id) || (profile && profile.$id !== previous?.$id)) return forget();
+      const fallback = previous && await getCachedUser();
+      return !changed() && fallback?.$id === previous?.$id ? fallback : null;
     }
-    // Preserve offline access, but never fabricate a new role/profile.
-    return getCachedUser();
+    const current = await loadSelfProfile(identity.$id, null, profile ?? undefined);
+    return localStorage.getItem(SIGN_OUT_LOCK) ? null : current;
+  } catch (error) {
+    if (accessDenied(error)) return forget();
+    return null;
   }
 }
 

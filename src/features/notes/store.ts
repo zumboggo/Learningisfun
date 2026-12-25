@@ -6,9 +6,15 @@ import { fileInventory, readArchive } from './attachment-backup';
 import { continues, linkInBackup, genericType, normalize, ownerPage, pageId, pageMarkdown, pageRecord, partId, type Page, type PageLabel, type PagePatch } from './pages';
 import { canSchedule, documentPieces, pageRef, planningTodo, placedBlocks, splitText } from './writing';
 import Dexie, { type Table } from 'dexie';
-import { functions } from '@/lib/appwrite';
+import { notesRequest } from './request';
 import { materialize, noteDay, taskText, validateBackup, type Block, type Notebook, type NoteKind, type NoteTask, type Operation } from './model';
 interface Stored extends Operation { pending: number }
+// Delivery state belongs to IndexedDB, never to a backup or a wire operation.
+function journalEntry({ id, entity, kind, stamp, patch, baseText }: Stored): Operation {
+ const op: Operation = { id, entity, kind, stamp, patch };
+ if (baseText !== undefined) op.baseText = baseText;
+ return op;
+}
 interface Draft { id:string; block:Block; baseText:string; stamp:string }
 // The server canonicalizes top-level keys. Replaying a local backup over a
 // second device must compare the actual operation, independent of key order.
@@ -35,12 +41,6 @@ class NotesDatabase extends Dexie {
    }
   });
  }
-}
-export async function notesRequest(action: string, extra = {}) {
- const result = await functions.createExecution('private-notes', JSON.stringify({ action, ...extra }));
- const data = JSON.parse(result.responseBody || '{}');
- if (result.responseStatusCode >= 400 || result.status === 'failed' || data.error) throw Object.assign(Error(data.error || 'Notes request failed'), { code: result.responseStatusCode });
- return data;
 }
 export class NotesStore {
  db: NotesDatabase; drafts:Draft[]=[]; operations: Operation[] = []; notebook: Notebook = materialize([]);
@@ -106,10 +106,6 @@ export class NotesStore {
   return added;
  }
  private pageDrafts = new Map<string, Operation>();
- private async loadPageDrafts() {
-  const rows = await this.db.metadata.where('key').startsWith('page-draft:').toArray();
-  this.pageDrafts = new Map(rows.map(row => [row.key, JSON.parse(row.value) as Operation]));
- }
  private nextStamp() {
   this.clock = Math.max(Date.now(), this.clock + 1);
   return String(this.clock).padStart(16, '0') + ':' + this.device;
@@ -168,7 +164,9 @@ export class NotesStore {
     await pending.delete();
     await this.db.drafts.bulkDelete(daily.map(d => d.id));
    }
-   return daily;
+   const changed = records.length > 0 || this.drafts.length > 0 || this.pageDrafts.size > 0 ||
+    await this.db.operations.count() !== this.operations.length;
+   return { daily, changed, promoted: records.length > 0 };
   });
  }
  async createPageFromText(title:string, content:string) {
@@ -194,8 +192,8 @@ export class NotesStore {
    if (source) {
     for (const block of this.notebook.pageBlocks) {
      if (block.deleted || ownerPage(block.id) !== source.id) continue;
-     const { id: _id, ...delta } = block;
-     const next=partId(id,continues(block.id));
+     const { id: sourceId, ...delta } = block;
+     const next=partId(id,continues(sourceId));
      records.push(pageRecord(next, { ...delta, createdAt }, this.nextStamp()));
      const meta=this.notebook.layout.get(block.id);
      if(meta)records.push(layoutRecord(next,meta,this.nextStamp()));
@@ -231,14 +229,58 @@ export class NotesStore {
  async reorderBlocks(source: Block, target: Block, side?: 'before' | 'after') {
   if(source.id!==target.id)await this.editOutline(source,{type:'reorder',target:target.id,side});
  }
- async init() {
-  this.operations = (await this.db.operations.toArray()).map(({pending: _pending, ...op}) => op); this.cursor = (await this.db.metadata.get('cursor'))?.value || '';
-  this.drafts=await this.db.drafts.toArray(); await this.loadPageDrafts(); this.rebuild(); this.status = navigator.onLine ? 'Saved on this device · syncing…' : 'Offline—saved on this device'; this.emit();
-  if (typeof BroadcastChannel !== 'undefined') { this.channel = new BroadcastChannel('lif-notes-' + this.userId); this.channel.onmessage = e => { if(e.data==='files')this.fileRevision++; void this.reload(); }; }
-  void this.sync(); return this;
+ // The journal is append-only. A pending flag, a cursor advance or a replay
+ // of an existing ID cannot change its contents. Drafts, however, are mutable.
+ private fileCount = 0;
+ private needsTaskCheck = true;
+ private async readJournal(initial = false, filesChanged = false) {
+  if (!this.active) return;
+  const snapshot = await this.db.transaction('r', this.db.operations, this.db.drafts, this.db.metadata, this.db.fileParts, async () => {
+   const [count, drafts, rows, cursor, files] = await Promise.all([
+    this.db.operations.count(), this.db.drafts.toArray(),
+    this.db.metadata.where('key').startsWith('page-draft:').toArray(),
+    this.db.metadata.get('cursor'), this.db.fileParts.count(),
+   ]);
+   const pages = new Map(rows.map(row => [row.key, JSON.parse(row.value) as Operation]));
+   const historyChanged = initial || count !== this.operations.length;
+   const stamps = new Map(this.drafts.map(d => [d.id, d.stamp]));
+   const draftsChanged = drafts.length !== this.drafts.length || pages.size !== this.pageDrafts.size ||
+    drafts.some(d => stamps.get(d.id) !== d.stamp) ||
+    [...pages].some(([key, op]) => this.pageDrafts.get(key)?.id !== op.id);
+   const history = historyChanged ? await this.db.operations.toArray() : null;
+   return { history, draftsChanged, drafts, pages, cursor: cursor?.value || '', files };
+  });
+  if (!this.active) return;
+  this.cursor = snapshot.cursor;
+  const changedFiles = filesChanged || snapshot.files !== this.fileCount;
+  this.fileCount = snapshot.files;
+  if (changedFiles) this.fileRevision++;
+  if (snapshot.history || snapshot.draftsChanged) {
+   if (snapshot.history) this.operations = snapshot.history.map(journalEntry);
+   this.drafts = snapshot.drafts;
+   this.pageDrafts = snapshot.pages;
+   this.rebuild();
+  }
+  if (snapshot.history || snapshot.draftsChanged || changedFiles) this.emit();
  }
- async reload() { if (!this.active) return; this.operations = (await this.db.operations.toArray()).map(({pending: _pending,...op}) => op); this.drafts=await this.db.drafts.toArray(); await this.loadPageDrafts(); this.rebuild(); this.emit(); }
- rebuild() { this.notebook = materialize([...this.operations,...this.pageDrafts.values(),...this.drafts.map(d=>{const {id,...patch}=d.block;return {id:d.id,entity:id,kind:'block' as const,patch,baseText:d.baseText,stamp:'9999999999999999:'+d.stamp};})]); this.notebook.conflicts=this.notebook.conflicts.filter(c=>this.operations.some(op=>op.id===c.id)); for (const op of [...this.operations,...this.pageDrafts.values()]) this.clock = Math.max(this.clock, Number(op.stamp.split(':')[0])); }
+ async init() {
+  this.status = navigator.onLine ? 'Saved on this device · syncing…' : 'Offline—saved on this device';
+  await this.readJournal(true);
+  if (!this.active) return this;
+  if (typeof BroadcastChannel !== 'undefined') {
+   this.channel = new BroadcastChannel('lif-notes-' + this.userId);
+   this.channel.onmessage = e => { void this.reload(e.data === 'files'); };
+  }
+  void this.sync();
+  return this;
+ }
+ // Serialize refreshes with local typing so an older read can't replace a newer draft.
+ reload(filesChanged = false) {
+  const run = this.queue.then(() => this.readJournal(false, filesChanged));
+  this.queue = run.catch(() => {});
+  return run;
+ }
+ rebuild() { this.needsTaskCheck = true; this.notebook = materialize([...this.operations,...this.pageDrafts.values(),...this.drafts.map(d=>{const {id,...patch}=d.block;return {id:d.id,entity:id,kind:'block' as const,patch,baseText:d.baseText,stamp:'9999999999999999:'+d.stamp};})]); this.notebook.conflicts=this.notebook.conflicts.filter(c=>this.operations.some(op=>op.id===c.id)); for (const op of [...this.operations,...this.pageDrafts.values()]) this.clock = Math.max(this.clock, Number(op.stamp.split(':')[0])); }
  async change(kind: NoteKind, entity: string, patch: Operation['patch'], baseText?: string) {
   const op: Operation = { id: crypto.randomUUID(), entity, kind, patch, stamp: String(this.clock = Math.max(Date.now(), this.clock + 1)).padStart(16,'0') + ':' + this.device, ...(baseText !== undefined ? { baseText } : {}) };
   if(new TextEncoder().encode(JSON.stringify(op)).length>120000)throw Error('This block is too long to sync. Split it into smaller blocks.');
@@ -269,8 +311,10 @@ export class NotesStore {
  async flushDrafts() {
   let daily: Draft[] = [];
   const run = this.queue.then(async () => {
-   daily = await this.promoteDrafts();
-   await this.reload();
+   const result = await this.promoteDrafts();
+   daily = result.daily;
+   if (result.changed) await this.readJournal();
+   if (result.promoted && this.active) this.channel?.postMessage('changed');
   });
   this.queue = run.catch(() => {});
   await run;
@@ -352,9 +396,15 @@ export class NotesStore {
  async sync() {
   if (!this.active || this.busy) return;
   this.busy = true;
+  let notify = false;
+  const finish = (status: string) => {
+   notify = this.status !== status;
+   this.status = status;
+  };
   try {
    await this.flushDrafts();
-   if(!navigator.onLine){this.status='Offline—saved on this device';return;}
+   if (!this.active) return;
+   if (!navigator.onLine) return finish('Offline—saved on this device');
    let sentParts=0, receivedParts=0, sentText=0;
    const queuedText=await this.db.operations.where('pending').equals(1).count();
    while (this.active) {
@@ -366,6 +416,7 @@ export class NotesStore {
      this.fileStatus='Syncing attachments · '+Math.floor(100*sentParts/(sentParts+left))+'%';
      this.emit();
      const {accepted}=await notesRequest('append',{operations:pieces.map(packet)});
+     if (!this.active) return;
      if(!Array.isArray(accepted)||!pieces.every(p=>accepted.includes(p.id)))throw Error('File sync incomplete. Will retry.');
      await this.db.fileParts.bulkPut(pieces.map(p=>({...p,pending:0})));
      sentParts+=pieces.length;
@@ -378,7 +429,8 @@ export class NotesStore {
      bytes += new TextEncoder().encode(JSON.stringify(item)).length;
      if (bytes > 800000) break;
      batch.push(item);
-    } const { accepted } = await notesRequest('append', { operations: batch.map(({pending: _pending,...op}) => op) });
+    } const { accepted } = await notesRequest('append', { operations: batch.map(journalEntry) });
+    if (!this.active) return;
     if (!Array.isArray(accepted) || !batch.every(op => accepted.includes(op.id))) throw Error('Sync incomplete. Will retry.');
     await this.db.operations.bulkPut(batch.map(op=>({...op,pending:0})));
     sentText+=batch.length;
@@ -387,25 +439,32 @@ export class NotesStore {
      this.emit();
     }
    }
-   let more = true, showedFirstPage = false;
+   let more = true, showedFirstPage = false, receivedText = false;
    if(sentParts)this.fileStatus='Checking synced files…';
    // Re-read cursor because another tab may have advanced it.
-   this.cursor = (await this.db.metadata.get('cursor'))?.value || '';
+   let cursor = (await this.db.metadata.get('cursor'))?.value || '';
    while (more && this.active) {
-    const result = await notesRequest('list', this.cursor ? { cursor: this.cursor } : {});
+    const result = await notesRequest('list', cursor ? { cursor } : {});
+    if (!this.active) return;
     const files:FilePart[]=[], records:Operation[]=[];
     for (const op of result.operations as Operation[]) {
      if(filePacket(op))files.push(unpack(op)); else records.push(op);
     }
-    const added=await this.db.transaction('rw', this.db.operations, this.db.metadata, this.db.fileParts, async () => {
+    const empty = !files.length && !records.length && cursor === result.cursor;
+    const added = empty ? 0 : await this.db.transaction('rw', this.db.operations, this.db.metadata, this.db.fileParts, async () => {
      if(files.length)await this.db.fileParts.bulkPut(files);
-     const known=await this.db.operations.bulkGet(records.map(op=>op.id));
+     const known = records.length ? await this.db.operations.bulkGet(records.map(op => op.id)) : [];
      const fresh=records.filter((_,i)=>!known[i]);
      if(fresh.length)await this.db.operations.bulkPut(fresh.map(op=>({...op,pending:0})));
-     await this.db.metadata.put({key:'cursor',value:result.cursor});
+     // Never roll back a newer cursor that another tab saved during the request.
+     if (cursor !== result.cursor && ((await this.db.metadata.get('cursor'))?.value || '') === cursor) {
+      await this.db.metadata.put({ key: 'cursor', value: result.cursor });
+     }
      return fresh.length;
     });
-    this.cursor=result.cursor;more=result.more;
+    if (added) receivedText = true;
+    cursor = result.cursor;
+    more = result.more;
     // Show incoming text promptly, then rebuild once at the end. Replaying a
     // large local upload should never rematerialize the journal per cursor.
     if(more&&added&&!showedFirstPage){showedFirstPage=true;await this.reload();}
@@ -415,14 +474,25 @@ export class NotesStore {
      this.emit();
     }
    }
-   if(receivedParts)this.fileRevision++;
-   await this.reload();
-   // Complete a task link if the browser closed between saving a block and linking it.
-   for (const block of this.notebook.blocks) await this.reconcileTask(block);
-   this.status = this.pageDrafts.size || this.drafts.length || await this.db.operations.where('pending').equals(1).count() || await this.db.fileParts.where('pending').equals(1).count() ? 'Saved on this device · syncing…' : 'Saved';
-   this.channel?.postMessage(receivedParts?'files':'changed');
-  } catch (error) { this.status = 'Saved on this device · ' + (error instanceof Error ? error.message : 'Sync will retry'); }
-  finally { this.fileStatus=''; this.busy = false; this.emit(); }
+   // Catch up even if a tab advanced the cursor and its notification was missed.
+   await this.reload(receivedParts > 0);
+   if (!this.active) return;
+   if (receivedParts || receivedText) this.channel?.postMessage(receivedParts ? 'files' : 'changed');
+   // Repair interrupted task links once per changed notebook, including startup.
+   if (this.needsTaskCheck) {
+    const checked = this.notebook;
+    for (const block of checked.blocks) await this.reconcileTask(block);
+    this.needsTaskCheck = this.notebook !== checked;
+   }
+   const pending = this.pageDrafts.size || this.drafts.length ||
+    await this.db.operations.where('pending').equals(1).count() || await this.db.fileParts.where('pending').equals(1).count();
+   finish(pending ? 'Saved on this device · syncing…' : 'Saved');
+  } catch (error) { finish('Saved on this device · ' + (error instanceof Error ? error.message : 'Sync will retry')); }
+  finally {
+   notify ||= !!this.fileStatus;
+   this.fileStatus=''; this.busy = false;
+   if (notify) this.emit();
+  }
  }
  async commitImport(parts:FilePart[],prepare:(book:Notebook,history:Operation[])=>Promise<Operation[]>) {
   if(!this.active)throw Error('Notes account changed.');
@@ -466,8 +536,9 @@ export class NotesStore {
     else if(!sameOperation(existing,op))throw Error('A backup operation conflicts with existing history. Nothing imported.');
    }
   });
-  this.fileRevision++;
-  await this.reload(); this.channel?.postMessage('files'); void this.sync();
+  await this.reload(parts.length > 0);
+  this.channel?.postMessage(parts.length ? 'files' : 'changed');
+  void this.sync();
  }
  async backup() {
   await this.flushDrafts();

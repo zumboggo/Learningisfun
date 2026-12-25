@@ -5,7 +5,10 @@ import {executeLearningContent} from '@/services/learning-content.service';
 import {isWorkshopPath,workshopLocation,WORKSHOP_CLASS_ID,type WorkshopAccess} from '@/services/workshop-context';
 import {clearPrivateEpisodeMemory} from '@/services/private-episode-content';
 import {invalidateDeckCards} from '@/services/flashcard-cache';
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
+import { canUseNotes } from '@/features/notes/model';
+import { checkNotesAccess } from '@/features/notes/request';
+import { landingPage } from '@/utils/last-page';
 import type { User, UserRole } from '@/types';
 import * as authService from '@/services/auth.service';
 import * as syncService from '@/services/sync.service';
@@ -25,6 +28,7 @@ interface AuthContextType {
   register: (email: string, password: string, name: string, role?: UserRole) => Promise<User>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  takeLaunchAccess: (userId: string) => Promise<void> | undefined;
   viewAsStudent: boolean;
   setViewAsStudent: (value: boolean) => void;
   effectiveRole: 'student' | 'teacher' | 'parent' | 'substitute' | 'admin' | null;
@@ -38,7 +42,13 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children, preload }: { children: ReactNode; preload?: (path: string) => void }) {
+  const launch = useRef<{ userId: string; path: string; check: Promise<void> } | null>(null);
+  const takeLaunchAccess = useCallback((userId: string) => {
+    const attempt = launch.current;
+    launch.current = null;
+    if (attempt?.userId === userId && attempt.path === window.location.hash.slice(1).split('?')[0]) return attempt.check;
+  }, []);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [viewAsStudent, setViewAsStudent] = useState(false);
@@ -121,6 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(()=>{if(user?.$id && !inPollRoom)void syncUserData(user.$id,false,ALL_SYNC_DOMAINS);},[location.pathname,inPollRoom,user?.$id,syncUserData]);
 
   const refreshUser = useCallback(async () => {
+    launch.current = null;
     try {
       const currentUser = await authService.getCurrentUser();
       setUser(currentUser);
@@ -134,26 +145,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [syncUserData]);
 
   useEffect(() => {
+    let active = true;
     const init = async () => {
       try {
         const cached = await authService.getCachedUser();
-        if (cached) {
-          setUser(cached);
-          syncService.setupSyncListeners();
+        if (!active) return;
+        const initial = window.location.hash.slice(1).split('?')[0] || '/';
+        const destination = cached && initial === '/' ? landingPage(cached) : initial;
+        if (initial === '/' && cached) preload?.(destination);
+
+        // A hint can start a permission-only request. Never expose the cached
+        // account to views or start background work while verification runs.
+        const session = authService.getCurrentUser(cached);
+        if (cached && canUseNotes(cached) && navigator.onLine && !localStorage.getItem(SIGN_OUT_LOCK)
+            && (destination === '/notes' || destination === '/brainstorming')) {
+          const check = checkNotesAccess();
+          // The route may never mount, e.g. if the session was revoked.
+          void check.catch(() => {});
+          launch.current = { userId: cached.$id, path: destination, check };
         }
-        const currentUser = await authService.getCurrentUser();
+        const currentUser = await session;
+        if (!active) return;
+        if (!currentUser || currentUser.$id !== cached?.$id) launch.current = null;
         setUser(currentUser);
-        if (currentUser) {
-          void syncUserData(currentUser.$id);
-        }
+        if (currentUser) syncService.setupSyncListeners();
       } catch {
-        // Offline - use cached
+        if (active) {
+          launch.current = null;
+          setUser(null);
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     void init();
-  }, [syncUserData]);
+    return () => { active = false; launch.current = null; };
+  }, [preload]);
+
+  useEffect(() => {
+    if (location.pathname !== '/' && location.pathname !== launch.current?.path) launch.current = null;
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!user || !DATABASE_ID) return;
@@ -217,6 +248,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, syncUserData, inPollRoom]);
 
   const loginHandler = useCallback(async (email: string, password: string) => {
+    launch.current = null;
     const u = await authService.login(email, password);
     setUser(u);
     syncService.setupSyncListeners();
@@ -225,6 +257,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [syncUserData]);
 
   const registerHandler = useCallback(async (email: string, password: string, name: string, role?: UserRole) => {
+    launch.current = null;
     const u = await authService.register(email, password, name, role || 'student');
     setUser(u);
     syncService.setupSyncListeners();
@@ -233,6 +266,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [syncUserData]);
 
   const logoutHandler = useCallback(async () => {
+    launch.current = null;
     clearPrivateEpisodeMemory();
     setUser(null);
     setLoading(true);
@@ -257,6 +291,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register: registerHandler,
       logout: logoutHandler,
       refreshUser,
+      takeLaunchAccess,
       viewAsStudent,
       setViewAsStudent,
       effectiveRole,
