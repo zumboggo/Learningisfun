@@ -7,6 +7,7 @@ import { continues, linkInBackup, genericType, normalize, ownerPage, pageId, pag
 import { canSchedule, documentPieces, pageRef, planningTodo, placedBlocks, splitText } from './writing';
 import Dexie, { type Table } from 'dexie';
 import { notesRequest } from './request';
+import { decodeSnapshot, encodeSnapshot, snapshotKey, snapshotMinimum } from './snapshot';
 import { materialize, noteDay, taskText, validateBackup, type Block, type Notebook, type NoteKind, type NoteTask, type Operation } from './model';
 interface Stored extends Operation { pending: number }
 // Delivery state belongs to IndexedDB, never to a backup or a wire operation.
@@ -114,7 +115,7 @@ export class NotesStore {
   if (!this.active) return Promise.reject(Error('Notes account changed.'));
   const pending = this.queue.then(async () => {
    try {
-    if(!this.active)throw Error('Notes account changed.');
+    await this.ensureHistory();
     await action();
    } catch (error) {
     if (error instanceof RangeError) throw error;
@@ -165,7 +166,7 @@ export class NotesStore {
     await this.db.drafts.bulkDelete(daily.map(d => d.id));
    }
    const changed = records.length > 0 || this.drafts.length > 0 || this.pageDrafts.size > 0 ||
-    await this.db.operations.count() !== this.operations.length;
+    await this.db.operations.count() !== this.journalCount;
    return { daily, changed, promoted: records.length > 0 };
   });
  }
@@ -233,7 +234,44 @@ export class NotesStore {
  // of an existing ID cannot change its contents. Drafts, however, are mutable.
  private fileCount = 0;
  private needsTaskCheck = true;
- private async readJournal(initial = false, filesChanged = false) {
+ // On a warm open the notebook is ready before we need the raw operations.
+ // Only an edit, a content change or an explicit history consumer loads them.
+ private cachedCount?: number;
+ private get journalCount() { return this.cachedCount ?? this.operations.length; }
+ private snapshotTimer?: ReturnType<typeof setTimeout>;
+ private scheduleSnapshot() {
+  clearTimeout(this.snapshotTimer);
+  if (!this.active || !crypto.subtle || this.operations.length < snapshotMinimum ||
+      this.drafts.length || this.pageDrafts.size) return;
+  this.snapshotTimer = setTimeout(() => { void this.cacheNotebook(); }, 1500);
+ }
+ private async cacheNotebook() {
+  const book = this.notebook;
+  const count = this.operations.length;
+  if (!this.active || this.cachedCount !== undefined || this.drafts.length ||
+      this.pageDrafts.size || count < snapshotMinimum) return;
+  try {
+   const value = await encodeSnapshot(this.userId, count, this.clock, book);
+   if (!value || !this.active || book !== this.notebook) return;
+   await this.db.transaction('rw', this.db.operations, this.db.drafts, this.db.metadata, async () => {
+    // An edit or another tab may have moved ahead during serialization.
+    if (await this.db.operations.count() !== count || await this.db.drafts.count() ||
+        await this.db.metadata.where('key').startsWith('page-draft:').count()) return;
+    if (this.active && book === this.notebook) await this.db.metadata.put({ key: snapshotKey, value });
+   });
+  } catch { /* Optional cache. Never fail an edit or sync for this. */ }
+ }
+ private async ensureHistory() {
+  if (this.cachedCount !== undefined) await this.readJournal(false, false, true);
+  if (!this.active) throw Error('Notes account changed.');
+ }
+ // Backups and import previews need the complete, original operations.
+ prepareHistory() {
+  const run = this.queue.then(() => this.ensureHistory());
+  this.queue = run.catch(() => {});
+  return run;
+ }
+ private async readJournal(initial = false, filesChanged = false, needHistory = false): Promise<void> {
   if (!this.active) return;
   const snapshot = await this.db.transaction('r', this.db.operations, this.db.drafts, this.db.metadata, this.db.fileParts, async () => {
    const [count, drafts, rows, cursor, files] = await Promise.all([
@@ -242,26 +280,40 @@ export class NotesStore {
     this.db.metadata.get('cursor'), this.db.fileParts.count(),
    ]);
    const pages = new Map(rows.map(row => [row.key, JSON.parse(row.value) as Operation]));
-   const historyChanged = initial || count !== this.operations.length;
+   const historyChanged = initial || count !== this.journalCount;
    const stamps = new Map(this.drafts.map(d => [d.id, d.stamp]));
    const draftsChanged = drafts.length !== this.drafts.length || pages.size !== this.pageDrafts.size ||
     drafts.some(d => stamps.get(d.id) !== d.stamp) ||
     [...pages].some(([key, op]) => this.pageDrafts.get(key)?.id !== op.id);
-   const history = historyChanged ? await this.db.operations.toArray() : null;
-   return { history, draftsChanged, drafts, pages, cursor: cursor?.value || '', files };
+   const cached = initial && count >= snapshotMinimum && !drafts.length && !pages.size && crypto.subtle
+    ? await this.db.metadata.get(snapshotKey) : undefined;
+   const readHistory = historyChanged || (this.cachedCount !== undefined && (needHistory || draftsChanged));
+   const history = readHistory && !cached ? await this.db.operations.toArray() : null;
+   return { count, cached, history, historyChanged, draftsChanged, drafts, pages, cursor: cursor?.value || '', files };
   });
   if (!this.active) return;
+  if (snapshot.cached) {
+   const restored = await decodeSnapshot(snapshot.cached.value, this.userId, snapshot.count);
+   if (!this.active) return;
+   if (!restored) return this.readJournal(false, filesChanged, true);
+   this.cachedCount = snapshot.count;
+   this.notebook = restored.notebook;
+   this.clock = Math.max(this.clock, restored.clock);
+  }
   this.cursor = snapshot.cursor;
   const changedFiles = filesChanged || snapshot.files !== this.fileCount;
   this.fileCount = snapshot.files;
   if (changedFiles) this.fileRevision++;
-  if (snapshot.history || snapshot.draftsChanged) {
-   if (snapshot.history) this.operations = snapshot.history.map(journalEntry);
+  if (snapshot.history) {
+   this.operations = snapshot.history.map(journalEntry);
+   this.cachedCount = undefined;
+  }
+  if (!snapshot.cached && (snapshot.historyChanged || snapshot.draftsChanged)) {
    this.drafts = snapshot.drafts;
    this.pageDrafts = snapshot.pages;
    this.rebuild();
   }
-  if (snapshot.history || snapshot.draftsChanged || changedFiles) this.emit();
+  if (snapshot.historyChanged || snapshot.draftsChanged || changedFiles) this.emit();
  }
  async init() {
   this.status = navigator.onLine ? 'Saved on this device · syncing…' : 'Offline—saved on this device';
@@ -280,12 +332,22 @@ export class NotesStore {
   this.queue = run.catch(() => {});
   return run;
  }
- rebuild() { this.needsTaskCheck = true; this.notebook = materialize([...this.operations,...this.pageDrafts.values(),...this.drafts.map(d=>{const {id,...patch}=d.block;return {id:d.id,entity:id,kind:'block' as const,patch,baseText:d.baseText,stamp:'9999999999999999:'+d.stamp};})]); this.notebook.conflicts=this.notebook.conflicts.filter(c=>this.operations.some(op=>op.id===c.id)); for (const op of [...this.operations,...this.pageDrafts.values()]) this.clock = Math.max(this.clock, Number(op.stamp.split(':')[0])); }
+ rebuild() {
+  this.needsTaskCheck = true;
+  const draftOps = this.drafts.map(d => {
+   const { id, ...patch } = d.block;
+   return { id: d.id, entity: id, kind: 'block' as const, patch, baseText: d.baseText, stamp: '9999999999999999:' + d.stamp };
+  });
+  this.notebook = materialize([...this.operations, ...this.pageDrafts.values(), ...draftOps]);
+  this.notebook.conflicts = this.notebook.conflicts.filter(c => this.operations.some(op => op.id === c.id));
+  for (const op of [...this.operations, ...this.pageDrafts.values()]) this.clock = Math.max(this.clock, Number(op.stamp.split(':')[0]));
+  this.scheduleSnapshot();
+ }
  async change(kind: NoteKind, entity: string, patch: Operation['patch'], baseText?: string) {
   const op: Operation = { id: crypto.randomUUID(), entity, kind, patch, stamp: String(this.clock = Math.max(Date.now(), this.clock + 1)).padStart(16,'0') + ':' + this.device, ...(baseText !== undefined ? { baseText } : {}) };
   if(new TextEncoder().encode(JSON.stringify(op)).length>120000)throw Error('This block is too long to sync. Split it into smaller blocks.');
   const run = this.queue.then(async () => {
-   if (!this.active) throw Error('Notes account changed.');
+   await this.ensureHistory();
    this.status = 'Saving…'; this.emit();
    try { await this.db.operations.add({ ...op, pending: 1 }); } catch { this.status = 'Could not save on this device. Keep this page open and copy your writing.'; this.emit(); throw Error(this.status); }
    this.operations.push(op); this.rebuild(); this.status = navigator.onLine ? 'Saved on this device · syncing…' : 'Offline—saved on this device'; this.emit(); this.channel?.postMessage('changed');
@@ -300,7 +362,7 @@ export class NotesStore {
   }
   const draftId=this.device+'-'+block.id;
   const run=this.queue.then(async()=>{
-   if(!this.active)throw Error('Notes account changed.');
+   await this.ensureHistory();
    const previous=await this.db.drafts.get(draftId);
    const draft:Draft={id:draftId,block,baseText:previous?.baseText??baseText??'',stamp:String(this.clock=Math.max(Date.now(),this.clock+1)).padStart(16,'0')+':'+this.device};
    if(new TextEncoder().encode(JSON.stringify(draft)).length>115000)throw Error('This block is too long. Split it into smaller blocks before saving.');
@@ -542,6 +604,7 @@ export class NotesStore {
  }
  async backup() {
   await this.flushDrafts();
+  await this.prepareHistory();
   const { default: JSZip } = await import('jszip'); const zip = new JSZip();
   const refs=fileInventory(this.operations);
   const json=JSON.stringify({version:1,operations:this.operations},null,2);
@@ -573,5 +636,5 @@ export class NotesStore {
   if(!this.active)throw Error('Notes account changed.');
   downloadBlob(blob,'private-notes-'+noteDay()+'.zip');
  }
- close() { this.active = false; clearTimeout(this.timer); this.channel?.close(); this.listeners.clear(); void this.queue.finally(() => this.db.close()); }
+ close() { this.active = false; clearTimeout(this.snapshotTimer); clearTimeout(this.timer); this.channel?.close(); this.listeners.clear(); void this.queue.finally(() => this.db.close()); }
 }

@@ -362,7 +362,27 @@ export function NotesPage(){
  },[]);
  useEffect(()=>{setBlank(newBlock(day,Date.now(),pageKey));setMonth(day.slice(0,7));},[day,pageKey]);
  useEffect(()=>{setFocusId(params.get('block')||'');setSettings(false);setConverting(null);setTransfer(null);setReading(false);setFind('');setUndo(null);setMessage('');},[params]);
- useEffect(()=>{if(!store||loadedBoardUser.current===store.userId)return;loadedBoardUser.current=store.userId;void listNoteBoards(store.userId).then(async list=>{setBoards(list);if(!store.notebook.settings.defaultBoardId&&list.length)await store.change('settings','preferences',{defaultBoardId:list[0].id});}).catch(e=>setMessage(e.message));},[store]);
+ // A board list is only needed for the settings picker or the first default.
+ const defaultBoardId = store?.notebook.settings.defaultBoardId;
+ useEffect(() => {
+  if (!store || (defaultBoardId && !settings) || loadedBoardUser.current === store.userId) return;
+  const load = () => {
+   if (!store.active) return;
+   loadedBoardUser.current = store.userId;
+   void listNoteBoards(store.userId).then(async list => {
+    if (!store.active) return;
+    setBoards(list);
+    if (!store.notebook.settings.defaultBoardId && list.length) {
+     await store.change('settings', 'preferences', { defaultBoardId: list[0].id });
+    }
+   }).catch(e => { if (store.active) setMessage(e.message); });
+  };
+  if (settings) load();
+  else {
+   const timer = setTimeout(load, 500);
+   return () => clearTimeout(timer);
+  }
+ }, [store, settings, defaultBoardId]);
  const savedBlocks = pageKey ? store?.notebook.pageBlocks : store?.notebook.blocks;
  useEffect(()=>{if(savedBlocks?.some(b=>b.id===blank.id))setBlank(newBlock(day,Date.now(),pageKey));},[savedBlocks,blank.id,day,pageKey]);
  const notebook = store?.notebook;
@@ -543,7 +563,7 @@ export function NotesPage(){
    <label>Template name<input aria-label="Template name" value={templateName} onChange={e=>setTemplateName(e.target.value.replace(/[^\p{L}\p{N}_-]/gu,''))} maxLength={40}/></label><label>Template text<textarea rows={8} value={templateText} onChange={e=>setTemplateText(e.target.value)} maxLength={40000}/></label><button disabled={!templateName.trim()||!templateText.trim()} onClick={()=>{if(templates.some(t=>t.id!==templateId&&t.name.toLowerCase()===templateName.toLowerCase())){setMessage('Choose a unique template name.');return;}void store.change('template',templateId,{name:templateName,text:templateText,deleted:false}).then(()=>setMessage('Template saved. Existing notes are unchanged.')).catch(e=>setMessage(e.message));}}>Save template</button>
    {templates.some(t=>t.id===templateId)&&<button onClick={()=>void store.change('template',templateId,{deleted:true}).catch(e=>setMessage(e.message))}>Delete template</button>}
    <h2 className="mt-5">Capacities</h2>
-   <button className="nw-mode" onClick={()=>setImporting(true)}>Preview Capacities export</button>
+   <button className="nw-mode" onClick={()=>void store.prepareHistory().then(()=>setImporting(true)).catch(e=>setMessage(e.message))}>Preview Capacities export</button>
    {importing&&<Suspense fallback={<p role="status">Loading importer…</p>}>
     <CapacitiesImport key={store.userId} store={store} close={()=>setImporting(false)}/>
    </Suspense>}

@@ -29,6 +29,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   takeLaunchAccess: (userId: string) => Promise<void> | undefined;
+  notesOpened: (userId: string) => void;
   viewAsStudent: boolean;
   setViewAsStudent: (value: boolean) => void;
   effectiveRole: 'student' | 'teacher' | 'parent' | 'substitute' | 'admin' | null;
@@ -60,8 +61,17 @@ export function AuthProvider({ children, preload }: { children: ReactNode; prelo
   const actualTeacher = user?.role === 'teacher' || user?.role === 'admin';
   const accountId = user?.$id;
   const workshopRequested = isWorkshopPath(location.pathname, location.search);
+  // Include the redirect so opening / doesn't start classroom work one render
+  // before /notes. Explicit classroom and workshop links always proceed.
+  const [openedFor, setOpenedFor] = useState('');
+  const notesOpened = useCallback((id: string) => setOpenedFor(id), []);
+  const redirectedToNotes = ['/', '/login', '/register'].includes(location.pathname)
+    && user && landingPage(user) === '/notes';
+  const waitForNotes = canUseNotes(user) && accountId !== openedFor && !workshopRequested &&
+    (location.pathname === '/notes' || !!redirectedToNotes);
   const workshopMode = Boolean(actualTeacher && workshopRequested && workshopAccess?.enrolled && !workshopAccess.owner);
   useEffect(() => {
+    if (waitForNotes) return;
     let active = true, sequence = 0;
     const load = () => {
       if (!actualTeacher || !accountId) return;
@@ -73,7 +83,7 @@ export function AuthProvider({ children, preload }: { children: ReactNode; prelo
     load();
     window.addEventListener('workshop-enrollment-changed', load);
     return () => { active = false; window.removeEventListener('workshop-enrollment-changed', load); };
-  }, [accountId, actualTeacher]);
+  }, [accountId, actualTeacher, waitForNotes]);
 
   useEffect(() => {
     const switched = (event: StorageEvent) => {
@@ -108,12 +118,15 @@ export function AuthProvider({ children, preload }: { children: ReactNode; prelo
     if (domains.has('account')) {
       await runCachedSync(`account:${userId}`, SYNC_WINDOWS.account, () => classService.syncClassesFromServer(userId), force);
     }
+    // Private routes have no course materials to select.
+    const path = window.location.hash.slice(1).split('?')[0];
+    if (!routeContentScope(path, []).domains.some(domain => domains.has(domain))) return;
     const memberships = await db.class_members.where('userId').equals(userId).toArray();
     const taught = await db.classes.where('teacherId').equals(userId).toArray();
     const classIds = workshopLocation()?[WORKSHOP_CLASS_ID]:[...new Set([...memberships.map(m => m.classId), ...taught.map(c => c.$id)])];
     const cachedUser = await authService.getCachedUser();
     const isTeacher = !workshopLocation()&&(cachedUser?.role === 'teacher' || cachedUser?.role === 'admin');
-    const scope=routeContentScope(window.location.hash.slice(1).split('?')[0],classIds);
+    const scope=routeContentScope(path,classIds);
     const selected=scope.domains.filter(domain=>domains.has(domain));
     if (selected.length) {
       const { syncClassMaterials } = await import('@/services/class-material-refresh.service');
@@ -128,7 +141,9 @@ export function AuthProvider({ children, preload }: { children: ReactNode; prelo
   }, [workshopMode, user?.$id, syncUserData]);
 
   // Content is fetched on navigation or explicit refresh, never on idle account polls.
-  useEffect(()=>{if(user?.$id && !inPollRoom)void syncUserData(user.$id,false,ALL_SYNC_DOMAINS);},[location.pathname,inPollRoom,user?.$id,syncUserData]);
+  useEffect(() => {
+    if (accountId && !inPollRoom && !waitForNotes) void syncUserData(accountId, false, ALL_SYNC_DOMAINS);
+  }, [location.pathname, inPollRoom, accountId, waitForNotes, syncUserData]);
 
   const refreshUser = useCallback(async () => {
     launch.current = null;
@@ -187,7 +202,7 @@ export function AuthProvider({ children, preload }: { children: ReactNode; prelo
   }, [location.pathname]);
 
   useEffect(() => {
-    if (!user || !DATABASE_ID) return;
+    if (!user || !DATABASE_ID || waitForNotes) return;
     let timer: number | undefined;
     let disposed = false;
     const pendingDomains = new Set<SyncDomain>();
@@ -245,14 +260,15 @@ export function AuthProvider({ children, preload }: { children: ReactNode; prelo
       window.clearInterval(poll);
       unsubscribe();
     };
-  }, [user, syncUserData, inPollRoom]);
+  }, [user, syncUserData, inPollRoom, waitForNotes]);
 
   const loginHandler = useCallback(async (email: string, password: string) => {
     launch.current = null;
     const u = await authService.login(email, password);
     setUser(u);
     syncService.setupSyncListeners();
-    void syncUserData(u.$id);
+    // The navigation effect refreshes the owner's classes after Notes opens.
+    if (!canUseNotes(u)) void syncUserData(u.$id);
     return u;
   }, [syncUserData]);
 
@@ -267,6 +283,7 @@ export function AuthProvider({ children, preload }: { children: ReactNode; prelo
 
   const logoutHandler = useCallback(async () => {
     launch.current = null;
+    setOpenedFor('');
     clearPrivateEpisodeMemory();
     setUser(null);
     setLoading(true);
@@ -292,6 +309,7 @@ export function AuthProvider({ children, preload }: { children: ReactNode; prelo
       logout: logoutHandler,
       refreshUser,
       takeLaunchAccess,
+      notesOpened,
       viewAsStudent,
       setViewAsStudent,
       effectiveRole,

@@ -4,6 +4,26 @@ December 25, 2026 · Based on [revision e8ea9dd](https://github.com/zumboggo/lea
 
 **Opening [today’s Daily Note](https://zumboggo.github.io/Learningisfun/#/notes) directly skips Boards and defers the full search index.** The second release overlaps online checks and avoids rebuilding unchanged notes during sync.
 
+## December 31 update
+
+On the private Notes route, the class list, workshop check and classroom subscriptions start 350 ms after the editor or an access error appears. If you go to a class first, that route starts them immediately. The sign-in and private Notes checks, queued writes and Notes sync keep their normal priority. A configured notebook only requests the Planning library when you open settings. A notebook without a default board still looks for one after opening.
+
+For notebooks with at least 500 journal records, the app can save one local snapshot after 1.5 seconds without changes. It skips snapshots over 8 MiB and checks available storage when the browser reports it. The snapshot contains the assembled notebook and outline in the same account’s private IndexedDB. The original journal and attachment files stay in place. No snapshot is uploaded.
+
+On repeat visits, the app checks the account, format version, journal count, draft presence and snapshot checksum. It replays the journal if a check fails. The journal is append-only, so an upload acknowledgment can change a delivery flag without invalidating the snapshot. Editing, backups and import previews load the original operations on demand. A quick close before the snapshot is saved can make the next open slower.
+
+### Timing evidence
+
+The initial desktop experiment used simulated IndexedDB with five Daily paragraphs, one Page header and four Page paragraphs per ten operations. Median times in milliseconds used two warmups and seven measurements. The prototype column includes fetching and parsing the snapshot, before the final integrity checks were added.
+
+| Operations | Read and rebuild | Prototype snapshot |
+| ---: | ---: | ---: |
+| 1,000 | 3.1 | 0.4 |
+| 10,000 | 33.9 | 3.6 |
+| 25,000 | 93.4 | 9.0 |
+
+The [release tests](../src/test/notes-snapshot.test.ts) also time the finished storage code on a separate 10,000-operation synthetic notebook. They check full reads and rebuilds independently of timing. Neither experiment includes downloading the app, network waits, or painting the editor on a phone.
+
 ## December 26 update
 
 A returning notebook owner opening the Day view starts the account, profile and private Notes permission requests together. The app can fetch the editor code while those requests run. It keeps the notebook closed until access is confirmed. The early permission result is for one account and one visit. Explicit denials and mismatched identities block access. Previously prepared offline devices retain local access.
@@ -12,7 +32,7 @@ With three equal 300 ms requests, the network wait for these checks alone would 
 
 The [authorization tests](../src/test/launch-auth.test.tsx) hold responses open independently. The [sync tests](../src/test/notes-idle-sync.test.ts) use 1,000 synthetic entries, an initial sync and three additional polls. With no changes, the app read and rebuilt the journal once in total. The three repeat polls caused no full reads, rebuilds, task scans, view updates or tab notifications.
 
-The journal only grows by adding new operations. Sync checks the record count and compares draft versions separately, so it catches typing in another tab even if the number of drafts stays the same. A file transfer can refresh an attachment without rebuilding the text. The first local read and replay are still required on every launch.
+The journal only grows by adding new operations. Sync checks the record count and compares draft versions separately, so it catches typing in another tab even if the number of drafts stays the same. A file transfer can refresh an attachment without rebuilding the text. At this stage the first local read and replay were still required on every launch.
 
 ## What changed
 
@@ -48,12 +68,8 @@ The test ran the app’s data functions in V8 with TypeScript annotations remove
 
 On the phone and laptop, time ten cold starts and ten repeat starts. Mark when the session is verified, Notes access is granted, local writing appears, typing works and cloud text arrives. Capture elapsed times only. Include a slow connection, a prepared offline device and a fresh device. Confirm a typed line survives reopening.
 
-### 2. Measure the first journal read and rebuild
+### 2. Check the first edit and offline reopening
 
-If that first pass dominates launch time, prototype a disposable snapshot that can always be rebuilt from the intact journal. Check it against drafts, conflicts, missed tab notifications and recovery after an interrupted save.
-
-### 3. Move unrelated requests out of the way
-
-Delay class and workshop refresh work until the editor is usable on the private Day route. Measure whether loading Planning data just to get board names is costly. Keep explicit classroom links and queued writes working. Retest offline reopening after a service-worker update.
+Compare the first keystroke and the first durable save after a snapshot opens. Check whether reading the original journal on the first edit is noticeable. Repeat after a service-worker update, with a pending draft and with two devices editing the same paragraph.
 
 **Proposed success criteria** are a 50% reduction in median repeat launch time, an editable note within one second on a repeat visit and within 2.5 seconds on a cold visit. Check the slowest runs as well. A fast blank editor is insufficient if existing writing still hasn’t arrived.

@@ -8,14 +8,14 @@ import { materialize, tagsIn, validateBackup, type Block, type Operation } from 
 import { indexPages, matchesPage, pageId, pageMarkdown, pageRecord, partId } from '@/features/notes/pages';
 import { handleNotes } from '../../functions/private-notes/src/handler.js';
 
-const state = vi.hoisted(() => ({ store: null as NotesStore | null, allowed: true, execute: vi.fn() }));
+const state = vi.hoisted(() => ({ store: null as NotesStore | null, allowed: true, execute: vi.fn(), boards: vi.fn() }));
 vi.mock('@/features/notes/use-notes', () => ({ useNotes: () => {
   const [, refresh] = useState(0);
   useEffect(() => state.store?.subscribe(() => refresh(n => n+1)), []);
   return { allowed:state.allowed, store:state.store, error:'' };
 }}));
 import { useEffect, useState } from 'react';
-vi.mock('@/features/notes/boards', () => ({ listNoteBoards: async () => [] }));
+vi.mock('@/features/notes/boards', () => ({ listNoteBoards: state.boards }));
 vi.mock('@/lib/appwrite', () => ({ functions: { createExecution: state.execute } }));
 
 const stores: NotesStore[] = [];
@@ -37,6 +37,7 @@ const block = (id:string, text:string, order = 1):Block => ({
 beforeEach(() => {
   state.allowed = true;
   state.execute.mockReset();
+  state.boards.mockReset().mockResolvedValue([]);
   onLine(false);
   Element.prototype.scrollIntoView = vi.fn();
 });
@@ -163,6 +164,27 @@ const mount=()=>render(<MemoryRouter initialEntries={['/notes']}><Routes><Route 
   <Route path="/dashboard" element={<div>Dashboard</div>}/></Routes></MemoryRouter>);
 const click = (name:string) => fireEvent.click(screen.getByRole('button',{name}));
 const edit = (label:string,value:string) => fireEvent.change(screen.getByLabelText(label),{target:{value}});
+
+it('leaves Planning closed on a normal Day visit and loads board choices on demand', async () => {
+  const store = state.store = await open();
+  await store.change('settings', 'preferences', { defaultBoardId: 'main' });
+  state.boards.mockResolvedValue([{ id: 'main', title: 'Main board' }]);
+  mount();
+  expect(state.boards).not.toHaveBeenCalled();
+  click('Notes settings');
+  await screen.findByRole('option', { name: 'Main board' });
+  expect(state.boards).toHaveBeenCalledTimes(1);
+  expect(store.notebook.settings.defaultBoardId).toBe('main');
+});
+
+it('still sets an initial default when a notebook has no board', async () => {
+  const store = state.store = await open();
+  state.boards.mockResolvedValue([{ id: 'first', title: 'First board' }]);
+  mount();
+  expect(state.boards).not.toHaveBeenCalled();
+  await waitFor(() => expect(store.notebook.settings.defaultBoardId).toBe('first'), { timeout: 2500 });
+  expect(state.boards).toHaveBeenCalledTimes(1);
+});
 
 it('creates a page from the private workspace, organizes, searches, pins, archives and restores it',async()=>{
   const s=state.store=await open();

@@ -6,7 +6,7 @@ import { checkNotesAccess } from './request';
 import { NotesStore } from './store';
 
 export function useNotes() {
-  const { user, loading, takeLaunchAccess } = useAuth();
+  const { user, loading, takeLaunchAccess, notesOpened } = useAuth();
   const userId = !loading && canUseNotes(user) ? user?.$id : undefined;
   const [result, setResult] = useState<{ userId: string; store: NotesStore | null; error: string }>();
   const [, tick] = useState(0);
@@ -60,5 +60,15 @@ export function useNotes() {
   }, [userId, takeLaunchAccess]);
   const current = result?.userId === userId ? result : undefined;
   const store = current?.store?.active ? current.store : null;
-  return { store, error: current?.error || '', allowed: canUseNotes(user) };
+  const error = current?.error || '';
+  // The view has committed its editor (or the access error). Give the first
+  // paint and keystrokes a head start, and cancel on navigation or sign-out.
+  useEffect(() => {
+    if (!userId || (!store && !error)) return;
+    const timer = setTimeout(() => {
+      if (!localStorage.getItem(SIGN_OUT_LOCK)) notesOpened(userId);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [store, error, userId, notesOpened]);
+  return { store, error, allowed: canUseNotes(user) };
 }

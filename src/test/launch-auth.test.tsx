@@ -12,6 +12,7 @@ import { landingPage } from '@/utils/last-page';
 
 const api = vi.hoisted(() => ({
   identity: vi.fn(), profile: vi.fn(), access: vi.fn(), list: vi.fn(), listeners: vi.fn(),
+  workshop: vi.fn(), classes: vi.fn(),
 }));
 vi.mock('@/lib/appwrite', () => ({
   account: { get: api.identity }, client: {}, DATABASE_ID: '', COLLECTIONS: {},
@@ -21,12 +22,12 @@ vi.mock('@/lib/appwrite', () => ({
     if (id === 'learning-content' && action === 'selfProfile') return api.profile();
     if (id === 'private-notes' && action === 'access') return api.access();
     if (id === 'private-notes' && action === 'list') return api.list();
-    if (action === 'readWorkshopAccess') return { responseBody: '{"owner":true}', responseStatusCode: 200 };
+    if (action === 'readWorkshopAccess') return api.workshop();
     throw Error('Unexpected request ' + action);
   } },
 }));
 vi.mock('@/services/sync.service', () => ({ setupSyncListeners: api.listeners }));
-vi.mock('@/services/class.service', () => ({ syncClassesFromServer: vi.fn() }));
+vi.mock('@/services/class.service', () => ({ syncClassesFromServer: api.classes }));
 vi.mock('@/services/class-material-refresh.service', () => ({ syncClassMaterials: vi.fn() }));
 vi.mock('@/services/flashcard-cache', () => ({ invalidateDeckCards: vi.fn(), refreshDueDeckCards: vi.fn() }));
 vi.mock('@/services/private-episode-content', () => ({ clearPrivateEpisodeMemory: vi.fn() }));
@@ -63,7 +64,9 @@ beforeEach(async () => {
   await selectAccountDatabase(owner.$id);
   await db.users.put(owner);
   await db.app_metadata.put({ key: 'currentUserId', value: owner.$id });
+  await db.app_metadata.bulkDelete(['sync:account:' + owner.$id, 'sync-attempt:account:' + owner.$id]);
   vi.clearAllMocks();
+  api.workshop.mockResolvedValue(response({ owner: true }));
   api.identity.mockResolvedValue(owner);
   api.profile.mockResolvedValue(response({ profile: owner }));
   api.access.mockResolvedValue(response({ allowed: true }));
@@ -87,13 +90,20 @@ it('starts all three checks together, then requires the verified account and per
   identity.finish();
   profile.finish();
   await screen.findByText('Checking Notes');
+  expect(api.listeners).toHaveBeenCalledTimes(1);
+  expect(api.workshop).not.toHaveBeenCalled();
+  expect(api.classes).not.toHaveBeenCalled();
   fireEvent.focus(window);
   fireEvent(window, new Event('online'));
   expect(open).not.toHaveBeenCalled();
   expect(api.list).not.toHaveBeenCalled();
   access.finish();
   await screen.findByText('Open');
+  expect(api.workshop).not.toHaveBeenCalled();
+  expect(api.classes).not.toHaveBeenCalled();
   await waitFor(() => expect(api.list).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(api.classes).toHaveBeenCalledTimes(1), { timeout: 2500 });
+  expect(api.workshop).toHaveBeenCalledTimes(1);
   expect(open).toHaveBeenCalledTimes(1);
   expect(api.access).toHaveBeenCalledTimes(1);
   window.location.hash = '#/other';
@@ -103,6 +113,27 @@ it('starts all three checks together, then requires the verified account and per
   await screen.findByText('Notes access was not confirmed.');
   expect(api.access).toHaveBeenCalledTimes(2);
   expect(open).toHaveBeenCalledTimes(1);
+});
+it('releases classroom work on navigation even if permission has not returned', async () => {
+  const access = gate();
+  api.access.mockReturnValueOnce(access.ready.then(() => response({ allowed: true })));
+  start();
+  await screen.findByText('Checking Notes');
+  expect(api.classes).not.toHaveBeenCalled();
+  window.location.hash = '#/classes';
+  await screen.findByText('Other view');
+  await waitFor(() => expect(api.classes).toHaveBeenCalledTimes(1));
+  expect(api.workshop).toHaveBeenCalledTimes(1);
+  access.finish();
+  expect(api.list).not.toHaveBeenCalled();
+});
+it('refreshes a direct classroom link without a Notes request', async () => {
+  window.history.replaceState(null, '', '/Learningisfun/#/classes');
+  start();
+  await screen.findByText('Other view');
+  await waitFor(() => expect(api.classes).toHaveBeenCalledTimes(1));
+  expect(api.workshop).toHaveBeenCalledTimes(1);
+  expect(api.access).not.toHaveBeenCalled();
 });
 it('discards early permission if the verified account changed', async () => {
   const other = { ...owner, $id: 'other-teacher' };
